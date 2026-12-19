@@ -1,20 +1,64 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   LayoutDashboard,
+  CheckSquare,
+  BarChart3,
+  Megaphone,
+  Star,
+  Users,
   MapPin,
   FileCheck2,
-  MessageSquare,
-  Users,
+  Sparkles,
+  UserPlus,
   Plug,
+  Share2,
+  Globe,
+  CreditCard,
+  Coins,
+  Compass,
+  Percent,
+  PhoneCall,
+  ScanLine,
+  QrCode,
   ArrowLeft,
   Shield,
   Store,
   Moon,
   Sun,
+  Menu,
+  X,
+  ChevronDown,
+  Search,
+  Plus,
+  CheckCircle2,
+  Send,
+  ExternalLink,
+  MessageSquare,
 } from 'lucide-react';
 import type { Lang, RouteState } from '../types/site';
 import { BrandLogo } from '../components/BrandLogo';
-import { GeoGridMockup, AuditScoreMockup, AiVisibilityMockup } from '../components/InteractiveMockups';
+import { AuditScoreMockup, AiVisibilityMockup } from '../components/InteractiveMockups';
+import { GeoRadialScanner } from '../components/platform/GeoRadialScanner';
+import { UpdateLevelBar } from '../components/platform/UpdateLevelBar';
+import {
+  StatsView,
+  PostsCalendarView,
+  ReviewsInboxView,
+  CompetitorsView,
+} from '../components/platform/GrowthModules';
+import {
+  WebsitesServiceView,
+  AiVoiceServiceView,
+  CardScannerServiceView,
+  QrCodesServiceView,
+  AiAssistantChatView,
+} from '../components/platform/CoreServicesModules';
+import {
+  EarnCreditsView,
+  AffiliateView,
+  BillingPlansView,
+  RoadmapView,
+} from '../components/platform/AccountModules';
 import { UI_COPY, t } from '../data/translations';
 
 interface DemoAppPageProps {
@@ -26,7 +70,100 @@ interface DemoAppPageProps {
   onLangChange: (l: Lang) => void;
 }
 
-type AppSection = 'overview' | 'rankings' | 'audit' | 'reviews' | 'crm' | 'integrations';
+type AppSection =
+  | 'overview'
+  | 'updates'
+  | 'assistant'
+  | 'rankings'
+  | 'audit'
+  | 'ai'
+  | 'stats'
+  | 'posts'
+  | 'reviews'
+  | 'competitors'
+  | 'websites'
+  | 'ai-voice'
+  | 'crm'
+  | 'card-scanner'
+  | 'qr-codes'
+  | 'integrations'
+  | 'shared'
+  | 'gbp'
+  | 'billing'
+  | 'credits'
+  | 'affiliate'
+  | 'roadmap';
+
+interface ClientLocation {
+  id: string;
+  name: string;
+  address: string;
+  city: string;
+  keyword: string;
+  score: string;
+  reviews: number;
+  plan: string;
+  status: 'active' | 'pending';
+}
+
+interface UpdateEntry {
+  id: string;
+  title: string;
+  category: string;
+  role: 'admin' | 'client';
+  at: string;
+}
+
+const DEFAULT_LOCATIONS: ClientLocation[] = [
+  {
+    id: 'atelier-nord',
+    name: 'Atelier Nord Barbier',
+    address: '14 Rue de la République',
+    city: 'Lyon',
+    keyword: 'barbier',
+    score: '72/100',
+    reviews: 128,
+    plan: 'Professional',
+    status: 'active',
+  },
+  {
+    id: 'salon-lumiere',
+    name: 'Salon Lumière',
+    address: '82 Avenue Parmentier',
+    city: 'Paris',
+    keyword: 'coiffeur',
+    score: '84/100',
+    reviews: 214,
+    plan: 'Agency',
+    status: 'active',
+  },
+  {
+    id: 'clinica-norte',
+    name: 'Clínica Norte Dental',
+    address: 'Calle de Alcalá 112',
+    city: 'Madrid',
+    keyword: 'dentista',
+    score: '68/100',
+    reviews: 89,
+    plan: 'Starter',
+    status: 'active',
+  },
+  {
+    id: 'cafe-bellevue',
+    name: 'Café Bellevue',
+    address: '5 Place du Marché',
+    city: 'Bordeaux',
+    keyword: 'café',
+    score: '76/100',
+    reviews: 162,
+    plan: 'Professional',
+    status: 'pending',
+  },
+];
+
+const STORAGE_KEY_UPDATES = 'localboost_platform_updates_v1';
+const STORAGE_KEY_CREDITS = 'localboost_platform_credits_v1';
+const STORAGE_KEY_CLIENTS = 'localboost_platform_clients_v1';
 
 export function DemoAppPage({
   lang,
@@ -37,217 +174,878 @@ export function DemoAppPage({
   onLangChange,
 }: DemoAppPageProps) {
   const [roleView, setRoleView] = useState<'client' | 'admin'>(initialView);
-  const [section, setSection] = useState<AppSection>('overview');
+  const [section, setSection] = useState<AppSection>(initialView === 'admin' ? 'overview' : 'rankings');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [locDropdownOpen, setLocDropdownOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
 
-  const navItems: Array<{ id: AppSection; icon: typeof LayoutDashboard; label: { en: string; fr: string; es: string } }> = [
-    { id: 'overview', icon: LayoutDashboard, label: { en: 'Overview', fr: 'Vue globale', es: 'Resumen' } },
-    { id: 'rankings', icon: MapPin, label: { en: 'Map Grid', fr: 'Classement Maps', es: 'Mapa Ranking' } },
-    { id: 'audit', icon: FileCheck2, label: { en: '116-Factor Audit', fr: 'Audit SEO', es: 'Auditoría' } },
-    { id: 'reviews', icon: MessageSquare, label: { en: 'Reviews & AI', fr: 'Avis & IA', es: 'Reseñas e IA' } },
-    { id: 'crm', icon: Users, label: { en: 'CRM Pipeline', fr: 'CRM', es: 'CRM' } },
-    { id: 'integrations', icon: Plug, label: { en: 'API Connectors', fr: 'Intégrations API', es: 'Integraciones' } },
+  const [clients, setClients] = useState<ClientLocation[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_CLIENTS);
+      if (saved) return JSON.parse(saved);
+    } catch {
+      // ignore
+    }
+    return DEFAULT_LOCATIONS;
+  });
+
+  const [activeLocId, setActiveLocId] = useState<string>(DEFAULT_LOCATIONS[0].id);
+  const activeLoc = clients.find((c) => c.id === activeLocId) || clients[0];
+  const [keyword, setKeyword] = useState<string>(activeLoc.keyword);
+
+  const [credits, setCredits] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_CREDITS);
+      if (saved !== null) return Number(saved) || 0;
+    } catch {
+      // ignore
+    }
+    return 60;
+  });
+
+  const [updates, setUpdates] = useState<UpdateEntry[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_UPDATES);
+      if (saved) return JSON.parse(saved);
+    } catch {
+      // ignore
+    }
+    return [];
+  });
+
+  const [draftUpdate, setDraftUpdate] = useState('');
+  const [draftCategory, setDraftCategory] = useState<'SEO' | 'Posts' | 'Plateforme'>('SEO');
+  const [justUpdated, setJustUpdated] = useState(false);
+  const [clientSearch, setClientSearch] = useState('');
+  const [newClientName, setNewClientName] = useState('');
+  const [newClientCity, setNewClientCity] = useState('');
+  const [sharedCopied, setSharedCopied] = useState(false);
+
+  const locRef = useRef<HTMLDivElement>(null);
+  const accRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setKeyword(activeLoc.keyword);
+  }, [activeLoc.id, activeLoc.keyword]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY_UPDATES, JSON.stringify(updates));
+    } catch {
+      // ignore
+    }
+  }, [updates]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY_CREDITS, String(credits));
+    } catch {
+      // ignore
+    }
+  }, [credits]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY_CLIENTS, JSON.stringify(clients));
+    } catch {
+      // ignore
+    }
+  }, [clients]);
+
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (locRef.current && !locRef.current.contains(e.target as Node)) setLocDropdownOpen(false);
+      if (accRef.current && !accRef.current.contains(e.target as Node)) setAccountOpen(false);
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, []);
+
+  const updateCount = updates.length;
+  const updateLevel = Math.floor(updateCount / 5) + 1;
+  const lastUpdateLabel = updates[0]?.title;
+
+  const pushUpdate = (title: string, category: 'SEO' | 'Posts' | 'Plateforme' = draftCategory) => {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const entry: UpdateEntry = {
+      id: `${Date.now()}`,
+      title: title.trim(),
+      category,
+      role: roleView,
+      at: `${hh}:${mm}`,
+    };
+    setUpdates((prev) => [entry, ...prev].slice(0, 40));
+    setJustUpdated(true);
+    window.setTimeout(() => setJustUpdated(false), 1800);
+  };
+
+  const handlePublishUpdate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!draftUpdate.trim()) return;
+    pushUpdate(draftUpdate, draftCategory);
+    setDraftUpdate('');
+  };
+
+  const handleAddCredits = (amount: number) => {
+    setCredits((c) => c + amount);
+    pushUpdate(
+      lang === 'fr'
+        ? `+${amount} crédits ajoutés (${activeLoc.name})`
+        : lang === 'es'
+        ? `+${amount} créditos añadidos (${activeLoc.name})`
+        : `+${amount} demo credits added (${activeLoc.name})`,
+      'Plateforme',
+    );
+  };
+
+  const handleScanComplete = (cost: number, label: string) => {
+    setCredits((c) => Math.max(0, c - cost));
+    pushUpdate(label, 'SEO');
+  };
+
+  const handleAddDemoClient = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newClientName.trim()) return;
+    const city = newClientCity.trim() || 'Lyon';
+    const created: ClientLocation = {
+      id: `loc-${Date.now()}`,
+      name: newClientName.trim(),
+      address: lang === 'fr' ? 'Adresse à configurer' : lang === 'es' ? 'Dirección pendiente' : 'Address pending',
+      city,
+      keyword: 'service local',
+      score: '—',
+      reviews: 0,
+      plan: 'Starter',
+      status: 'pending',
+    };
+    setClients((prev) => [created, ...prev]);
+    setNewClientName('');
+    setNewClientCity('');
+    pushUpdate(
+      lang === 'fr' ? `Nouveau client ajouté : ${created.name}` : `New client added: ${created.name}`,
+      'Plateforme',
+    );
+  };
+
+  const navGroups: Array<{
+    title: { en: string; fr: string; es: string };
+    items: Array<{
+      id: AppSection;
+      icon: typeof LayoutDashboard;
+      label: { en: string; fr: string; es: string };
+      badge?: string;
+    }>;
+  }> = [
+    {
+      title: { en: 'Local SEO Hub', fr: 'Pilotage local', es: 'Gestión local' },
+      items: [
+        { id: 'overview', icon: LayoutDashboard, label: { en: 'Overview', fr: 'Vue d’ensemble', es: 'Resumen' } },
+        {
+          id: 'updates',
+          icon: CheckSquare,
+          label: { en: 'Tasks & Updates', fr: 'Tâches & MAJ', es: 'Tareas y act.' },
+          badge: updateCount > 0 ? `N${updateLevel}` : undefined,
+        },
+        { id: 'stats', icon: BarChart3, label: { en: 'Analytics', fr: 'Stats', es: 'Estadísticas' } },
+        { id: 'posts', icon: Megaphone, label: { en: 'Google Posts', fr: 'Posts', es: 'Publicaciones' } },
+        { id: 'reviews', icon: Star, label: { en: 'Reviews', fr: 'Avis', es: 'Reseñas' } },
+        { id: 'competitors', icon: Users, label: { en: 'Competitors', fr: 'Concurrents', es: 'Competidores' } },
+        { id: 'rankings', icon: MapPin, label: { en: 'Geo-Grid Map', fr: 'Carte', es: 'Mapa Ranking' } },
+        { id: 'audit', icon: FileCheck2, label: { en: 'SEO Audit (116)', fr: 'Audit SEO', es: 'Auditoría SEO' } },
+        { id: 'ai', icon: Sparkles, label: { en: 'AI Visibility', fr: 'Visibilité IA', es: 'Visibilidad IA' } },
+      ],
+    },
+    {
+      title: { en: 'LocalBoost Services', fr: 'Services LocalBoost', es: 'Servicios LocalBoost' },
+      items: [
+        { id: 'websites', icon: Globe, label: { en: 'PRO & 3D Sites', fr: 'Sites web PRO', es: 'Webs PRO y 3D' } },
+        { id: 'ai-voice', icon: PhoneCall, label: { en: 'AI Voice & SMS', fr: 'IA Vocale & SMS', es: 'IA de voz y SMS' } },
+        { id: 'crm', icon: UserPlus, label: { en: 'CRM & Prospects', fr: 'CRM & Prospects', es: 'CRM y Leads' } },
+        { id: 'card-scanner', icon: ScanLine, label: { en: 'Card Scanner', fr: 'Cartes de visite', es: 'Escáner tarjetas' } },
+        { id: 'qr-codes', icon: QrCode, label: { en: 'Dynamic QR Codes', fr: 'Codes QR', es: 'Códigos QR' } },
+      ],
+    },
+    {
+      title: { en: 'Growth & Links', fr: 'Croissance', es: 'Crecimiento' },
+      items: [
+        { id: 'integrations', icon: Plug, label: { en: 'API & MCP', fr: 'Connexion MCP', es: 'Conexión MCP' } },
+        { id: 'shared', icon: Share2, label: { en: 'Shared Board', fr: 'Rapport partagé', es: 'Panel compartido' } },
+        { id: 'gbp', icon: Globe, label: { en: 'Google Profile', fr: 'Fiche Google', es: 'Ficha Google' } },
+      ],
+    },
+    {
+      title: { en: 'Account', fr: 'Compte', es: 'Cuenta' },
+      items: [
+        { id: 'billing', icon: CreditCard, label: { en: 'Plans & Billing', fr: 'Abonnement', es: 'Suscripción' } },
+        { id: 'credits', icon: Coins, label: { en: 'Earn Credits', fr: 'Crédits', es: 'Créditos' } },
+        { id: 'affiliate', icon: Percent, label: { en: 'Affiliate (30%)', fr: 'Affiliation', es: 'Afiliados' } },
+        { id: 'roadmap', icon: Compass, label: { en: 'Roadmap', fr: 'Feuille de route', es: 'Hoja de ruta' } },
+      ],
+    },
   ];
+
+  const allNavItems = navGroups.flatMap((g) => g.items);
+  const currentNavItem =
+    section === 'assistant'
+      ? { label: { en: 'LocalBoost AI Chat', fr: 'Assistant IA', es: 'Asistente IA' } }
+      : allNavItems.find((i) => i.id === section);
+
+  const filteredClients = clients.filter(
+    (c) =>
+      c.name.toLowerCase().includes(clientSearch.toLowerCase()) ||
+      c.city.toLowerCase().includes(clientSearch.toLowerCase()),
+  );
 
   const integrations = [
     { name: 'Google Business Profile API', scope: 'Posts, Reviews, Profile Sync' },
     { name: 'Google Maps Platform', scope: 'Live Geo-Grid Scanning' },
     { name: 'Google Search Console API', scope: 'Organic Indexing & Queries' },
-    { name: 'OpenAI / Google Gemini API', scope: 'AI Visibility & Reply Drafting' },
+    { name: 'Claude / ChatGPT MCP Bridge', scope: 'Control workspace from AI agents' },
     { name: 'Telephony & WhatsApp Gateway', scope: 'Voice AI & Missed-Call SMS' },
-    { name: 'Stripe / WooCommerce Billing', scope: 'Subscriptions & Invoices' },
+    { name: 'Stripe Billing', scope: 'Subscriptions, Credits & Invoices' },
   ];
 
-  const adminClients = [
-    { name: 'Atelier Nord Barbier', city: 'Lyon', score: '72/100', reviews: '128', plan: 'Professional' },
-    { name: 'Salon Lumière', city: 'Paris', score: '84/100', reviews: '214', plan: 'Agency' },
-    { name: 'Clínica Norte Dental', city: 'Madrid', score: '68/100', reviews: '89', plan: 'Starter' },
-    { name: 'Northside Grooming', city: 'London', score: '79/100', reviews: '162', plan: 'Professional' },
-  ];
-
-  return (
-    <div className="min-h-screen bg-[#F7F9FC] text-[#202B3C] flex flex-col lg:flex-row">
-      {/* Sidebar */}
-      <aside className="lg:w-64 bg-[#0B1426] text-slate-300 flex flex-col shrink-0">
-        <div className="p-5 border-b border-white/10 flex items-center justify-between">
+  const renderSidebarContent = () => (
+    <div className="flex flex-col h-full">
+      {/* Brand + Close on mobile */}
+      <div className="px-5 h-16 border-b border-white/10 flex items-center justify-between shrink-0">
+        <button
+          type="button"
+          onClick={() => {
+            onNavigate({ page: 'home' });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          aria-label="LocalBoost Home"
+        >
           <BrandLogo variant="light" />
-        </div>
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobileNavOpen(false)}
+          className="lg:hidden inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-300 hover:bg-white/10"
+          aria-label="Close navigation"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
 
-        <div className="p-4 border-b border-white/10">
-          <div className="grid grid-cols-2 gap-1 rounded-lg bg-white/5 p-1 text-xs font-semibold">
-            <button
-              type="button"
-              onClick={() => setRoleView('client')}
-              className={`inline-flex items-center justify-center gap-1 rounded-md py-1.5 transition-colors ${
-                roleView === 'client' ? 'bg-[#16B8A6] text-[#0B1426]' : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              <Store className="h-3.5 w-3.5" />
-              <span>Client</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setRoleView('admin')}
-              className={`inline-flex items-center justify-center gap-1 rounded-md py-1.5 transition-colors ${
-                roleView === 'admin' ? 'bg-[#16B8A6] text-[#0B1426]' : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              <Shield className="h-3.5 w-3.5" />
-              <span>Admin</span>
-            </button>
-          </div>
-        </div>
-
-        <nav className="flex-1 p-3 space-y-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setSection(item.id)}
-                className={`w-full flex items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors ${
-                  section === item.id
-                    ? 'bg-white/10 text-white'
-                    : 'text-slate-400 hover:bg-white/5 hover:text-white'
-                }`}
-              >
-                <Icon className="h-4 w-4 text-[#16B8A6] shrink-0" />
-                <span>{item.label[lang]}</span>
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="p-4 border-t border-white/10 space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1 text-xs">
-              {(['en', 'fr', 'es'] as Lang[]).map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  onClick={() => onLangChange(code)}
-                  className={`px-2 py-1 rounded uppercase font-semibold ${
-                    lang === code ? 'bg-white/15 text-white' : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {code}
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={onToggleDarkMode}
-              aria-pressed={darkMode}
-              aria-label={darkMode ? t(UI_COPY.nav.lightMode, lang) : t(UI_COPY.nav.darkMode, lang)}
-              title={darkMode ? t(UI_COPY.nav.lightMode, lang) : t(UI_COPY.nav.darkMode, lang)}
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-md border border-white/15 transition-colors ${
-                darkMode ? 'bg-white/10 text-[#F4B942]' : 'text-slate-300 hover:bg-white/10 hover:text-white'
-              }`}
-            >
-              {darkMode ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-            </button>
-          </div>
+      {/* App / Assistant IA + Role Switcher */}
+      <div className="p-3.5 border-b border-white/10 shrink-0 space-y-2.5">
+        <div className="grid grid-cols-2 gap-1 rounded-lg bg-white/5 p-1 text-xs font-semibold">
           <button
             type="button"
             onClick={() => {
-              onNavigate({ page: 'home' });
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              if (section === 'assistant') setSection('rankings');
+              setMobileNavOpen(false);
             }}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 px-3 py-2 text-xs font-semibold text-white hover:bg-white/10"
+            className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 transition-colors ${
+              section !== 'assistant' ? 'bg-white/15 text-white' : 'text-slate-400 hover:text-white'
+            }`}
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>{lang === 'fr' ? 'Retour au site vitrine' : lang === 'es' ? 'Volver al sitio web' : 'Back to Marketing Site'}</span>
+            <LayoutDashboard className="h-3.5 w-3.5" />
+            <span>App</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSection('assistant');
+              setMobileNavOpen(false);
+            }}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 transition-colors ${
+              section === 'assistant' ? 'bg-[#16B8A6] text-[#0B1426]' : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <MessageSquare className="h-3.5 w-3.5" />
+            <span>{lang === 'fr' ? 'Chat IA' : 'AI Chat'}</span>
           </button>
         </div>
+
+        <div className="grid grid-cols-2 gap-1 rounded-lg bg-white/5 p-1 text-xs font-semibold">
+          <button
+            type="button"
+            onClick={() => {
+              setRoleView('client');
+              setMobileNavOpen(false);
+            }}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 transition-colors ${
+              roleView === 'client' ? 'bg-[#16B8A6] text-[#0B1426]' : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            <Store className="h-3.5 w-3.5" />
+            <span>Client</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setRoleView('admin');
+              setSection('overview');
+              setMobileNavOpen(false);
+            }}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 transition-colors ${
+              roleView === 'admin' ? 'bg-[#F4B942] text-[#14213D]' : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            <Shield className="h-3.5 w-3.5" />
+            <span>Admin</span>
+          </button>
+        </div>
+
+        {/* Location switcher dropdown */}
+        <div className="relative" ref={locRef}>
+          <button
+            type="button"
+            onClick={() => setLocDropdownOpen((v) => !v)}
+            className="w-full flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] px-3 py-2 text-left transition-colors"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="h-7 w-7 rounded-md bg-[#16B8A6]/18 text-[#16B8A6] font-display text-xs font-bold flex items-center justify-center shrink-0">
+                {activeLoc.name.charAt(0)}
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-white truncate">{activeLoc.name}</p>
+                <p className="text-[11px] text-slate-400 truncate">{activeLoc.city}</p>
+              </div>
+            </div>
+            <ChevronDown className={`h-3.5 w-3.5 text-slate-400 shrink-0 transition-transform ${locDropdownOpen ? 'rotate-180' : ''}`} />
+          </button>
+
+          {locDropdownOpen && (
+            <div className="absolute left-0 right-0 top-full mt-1.5 z-30 rounded-xl border border-white/12 bg-[#0F1B33] p-1.5 shadow-2xl space-y-0.5">
+              {clients.map((loc) => (
+                <button
+                  key={loc.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveLocId(loc.id);
+                    setLocDropdownOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${
+                    loc.id === activeLoc.id ? 'bg-[#16B8A6]/20 text-white' : 'text-slate-300 hover:bg-white/5'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <p className="font-semibold truncate">{loc.name}</p>
+                    <p className="text-[10px] text-slate-400 truncate">{loc.city} · {loc.plan}</p>
+                  </div>
+                  {loc.id === activeLoc.id && <CheckCircle2 className="h-3.5 w-3.5 text-[#16B8A6] shrink-0" />}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Navigation groups */}
+      <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-5">
+        {navGroups.map((group) => (
+          <div key={group.title.en}>
+            <p className="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+              {group.title[lang]}
+            </p>
+            <div className="space-y-0.5">
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const active = section === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setSection(item.id);
+                      setMobileNavOpen(false);
+                    }}
+                    className={`w-full flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors ${
+                      active
+                        ? 'bg-[#16B8A6]/15 text-white border border-[#16B8A6]/35'
+                        : 'text-slate-400 border border-transparent hover:bg-white/5 hover:text-white'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#16B8A6]' : 'text-slate-400'}`} />
+                      <span className="truncate">{item.label[lang]}</span>
+                    </span>
+                    {item.badge && (
+                      <span className="font-mono-data text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400">
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </nav>
+
+      {/* Bottom controls */}
+      <div className="p-3.5 border-t border-white/10 space-y-2.5 shrink-0">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1 text-xs">
+            {(['en', 'fr', 'es'] as Lang[]).map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => onLangChange(code)}
+                className={`px-2 py-1 rounded uppercase font-semibold transition-colors ${
+                  lang === code ? 'bg-white/15 text-white' : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                {code}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={onToggleDarkMode}
+            aria-pressed={darkMode}
+            aria-label={darkMode ? t(UI_COPY.nav.lightMode, lang) : t(UI_COPY.nav.darkMode, lang)}
+            title={darkMode ? t(UI_COPY.nav.lightMode, lang) : t(UI_COPY.nav.darkMode, lang)}
+            className={`inline-flex h-8 w-8 items-center justify-center rounded-md border border-white/15 transition-colors ${
+              darkMode ? 'bg-white/10 text-[#F4B942]' : 'text-slate-300 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            {darkMode ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            onNavigate({ page: 'home' });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 px-3 py-2 text-xs font-semibold text-white hover:bg-white/10 transition-colors"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>{lang === 'fr' ? 'Retour au site vitrine' : lang === 'es' ? 'Volver al sitio web' : 'Back to Marketing Site'}</span>
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[#F7F9FC] text-[#202B3C] flex">
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:block w-64 bg-[#0B1426] text-slate-300 shrink-0 sticky top-0 h-screen border-r border-white/10">
+        {renderSidebarContent()}
       </aside>
 
-      {/* Main Content */}
-      <main className="flex-1 min-w-0">
-        <header className="bg-white border-b border-[#E5EAF1] px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="text-xs text-[#64748B]">
-              {lang === 'fr' ? 'Aperçu applicatif · Données de démonstration' : lang === 'es' ? 'Vista previa de app · Datos demo' : 'Application Preview · Demonstration Data Only'}
-            </p>
-            <h1 className="font-display text-lg font-bold text-[#14213D]">
-              {roleView === 'admin'
-                ? lang === 'fr' ? 'Console Administrateur (Aperçu)' : lang === 'es' ? 'Consola Administrador (Demo)' : 'Admin Operations Console (Preview)'
-                : lang === 'fr' ? 'Espace Client — Atelier Nord Barbier' : lang === 'es' ? 'Panel Cliente — Barbería Norte' : 'Client Workspace — Atelier North Barber'}
-            </h1>
+      {/* Mobile Sidebar Drawer */}
+      {mobileNavOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
+            onClick={() => setMobileNavOpen(false)}
+            aria-hidden="true"
+          />
+          <aside className="relative w-72 max-w-[82vw] bg-[#0B1426] text-slate-300 h-full shadow-2xl">
+            {renderSidebarContent()}
+          </aside>
+        </div>
+      )}
+
+      {/* Main Column */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Topbar */}
+        <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-md border-b border-[#E5EAF1] px-4 sm:px-6 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              className="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E5EAF1] text-[#14213D]"
+              aria-label="Open menu"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+            <div className="min-w-0">
+              <h1 className="font-display text-base sm:text-lg font-bold text-[#14213D] truncate">
+                {currentNavItem ? currentNavItem.label[lang] : 'LocalBoost'}
+              </h1>
+              <p className="hidden sm:block text-[11px] text-[#64748B] truncate">
+                {roleView === 'admin'
+                  ? lang === 'fr' ? 'Console Administrateur · Données démo' : 'Admin Console · Demo data'
+                  : `${activeLoc.name} · ${activeLoc.city}`}
+              </p>
+            </div>
           </div>
-          <span className="text-xs font-semibold text-[#0E7A6E] bg-[#F0FDFA] border border-[#16B8A6]/30 px-3 py-1.5 rounded-lg">
-            {roleView === 'admin' ? 'Admin Preview' : 'Client Preview'}
-          </span>
+
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            {/* Live Green Update Level Bar */}
+            <button
+              type="button"
+              onClick={() => setSection('updates')}
+              className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 rounded-lg"
+            >
+              <UpdateLevelBar
+                lang={lang}
+                level={updateLevel}
+                count={updateCount}
+                justUpdated={justUpdated}
+                lastUpdateLabel={lastUpdateLabel}
+                compact
+              />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSection('credits')}
+              className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-[#E5EAF1] bg-[#F7F9FC] px-3 py-1.5 text-xs font-mono-data font-semibold text-[#14213D] hover:border-[#16B8A6] transition-colors"
+            >
+              <Coins className="h-3.5 w-3.5 text-[#F4B942]" />
+              <span>{credits}</span>
+            </button>
+
+            {/* Account dropdown */}
+            <div className="relative" ref={accRef}>
+              <button
+                type="button"
+                onClick={() => setAccountOpen((v) => !v)}
+                className="inline-flex items-center gap-2 rounded-lg border border-[#E5EAF1] bg-white px-2.5 py-1.5 text-xs hover:bg-[#F7F9FC] transition-colors"
+              >
+                <span className="h-6 w-6 rounded-md bg-[#14213D] text-[#16B8A6] font-display font-bold flex items-center justify-center text-[11px]">
+                  {roleView === 'admin' ? 'A' : 'C'}
+                </span>
+                <span className="hidden sm:inline font-semibold text-[#14213D]">
+                  {roleView === 'admin' ? 'Admin' : activeLoc.plan}
+                </span>
+                <ChevronDown className="h-3.5 w-3.5 text-[#64748B]" />
+              </button>
+
+              {accountOpen && (
+                <div className="absolute right-0 top-full mt-2 w-52 rounded-xl border border-[#E5EAF1] bg-white p-1.5 shadow-xl text-xs">
+                  <div className="px-3 py-2 border-b border-[#E5EAF1]">
+                    <p className="font-semibold text-[#14213D]">
+                      {roleView === 'admin'
+                        ? lang === 'fr' ? 'Administrateur LocalBoost' : 'LocalBoost Admin'
+                        : activeLoc.name}
+                    </p>
+                    <p className="text-[11px] text-[#64748B] mt-0.5">
+                      {lang === 'fr' ? 'Mode aperçu local' : 'Local preview mode'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRoleView(roleView === 'admin' ? 'client' : 'admin');
+                      setSection('overview');
+                      setAccountOpen(false);
+                    }}
+                    className="w-full text-left rounded-lg px-3 py-2 font-medium text-[#334155] hover:bg-[#F7F9FC]"
+                  >
+                    {roleView === 'admin'
+                      ? lang === 'fr' ? 'Basculer en vue Client' : 'Switch to Client View'
+                      : lang === 'fr' ? 'Basculer en vue Admin' : 'Switch to Admin View'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onToggleDarkMode();
+                      setAccountOpen(false);
+                    }}
+                    className="w-full text-left rounded-lg px-3 py-2 font-medium text-[#334155] hover:bg-[#F7F9FC]"
+                  >
+                    {darkMode ? t(UI_COPY.nav.lightMode, lang) : t(UI_COPY.nav.darkMode, lang)}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onNavigate({ page: 'home' });
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="w-full text-left rounded-lg px-3 py-2 font-medium text-[#0E7A6E] hover:bg-[#F7F9FC] flex items-center justify-between"
+                  >
+                    <span>{lang === 'fr' ? 'Quitter vers le site' : 'Exit to Site'}</span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
         </header>
 
-        <div className="p-6 max-w-6xl space-y-6">
+        {/* Main Workspace Body */}
+        <main className="flex-1 p-4 sm:p-6 lg:p-7 max-w-[1380px] w-full mx-auto space-y-6">
+          {/* OVERVIEW */}
           {section === 'overview' && (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
+              <UpdateLevelBar
+                lang={lang}
+                level={updateLevel}
+                count={updateCount}
+                justUpdated={justUpdated}
+                lastUpdateLabel={lastUpdateLabel}
+              />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 tabular-nums">
                 <div className="rounded-xl border border-[#E5EAF1] bg-white p-5">
-                  <p className="text-xs text-[#64748B]">{roleView === 'admin' ? 'Demo Client Accounts' : 'Average Maps Rank'}</p>
+                  <p className="text-xs text-[#64748B]">
+                    {roleView === 'admin'
+                      ? lang === 'fr' ? 'Clients actifs (démo)' : 'Demo Client Accounts'
+                      : lang === 'fr' ? 'Crédits de scan' : 'Scan Credits'}
+                  </p>
                   <p className="mt-1 font-display text-3xl font-extrabold text-[#14213D]">
-                    {roleView === 'admin' ? '4' : '#5.9'}
+                    {roleView === 'admin' ? clients.length : credits}
                   </p>
                 </div>
                 <div className="rounded-xl border border-[#E5EAF1] bg-white p-5">
-                  <p className="text-xs text-[#64748B]">Audit Score (116)</p>
-                  <p className="mt-1 font-display text-3xl font-extrabold text-[#0E7A6E]">72/100</p>
+                  <p className="text-xs text-[#64748B]">{lang === 'fr' ? 'Score audit (116 facteurs)' : 'Audit Score (116)'}</p>
+                  <p className="mt-1 font-display text-3xl font-extrabold text-[#0E7A6E]">{activeLoc.score}</p>
                 </div>
                 <div className="rounded-xl border border-[#E5EAF1] bg-white p-5">
-                  <p className="text-xs text-[#64748B]">AI Mention Rate</p>
+                  <p className="text-xs text-[#64748B]">{lang === 'fr' ? 'Mentions IA (démo)' : 'AI Mentions (demo)'}</p>
                   <p className="mt-1 font-display text-3xl font-extrabold text-[#14213D]">3 / 4</p>
                 </div>
                 <div className="rounded-xl border border-[#E5EAF1] bg-white p-5">
-                  <p className="text-xs text-[#64748B]">5-Star Reviews (demo)</p>
-                  <p className="mt-1 font-display text-3xl font-extrabold text-[#14213D]">128</p>
+                  <p className="text-xs text-[#64748B]">{lang === 'fr' ? 'Avis clients (démo)' : 'Reviews (demo)'}</p>
+                  <p className="mt-1 font-display text-3xl font-extrabold text-[#14213D]">{activeLoc.reviews}</p>
                 </div>
               </div>
 
               {roleView === 'admin' ? (
-                <div className="rounded-2xl border border-[#E5EAF1] bg-white overflow-x-auto">
-                  <table className="w-full text-left text-sm min-w-[560px]">
-                    <thead className="border-b border-[#E5EAF1] bg-[#F7F9FC] text-xs font-semibold text-[#14213D]">
-                      <tr>
-                        <th className="py-3 px-5">Business</th>
-                        <th className="py-3 px-4">City</th>
-                        <th className="py-3 px-4">SEO Score</th>
-                        <th className="py-3 px-4">Reviews</th>
-                        <th className="py-3 px-4">Plan</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#E5EAF1] text-xs sm:text-sm tabular-nums">
-                      {adminClients.map((c) => (
-                        <tr key={c.name} className="hover:bg-[#F7F9FC]">
-                          <td className="py-3 px-5 font-semibold text-[#14213D]">{c.name}</td>
-                          <td className="py-3 px-4 text-[#64748B]">{c.city}</td>
-                          <td className="py-3 px-4 font-mono-data text-[#0E7A6E] font-semibold">{c.score}</td>
-                          <td className="py-3 px-4">{c.reviews}</td>
-                          <td className="py-3 px-4">{c.plan}</td>
+                <div className="space-y-5">
+                  <div className="rounded-2xl border border-[#E5EAF1] bg-white p-5">
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                      <div className="relative flex-1 max-w-sm">
+                        <Search className="h-4 w-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="text"
+                          value={clientSearch}
+                          onChange={(e) => setClientSearch(e.target.value)}
+                          placeholder={lang === 'fr' ? 'Rechercher un client ou une ville...' : 'Search client or city...'}
+                          className="w-full rounded-lg border border-[#E5EAF1] bg-[#F7F9FC] pl-9 pr-3 py-2 text-sm focus:outline-none focus:border-[#16B8A6]"
+                        />
+                      </div>
+                      <form onSubmit={handleAddDemoClient} className="flex flex-wrap items-center gap-2">
+                        <input
+                          type="text"
+                          value={newClientName}
+                          onChange={(e) => setNewClientName(e.target.value)}
+                          placeholder={lang === 'fr' ? 'Nom établissement' : 'Business name'}
+                          className="rounded-lg border border-[#E5EAF1] bg-[#F7F9FC] px-3 py-2 text-sm focus:outline-none focus:border-[#16B8A6]"
+                        />
+                        <input
+                          type="text"
+                          value={newClientCity}
+                          onChange={(e) => setNewClientCity(e.target.value)}
+                          placeholder={lang === 'fr' ? 'Ville' : 'City'}
+                          className="w-28 rounded-lg border border-[#E5EAF1] bg-[#F7F9FC] px-3 py-2 text-sm focus:outline-none focus:border-[#16B8A6]"
+                        />
+                        <button
+                          type="submit"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#16B8A6] px-3.5 py-2 text-xs font-semibold text-[#0B1426] hover:bg-[#19ccb8] transition-colors"
+                        >
+                          <Plus className="h-4 w-4" />
+                          <span>{lang === 'fr' ? 'Ajouter' : 'Add'}</span>
+                        </button>
+                      </form>
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-[#E5EAF1] bg-white overflow-x-auto">
+                    <table className="w-full text-left text-sm min-w-[640px]">
+                      <thead className="border-b border-[#E5EAF1] bg-[#F7F9FC] text-xs font-semibold text-[#14213D]">
+                        <tr>
+                          <th className="py-3 px-5">{lang === 'fr' ? 'Établissement' : 'Business'}</th>
+                          <th className="py-3 px-4">{lang === 'fr' ? 'Ville' : 'City'}</th>
+                          <th className="py-3 px-4">Score</th>
+                          <th className="py-3 px-4">{lang === 'fr' ? 'Avis' : 'Reviews'}</th>
+                          <th className="py-3 px-4">Plan</th>
+                          <th className="py-3 px-4">{lang === 'fr' ? 'Statut' : 'Status'}</th>
+                          <th className="py-3 px-5 text-right">{lang === 'fr' ? 'Action' : 'Action'}</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody className="divide-y divide-[#E5EAF1] text-xs sm:text-sm tabular-nums">
+                        {filteredClients.map((c) => (
+                          <tr key={c.id} className="hover:bg-[#F7F9FC] transition-colors">
+                            <td className="py-3 px-5 font-semibold text-[#14213D]">{c.name}</td>
+                            <td className="py-3 px-4 text-[#64748B]">{c.city}</td>
+                            <td className="py-3 px-4 font-mono-data text-[#0E7A6E] font-semibold">{c.score}</td>
+                            <td className="py-3 px-4">{c.reviews}</td>
+                            <td className="py-3 px-4">{c.plan}</td>
+                            <td className="py-3 px-4">
+                              <span className={`text-xs font-semibold ${c.status === 'active' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                                {c.status === 'active' ? (lang === 'fr' ? 'Actif' : 'Active') : (lang === 'fr' ? 'En attente' : 'Pending')}
+                              </span>
+                            </td>
+                            <td className="py-3 px-5 text-right">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setActiveLocId(c.id);
+                                  setRoleView('client');
+                                  setSection('rankings');
+                                }}
+                                className="text-xs font-semibold text-[#0E7A6E] hover:underline"
+                              >
+                                {lang === 'fr' ? 'Ouvrir l’espace →' : 'Open workspace →'}
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               ) : (
-                <GeoGridMockup lang={lang} />
+                <GeoRadialScanner
+                  lang={lang}
+                  businessName={activeLoc.name}
+                  businessAddress={`${activeLoc.address}, ${activeLoc.city}`}
+                  keyword={keyword}
+                  onKeywordChange={setKeyword}
+                  credits={credits}
+                  onAddCredits={handleAddCredits}
+                  onScanComplete={handleScanComplete}
+                />
               )}
             </>
           )}
 
-          {section === 'rankings' && <GeoGridMockup lang={lang} />}
-          {section === 'audit' && <AuditScoreMockup lang={lang} />}
-          {section === 'reviews' && <AiVisibilityMockup lang={lang} />}
+          {/* UPDATES & GREEN ACTION HUB */}
+          {section === 'updates' && (
+            <div className="space-y-6">
+              <UpdateLevelBar
+                lang={lang}
+                level={updateLevel}
+                count={updateCount}
+                justUpdated={justUpdated}
+                lastUpdateLabel={lastUpdateLabel}
+              />
 
+              <form onSubmit={handlePublishUpdate} className="rounded-2xl border border-[#E5EAF1] bg-white p-6 space-y-4">
+                <div>
+                  <h2 className="font-display text-lg font-bold text-[#14213D]">
+                    {lang === 'fr' ? 'Publier une mise à jour / tâche validée' : 'Publish an update'}
+                  </h2>
+                  <p className="mt-1 text-xs text-[#64748B]">
+                    {lang === 'fr'
+                      ? 'Chaque action validée via le bouton vert fait progresser et illuminer le niveau de mise à jour en vert.'
+                      : 'Each update submitted via the action button advances and highlights the update level in green.'}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {(['SEO', 'Posts', 'Plateforme'] as const).map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setDraftCategory(cat)}
+                      className={`rounded-lg px-3 py-1.5 text-xs font-semibold border transition-colors ${
+                        draftCategory === cat ? 'bg-[#14213D] text-white border-[#14213D]' : 'bg-[#F7F9FC] text-[#475569] border-[#E5EAF1]'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <input
+                    type="text"
+                    value={draftUpdate}
+                    onChange={(e) => setDraftUpdate(e.target.value)}
+                    placeholder={lang === 'fr' ? 'Ex. Horaires mis à jour, nouvelle photo ajoutée...' : 'e.g. Updated hours, new photos added...'}
+                    className="flex-1 rounded-xl border border-[#E5EAF1] bg-[#F7F9FC] px-4 py-3 text-sm focus:outline-none focus:border-emerald-500"
+                  />
+                  <button
+                    type="submit"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-[#052E16] hover:bg-emerald-400 transition-colors shrink-0"
+                  >
+                    <Send className="h-4 w-4" />
+                    <span>{lang === 'fr' ? 'Publier & valider' : 'Publish & Validate'}</span>
+                  </button>
+                </div>
+              </form>
+
+              <div className="rounded-2xl border border-[#E5EAF1] bg-white p-6">
+                <h3 className="font-display text-base font-bold text-[#14213D]">
+                  {lang === 'fr' ? 'Historique des mises à jour' : 'Update History'}
+                </h3>
+                {updates.length === 0 ? (
+                  <p className="mt-3 text-sm text-[#64748B]">
+                    {lang === 'fr'
+                      ? 'Aucune mise à jour enregistrée pour le moment. Publiez une action ou lancez un scan pour illuminer le niveau en vert.'
+                      : 'No updates yet. Publish an update above or run a scan to illuminate the green level.'}
+                  </p>
+                ) : (
+                  <ul className="mt-4 divide-y divide-[#E5EAF1]">
+                    {updates.map((u) => (
+                      <li key={u.id} className="py-3 flex items-center justify-between gap-3 text-sm">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+                          <div className="min-w-0">
+                            <p className="font-medium text-[#14213D] truncate">{u.title}</p>
+                            <p className="text-xs text-[#64748B]">{u.category} · {u.role === 'admin' ? 'Admin' : 'Client'}</p>
+                          </div>
+                        </div>
+                        <span className="font-mono-data text-xs text-emerald-600 dark:text-emerald-400 shrink-0">{u.at}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* LOCALBOOST AI CHAT */}
+          {section === 'assistant' && (
+            <AiAssistantChatView lang={lang} businessName={activeLoc.name} keyword={keyword} onAction={pushUpdate} />
+          )}
+
+          {/* LOCAL SEO HUB */}
+          {section === 'rankings' && (
+            <GeoRadialScanner
+              lang={lang}
+              businessName={activeLoc.name}
+              businessAddress={`${activeLoc.address}, ${activeLoc.city}`}
+              keyword={keyword}
+              onKeywordChange={setKeyword}
+              credits={credits}
+              onAddCredits={handleAddCredits}
+              onScanComplete={handleScanComplete}
+            />
+          )}
+          {section === 'audit' && <AuditScoreMockup lang={lang} />}
+          {section === 'ai' && <AiVisibilityMockup lang={lang} />}
+          {section === 'stats' && <StatsView lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
+          {section === 'posts' && <PostsCalendarView lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
+          {section === 'reviews' && <ReviewsInboxView lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
+          {section === 'competitors' && <CompetitorsView lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
+
+          {/* CORE LOCALBOOST SERVICES */}
+          {section === 'websites' && <WebsitesServiceView lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
+          {section === 'ai-voice' && <AiVoiceServiceView lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
+          {section === 'card-scanner' && <CardScannerServiceView lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
+          {section === 'qr-codes' && <QrCodesServiceView lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
+
+          {/* CRM & PROSPECTS */}
           {section === 'crm' && (
-            <div className="rounded-2xl border border-[#E5EAF1] bg-white p-6">
-              <h2 className="font-display text-lg font-bold text-[#14213D]">
-                {lang === 'fr' ? 'Derniers contacts CRM (démo)' : lang === 'es' ? 'Últimos contactos CRM (demo)' : 'Recent CRM Contacts (demo)'}
-              </h2>
-              <div className="mt-4 divide-y divide-[#E5EAF1] text-sm">
+            <div className="rounded-2xl border border-[#E5EAF1] bg-white p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-display text-lg font-bold text-[#14213D]">
+                    {lang === 'fr' ? 'CRM & Prospection locale (démo)' : 'CRM & Local Prospecting (demo)'}
+                  </h2>
+                  <p className="text-xs text-[#64748B]">
+                    {lang === 'fr' ? 'Centralisez vos prospects Google Maps, appels, scans de cartes et rapports d’audit.' : 'Centralize leads from Maps, calls, card scans, and audits.'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => pushUpdate(lang === 'fr' ? 'Export CSV prospects validé' : 'Prospects CSV export validated', 'Plateforme')}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-[#052E16] hover:bg-emerald-400"
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  <span>{lang === 'fr' ? 'Valider l’export' : 'Validate export'}</span>
+                </button>
+              </div>
+              <div className="divide-y divide-[#E5EAF1] text-sm">
                 {[
-                  { name: 'Camille Laurent', source: 'Google Maps', status: 'New Lead' },
-                  { name: 'Marc Bernard', source: 'Missed-Call SMS', status: 'Contacted' },
-                  { name: 'Sofia Navarro', source: 'QR Stand', status: 'Booked' },
+                  { name: 'Camille Laurent', source: 'Google Maps', status: lang === 'fr' ? 'Audit prêt' : 'Audit ready' },
+                  { name: 'Marc Bernard', source: 'Missed-Call SMS', status: lang === 'fr' ? 'Contacté' : 'Contacted' },
+                  { name: 'Sofia Navarro', source: 'QR Stand', status: lang === 'fr' ? 'Réservé' : 'Booked' },
                 ].map((lead) => (
                   <div key={lead.name} className="py-3 flex items-center justify-between">
                     <div>
@@ -261,19 +1059,20 @@ export function DemoAppPage({
             </div>
           )}
 
+          {/* API & MCP */}
           {section === 'integrations' && (
-            <div className="rounded-2xl border border-[#E5EAF1] bg-white p-6">
-              <h2 className="font-display text-lg font-bold text-[#14213D]">
-                {lang === 'fr' ? 'Architecture d’intégrations API' : lang === 'es' ? 'Arquitectura de integraciones API' : 'API Integration Readiness'}
-              </h2>
-              <p className="mt-1 text-xs text-[#64748B]">
-                {lang === 'fr'
-                  ? 'Aucune clé API privée n’est exposée côté client. Connectez chaque fournisseur côté serveur avant la mise en production.'
-                  : lang === 'es'
-                  ? 'Ninguna clave privada se expone en el navegador. Conecta cada proveedor en el servidor.'
-                  : 'All API credentials remain strictly server-side. Connect authorized keys before enabling live data sync.'}
-              </p>
-              <div className="mt-5 divide-y divide-[#E5EAF1]">
+            <div className="rounded-2xl border border-[#E5EAF1] bg-white p-6 space-y-5">
+              <div>
+                <h2 className="font-display text-lg font-bold text-[#14213D]">
+                  {lang === 'fr' ? 'Connexion API & MCP (Agents IA)' : 'API & MCP Connectors'}
+                </h2>
+                <p className="mt-1 text-xs text-[#64748B]">
+                  {lang === 'fr'
+                    ? 'Pilotez LocalBoost depuis Claude ou ChatGPT et connectez vos fournisseurs API côté serveur étape par étape.'
+                    : 'Connect Claude, ChatGPT, and external providers securely server-side step by step.'}
+                </p>
+              </div>
+              <div className="divide-y divide-[#E5EAF1]">
                 {integrations.map((intg) => (
                   <div key={intg.name} className="py-3.5 flex flex-wrap items-center justify-between gap-2 text-sm">
                     <div>
@@ -281,15 +1080,89 @@ export function DemoAppPage({
                       <p className="text-xs text-[#64748B]">{intg.scope}</p>
                     </div>
                     <span className="text-xs font-medium text-[#64748B]">
-                      {lang === 'fr' ? 'Non connecté · Clé API requise' : lang === 'es' ? 'No conectado · Requiere clave' : 'Not Connected · Key Required'}
+                      {lang === 'fr' ? 'Prêt à connecter' : 'Ready to connect'}
                     </span>
                   </div>
                 ))}
               </div>
             </div>
           )}
-        </div>
-      </main>
+
+          {/* SHARED BOARD */}
+          {section === 'shared' && (
+            <div className="rounded-2xl border border-[#E5EAF1] bg-white p-6 max-w-2xl space-y-4">
+              <h2 className="font-display text-lg font-bold text-[#14213D]">
+                {lang === 'fr' ? `Tableau de bord partagé — ${activeLoc.name}` : `Shared Board — ${activeLoc.name}`}
+              </h2>
+              <p className="text-sm text-[#475569]">
+                {lang === 'fr'
+                  ? 'Créez un lien en lecture seule en marque blanche pour partager les résultats de votre client.'
+                  : 'Generate a white-label read-only report link for your client.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSharedCopied(true);
+                  pushUpdate(lang === 'fr' ? `Lien partagé généré pour ${activeLoc.name}` : `Shared link generated for ${activeLoc.name}`, 'Plateforme');
+                  window.setTimeout(() => setSharedCopied(false), 2200);
+                }}
+                className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-[#052E16] hover:bg-emerald-400"
+              >
+                <Share2 className="h-4 w-4" />
+                <span>{sharedCopied ? (lang === 'fr' ? 'Lien généré !' : 'Link generated!') : (lang === 'fr' ? 'Créer le lien partageable' : 'Create shareable link')}</span>
+              </button>
+            </div>
+          )}
+
+          {/* GOOGLE PROFILE LINK */}
+          {section === 'gbp' && (
+            <div className="rounded-2xl border border-[#E5EAF1] bg-white p-6 max-w-2xl space-y-4">
+              <h2 className="font-display text-lg font-bold text-[#14213D]">
+                {lang === 'fr' ? 'Connecter votre fiche Google Business' : 'Connect Google Business Profile'}
+              </h2>
+              <p className="text-sm text-[#475569]">
+                {lang === 'fr'
+                  ? 'Synchronisez vos horaires, photos, avis et posts Google directement dans LocalBoost. Nous configurerons l’accès OAuth ensemble lorsque vous validerez cette étape.'
+                  : 'Sync hours, photos, reviews, and posts directly from Google once OAuth is connected.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => pushUpdate(lang === 'fr' ? 'Préparation connexion Google validée' : 'Google link step acknowledged', 'Plateforme')}
+                className="inline-flex items-center gap-2 rounded-lg bg-[#16B8A6] px-4 py-2.5 text-sm font-semibold text-[#0B1426] hover:bg-[#19ccb8]"
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                <span>{lang === 'fr' ? 'Marquer cette étape prête' : 'Mark step ready'}</span>
+              </button>
+            </div>
+          )}
+
+          {/* ACCOUNT & ECOSYSTEM */}
+          {section === 'billing' && (
+            <BillingPlansView lang={lang} credits={credits} onAddCredits={handleAddCredits} onAction={pushUpdate} />
+          )}
+          {section === 'credits' && (
+            <EarnCreditsView lang={lang} credits={credits} onAddCredits={handleAddCredits} onAction={pushUpdate} />
+          )}
+          {section === 'affiliate' && <AffiliateView lang={lang} onAction={pushUpdate} />}
+          {section === 'roadmap' && <RoadmapView lang={lang} onAction={pushUpdate} />}
+        </main>
+
+        {/* Subtle platform footer */}
+        <footer className="border-t border-[#E5EAF1] bg-white px-6 py-4 flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#64748B]">
+          <span>© {new Date().getFullYear()} LocalBoost Workspace</span>
+          <div className="flex flex-wrap items-center gap-4">
+            <button type="button" onClick={() => onNavigate({ page: 'legal', legalId: 'privacy' })} className="hover:text-[#14213D]">
+              {lang === 'fr' ? 'Confidentialité' : 'Privacy'}
+            </button>
+            <button type="button" onClick={() => onNavigate({ page: 'legal', legalId: 'terms' })} className="hover:text-[#14213D]">
+              {lang === 'fr' ? 'Conditions' : 'Terms'}
+            </button>
+            <button type="button" onClick={() => onNavigate({ page: 'legal', legalId: 'contact' })} className="hover:text-[#14213D]">
+              Contact
+            </button>
+          </div>
+        </footer>
+      </div>
     </div>
   );
 }
