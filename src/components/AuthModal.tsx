@@ -1,79 +1,78 @@
-import { useState, useEffect, type FormEvent } from 'react';
-import { X, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { useState } from 'react';
+import { X, ArrowRight, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import type { Lang } from '../types/site';
 import { BrandLogo } from './BrandLogo';
+import { useAuth } from '../context/AuthContext';
 
 interface AuthModalProps {
   lang: Lang;
   open: boolean;
   initialMode: 'login' | 'signup';
   onClose: () => void;
-  onEnterDemoApp: (view: 'client' | 'admin') => void;
+  onEnterDemoApp: (view: 'client') => void;
 }
 
 const COPY = {
-  loginTitle: { en: 'Sign in to LocalBoost', fr: 'Connexion à LocalBoost', es: 'Inicia sesión en LocalBoost' },
-  signupTitle: { en: 'Create your free account', fr: 'Créez votre compte gratuit', es: 'Crea tu cuenta gratuita' },
-  resetTitle: { en: 'Recover your password', fr: 'Réinitialiser le mot de passe', es: 'Recuperar contraseña' },
-  email: { en: 'Work email', fr: 'E-mail professionnel', es: 'Correo profesional' },
-  password: { en: 'Password', fr: 'Mot de passe', es: 'Contraseña' },
-  business: { en: 'Business name', fr: 'Nom de l’établissement', es: 'Nombre del negocio' },
-  demoNotice: {
-    en: 'Authentication is in preview mode. Submitting opens the interactive Demo Application workspace (Client & Admin views) with clearly labeled sample data.',
-    fr: 'L’authentification est en mode aperçu. Valider ouvre l’espace applicatif de démonstration (vues Client et Administrateur).',
-    es: 'Autenticación en modo vista previa. Al enviar se abre el panel de demostración (vistas Cliente y Admin).',
+  loginTitle: {
+    en: 'Sign in to LocalBoost',
+    fr: 'Connexion sécurisée à LocalBoost',
+    es: 'Inicia sesión en LocalBoost',
   },
-  submitLogin: { en: 'Open Demo Workspace', fr: 'Ouvrir l’espace démo', es: 'Abrir panel demo' },
-  submitSignup: { en: 'Start Free Preview', fr: 'Démarrer l’aperçu gratuit', es: 'Iniciar vista previa' },
-  submitReset: { en: 'Send Recovery Link', fr: 'Envoyer le lien', es: 'Enviar enlace' },
-  forgot: { en: 'Forgot password?', fr: 'Mot de passe oublié ?', es: '¿Olvidaste tu contraseña?' },
-  switchSignup: { en: 'Need an account? Sign up', fr: 'Pas encore de compte ? S’inscrire', es: '¿No tienes cuenta? Regístrate' },
-  switchLogin: { en: 'Already have an account? Login', fr: 'Déjà un compte ? Connexion', es: '¿Ya tienes cuenta? Inicia sesión' },
-  resetSent: {
-    en: 'Preview mode: no email was sent, as live SMTP is not yet connected.',
-    fr: 'Mode aperçu : aucun e-mail réel envoyé car le serveur SMTP n’est pas encore connecté.',
-    es: 'Modo vista previa: no se envió correo real (SMTP aún no conectado).',
+  signupTitle: {
+    en: 'Create your LocalBoost account',
+    fr: 'Créez votre compte LocalBoost',
+    es: 'Crea tu cuenta de LocalBoost',
   },
+  googleBtn: {
+    en: 'Continue with Google',
+    fr: 'Continuer avec Google',
+    es: 'Continuar con Google',
+  },
+  signingIn: {
+    en: 'Connecting securely...',
+    fr: 'Connexion sécurisée en cours...',
+    es: 'Conectando...',
+  },
+  previewBtn: {
+    en: 'Explore Client Demo Preview',
+    fr: 'Explorer l’aperçu Client (démo)',
+    es: 'Explorar vista Cliente (demo)',
+  },
+  securityNote: {
+    en: 'Protected by Google Sign-In and server-verified role rules. Administrator access is never exposed as a public button and only activates for authorized verified accounts.',
+    fr: 'Protégé par la connexion Google et des règles serveur strictes. L’accès administrateur n’est jamais exposé en bouton public et s’active uniquement pour les comptes vérifiés autorisés.',
+    es: 'Protegido por inicio de sesión con Google y reglas verificadas en el servidor. El acceso de administrador solo se activa para cuentas verificadas autorizadas.',
+  },
+  orLabel: { en: 'or', fr: 'ou', es: 'o' },
+  signedInAs: { en: 'Signed in as', fr: 'Connecté en tant que', es: 'Conectado como' },
+  openWorkspace: { en: 'Open Workspace', fr: 'Ouvrir mon espace', es: 'Abrir mi espacio' },
+  signOut: { en: 'Sign out', fr: 'Se déconnecter', es: 'Cerrar sesión' },
 };
 
 export function AuthModal({ lang, open, initialMode, onClose, onEnterDemoApp }: AuthModalProps) {
-  const [mode, setMode] = useState<'login' | 'signup' | 'reset'>(initialMode);
-  const [email, setEmail] = useState('');
-  const [business, setBusiness] = useState('');
-  const [password, setPassword] = useState('');
-  const [roleView, setRoleView] = useState<'client' | 'admin'>('client');
+  const { user, isAdmin, signInWithGoogle, logout } = useAuth();
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [resetDone, setResetDone] = useState(false);
-
-  useEffect(() => {
-    if (open) {
-      setMode(initialMode);
-      setError('');
-      setResetDone(false);
-    }
-  }, [open, initialMode]);
 
   if (!open) return null;
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
+  const handleGoogleSignIn = async () => {
     setError('');
-    if (!email.includes('@')) {
+    setBusy(true);
+    const res = await signInWithGoogle();
+    setBusy(false);
+    if (res.ok) {
+      onClose();
+      onEnterDemoApp('client');
+    } else if (res.error) {
       setError(
         lang === 'fr'
-          ? 'Veuillez saisir une adresse e-mail valide.'
+          ? 'La connexion Google a été annulée ou bloquée par le navigateur.'
           : lang === 'es'
-          ? 'Introduce un correo válido.'
-          : 'Please enter a valid email address.'
+          ? 'El inicio de sesión con Google fue cancelado o bloqueado.'
+          : 'Google sign-in was cancelled or blocked by the browser.',
       );
-      return;
     }
-    if (mode === 'reset') {
-      setResetDone(true);
-      return;
-    }
-    onClose();
-    onEnterDemoApp(roleView);
   };
 
   return (
@@ -90,117 +89,86 @@ export function AuthModal({ lang, open, initialMode, onClose, onEnterDemoApp }: 
 
         <BrandLogo variant="dark" />
         <h2 className="mt-5 font-display text-2xl font-bold text-[#14213D]">
-          {mode === 'login' ? COPY.loginTitle[lang] : mode === 'signup' ? COPY.signupTitle[lang] : COPY.resetTitle[lang]}
+          {initialMode === 'signup' ? COPY.signupTitle[lang] : COPY.loginTitle[lang]}
         </h2>
 
-        <p className="mt-2 text-xs leading-relaxed text-[#64748B] rounded-lg bg-[#F7F9FC] border border-[#E5EAF1] p-3">
-          {COPY.demoNotice[lang]}
-        </p>
+        <div className="mt-3 rounded-xl bg-[#F7F9FC] border border-[#E5EAF1] p-3.5 flex items-start gap-2.5 text-xs leading-relaxed text-[#475569]">
+          <ShieldCheck className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
+          <span>{COPY.securityNote[lang]}</span>
+        </div>
 
-        {resetDone && mode === 'reset' ? (
-          <div className="mt-5 rounded-xl bg-[#F0FDFA] border border-[#16B8A6]/30 p-4 text-sm text-[#0E7A6E] flex items-start gap-2.5">
-            <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
-            <span>{COPY.resetSent[lang]}</span>
+        {user ? (
+          <div className="mt-5 space-y-3">
+            <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-4 text-xs">
+              <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300 font-semibold">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                <span>{COPY.signedInAs[lang]}</span>
+              </div>
+              <p className="mt-1 font-medium text-[#14213D] break-all">{user.email}</p>
+              {isAdmin && (
+                <p className="mt-1 text-[11px] font-semibold text-[#0E7A6E]">
+                  {lang === 'fr' ? 'Rôle vérifié : Administrateur' : 'Verified role: Administrator'}
+                </p>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onEnterDemoApp('client');
+              }}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#16B8A6] px-4 py-2.5 text-sm font-semibold text-[#0B1426] hover:bg-[#19ccb8] transition-colors"
+            >
+              <span>{COPY.openWorkspace[lang]}</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                await logout();
+              }}
+              className="w-full rounded-lg border border-[#E5EAF1] px-4 py-2 text-xs font-semibold text-[#475569] hover:bg-[#F7F9FC]"
+            >
+              {COPY.signOut[lang]}
+            </button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-            {mode === 'signup' && (
-              <div>
-                <label className="block text-xs font-semibold text-[#334155] mb-1.5">{COPY.business[lang]}</label>
-                <input
-                  type="text"
-                  value={business}
-                  onChange={(e) => setBusiness(e.target.value)}
-                  placeholder="Salon Atelier Nord"
-                  className="w-full rounded-lg border border-[#E5EAF1] bg-white px-3.5 py-2.5 text-sm text-[#14213D] focus:border-[#16B8A6] focus:outline-none"
-                />
-              </div>
-            )}
-
-            <div>
-              <label className="block text-xs font-semibold text-[#334155] mb-1.5">{COPY.email[lang]}</label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="owner@business.com"
-                required
-                className="w-full rounded-lg border border-[#E5EAF1] bg-white px-3.5 py-2.5 text-sm text-[#14213D] focus:border-[#16B8A6] focus:outline-none"
+          <div className="mt-5 space-y-4">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={handleGoogleSignIn}
+              className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#14213D] px-4 py-3 text-sm font-semibold text-white hover:bg-[#1c2d52] transition-colors disabled:opacity-60"
+            >
+              <img
+                src="/assets/aistudio/google-g-2025_d01e0a0e.png"
+                alt=""
+                className="h-4 w-4 rounded-sm bg-white p-0.5"
               />
-            </div>
-
-            {mode !== 'reset' && (
-              <div>
-                <label className="block text-xs font-semibold text-[#334155] mb-1.5">{COPY.password[lang]}</label>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full rounded-lg border border-[#E5EAF1] bg-white px-3.5 py-2.5 text-sm text-[#14213D] focus:border-[#16B8A6] focus:outline-none"
-                />
-              </div>
-            )}
-
-            {mode !== 'reset' && (
-              <div className="flex items-center justify-between gap-2 pt-1">
-                <span className="text-xs font-medium text-[#64748B]">
-                  {lang === 'fr' ? 'Ouvrir en tant que' : lang === 'es' ? 'Abrir vista' : 'Preview role'}
-                </span>
-                <div className="inline-flex rounded-lg bg-[#F7F9FC] p-1 border border-[#E5EAF1]">
-                  <button
-                    type="button"
-                    onClick={() => setRoleView('client')}
-                    className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
-                      roleView === 'client' ? 'bg-white text-[#14213D] shadow-sm' : 'text-[#64748B]'
-                    }`}
-                  >
-                    Client
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setRoleView('admin')}
-                    className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
-                      roleView === 'admin' ? 'bg-white text-[#14213D] shadow-sm' : 'text-[#64748B]'
-                    }`}
-                  >
-                    Admin
-                  </button>
-                </div>
-              </div>
-            )}
+              <span>{busy ? COPY.signingIn[lang] : COPY.googleBtn[lang]}</span>
+            </button>
 
             {error && <p className="text-xs font-medium text-rose-600">{error}</p>}
 
+            <div className="flex items-center gap-3 text-[11px] text-[#64748B]">
+              <span className="h-px flex-1 bg-[#E5EAF1]" />
+              <span>{COPY.orLabel[lang]}</span>
+              <span className="h-px flex-1 bg-[#E5EAF1]" />
+            </div>
+
             <button
-              type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#14213D] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1c2d52] transition-colors"
+              type="button"
+              onClick={() => {
+                onClose();
+                onEnterDemoApp('client');
+              }}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#E5EAF1] bg-white px-4 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F7F9FC] transition-colors"
             >
-              <span>
-                {mode === 'login' ? COPY.submitLogin[lang] : mode === 'signup' ? COPY.submitSignup[lang] : COPY.submitReset[lang]}
-              </span>
+              <span>{COPY.previewBtn[lang]}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
-          </form>
+          </div>
         )}
-
-        <div className="mt-5 flex items-center justify-between text-xs text-[#64748B] border-t border-[#E5EAF1] pt-4">
-          <button
-            type="button"
-            onClick={() => {
-              setResetDone(false);
-              setMode(mode === 'login' ? 'signup' : 'login');
-            }}
-            className="font-medium text-[#14213D] hover:text-[#16B8A6]"
-          >
-            {mode === 'login' ? COPY.switchSignup[lang] : COPY.switchLogin[lang]}
-          </button>
-          {mode === 'login' && (
-            <button type="button" onClick={() => setMode('reset')} className="hover:text-[#14213D]">
-              {COPY.forgot[lang]}
-            </button>
-          )}
-        </div>
       </div>
     </div>
   );

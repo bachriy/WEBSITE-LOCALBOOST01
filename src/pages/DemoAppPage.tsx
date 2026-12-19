@@ -21,8 +21,6 @@ import {
   ScanLine,
   QrCode,
   ArrowLeft,
-  Shield,
-  Store,
   Moon,
   Sun,
   Menu,
@@ -34,7 +32,21 @@ import {
   Send,
   ExternalLink,
   MessageSquare,
+  LogOut,
+  LogIn,
 } from 'lucide-react';
+import {
+  collection,
+  query,
+  where,
+  limit,
+  getDocs,
+  addDoc,
+  doc,
+  updateDoc,
+  serverTimestamp,
+  type Timestamp,
+} from 'firebase/firestore';
 import type { Lang, RouteState } from '../types/site';
 import { BrandLogo } from '../components/BrandLogo';
 import { AuditScoreMockup, AiVisibilityMockup } from '../components/InteractiveMockups';
@@ -60,6 +72,8 @@ import {
   RoadmapView,
 } from '../components/platform/AccountModules';
 import { UI_COPY, t } from '../data/translations';
+import { useAuth } from '../context/AuthContext';
+import { db, clampText, handleFirestoreError, OperationType } from '../lib/firebase';
 
 interface DemoAppPageProps {
   lang: Lang;
@@ -104,6 +118,7 @@ interface ClientLocation {
   reviews: number;
   plan: string;
   status: 'active' | 'pending';
+  persisted?: boolean;
 }
 
 interface UpdateEntry {
@@ -112,6 +127,11 @@ interface UpdateEntry {
   category: string;
   role: 'admin' | 'client';
   at: string;
+}
+
+function formatTimeFromTimestamp(ts?: Timestamp | null): string {
+  const d = ts && typeof ts.toDate === 'function' ? ts.toDate() : new Date();
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
 const DEFAULT_LOCATIONS: ClientLocation[] = [
@@ -167,17 +187,20 @@ const STORAGE_KEY_CLIENTS = 'localboost_platform_clients_v1';
 
 export function DemoAppPage({
   lang,
-  initialView = 'client',
   darkMode,
   onToggleDarkMode,
   onNavigate,
   onLangChange,
 }: DemoAppPageProps) {
-  const [roleView, setRoleView] = useState<'client' | 'admin'>(initialView);
-  const [section, setSection] = useState<AppSection>(initialView === 'admin' ? 'overview' : 'rankings');
+  const { authReady, user, profile, isAdmin, signInWithGoogle, logout, setLocalCredits } = useAuth();
+  // Admin view is derived strictly from server-verified identity (never a public toggle button).
+  const roleView: 'client' | 'admin' = user && isAdmin ? 'admin' : 'client';
+  const [section, setSection] = useState<AppSection>('rankings');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [locDropdownOpen, setLocDropdownOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [authBusy, setAuthBusy] = useState(false);
+  const autoSwitchedAdminRef = useRef(false);
 
   const [clients, setClients] = useState<ClientLocation[]>(() => {
     try {
@@ -190,7 +213,7 @@ export function DemoAppPage({
   });
 
   const [activeLocId, setActiveLocId] = useState<string>(DEFAULT_LOCATIONS[0].id);
-  const activeLoc = clients.find((c) => c.id === activeLocId) || clients[0];
+  const activeLoc = clients.find((c) => c.id === activeLocId) || clients[0] || DEFAULT_LOCATIONS[0];
   const [keyword, setKeyword] = useState<string>(activeLoc.keyword);
 
   const [credits, setCredits] = useState<number>(() => {
@@ -228,29 +251,132 @@ export function DemoAppPage({
     setKeyword(activeLoc.keyword);
   }, [activeLoc.id, activeLoc.keyword]);
 
+  // Switch verified admin straight to the Overview console once per sign-in.
   useEffect(() => {
+    if (user && isAdmin) {
+      if (!autoSwitchedAdminRef.current) {
+        autoSwitchedAdminRef.current = true;
+        setSection('overview');
+      }
+    } else {
+      autoSwitchedAdminRef.current = false;
+    }
+  }, [user, isAdmin]);
+
+  // Sync credits from Firestore user profile when signed in.
+  useEffect(() => {
+    if (user && profile) {
+      setCredits(profile.credits);
+    }
+  }, [user, profile]);
+
+  // Load Firestore locations & updates when authenticated (strict owner/admin scoped queries).
+  useEffect(() => {
+    if (!authReady || !user) return;
+    let cancelled = false;
+
+    const loadWorkspace = async () => {
+      try {
+        const locQuery = isAdmin
+          ? query(collection(db, 'locations'), limit(50))
+          : query(collection(db, 'locations'), where('ownerId', '==', user.uid), limit(50));
+        const locSnap = await getDocs(locQuery);
+        if (!cancelled) {
+          if (!locSnap.empty) {
+            const loaded: ClientLocation[] = locSnap.docs.map((d) => {
+              const data = d.data();
+              return {
+                id: d.id,
+                name: String(data.name || 'Sans nom'),
+                address: String(data.address || ''),
+                city: String(data.city || ''),
+                keyword: String(data.keyword || 'service local'),
+                score: String(data.score || '—'),
+                reviews: typeof data.reviews === 'number' ? data.reviews : 0,
+                plan: String(data.plan || 'Starter'),
+                status: data.status === 'active' ? 'active' : 'pending',
+                persisted: true,
+              };
+            });
+            setClients(loaded);
+            setActiveLocId((prev) => (loaded.some((c) => c.id === prev) ? prev : loaded[0].id));
+          } else {
+            setClients(DEFAULT_LOCATIONS);
+            setActiveLocId(DEFAULT_LOCATIONS[0].id);
+          }
+        }
+      } catch (err) {
+        try {
+          handleFirestoreError(err, OperationType.LIST, 'locations');
+        } catch {
+          // Structured diagnostics already logged; keep local preview fallback.
+        }
+      }
+
+      try {
+        const updQuery = isAdmin
+          ? query(collection(db, 'updates'), limit(40))
+          : query(collection(db, 'updates'), where('ownerId', '==', user.uid), limit(40));
+        const updSnap = await getDocs(updQuery);
+        if (!cancelled) {
+          const loadedUpdates: Array<UpdateEntry & { _ms: number }> = updSnap.docs.map((d) => {
+            const data = d.data();
+            const ts = data.createdAt as Timestamp | undefined;
+            const ms = ts && typeof ts.toMillis === 'function' ? ts.toMillis() : 0;
+            return {
+              id: d.id,
+              title: String(data.title || ''),
+              category: String(data.category || 'SEO'),
+              role: isAdmin ? 'admin' : 'client',
+              at: formatTimeFromTimestamp(ts),
+              _ms: ms,
+            };
+          });
+          loadedUpdates.sort((a, b) => b._ms - a._ms);
+          setUpdates(loadedUpdates.map(({ _ms: _ignored, ...rest }) => rest));
+        }
+      } catch (err) {
+        try {
+          handleFirestoreError(err, OperationType.LIST, 'updates');
+        } catch {
+          // Structured diagnostics already logged; keep local preview fallback.
+        }
+      }
+    };
+
+    void loadWorkspace();
+    return () => {
+      cancelled = true;
+    };
+  }, [authReady, user, isAdmin]);
+
+  // Persist local preview state only when signed out.
+  useEffect(() => {
+    if (user) return;
     try {
       localStorage.setItem(STORAGE_KEY_UPDATES, JSON.stringify(updates));
     } catch {
       // ignore
     }
-  }, [updates]);
+  }, [updates, user]);
 
   useEffect(() => {
+    if (user) return;
     try {
       localStorage.setItem(STORAGE_KEY_CREDITS, String(credits));
     } catch {
       // ignore
     }
-  }, [credits]);
+  }, [credits, user]);
 
   useEffect(() => {
+    if (user) return;
     try {
       localStorage.setItem(STORAGE_KEY_CLIENTS, JSON.stringify(clients));
     } catch {
       // ignore
     }
-  }, [clients]);
+  }, [clients, user]);
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
@@ -266,12 +392,15 @@ export function DemoAppPage({
   const lastUpdateLabel = updates[0]?.title;
 
   const pushUpdate = (title: string, category: 'SEO' | 'Posts' | 'Plateforme' = draftCategory) => {
+    const cleanTitle = clampText(title, 200);
+    if (!cleanTitle) return;
     const now = new Date();
     const hh = String(now.getHours()).padStart(2, '0');
     const mm = String(now.getMinutes()).padStart(2, '0');
+    const optimisticId = `local-${Date.now()}`;
     const entry: UpdateEntry = {
-      id: `${Date.now()}`,
-      title: title.trim(),
+      id: optimisticId,
+      title: cleanTitle,
       category,
       role: roleView,
       at: `${hh}:${mm}`,
@@ -279,6 +408,44 @@ export function DemoAppPage({
     setUpdates((prev) => [entry, ...prev].slice(0, 40));
     setJustUpdated(true);
     window.setTimeout(() => setJustUpdated(false), 1800);
+
+    // Persist to Firestore when signed in and targeting a persisted location document.
+    if (user && activeLoc.persisted) {
+      void addDoc(collection(db, 'updates'), {
+        ownerId: user.uid,
+        locationId: activeLoc.id,
+        title: cleanTitle,
+        category,
+        createdAt: serverTimestamp(),
+      })
+        .then((ref) => {
+          setUpdates((prev) => prev.map((u) => (u.id === optimisticId ? { ...u, id: ref.id } : u)));
+        })
+        .catch((err) => {
+          try {
+            handleFirestoreError(err, OperationType.CREATE, 'updates');
+          } catch {
+            // Structured diagnostics logged; keep optimistic entry in UI.
+          }
+        });
+    }
+  };
+
+  const persistCredits = (nextCredits: number) => {
+    const clamped = Math.min(100000, Math.max(0, Math.round(nextCredits)));
+    setCredits(clamped);
+    if (!user) return;
+    setLocalCredits(clamped);
+    void updateDoc(doc(db, 'users', user.uid), {
+      credits: clamped,
+      updatedAt: serverTimestamp(),
+    }).catch((err) => {
+      try {
+        handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`);
+      } catch {
+        // Structured diagnostics logged.
+      }
+    });
   };
 
   const handlePublishUpdate = (e: React.FormEvent) => {
@@ -289,40 +456,91 @@ export function DemoAppPage({
   };
 
   const handleAddCredits = (amount: number) => {
-    setCredits((c) => c + amount);
+    // Non-admin Firestore rules cap credit increments at +200 per write.
+    const safeDelta = user && !isAdmin ? Math.min(amount, 200) : amount;
+    persistCredits(credits + safeDelta);
     pushUpdate(
       lang === 'fr'
-        ? `+${amount} crédits ajoutés (${activeLoc.name})`
+        ? `+${safeDelta} crédits ajoutés (${activeLoc.name})`
         : lang === 'es'
-        ? `+${amount} créditos añadidos (${activeLoc.name})`
-        : `+${amount} demo credits added (${activeLoc.name})`,
+        ? `+${safeDelta} créditos añadidos (${activeLoc.name})`
+        : `+${safeDelta} credits added (${activeLoc.name})`,
       'Plateforme',
     );
   };
 
   const handleScanComplete = (cost: number, label: string) => {
-    setCredits((c) => Math.max(0, c - cost));
+    persistCredits(Math.max(0, credits - cost));
     pushUpdate(label, 'SEO');
   };
 
-  const handleAddDemoClient = (e: React.FormEvent) => {
+  const handleAddDemoClient = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newClientName.trim()) return;
-    const city = newClientCity.trim() || 'Lyon';
+    const cleanName = clampText(newClientName, 120);
+    if (!cleanName) return;
+    const cleanCity = clampText(newClientCity || 'Lyon', 80);
+    const defaultAddress =
+      lang === 'fr' ? 'Adresse à configurer' : lang === 'es' ? 'Dirección pendiente' : 'Address pending';
+
+    setNewClientName('');
+    setNewClientCity('');
+
+    if (user) {
+      try {
+        const ref = await addDoc(collection(db, 'locations'), {
+          ownerId: user.uid,
+          name: cleanName,
+          address: defaultAddress,
+          city: cleanCity,
+          keyword: 'service local',
+          score: '—',
+          reviews: 0,
+          plan: 'Starter',
+          status: 'pending',
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        const created: ClientLocation = {
+          id: ref.id,
+          name: cleanName,
+          address: defaultAddress,
+          city: cleanCity,
+          keyword: 'service local',
+          score: '—',
+          reviews: 0,
+          plan: 'Starter',
+          status: 'pending',
+          persisted: true,
+        };
+        setClients((prev) => [created, ...prev.filter((c) => c.persisted)]);
+        setActiveLocId(ref.id);
+        pushUpdate(
+          lang === 'fr' ? `Nouveau client ajouté : ${created.name}` : `New client added: ${created.name}`,
+          'Plateforme',
+        );
+        return;
+      } catch (err) {
+        try {
+          handleFirestoreError(err, OperationType.CREATE, 'locations');
+        } catch {
+          // Structured diagnostics logged; fall back to local preview item below.
+        }
+      }
+    }
+
     const created: ClientLocation = {
       id: `loc-${Date.now()}`,
-      name: newClientName.trim(),
-      address: lang === 'fr' ? 'Adresse à configurer' : lang === 'es' ? 'Dirección pendiente' : 'Address pending',
-      city,
+      name: cleanName,
+      address: defaultAddress,
+      city: cleanCity,
       keyword: 'service local',
       score: '—',
       reviews: 0,
       plan: 'Starter',
       status: 'pending',
+      persisted: false,
     };
     setClients((prev) => [created, ...prev]);
-    setNewClientName('');
-    setNewClientCity('');
     pushUpdate(
       lang === 'fr' ? `Nouveau client ajouté : ${created.name}` : `New client added: ${created.name}`,
       'Plateforme',
@@ -459,36 +677,6 @@ export function DemoAppPage({
           >
             <MessageSquare className="h-3.5 w-3.5" />
             <span>{lang === 'fr' ? 'Chat IA' : 'AI Chat'}</span>
-          </button>
-        </div>
-
-        <div className="grid grid-cols-2 gap-1 rounded-lg bg-white/5 p-1 text-xs font-semibold">
-          <button
-            type="button"
-            onClick={() => {
-              setRoleView('client');
-              setMobileNavOpen(false);
-            }}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 transition-colors ${
-              roleView === 'client' ? 'bg-[#16B8A6] text-[#0B1426]' : 'text-slate-300 hover:text-white'
-            }`}
-          >
-            <Store className="h-3.5 w-3.5" />
-            <span>Client</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setRoleView('admin');
-              setSection('overview');
-              setMobileNavOpen(false);
-            }}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 transition-colors ${
-              roleView === 'admin' ? 'bg-[#F4B942] text-[#14213D]' : 'text-slate-300 hover:text-white'
-            }`}
-          >
-            <Shield className="h-3.5 w-3.5" />
-            <span>Admin</span>
           </button>
         </div>
 
@@ -665,7 +853,7 @@ export function DemoAppPage({
               </h1>
               <p className="hidden sm:block text-[11px] text-[#64748B] truncate">
                 {roleView === 'admin'
-                  ? lang === 'fr' ? 'Console Administrateur · Données démo' : 'Admin Console · Demo data'
+                  ? lang === 'fr' ? 'Console Administrateur' : 'Admin Console'
                   : `${activeLoc.name} · ${activeLoc.city}`}
               </p>
             </div>
@@ -697,7 +885,7 @@ export function DemoAppPage({
               <span>{credits}</span>
             </button>
 
-            {/* Account dropdown */}
+            {/* Account dropdown (no public Admin button; unlocks solely for verified admins) */}
             <div className="relative" ref={accRef}>
               <button
                 type="button"
@@ -705,39 +893,69 @@ export function DemoAppPage({
                 className="inline-flex items-center gap-2 rounded-lg border border-[#E5EAF1] bg-white px-2.5 py-1.5 text-xs hover:bg-[#F7F9FC] transition-colors"
               >
                 <span className="h-6 w-6 rounded-md bg-[#14213D] text-[#16B8A6] font-display font-bold flex items-center justify-center text-[11px]">
-                  {roleView === 'admin' ? 'A' : 'C'}
+                  {user ? (user.email?.charAt(0).toUpperCase() || 'U') : 'D'}
                 </span>
                 <span className="hidden sm:inline font-semibold text-[#14213D]">
-                  {roleView === 'admin' ? 'Admin' : activeLoc.plan}
+                  {roleView === 'admin'
+                    ? 'Admin'
+                    : user
+                    ? (lang === 'fr' ? 'Mon compte' : lang === 'es' ? 'Mi cuenta' : 'Account')
+                    : (lang === 'fr' ? 'Aperçu' : 'Preview')}
                 </span>
                 <ChevronDown className="h-3.5 w-3.5 text-[#64748B]" />
               </button>
 
               {accountOpen && (
-                <div className="absolute right-0 top-full mt-2 w-52 rounded-xl border border-[#E5EAF1] bg-white p-1.5 shadow-xl text-xs">
+                <div className="absolute right-0 top-full mt-2 w-60 rounded-xl border border-[#E5EAF1] bg-white p-1.5 shadow-xl text-xs">
                   <div className="px-3 py-2 border-b border-[#E5EAF1]">
-                    <p className="font-semibold text-[#14213D]">
-                      {roleView === 'admin'
-                        ? lang === 'fr' ? 'Administrateur LocalBoost' : 'LocalBoost Admin'
+                    <p className="font-semibold text-[#14213D] truncate">
+                      {user
+                        ? (roleView === 'admin'
+                            ? lang === 'fr' ? 'Administrateur LocalBoost' : 'LocalBoost Admin'
+                            : (profile?.displayName || activeLoc.name))
                         : activeLoc.name}
                     </p>
-                    <p className="text-[11px] text-[#64748B] mt-0.5">
-                      {lang === 'fr' ? 'Mode aperçu local' : 'Local preview mode'}
+                    <p className="text-[11px] text-[#64748B] mt-0.5 truncate">
+                      {user
+                        ? (user.email || (lang === 'fr' ? 'Compte vérifié' : 'Verified account'))
+                        : (lang === 'fr' ? 'Aperçu local (non connecté)' : 'Local preview (signed out)')}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRoleView(roleView === 'admin' ? 'client' : 'admin');
-                      setSection('overview');
-                      setAccountOpen(false);
-                    }}
-                    className="w-full text-left rounded-lg px-3 py-2 font-medium text-[#334155] hover:bg-[#F7F9FC]"
-                  >
-                    {roleView === 'admin'
-                      ? lang === 'fr' ? 'Basculer en vue Client' : 'Switch to Client View'
-                      : lang === 'fr' ? 'Basculer en vue Admin' : 'Switch to Admin View'}
-                  </button>
+
+                  {user ? (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setAccountOpen(false);
+                        await logout();
+                        setSection('rankings');
+                      }}
+                      className="w-full text-left rounded-lg px-3 py-2 font-medium text-rose-600 hover:bg-[#F7F9FC] flex items-center justify-between"
+                    >
+                      <span>{lang === 'fr' ? 'Déconnexion' : lang === 'es' ? 'Cerrar sesión' : 'Sign out'}</span>
+                      <LogOut className="h-3.5 w-3.5" />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={authBusy}
+                      onClick={async () => {
+                        setAuthBusy(true);
+                        await signInWithGoogle();
+                        setAuthBusy(false);
+                        setAccountOpen(false);
+                      }}
+                      className="w-full text-left rounded-lg px-3 py-2 font-semibold text-[#0E7A6E] hover:bg-[#F7F9FC] flex items-center justify-between disabled:opacity-60"
+                    >
+                      <span>
+                        {authBusy
+                          ? (lang === 'fr' ? 'Connexion...' : 'Signing in...')
+                          : (lang === 'fr' ? 'Connexion Google' : lang === 'es' ? 'Acceso Google' : 'Google Sign-In')}
+                      </span>
+                      <LogIn className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+
                   <button
                     type="button"
                     onClick={() => {
@@ -754,7 +972,7 @@ export function DemoAppPage({
                       onNavigate({ page: 'home' });
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    className="w-full text-left rounded-lg px-3 py-2 font-medium text-[#0E7A6E] hover:bg-[#F7F9FC] flex items-center justify-between"
+                    className="w-full text-left rounded-lg px-3 py-2 font-medium text-[#334155] hover:bg-[#F7F9FC] flex items-center justify-between"
                   >
                     <span>{lang === 'fr' ? 'Quitter vers le site' : 'Exit to Site'}</span>
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -782,7 +1000,7 @@ export function DemoAppPage({
                 <div className="rounded-xl border border-[#E5EAF1] bg-white p-5">
                   <p className="text-xs text-[#64748B]">
                     {roleView === 'admin'
-                      ? lang === 'fr' ? 'Clients actifs (démo)' : 'Demo Client Accounts'
+                      ? lang === 'fr' ? 'Établissements clients' : 'Client Locations'
                       : lang === 'fr' ? 'Crédits de scan' : 'Scan Credits'}
                   </p>
                   <p className="mt-1 font-display text-3xl font-extrabold text-[#14213D]">
@@ -874,7 +1092,6 @@ export function DemoAppPage({
                                 type="button"
                                 onClick={() => {
                                   setActiveLocId(c.id);
-                                  setRoleView('client');
                                   setSection('rankings');
                                 }}
                                 className="text-xs font-semibold text-[#0E7A6E] hover:underline"

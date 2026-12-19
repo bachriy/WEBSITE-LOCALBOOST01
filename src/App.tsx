@@ -54,7 +54,7 @@ export default function App() {
     return (
       <DemoAppPage
         lang={lang}
-        initialView={route.view}
+        initialView="client"
         darkMode={darkMode}
         onToggleDarkMode={toggleDarkMode}
         onNavigate={setRoute}

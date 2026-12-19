@@ -1,0 +1,247 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Pillar 0: Default-deny global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ── Reusable Primitives ──────────────────────────────────────────────
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Trusted RBAC: never relies on client claims or mutable user profile fields.
+    // Verified bootstrapped admin email OR server-provisioned /admins/{uid} document.
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'bachriy31@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // ── Validation Blueprints (called on both create and update) ─────────
+    function isValidUserProfile(data) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 80
+        && data.role is string
+        && data.role in ['client', 'admin']
+        && data.credits is number
+        && data.credits >= 0
+        && data.credits <= 100000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 160
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLocation(data) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 120
+        && (!('address' in data) || (data.address is string && data.address.size() <= 200))
+        && data.city is string
+        && data.city.size() >= 1
+        && data.city.size() <= 80
+        && (!('keyword' in data) || (data.keyword is string && data.keyword.size() <= 80))
+        && data.plan is string
+        && data.plan in ['Starter', 'Professional', 'Agency']
+        && data.status is string
+        && data.status in ['active', 'pending']
+        && (!('score' in data) || (data.score is string && data.score.size() <= 16))
+        && (!('reviews' in data) || (data.reviews is number && data.reviews >= 0 && data.reviews <= 1000000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWorkspaceUpdate(data) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.locationId is string
+        && isValidId(data.locationId)
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 200
+        && data.category is string
+        && data.category in ['SEO', 'Posts', 'Plateforme']
+        && data.createdAt is timestamp;
+    }
+
+    // ── /admins/{userId} — strictly read-only from client SDK ────────────
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // ── /users/{userId} — profile & non-escalatable role ─────────────────
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().keys().hasAll(['ownerId', 'displayName', 'role', 'credits', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'displayName', 'role', 'credits', 'createdAt', 'updatedAt'])
+        && incoming().ownerId == request.auth.uid
+        && incoming().role == 'client'
+        && incoming().credits <= 60
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isOwner(userId)
+            && incoming().role == existing().role
+            && (
+              incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']) ||
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly(['credits', 'updatedAt'])
+                && incoming().credits >= 0
+                && incoming().credits <= existing().credits + 200
+              )
+            )
+          ) ||
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'credits', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(userId);
+
+      // Isolated PII subcollection
+      match /private/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
+        allow list: if false;
+
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(docId)
+          && docId == 'info'
+          && isOwner(userId)
+          && isValidUserPrivateInfo(incoming())
+          && incoming().keys().hasAll(['ownerId', 'email', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'email', 'updatedAt'])
+          && incoming().ownerId == request.auth.uid
+          && incoming().updatedAt == request.time;
+
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidId(docId)
+          && docId == 'info'
+          && isValidUserPrivateInfo(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && (isOwner(userId) || isAdmin())
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt']);
+
+        allow delete: if isAdmin() && isValidId(userId) && isValidId(docId);
+      }
+    }
+
+    // ── /locations/{locationId} — client business locations ──────────────
+    match /locations/{locationId} {
+      allow get: if isValidId(locationId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isVerified()
+        && isValidId(locationId)
+        && isValidLocation(incoming())
+        && incoming().keys().hasAll(['ownerId', 'name', 'city', 'plan', 'status', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'name', 'address', 'city', 'keyword', 'plan', 'status', 'score', 'reviews', 'createdAt', 'updatedAt'])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (
+            incoming().ownerId == request.auth.uid
+            && incoming().plan == 'Starter'
+            && incoming().status == 'pending'
+          ) ||
+          isAdmin()
+        );
+
+      allow update: if isVerified()
+        && isValidId(locationId)
+        && isValidLocation(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            existing().ownerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'address', 'city', 'keyword', 'updatedAt'])
+          ) ||
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'address', 'city', 'keyword', 'plan', 'status', 'score', 'reviews', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isVerified() && isValidId(locationId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // ── /updates/{updateId} — green update-level action logs ─────────────
+    match /updates/{updateId} {
+      allow get: if isValidId(updateId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isVerified()
+        && isValidId(updateId)
+        && isValidWorkspaceUpdate(incoming())
+        && incoming().keys().hasAll(['ownerId', 'locationId', 'title', 'category', 'createdAt'])
+        && incoming().keys().hasOnly(['ownerId', 'locationId', 'title', 'category', 'createdAt'])
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/locations/$(incoming().locationId))
+        && (
+          get(/databases/$(database)/documents/locations/$(incoming().locationId)).data.ownerId == request.auth.uid ||
+          isAdmin()
+        );
+
+      allow update: if false;
+      allow delete: if isVerified() && isValidId(updateId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+  }
+}
