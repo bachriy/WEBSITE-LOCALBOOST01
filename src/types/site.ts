@@ -1,0 +1,59 @@
+export type Lang = 'en' | 'fr' | 'es';
+
+export type LocalizedText = {
+  en: string;
+  fr: string;
+  es: string;
+};
+
+export type ServiceId =
+  | 'local-seo-gmb'
+  | 'websites'
+  | 'ai-communication'
+  | 'crm'
+  | 'card-scanner'
+  | 'qr-codes';
+
+export type LegalPageId =
+  | 'privacy'
+  | 'terms'
+  | 'cookies'
+  | 'gdpr'
+  | 'refunds'
+  | 'disclaimer'
+  | 'contact';
+
+export type RouteState =
+  | { page: 'home' }
+  | { page: 'service'; serviceId: ServiceId }
+  | { page: 'features' }
+  | { page: 'solutions'; solutionId?: string }
+  | { page: 'pricing' }
+  | { page: 'tools'; toolId?: string }
+  | { page: 'blog'; articleSlug?: string }
+  | { page: 'legal'; legalId: LegalPageId }
+  | { page: 'demo-app'; view?: 'client' | 'admin' };
+
+export interface ServiceFeatureItem {
+  title: LocalizedText;
+  description: LocalizedText;
+  highlights: LocalizedText[];
+  group?: 'visibility' | 'reviews' | 'core';
+}
+
+export interface ServiceData {
+  id: ServiceId;
+  order: string;
+  navLabel: LocalizedText;
+  shortTitle: LocalizedText;
+  kicker: LocalizedText;
+  headline: LocalizedText;
+  subheadline: LocalizedText;
+  image?: string;
+  imageAlt: LocalizedText;
+  metrics: Array<{ value: string; label: LocalizedText }>;
+  benefits: LocalizedText[];
+  features: ServiceFeatureItem[];
+  roadmap: Array<{ step: string; title: LocalizedText; desc: LocalizedText }>;
+  faqs: Array<{ q: LocalizedText; a: LocalizedText }>;
+}

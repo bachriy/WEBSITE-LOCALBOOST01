@@ -1,0 +1,6 @@
+{
+  "name": "LocalBoost",
+  "description": "Multilingual local SEO, Google Business Profile management, review automation, conversion websites, AI voice communication, CRM, business card scanning, and QR codes for local service professionals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

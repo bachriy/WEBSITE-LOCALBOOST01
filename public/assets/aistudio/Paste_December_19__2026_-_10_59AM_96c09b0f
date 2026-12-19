@@ -1,0 +1,831 @@
+Tu es un architecte Site web  & logiciel senior spécialisé en SaaS B2B simples et ergonomiques.
+Nous allons construire étape par étape une plateforme SaaS (nom provisoire : "……………") destinée directement aux professionnels de services locaux (coiffeurs, barbiers, etc.).
+Je vais vous présenter les services que je souhaite intégrer à la plateforme. Ces services sont inspirés des trois sites suivants :
+1- https://www.izylocal.com/
+2- https://www.reviewharvest.com/
+3- https://www.gohighlevel.com/
+Remarque : Je souhaite que la plateforme soit structurée en deux parties, sur le modèle de https://www.izylocal.com/. D'une part, un site vitrine présentant les services — qui devra être similaire au site mentionné dans les moindres détails (en adaptant, comme convenu, le nom, le logo, la palette de couleurs, etc.). D'autre part, une plateforme applicative (type https://app.izylocal.com/) dédiée à la gestion opérationnelle, comprenant une interface pour l'administrateur et des interfaces pour les clients.
+Prompt :
+MASTER PROMPT — BUILD A PROFESSIONAL MULTILINGUAL LOCAL SEO PLATFORM WEBSITE ON WORDPRESS
+1. PROJECT OVERVIEW
+Act as a senior WordPress developer, UI/UX designer, SEO architect, conversion optimization expert, and full-stack software engineer.
+I want you to design and develop a complete, premium-quality, multilingual WordPress website inspired by the business concept, marketing structure, user experience, and functional presentation of:
+REFERENCE WEBSITE:
+https://www.izylocal.com/
+The objective is to create an original platform in the same business category, with a different brand identity, logo, color palette, visual design, typography, layout details, and original content.
+IMPORTANT:
+•	Use the reference website to understand its business model, features, navigation, conversion strategy, and general structure.
+•	Do not copy its logo, brand name, copyrighted content, exact graphics, or identical visual design.
+•	Create a unique and recognizable brand identity.
+•	Preserve the essential business concept and functionality while improving the overall user experience.
+TEMPORARY PROJECT NAME:
+LocalBoost
+The brand name, logo, colors, text, images, and all other branding elements must be easy to replace later.
+2. MOST IMPORTANT TECHNICAL REQUIREMENT: WORDPRESS NATIVE WEBSITE
+This project MUST be developed specifically for WordPress.
+I intend to host the website on Hostinger and manage it using WordPress and Elementor.
+Do NOT create an independent React, Next.js, Vue, or standalone HTML website as the final deliverable.
+Do NOT deliver a website that only looks like WordPress but cannot be installed and managed through WordPress.
+I require a genuine, installable, maintainable WordPress solution.
+WordPress architecture
+Develop the project using:
+1.	A custom, lightweight WordPress theme.
+2.	Full compatibility with Elementor.
+3.	Compatibility with Elementor Pro if installed.
+4.	WordPress native content management.
+5.	Standard WordPress menus and widgets where appropriate.
+6.	WordPress Customizer and/or theme settings for global design options.
+7.	Properly registered custom post types and taxonomies where needed.
+8.	A modular architecture that supports future extensions.
+Deliver the following as separate installation packages:
+•	LocalBoost WordPress Theme (.zip)
+•	LocalBoost Companion Plugin (.zip), if custom functionality requires it.
+The theme must control the overall appearance and provide a clean foundation.
+The companion plugin must contain independent business functionality, custom post types, integrations, and additional features.
+Never place essential business functionality exclusively inside the theme. This ensures that functionality remains available if the theme is changed.
+Elementor editing requirements
+I want to be able to:
+•	Edit every main page using Elementor.
+•	Modify headers and footers.
+•	Change colors, fonts, backgrounds, spacing, and layouts.
+•	Add, remove, duplicate, or rearrange sections.
+•	Edit images, icons, headings, buttons, and text.
+•	Create new landing pages.
+•	Create new sections whenever necessary.
+•	Add new widgets and Elementor-compatible components.
+•	Modify pricing tables and feature sections.
+•	Create new pages without modifying source code.
+Use reusable Elementor sections and global design settings.
+Do not lock the website into hardcoded page layouts.
+If a component needs custom development, make it available through reusable Elementor widgets or shortcodes where appropriate.
+The website must remain functional even if Elementor is temporarily deactivated, with graceful fallback behavior.
+3. BRAND IDENTITY AND VISUAL DESIGN
+Create an original premium SaaS identity.
+Temporary brand name: LocalBoost.
+Brand positioning:
+A modern intelligent platform helping businesses, local stores, marketing agencies, and multi-location companies improve their online visibility, local SEO performance, and presence across search engines and AI platforms.
+Suggested color palette
+Use a distinctive combination:
+•	Primary: Deep Navy #14213D
+•	Secondary: Teal #16B8A6
+•	Accent: Warm Amber #F4B942
+•	Background: #F7F9FC
+•	White: #FFFFFF
+•	Main Text: #202B3C
+•	Muted Text: #718096
+•	Borders: #E5EAF1
+You may refine these colors slightly to achieve a more sophisticated visual identity.
+Avoid copying the reference website's visual identity.
+Typography
+Use modern, highly readable fonts.
+Suggested:
+•	Headings: Manrope
+•	Body: Inter
+Fonts should support English, French, and Spanish characters.
+Logo
+Create an original minimalist logo concept combining:
+•	Local visibility.
+•	Location or mapping.
+•	Digital intelligence.
+•	Growth and ranking.
+The logo must be:
+•	Available in SVG and PNG formats.
+•	Suitable for light and dark backgrounds.
+•	Suitable for desktop and mobile.
+•	Easy to replace through WordPress settings.
+Create favicon variations as well.
+Overall design direction
+I want a premium SaaS website with:
+•	Modern and elegant layouts.
+•	Professional typography.
+•	Attractive gradients used selectively.
+•	Beautiful cards with subtle shadows.
+•	Rounded but not excessively rounded corners.
+•	Clear visual hierarchy.
+•	Smooth and subtle animations.
+•	Interactive dashboards and realistic product previews.
+•	High-quality illustrations and interface mockups.
+•	Generous white space.
+•	Excellent responsive behavior.
+The result must look like a serious international SaaS company, not a generic WordPress template.
+4. WEBSITE LANGUAGES
+The website must support three languages from the beginning.
+Default language: ENGLISH.
+Additional languages:
+•	French.
+•	Spanish.
+Requirements:
+1.	English must be the default language.
+2.	Add a visible language selector in the header.
+3.	Translate all navigation menus.
+4.	Translate all main pages.
+5.	Translate buttons, forms, labels, pricing information, FAQs, and footer content.
+6.	Translate SEO titles and meta descriptions.
+7.	Support translated blog posts and categories.
+8.	Use appropriate language-specific URLs.
+9.	Implement hreflang tags correctly.
+10.	Avoid duplicate-content and language-canonical problems.
+Recommended compatibility:
+•	WPML or Polylang.
+Do not hardcode translations into templates.
+All translations must be manageable through WordPress.
+5. WEBSITE STRUCTURE AND MAIN PAGES
+Build the following pages and navigation structure.
+A. HOME PAGE
+Create a premium conversion-focused homepage.
+The homepage should include:
+Section 1 — Header
+•	Original logo.
+•	Home.
+•	Features.
+•	Solutions.
+•	Pricing.
+•	Resources.
+•	Blog.
+•	Login.
+•	Sign Up.
+•	Language selector.
+Make the header sticky when scrolling.
+Section 2 — Hero
+Create an impressive hero section.
+Suggested headline:
+"Dominate Local Search. Get Found Everywhere."
+Supporting text:
+"Track your Google Maps rankings, analyze competitors, optimize your business presence, and improve your visibility across search engines and AI platforms — all from one intelligent dashboard."
+Include:
+•	Primary CTA: Start Free.
+•	Secondary CTA: Explore Features.
+•	An interactive-looking search input for entering a business name or Google Maps URL.
+•	A premium visual preview of the platform dashboard.
+•	Google Maps, Google Search, and AI visibility indicators.
+Section 3 — Social Proof
+Display configurable statistics such as:
+•	Businesses tracked.
+•	SEO audits performed.
+•	Keywords monitored.
+•	Competitors analyzed.
+IMPORTANT:
+Do not invent actual customer numbers, verified reviews, or business results.
+Use clearly identified demonstration values until genuine data is available.
+Section 4 — Target Audience
+Present three customer groups:
+•	Local Businesses.
+•	SEO Agencies.
+•	Multi-location Companies.
+Each card should explain the benefits for that audience.
+Section 5 — Main Features
+Create visually attractive feature sections for:
+1.	Google Maps Rank Tracking.
+2.	Local SEO Auditing.
+3.	Competitor Intelligence.
+4.	AI Visibility Monitoring.
+5.	Google Business Profile Management.
+6.	Review Management.
+7.	Photo Analysis.
+8.	AI Marketing Assistant.
+Each feature should have:
+•	An original illustration or dashboard preview.
+•	A heading.
+•	A concise explanation.
+•	Three key benefits.
+•	A Learn More link.
+Section 6 — Product Dashboard Preview
+Create a realistic dashboard presentation showing:
+•	Business overview.
+•	Ranking charts.
+•	Geographic ranking grid.
+•	Competitor comparison.
+•	SEO score.
+•	Reviews statistics.
+•	Visibility trends.
+This is a product preview, not a claim that real integrations already exist.
+Section 7 — AI Assistant
+Introduce an intelligent assistant that helps users understand their SEO performance and recommends improvements.
+Section 8 — How It Works
+Present four simple steps:
+1.	Create an account.
+2.	Add your business.
+3.	Choose your keywords.
+4.	Monitor your rankings and improve your visibility.
+Section 9 — Pricing Preview
+Display pricing plans with monthly and annual billing options.
+All prices must be editable from WordPress.
+Section 10 — Testimonials
+Create a professional testimonial section.
+Use placeholder testimonials clearly marked as demonstration content. Do not fabricate real customer identities or verified ratings.
+Section 11 — FAQ
+Create an expandable FAQ accordion.
+Section 12 — Final CTA
+Headline:
+"Ready to Grow Your Local Visibility?"
+Button: Start Your Free Account.
+Section 13 — Footer
+Include:
+•	Logo.
+•	Short company description.
+•	Main navigation.
+•	Features.
+•	Resources.
+•	Legal pages.
+•	Social media links.
+•	Contact information.
+•	Language selector.
+•	Copyright information.
+6. FEATURES PAGE
+Create a dedicated Features page presenting the complete platform.
+Organize features into categories.
+Category 1: Local Rank Tracking
+•	Google Maps ranking tracker.
+•	Local geographic ranking grid.
+•	Keyword position monitoring.
+•	Ranking history.
+•	Competitor positions.
+•	Daily and weekly tracking options.
+•	Ranking trend charts.
+Category 2: Local SEO Audit
+•	Google Business Profile audit.
+•	Website SEO audit.
+•	Local SEO factors.
+•	Business information consistency.
+•	Categories and services analysis.
+•	Website performance.
+•	Local citations.
+•	Backlink analysis.
+•	Prioritized recommendations.
+Category 3: Competitor Analysis
+•	Identify local competitors.
+•	Compare business profiles.
+•	Compare rankings.
+•	Compare reviews.
+•	Compare categories and services.
+•	Monitor competitor changes.
+•	Identify opportunities.
+Category 4: Reviews Management
+•	Review monitoring.
+•	Review statistics.
+•	Sentiment analysis.
+•	AI-assisted response suggestions.
+•	Review trend analysis.
+•	Competitor review comparison.
+Category 5: AI Visibility
+Monitor the presence of businesses in AI-generated answers across supported platforms.
+Potential platforms:
+•	ChatGPT.
+•	Gemini.
+•	Claude.
+•	Perplexity.
+Present:
+•	Brand mentions.
+•	Mention frequency.
+•	Position in generated answers.
+•	Historical visibility.
+•	AI search recommendations.
+Do not claim access to these platforms without the required APIs or authorized data collection methods.
+Category 6: Google Business Profile Management
+•	Business profile analysis.
+•	Business information recommendations.
+•	Google Posts content generation.
+•	Publication calendar.
+•	Image suggestions.
+•	Review response assistance.
+Category 7: Photo Intelligence
+•	Business photo analysis.
+•	Image quality recommendations.
+•	Image category classification.
+•	Competitor photo comparison.
+•	Recommendations for improving visual presence.
+Category 8: AI SEO Assistant
+An intelligent assistant capable of:
+•	Explaining audit results.
+•	Analyzing competitors.
+•	Suggesting keywords.
+•	Creating SEO action plans.
+•	Generating marketing content.
+•	Recommending improvements.
+7. SOLUTIONS PAGE
+Create separate sections or landing pages for:
+1.	Local Businesses.
+2.	SEO Agencies.
+3.	Marketing Consultants.
+4.	Multi-location Businesses.
+5.	Restaurants and Cafes.
+6.	Hotels and Tourism.
+7.	Professional Services.
+8.	Retail Stores.
+Each page should have unique content and conversion-focused calls to action.
+8. PRICING PAGE
+Create a dedicated pricing page with a professional SaaS pricing system.
+Include:
+•	Free plan.
+•	Starter plan.
+•	Professional plan.
+•	Agency plan.
+Support:
+•	Monthly subscriptions.
+•	Quarterly subscriptions where applicable.
+•	Annual subscriptions.
+•	Different usage limits.
+•	Different numbers of business locations.
+•	Different numbers of keywords.
+•	Different audit limits.
+•	AI credits.
+All prices and plan features must be editable.
+Create a pricing comparison table.
+Include clear CTA buttons.
+Prepare the architecture for future payment gateway integration, particularly Stripe and other WooCommerce-compatible payment gateways.
+Do not implement fake payment processing.
+Actual payments must be connected to a legitimate payment provider before being activated.
+9. USER ACCOUNT AND DASHBOARD
+Prepare a professional user-account architecture.
+Required pages:
+•	Login.
+•	Registration.
+•	Password recovery.
+•	User profile.
+•	Account settings.
+•	Subscription management.
+•	Billing information.
+•	Dashboard.
+The dashboard should have a separate application-style layout from the public marketing website.
+Include an initial dashboard interface with demonstration data clearly labeled as demo.
+Prepare the architecture for future real functionality and API integrations.
+The dashboard must support future expansion without redesigning the whole website.
+10. BLOG AND SEO RESOURCES
+Create a complete content marketing system.
+Main resources page:
+•	Local SEO guides.
+•	Google Business Profile tutorials.
+•	Google Maps ranking guides.
+•	Local keyword research.
+•	Competitor analysis.
+•	AI search optimization.
+•	Reviews management.
+•	Local marketing strategies.
+Create a blog with:
+•	Categories.
+•	Tags.
+•	Author information.
+•	Featured images.
+•	Related articles.
+•	Table of contents.
+•	Social sharing.
+•	Breadcrumbs.
+•	Related resources.
+Create individual article templates that are fully editable with Elementor.
+SEO content architecture
+Prepare the website for organic traffic through:
+•	Topic clusters.
+•	Internal linking.
+•	Semantic headings.
+•	Search intent optimization.
+•	Structured data.
+•	Article schema.
+•	Organization schema.
+•	Product or SoftwareApplication schema where appropriate.
+•	Breadcrumb schema.
+•	FAQ schema only when the content qualifies.
+•	Open Graph metadata.
+•	XML sitemap.
+•	Robots.txt configuration.
+•	Canonical URLs.
+•	Proper image alt text.
+Ensure compatibility with Rank Math and Yoast SEO.
+Do not generate duplicate metadata or conflicting schema markup.
+11. FREE SEO TOOLS
+Create a dedicated Free Tools section to attract organic visitors.
+Prepare the following tools as modular components:
+1.	Local SEO Checklist.
+2.	Google Business Profile Audit Checklist.
+3.	Local Keyword Generator.
+4.	Google Review Link Generator.
+5.	Business Description Generator.
+6.	Local SEO Score Calculator.
+7.	NAP Consistency Checker.
+8.	Local Schema Generator.
+Each tool should have a dedicated SEO-friendly page.
+Where a tool requires an external API, clearly distinguish between the working local functionality and future API-dependent functionality.
+Do not display invented analysis results.
+12. LEGAL PAGES
+Create professional legal page templates.
+Required pages:
+1.	Privacy Policy.
+2.	Terms and Conditions.
+3.	Cookie Policy.
+4.	GDPR and Data Protection Policy.
+5.	Refund and Cancellation Policy.
+6.	Disclaimer.
+7.	Contact Page.
+Include a configurable cookie consent interface.
+Support consent categories:
+•	Necessary.
+•	Analytics.
+•	Marketing.
+•	Preferences.
+Do not assume that a generic template automatically makes the business legally compliant.
+Use editable placeholders for:
+•	Company legal name.
+•	Registered address.
+•	Country of registration.
+•	Registration number.
+•	Contact email.
+•	Data controller details.
+•	Payment and refund terms.
+Mark all legal content that requires review and completion before publishing.
+13. DESIGN AND IMAGE ASSETS
+Images are extremely important.
+I do not want a website filled with generic placeholders, low-quality stock images, or empty visual sections.
+Create or source appropriate premium visual assets for:
+•	Hero section.
+•	SaaS dashboard previews.
+•	Google Maps ranking illustrations.
+•	Local SEO reports.
+•	AI assistant interface.
+•	Competitor comparison.
+•	Business profile analysis.
+•	Marketing illustrations.
+Use original visual compositions wherever possible.
+Image requirements
+•	Use WebP as the preferred image format.
+•	Use AVIF when supported and practical.
+•	Generate optimized responsive image sizes.
+•	Avoid unnecessarily large images.
+•	Use lazy loading below the fold.
+•	Add descriptive alt attributes.
+•	Provide suitable dimensions to avoid layout shifts.
+•	Use SVG for simple logos and icons.
+•	Ensure visual consistency across all pages.
+Do not use copyrighted competitor graphics or logos as if they were our own.
+14. RESPONSIVE DESIGN
+The entire website must be fully responsive.
+Optimize for:
+•	Desktop computers.
+•	Laptops.
+•	Tablets.
+•	Smartphones.
+Test common screen widths.
+Mobile requirements:
+•	Responsive navigation.
+•	Mobile menu.
+•	Readable typography.
+•	Properly sized buttons.
+•	No horizontal overflow.
+•	Responsive pricing tables.
+•	Optimized dashboard previews.
+•	Fast image loading.
+15. PERFORMANCE AND SECURITY
+The website must be lightweight and optimized for Hostinger WordPress hosting.
+Requirements:
+•	Clean PHP and CSS.
+•	Optimized JavaScript.
+•	Avoid unnecessary libraries.
+•	Minimize render-blocking resources.
+•	Browser caching compatibility.
+•	Lazy loading.
+•	Efficient database queries.
+•	Secure form handling.
+•	Nonce verification.
+•	Input validation.
+•	Output escaping.
+•	Capability checks.
+•	Secure authentication practices.
+•	Prepared database queries.
+•	No exposed API keys.
+•	No hardcoded credentials.
+Ensure compatibility with common caching and optimization plugins.
+Target strong Core Web Vitals performance.
+Do not sacrifice functionality or accessibility merely to obtain a performance score.
+16. API AND FUTURE INTEGRATIONS
+The project must be modular and prepared for future integrations.
+Potential integrations include:
+•	Google Business Profile API.
+•	Google Maps Platform.
+•	Google Search Console API.
+•	Google Analytics.
+•	OpenAI API.
+•	Google Gemini API.
+•	Stripe.
+•	WooCommerce.
+•	Email marketing platforms.
+•	WhatsApp notifications.
+Important:
+Do not pretend that an API is connected when it is not.
+Create an integration settings architecture with:
+•	API configuration fields.
+•	Connection status.
+•	Error handling.
+•	Secure credential storage.
+•	Enable/disable controls.
+•	Documentation.
+Keep all API credentials on the server side.
+Do not expose private keys in frontend JavaScript.
+For every unavailable integration, provide a clearly labeled placeholder or demonstration mode.
+17. WORDPRESS ADMINISTRATION
+Create a clean administration experience.
+I want to manage the website without needing programming knowledge.
+Allow administrators to manage:
+•	Logo.
+•	Brand colors.
+•	Typography.
+•	Header.
+•	Footer.
+•	Navigation.
+•	Homepage sections.
+•	Feature descriptions.
+•	Images.
+•	Pricing.
+•	Testimonials.
+•	FAQs.
+•	Blog content.
+•	Legal page content.
+•	Contact information.
+•	Social links.
+•	Language-specific content.
+Use WordPress-native management interfaces wherever possible.
+Provide clear settings pages for any custom functionality.
+18. FUTURE EXTENSIBILITY
+This is a critical requirement.
+The website will evolve over time.
+I may want to add:
+•	New pages.
+•	New SEO tools.
+•	New SaaS features.
+•	New integrations.
+•	New pricing plans.
+•	New user roles.
+•	New dashboard modules.
+•	New languages.
+•	New marketing sections.
+•	New Elementor widgets.
+Therefore:
+•	Use modular code.
+•	Follow WordPress coding standards.
+•	Use hooks and filters.
+•	Avoid unnecessary modifications to WordPress core.
+•	Avoid editing Elementor core files.
+•	Avoid modifying third-party plugin files.
+•	Keep custom CSS organized.
+•	Keep PHP functionality separated into logical files.
+•	Use clear naming conventions.
+•	Document every custom component.
+The website must be designed for long-term development.
+19. REQUIRED DELIVERABLES
+I expect a complete working project, not just a design mockup.
+Deliver:
+Package A — WordPress Theme
+A complete installable ZIP containing:
+•	style.css.
+•	functions.php.
+•	index.php.
+•	header.php.
+•	footer.php.
+•	page templates.
+•	archive templates.
+•	single post templates.
+•	theme.json where appropriate.
+•	assets.
+•	CSS.
+•	JavaScript.
+•	Elementor compatibility.
+•	Documentation.
+Package B — Companion Plugin
+A separate installable ZIP if required, containing:
+•	Custom post types.
+•	Custom taxonomies.
+•	Shortcodes.
+•	Custom functionality.
+•	Integration framework.
+•	Settings pages.
+•	Security controls.
+•	Elementor widgets if appropriate.
+Package C — Brand Assets
+Provide:
+•	Logo SVG.
+•	Logo PNG.
+•	Favicon.
+•	Color palette.
+•	Typography specifications.
+•	Original illustrations.
+Package D — Documentation
+Create a clear installation and administration guide.
+Explain:
+1.	How to install the theme.
+2.	How to install the companion plugin.
+3.	How to import the demo content.
+4.	How to configure Elementor.
+5.	How to configure the languages.
+6.	How to change the logo and colors.
+7.	How to edit the homepage.
+8.	How to manage pricing.
+9.	How to add blog articles.
+10.	How to connect future APIs.
+11.	How to back up the website.
+12.	How to update the theme and plugin safely.
+20. DEVELOPMENT AND TESTING PROCESS
+Before starting development:
+1.	Analyze the reference website.
+2.	Identify its major sections and conversion structure.
+3.	Define the new brand identity.
+4.	Design the website architecture.
+5.	Define the WordPress theme structure.
+6.	Define the companion plugin architecture.
+7.	Prepare the multilingual architecture.
+Then develop the project in organized stages.
+Testing checklist
+Verify:
+•	WordPress installation compatibility.
+•	Theme activation.
+•	Plugin activation.
+•	Elementor compatibility.
+•	Elementor editing functionality.
+•	Header and footer.
+•	Navigation.
+•	Responsive behavior.
+•	Language switching.
+•	Translation URLs.
+•	Contact forms.
+•	Pricing displays.
+•	Blog templates.
+•	Legal pages.
+•	SEO metadata.
+•	Structured data.
+•	Image optimization.
+•	Security.
+•	No PHP errors.
+•	No JavaScript console errors.
+•	No broken internal links.
+Do not declare the project complete before testing the actual WordPress installation.
+21. IMPORTANT DEVELOPMENT RULES
+Follow these rules throughout development:
+1.	Do not deliver only screenshots or visual previews.
+2.	Do not create an independent frontend that cannot be installed in WordPress.
+3.	Do not use hardcoded content when editable WordPress content is possible.
+4.	Do not make Elementor editing dependent on manual code modifications.
+5.	Do not copy the reference brand identity.
+6.	Do not invent customer testimonials or real statistics.
+7.	Do not simulate working integrations as real integrations.
+8.	Do not use insecure API key handling.
+9.	Do not create unnecessary plugin dependencies.
+10.	Do not sacrifice mobile responsiveness.
+11.	Do not leave essential pages empty.
+12.	Do not provide incomplete ZIP packages.
+If a feature cannot be implemented without an external API, explain exactly what is missing and prepare its integration architecture.
+22. FINAL OBJECTIVE
+My objective is to obtain a premium international SaaS website that captures the business model and essential marketing experience of izyLocal while having a completely original brand identity and a flexible WordPress architecture.
+The website must be:
+•	Professional.
+•	Modern.
+•	Multilingual.
+•	SEO-friendly.
+•	Fast.
+•	Secure.
+•	Responsive.
+•	Elementor-editable.
+•	WordPress-native.
+•	Expandable through plugins.
+•	Ready for future SaaS functionality.
+I want to be able to install it on Hostinger, open WordPress, edit its pages using Elementor, manage its content, and continuously add new features without rebuilding the website.
+YOUR FIRST ACTION
+Do not immediately generate a superficial homepage.
+First, analyze the reference website and prepare:
+1.	A detailed website architecture.
+2.	A complete sitemap.
+3.	A proposed homepage wireframe.
+4.	The new visual identity.
+5.	The WordPress technical architecture.
+6.	The development roadmap.
+Then begin implementing the actual project.
+If the complete project is too large to generate in one operation, divide it into clearly numbered development phases. Maintain the same architecture, design system, naming conventions, and codebase across all phases.
+Never replace an already completed component with a simplified version unless explicitly requested.
+At the end of each phase, provide the completed files, explain what has been implemented, and identify the next development step.
+Start by analyzing https://www.izylocal.com/ and preparing the complete implementation plan for LocalBoost.
+
+En plus du prompt, je souhaite que les 6 services suivants constituent les services principaux de notre site ; je veux qu'une page dédiée soit créée pour chacun d'entre eux.
+
+Les services : 
+
+1-LOCAL SEO & GMB VISIBILITY:
+1-1-LOCAL SEO & GMB VISIBILITY:        
+•	1- Outil de prospection.
+•	2- Audit SEO local — 116 facteurs.
+Découvrez exactement quoi corriger, et dans quel ordre
+izyLocal analyse 116 facteurs répartis en 9 catégories — fiche, avis, photos, posts, SERP, site web, crawl, backlinks et citations locales — et vous compare à vos meilleurs concurrents. Chaque facteur vient avec une correction priorisée, et l'assistant IA vous guide pas à pas.
+9 catégories analysées
+Benchmark face au top local
+Assistant IA intégré
+•	3- Sites Web .
+•	4- Carte de classement.
+Votre position sur Google Maps, quartier par quartier
+Pas juste un numéro de classement : une grille géographique complète qui montre votre position à chaque point autour de votre établissement. Activez le suivi quotidien automatique et mesurez l'impact de chaque optimisation dans le temps.
+Suivi quotidien automatique
+Historique de position
+Concurrents visibles à chaque point
+•	Optimisation en profondeur ponctuelle .
+Votre profil sera reconstitué à partir des recherches Google : services, produits, catégories, contributions, horaires et questions-réponses — le meilleur de ce qui a été enregistré depuis le début de l’année.
+Votre profil a été entièrement reconstruit selon les critères valorisés par Google : services, produits, catégories, attributs, horaires et questions-réponses — le tout optimisé dès la première semaine.
+•	Votre assistant IA.
+Ai vous emmène dans le top 3, action par action
+Ai croise vos données avec celles de vos concurrents — classement, audit, avis, photos, posts — et vous dit exactement quoi faire, dans quel ordre et pourquoi. Mieux : il agit pour vous, directement dans le chat et toujours avec votre accord : scans, audits, posts Google, visibilité IA.
+Plan d'action basé sur vos données
+Comparaison avec le n°1 local
+Exécute les actions pour vous
+•	Google Posts.
+Des posts publiés chaque semaine, sans y penser
+Connectez votre fiche Google : izyLocal apprend votre ton éditorial depuis votre site, puis génère textes et images par IA. Planifiez jusqu'à 50 posts à l'avance, publiés automatiquement sur votre fiche.
+Texte + image générés par IA
+Planification automatique
+Publication directe sur Google
+•	Visibilité IA.
+Êtes-vous recommandé par ChatGPT ?
+Vos clients posent désormais leurs questions aux IA. izyLocal vérifie si votre établissement est cité dans ChatGPT, Claude, Perplexity et Gemini sur les requêtes qui comptent, et mesure votre taux de mention et votre position.
+4 moteurs IA testés
+Taux de mention et position
+Prompts personnalisés
+•	Veille concurrentielle.
+Chaque mouvement de vos concurrents, détecté
+Nouveaux avis, photos ajoutées, changements de position, nouvelles catégories ou services : izyLocal détecte automatiquement chaque changement chez vos concurrents et compare votre fiche signal par signal — catégories, services, attributs.
+Détection automatique des changements
+Comparaison fiche à fiche
+Catégories, services et attributs
+•	Avis Automatisar les répances aux évaluations.
+•	Avis & Photos.
+Vos avis et vos photos, face à la concurrence
+Volume, note, vélocité des avis, photos propriétaire vs clients : suivez tous vos signaux et comparez-les au top local. L'IA analyse même la qualité de vos photos et vous dit lesquelles remplacer en priorité
+Vélocité des avis suivie
+Analyse qualité photo par IA
+Benchmark face au top 10
+Des photos régulièrement ajoutées pour que votre profil reste toujours à jour. Un profil avec des photos récentes attire plus de clics et d'appels.
+Chaque avis reçoit systématiquement une réponse personnalisée. Les avis auxquels on répond indiquent à Google que quelqu'un est disponible.
+Des photos régulièrement ajoutées pour que votre profil reste toujours à jour. Un profil avec des photos récentes attire plus de clics et d'appels.
+•	Blog poste.
+Des mises à jour fraîches, rédigées et publiées chaque semaine, permettent à Google de voir une entreprise active, car les profils actifs sont mieux classés que les profils obsolètes.
+•	la publication sur les réseaux sociaux.
+Vos meilleures critiques 5 étoiles ont été transformées en publications et partagées sur votre fil d'actualité et vos stories.
+•	Rapports hebdomadaires et meunsuels
+          Vos meilleures critiques 5 étoiles ont été transformées en publications et partagées sur votre fil        d'actualité et vos storie
+•	Planificateur social 
+1-2-Gestion des avis :                                           
+•	 Avis Automatisar les répances aux évaluations Photos.
+Nous répondons à tous vos avis positifs grâce à une IA qui leur
+confère un ton naturel. Gagnez du temps tout en conservant un
+contact personnalisé qui renforce votre réputation et vos
+relations clients.
+•	Consulter la publication sur les réseaux sociaux.
+Transformez automatiquement chaque avis 5 étoiles en une
+publication percutante pour les réseaux sociaux. Grâce à notre
+outil de création par glisser-déposer, créez des modèles uniques
+et personnalisés qui mettront votre entreprise en valeur sur
+•	Réactivation de la révision.
+Vous avez déjà accompli le plus dur. Laissez maintenant vos
+anciens clients satisfaits contribuer à votre croissance. La
+réactivation des avis envoie des messages personnalisés et
+amicaux à vos anciens clients afin de générer de nouveaux avis 5
+étoiles. La plupart des entreprises constatent qu'environ 10% de
+leurs anciens clients laissent un avis.
+•	Messagerie intelligente.
+résultats concrets. Après avoir envoyé des centaines de milliers
+de demandes d'avis, nous savons précisément ce qui incite les
+clients à laisser un avis et nous optimisons constamment nos
+services pour améliorer vos résultats au fil du temps.
+•	Demandes d'examen d'images personnalisées.
+Faites ressortir vos demandes d'avis grâce à des images
+personnalisées incluant le nom de votre client. Cette approche
+capte l'attention de vos clients et vous permet d'obtenir un
+maximum d'avis!
+•	Suivis dynamiques.
+Les relances dynamiques s'occupent de tout. Nous surveillons qui
+a cliqué, répondu ou laissé un avis, puis envoyons
+automatiquement un rappel discret en fonction de ces actions et
+de l'intensité de relance que vous avez choisie.
+•	Gestion des avis négatifs.
+Nous rédigeons votre réponse, gérons la situation et signalons et contestons les avis qui enfreignent les règles de Google.
+•	Consulter les widgets de site Web.
+Nous proposons différents types de widgets d'avis faciles à
+installer sur votre site pour mettre en valeur vos nouveaux avis!
+Ces widgets transforment les visiteurs de votre site web en
+clients!
+2-Sites Web : 
+•	PRO & 3D
+•	Conçu pour réserver des emplois.
+Bouton de devis instantané, fonction « cliquer pour appeler » ou formulaire de contact en haut de chaque page.
+•	Les bases du SEO dès le premier jour.
+Chaque page est structurée pour optimiser le référencement de vos services et de vos villes.
+•	Compatible avec votre CRM.
+Intégrez les formulaires de devis de votre CRM, ou nous envoyons automatiquement les prospects directement dans votre CRM.
+•	Révisions illimitées en 48 heures ouvrables.
+Modifications de photos, de textes et de couleurs — demandez-les, elles seront effectives sous deux jours ouvrables.
+•	Annulation possible à tout moment. Prix garanti.
+Sans contrat, et votre tarif mensuel reste inchangé. Jamais.
+•	On dirait la personne la plus connue de la ville.
+Un design haut de gamme et personnalisé qui fait de vous le choix évident sur votre marché.
+.
+3. AI Communication & Call Management
+3-1- IA vocale :
+3-2- Suivi des appels :
+3-3- Rappel par SMS d'appel manqué :
+3-4- SMS entrants et messages directs sur les réseaux sociaux :
+
+4-CRM :
+5- Scanner de cartes de visite IA :
+6-Codes QR :
+Ensuite, nous aborderons le site « app ».
+
