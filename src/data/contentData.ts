@@ -174,7 +174,7 @@ export const PRICING_TIERS: PricingTier[] = [
       { en: 'Basic GBP checklist preview', fr: 'Aperçu checklist fiche Google', es: 'Checklist básica de perfil' },
       { en: 'Access to all 8 Free SEO Tools', fr: 'Accès aux 8 outils SEO gratuits', es: 'Acceso a las 8 herramientas' },
       { en: '1 demo geo-grid snapshot', fr: '1 aperçu grille géographique', es: '1 vista previa de mapa' },
-      { en: 'Dynamic QR starter export', fr: 'Export QR code de départ', es: 'Exportación QR inicial' },
+      { en: 'Free Dynamic QR Codes & Digital vCards', fr: 'Codes QR dynamiques & cartes vCard gratuits', es: 'Códigos QR dinámicos y vCards gratis' },
     ],
   },
   {
@@ -193,7 +193,7 @@ export const PRICING_TIERS: PricingTier[] = [
       { en: '116-factor Local SEO audit', fr: 'Audit SEO local 116 facteurs', es: 'Auditoría de 116 factores' },
       { en: 'Weekly Google Posts scheduler', fr: 'Planification Google Posts hebdo', es: 'Planificador Google Posts' },
       { en: 'Automated AI review replies', fr: 'Réponses IA aux avis clients', es: 'Respuestas IA a reseñas' },
-      { en: 'Dynamic QR codes & basic CRM', fr: 'Codes QR dynamiques & CRM simple', es: 'Códigos QR y CRM básico' },
+      { en: 'Basic CRM & lead capture inbox', fr: 'CRM simple & suivi des prospects', es: 'CRM básico y seguimiento de leads' },
     ],
   },
   {

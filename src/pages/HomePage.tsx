@@ -300,7 +300,14 @@ export function HomePage({ lang, onNavigate, onOpenAuth }: HomePageProps) {
                     <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#14213D] text-[#16B8A6]">
                       <Icon className="h-5 w-5" />
                     </span>
-                    <span className="font-mono-data text-xs text-[#64748B]">{service.order}</span>
+                    <span className="font-mono-data text-xs text-[#64748B]">
+                      {(service.id === 'qr-codes' || service.id === 'vcard') && (
+                        <span className="mr-2 font-sans font-bold uppercase tracking-wider text-[#0E7A6E]">
+                          {lang === 'fr' ? 'Gratuit' : lang === 'es' ? 'Gratis' : 'Free'}
+                        </span>
+                      )}
+                      {service.order}
+                    </span>
                   </div>
                   <h3 className="mt-5 font-display text-xl font-bold text-[#14213D]">
                     {t(service.navLabel, lang)}

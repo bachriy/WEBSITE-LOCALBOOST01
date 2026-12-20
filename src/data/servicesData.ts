@@ -697,9 +697,9 @@ export const SERVICES_DATA: ServiceData[] = [
       es: 'Códigos QR Dinámicos y Soportes',
     },
     kicker: {
-      en: 'Service 06 · Offline-to-Online Bridge',
-      fr: 'Service 06 · Lien physique-digital',
-      es: 'Servicio 06 · Puente físico-digital',
+      en: 'Service 06 · 100% Free Offline-to-Online Studio',
+      fr: 'Service 06 · 100 % gratuit · Lien physique-digital',
+      es: 'Servicio 06 · 100 % gratis · Puente físico-digital',
     },
     headline: {
       en: 'Turn every counter, mirror, receipt, and window into a review or booking.',
@@ -904,9 +904,9 @@ export const SERVICES_DATA: ServiceData[] = [
       es: 'Tarjetas de visita digitales (vCard + QR)',
     },
     kicker: {
-      en: 'Service 07 · Smart Digital Identity',
-      fr: 'Service 07 · Carte de visite digitale',
-      es: 'Servicio 07 · Identidad digital inteligente',
+      en: 'Service 07 · 100% Free Digital Identity',
+      fr: 'Service 07 · 100 % gratuit · Carte de visite digitale',
+      es: 'Servicio 07 · 100 % gratis · Identidad digital',
     },
     headline: {
       en: 'Create a branded digital business card clients save in one tap.',

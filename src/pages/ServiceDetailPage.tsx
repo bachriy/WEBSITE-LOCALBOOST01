@@ -212,24 +212,58 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
               </ul>
 
               <div className="flex flex-wrap gap-3 pt-3">
-                <button
-                  type="button"
-                  onClick={() => onOpenAuth('signup')}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#16B8A6] px-5 py-3 text-sm font-semibold text-[#0B1426] hover:bg-[#19ccb8] transition-colors"
-                >
-                  <span>{lang === 'fr' ? 'Commencer avec ce service' : lang === 'es' ? 'Empezar con este servicio' : 'Start Free Preview'}</span>
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onNavigate({ page: 'pricing' });
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className="rounded-lg border border-white/20 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10"
-                >
-                  {lang === 'fr' ? 'Voir les tarifs' : lang === 'es' ? 'Ver precios' : 'See Pricing'}
-                </button>
+                {serviceId === 'qr-codes' || serviceId === 'vcard' ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        document.getElementById('service-studio')?.scrollIntoView({ behavior: 'smooth' });
+                      }}
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#16B8A6] px-5 py-3 text-sm font-semibold text-[#0B1426] hover:bg-[#19ccb8] transition-colors"
+                    >
+                      <span>
+                        {lang === 'fr'
+                          ? 'Ouvrir l’outil gratuit'
+                          : lang === 'es'
+                          ? 'Abrir herramienta gratis'
+                          : 'Open Free Generator'}
+                      </span>
+                      <ArrowRight className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onOpenAuth('signup')}
+                      className="rounded-lg border border-white/20 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10"
+                    >
+                      {lang === 'fr'
+                        ? 'Sauvegarder gratuitement'
+                        : lang === 'es'
+                        ? 'Guardar gratis'
+                        : 'Save Free in Account'}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => onOpenAuth('signup')}
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#16B8A6] px-5 py-3 text-sm font-semibold text-[#0B1426] hover:bg-[#19ccb8] transition-colors"
+                    >
+                      <span>{lang === 'fr' ? 'Commencer avec ce service' : lang === 'es' ? 'Empezar con este servicio' : 'Start Free Preview'}</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onNavigate({ page: 'pricing' });
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="rounded-lg border border-white/20 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10"
+                    >
+                      {lang === 'fr' ? 'Voir les tarifs' : lang === 'es' ? 'Ver precios' : 'See Pricing'}
+                    </button>
+                  </>
+                )}
               </div>
             </div>
 
@@ -553,7 +587,7 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
         )}
 
         {(serviceId === 'qr-codes' || serviceId === 'vcard') && (
-          <div className="space-y-10">
+          <div id="service-studio" className="space-y-10 scroll-mt-24">
             {serviceId === 'qr-codes' ? (
               <>
                 <div ref={step3Ref} className="scroll-mt-24">

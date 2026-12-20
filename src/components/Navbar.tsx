@@ -111,8 +111,13 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
                         route.page === 'service' && route.serviceId === service.id ? 'bg-[#F0FDFA]' : ''
                       }`}
                     >
-                      <span className="text-[11px] font-medium text-[#16B8A6] tabular-nums">
-                        {service.order}. {t(service.navLabel, lang)}
+                      <span className="text-[11px] font-medium text-[#16B8A6] tabular-nums flex items-center gap-2">
+                        <span>{service.order}. {t(service.navLabel, lang)}</span>
+                        {(service.id === 'qr-codes' || service.id === 'vcard') && (
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#0E7A6E]">
+                            {lang === 'fr' ? '· Gratuit' : lang === 'es' ? '· Gratis' : '· Free'}
+                          </span>
+                        )}
                       </span>
                       <span className="mt-0.5 text-xs leading-snug text-[#64748B] line-clamp-2">
                         {t(service.subheadline, lang)}
