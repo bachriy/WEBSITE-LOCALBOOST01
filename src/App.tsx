@@ -13,9 +13,27 @@ import { ToolsPage } from './pages/ToolsPage';
 import { BlogPage } from './pages/BlogPage';
 import { LegalPage } from './pages/LegalPage';
 import { DemoAppPage } from './pages/DemoAppPage';
+import { QrRedirectPage } from './pages/QrRedirectPage';
+import { VCardPublicPage } from './pages/VCardPublicPage';
 
 export default function App() {
   const [lang, setLang] = useState<Lang>('en');
+  const [qrRedirectCode, setQrRedirectCode] = useState<string | null>(() => {
+    try {
+      const code = new URLSearchParams(window.location.search).get('qr');
+      return code && /^[a-zA-Z0-9_-]{1,32}$/.test(code) ? code : null;
+    } catch {
+      return null;
+    }
+  });
+  const [vcardPublicCode, setVcardPublicCode] = useState<string | null>(() => {
+    try {
+      const code = new URLSearchParams(window.location.search).get('vcard');
+      return code && /^[a-zA-Z0-9_-]{1,32}$/.test(code) ? code : null;
+    } catch {
+      return null;
+    }
+  });
   const [route, setRoute] = useState<RouteState>({ page: 'home' });
   const [cookieOpen, setCookieOpen] = useState(false);
   const [authModal, setAuthModal] = useState<{ open: boolean; mode: 'login' | 'signup' }>({
@@ -49,6 +67,42 @@ export default function App() {
 
   const toggleDarkMode = () => setDarkMode((v) => !v);
   const openAuth = (mode: 'login' | 'signup') => setAuthModal({ open: true, mode });
+
+  if (qrRedirectCode) {
+    return (
+      <QrRedirectPage
+        lang={lang}
+        shortCode={qrRedirectCode}
+        onExit={() => {
+          setQrRedirectCode(null);
+          try {
+            window.history.replaceState({}, '', window.location.pathname);
+          } catch {
+            // ignore
+          }
+          setRoute({ page: 'home' });
+        }}
+      />
+    );
+  }
+
+  if (vcardPublicCode) {
+    return (
+      <VCardPublicPage
+        lang={lang}
+        shortCode={vcardPublicCode}
+        onExit={() => {
+          setVcardPublicCode(null);
+          try {
+            window.history.replaceState({}, '', window.location.pathname);
+          } catch {
+            // ignore
+          }
+          setRoute({ page: 'home' });
+        }}
+      />
+    );
+  }
 
   if (route.page === 'demo-app') {
     return (

@@ -100,6 +100,96 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidQrCode(data) {
+      return data.shortCode is string
+        && isValidId(data.shortCode)
+        && data.shortCode.size() <= 32
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && (!('locationId' in data) || isValidId(data.locationId))
+        && data.label is string
+        && data.label.size() >= 1
+        && data.label.size() <= 80
+        && data.type is string
+        && data.type in ['review', 'booking', 'vcard', 'wifi', 'menu', 'url']
+        && data.destinationUrl is string
+        && data.destinationUrl.size() >= 1
+        && data.destinationUrl.size() <= 1000
+        && data.destinationUrl.matches('^https?://.*')
+        && data.color is string
+        && data.color.size() == 7
+        && data.color.matches('^#[0-9a-fA-F]{6}$')
+        && data.scanCount is number
+        && data.scanCount >= 0
+        && data.scanCount <= 10000000
+        && data.isActive is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOptionalStr(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidOptionalSocial(links, key) {
+      return !(key in links) || (links[key] is string && links[key].size() <= 300 && (links[key] == '' || links[key].matches('^https?://.*')));
+    }
+
+    function isValidVCard(data) {
+      return data.shortCode is string
+        && isValidId(data.shortCode)
+        && data.shortCode.size() <= 32
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.templateId is string
+        && data.templateId in ['classic', 'arch', 'wave', 'split', 'editorial']
+        && data.fullName is string
+        && data.fullName.size() >= 1
+        && data.fullName.size() <= 100
+        && isValidOptionalStr(data, 'jobTitle', 100)
+        && isValidOptionalStr(data, 'company', 100)
+        && (!( 'website' in data) || (data.website is string && data.website.size() <= 300 && (data.website == '' || data.website.matches('^https?://.*'))))
+        && isValidOptionalStr(data, 'mobilePhone', 40)
+        && isValidOptionalStr(data, 'workPhone', 40)
+        && isValidOptionalStr(data, 'homePhone', 40)
+        && isValidOptionalStr(data, 'fax', 40)
+        && isValidOptionalStr(data, 'email', 160)
+        && isValidOptionalStr(data, 'country', 80)
+        && isValidOptionalStr(data, 'state', 80)
+        && isValidOptionalStr(data, 'street', 160)
+        && isValidOptionalStr(data, 'city', 80)
+        && isValidOptionalStr(data, 'postalCode', 24)
+        && isValidOptionalStr(data, 'bio', 500)
+        && data.bgMode is string
+        && data.bgMode in ['solid', 'gradient']
+        && data.primaryColor is string
+        && data.primaryColor.size() == 7
+        && data.primaryColor.matches('^#[0-9a-fA-F]{6}$')
+        && data.secondaryColor is string
+        && data.secondaryColor.size() == 7
+        && data.secondaryColor.matches('^#[0-9a-fA-F]{6}$')
+        && data.fontFamily is string
+        && data.fontFamily in ['Plus Jakarta Sans', 'Manrope', 'Inter', 'Georgia', 'JetBrains Mono']
+        && (
+          !('socialLinks' in data) ||
+          (
+            data.socialLinks is map
+            && data.socialLinks.keys().hasOnly(['facebook', 'instagram', 'x', 'youtube', 'linkedin', 'pinterest', 'whatsapp', 'tiktok'])
+            && data.socialLinks.size() <= 8
+            && isValidOptionalSocial(data.socialLinks, 'facebook')
+            && isValidOptionalSocial(data.socialLinks, 'instagram')
+            && isValidOptionalSocial(data.socialLinks, 'x')
+            && isValidOptionalSocial(data.socialLinks, 'youtube')
+            && isValidOptionalSocial(data.socialLinks, 'linkedin')
+            && isValidOptionalSocial(data.socialLinks, 'pinterest')
+            && isValidOptionalSocial(data.socialLinks, 'whatsapp')
+            && isValidOptionalSocial(data.socialLinks, 'tiktok')
+          )
+        )
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // ── /admins/{userId} — strictly read-only from client SDK ────────────
     match /admins/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
@@ -242,6 +332,91 @@ service cloud.firestore {
 
       allow update: if false;
       allow delete: if isVerified() && isValidId(updateId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // ── /qrCodes/{shortCode} — dynamic QR redirects & scan counting ──────
+    // Zero PII is stored here; single-document `get` enables public QR redirects
+    // while `list` remains strictly scoped to the owner or admin.
+    match /qrCodes/{shortCode} {
+      allow get: if isValidId(shortCode) && shortCode.size() <= 32;
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isVerified()
+        && isValidId(shortCode)
+        && shortCode.size() <= 32
+        && isValidQrCode(incoming())
+        && incoming().keys().hasAll(['shortCode', 'ownerId', 'label', 'type', 'destinationUrl', 'color', 'scanCount', 'isActive', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['shortCode', 'ownerId', 'locationId', 'label', 'type', 'destinationUrl', 'color', 'scanCount', 'isActive', 'createdAt', 'updatedAt'])
+        && incoming().shortCode == shortCode
+        && incoming().ownerId == request.auth.uid
+        && incoming().scanCount == 0
+        && incoming().isActive == true
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          !('locationId' in incoming()) ||
+          (
+            exists(/databases/$(database)/documents/locations/$(incoming().locationId)) &&
+            (
+              get(/databases/$(database)/documents/locations/$(incoming().locationId)).data.ownerId == request.auth.uid ||
+              isAdmin()
+            )
+          )
+        );
+
+      allow update: if isValidId(shortCode)
+        && shortCode.size() <= 32
+        && isValidQrCode(incoming())
+        && incoming().shortCode == existing().shortCode
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isVerified()
+            && (existing().ownerId == request.auth.uid || isAdmin())
+            && incoming().diff(existing()).affectedKeys().hasOnly(['label', 'type', 'destinationUrl', 'color', 'isActive', 'updatedAt'])
+          ) ||
+          (
+            existing().isActive == true
+            && incoming().diff(existing()).affectedKeys().hasOnly(['scanCount', 'updatedAt'])
+            && incoming().scanCount == existing().scanCount + 1
+          )
+        );
+
+      allow delete: if isVerified() && isValidId(shortCode) && shortCode.size() <= 32 && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // ── /vcards/{shortCode} — published digital business cards ───────────
+    // Single-document `get` enables viewing a shared/scanned vCard by exact shortCode;
+    // `list` and all mutations remain strictly scoped to the verified owner or admin.
+    match /vcards/{shortCode} {
+      allow get: if isValidId(shortCode) && shortCode.size() <= 32;
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isVerified()
+        && isValidId(shortCode)
+        && shortCode.size() <= 32
+        && isValidVCard(incoming())
+        && incoming().keys().hasAll(['shortCode', 'ownerId', 'templateId', 'fullName', 'bgMode', 'primaryColor', 'secondaryColor', 'fontFamily', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['shortCode', 'ownerId', 'templateId', 'fullName', 'jobTitle', 'company', 'website', 'mobilePhone', 'workPhone', 'homePhone', 'fax', 'email', 'country', 'state', 'street', 'city', 'postalCode', 'bio', 'bgMode', 'primaryColor', 'secondaryColor', 'fontFamily', 'socialLinks', 'createdAt', 'updatedAt'])
+        && incoming().shortCode == shortCode
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(shortCode)
+        && shortCode.size() <= 32
+        && isValidVCard(incoming())
+        && incoming().shortCode == existing().shortCode
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['templateId', 'fullName', 'jobTitle', 'company', 'website', 'mobilePhone', 'workPhone', 'homePhone', 'fax', 'email', 'country', 'state', 'street', 'city', 'postalCode', 'bio', 'bgMode', 'primaryColor', 'secondaryColor', 'fontFamily', 'socialLinks', 'updatedAt']);
+
+      allow delete: if isVerified() && isValidId(shortCode) && shortCode.size() <= 32 && (existing().ownerId == request.auth.uid || isAdmin());
     }
   }
 }

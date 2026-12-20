@@ -63,7 +63,7 @@ export function ToolsPage({ lang, initialToolId }: ToolsPageProps) {
 
   // Tool 3: Keyword Generator
   const [kwService, setKwService] = useState('Barber');
-  const [kwCity, setKwCity] = useState('Lyon');
+  const [kwCity, setKwCity] = useState('Austin');
   const generatedKeywords = [
     `${kwService} ${kwCity}`,
     `${kwService} near me ${kwCity}`,
@@ -80,9 +80,9 @@ export function ToolsPage({ lang, initialToolId }: ToolsPageProps) {
   const reviewUrl = `https://search.google.com/local/writereview?placeid=${encodeURIComponent(placeId.trim())}`;
 
   // Tool 5: Description Generator
-  const [bizName, setBizName] = useState('Atelier Nord');
+  const [bizName, setBizName] = useState('Northside Studio');
   const [bizTrade, setBizTrade] = useState('barbershop and grooming studio');
-  const [bizArea, setBizArea] = useState('central Lyon');
+  const [bizArea, setBizArea] = useState('downtown Austin');
   const [bizStrength, setBizStrength] = useState('precision cuts, beard care, and easy online booking');
   const generatedDesc = `${bizName} is a dedicated ${bizTrade} serving ${bizArea}. Known for ${bizStrength}, our team welcomes local residents and first-time visitors with transparent pricing and dependable scheduling. Call or book online to reserve your next visit.`;
 
@@ -93,8 +93,8 @@ export function ToolsPage({ lang, initialToolId }: ToolsPageProps) {
   );
 
   // Tool 7: NAP Checker
-  const [napBase, setNapBase] = useState({ name: 'Atelier Nord', address: '14 Rue Centrale', phone: '+33 4 72 00 00 00' });
-  const [napDir, setNapDir] = useState({ name: 'Atelier Nord', address: '14 Rue Centrale', phone: '+33 4 72 00 00 00' });
+  const [napBase, setNapBase] = useState({ name: 'Northside Studio', address: '412 Congress Ave', phone: '+1 (512) 555-0192' });
+  const [napDir, setNapDir] = useState({ name: 'Northside Studio', address: '412 Congress Ave', phone: '+1 (512) 555-0192' });
   const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
   const napMatches = {
     name: norm(napBase.name) === norm(napDir.name),
@@ -227,7 +227,7 @@ export function ToolsPage({ lang, initialToolId }: ToolsPageProps) {
                 <h2 className="font-display text-2xl font-bold text-[#14213D]">Local Keyword Generator</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <input value={kwService} onChange={(e) => setKwService(e.target.value)} placeholder="Service (e.g. Barber)" className="rounded-lg border border-[#E5EAF1] px-3.5 py-2.5 text-sm" />
-                  <input value={kwCity} onChange={(e) => setKwCity(e.target.value)} placeholder="City (e.g. Lyon)" className="rounded-lg border border-[#E5EAF1] px-3.5 py-2.5 text-sm" />
+                  <input value={kwCity} onChange={(e) => setKwCity(e.target.value)} placeholder="City (e.g. Austin)" className="rounded-lg border border-[#E5EAF1] px-3.5 py-2.5 text-sm" />
                 </div>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {generatedKeywords.map((kw) => (

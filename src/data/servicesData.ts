@@ -718,10 +718,51 @@ export const SERVICES_DATA: ServiceData[] = [
       es: 'Soporte minimalista azul marino con base de latón en mostrador de salón',
     },
     metrics: [
-      { value: 'Dynamic', label: { en: 'Edit link without reprinting', fr: 'Lien modifiable sans réimprimer', es: 'Editable sin reimprimir' } },
-      { value: '6 types', label: { en: 'Review, vCard, Booking, Wi-Fi...', fr: 'Avis, vCard, RDV, Wi-Fi...', es: 'Reseñas, vCard, Citas...' } },
-      { value: 'SVG/PNG', label: { en: 'Print-ready high resolution', fr: 'Exports haute résolution', es: 'Descarga lista para imprimir' } },
-      { value: 'Live', label: { en: 'Scan analytics per stand', fr: 'Statistiques par support', es: 'Analítica por soporte' } },
+      {
+        value: 'Dynamic',
+        label: { en: 'Edit link without reprinting', fr: 'Lien modifiable sans réimprimer', es: 'Editable sin reimprimir' },
+        detail: {
+          en: 'Change the destination URL anytime from your dashboard — printed stands, menus, social links, WhatsApp chats, and GPS pins automatically redirect to the new target.',
+          fr: 'Changez la destination à tout moment depuis votre tableau de bord : vos supports imprimés, menus, liens sociaux, WhatsApp et itinéraires GPS redirigent automatiquement vers la nouvelle cible.',
+          es: 'Cambia el destino cuando quieras desde tu panel: tus soportes impresos, menús, redes, WhatsApp y pines GPS redirigen automáticamente al nuevo enlace.',
+        },
+      },
+      {
+        value: '17 types',
+        label: { en: 'Smart forms & guide pop-ups', fr: 'Formulaires & fiches interactives', es: 'Formularios y guías interactivas' },
+        detail: {
+          en: 'Review, Booking, Menu, vCard, WhatsApp, Email, GPS Location, Link, Facebook, Instagram, YouTube, TikTok, X, Pinterest, SMS, Text, and Wi-Fi — each with tailored inputs and an instant LocalBoost preview pop-up.',
+          fr: 'Avis Google, Réservation, Menu, vCard, WhatsApp, Email, Localisation GPS, Lien libre, Facebook, Instagram, YouTube, TikTok, X, Pinterest, SMS, Texte et Wi-Fi — chacun avec son formulaire dédié et sa pop-up explicative LocalBoost.',
+          es: 'Reseña, Reserva, Menú, vCard, WhatsApp, Email, Ubicación GPS, Enlace, Facebook, Instagram, YouTube, TikTok, X, Pinterest, SMS, Texto y Wi-Fi — cada uno con formulario propio y ventana informativa.',
+        },
+      },
+      {
+        value: 'SVG / PNG',
+        label: { en: 'Print-ready high resolution', fr: 'Exports haute résolution', es: 'Descarga lista para imprimir' },
+        detail: {
+          en: 'Download crisp 1024 px PNG files for flyers and social posts, or scalable vector SVG files for tabletop stands, signs, and shop windows. Direct vCard export (.vcf) included.',
+          fr: 'Téléchargez un PNG net en 1024 px pour vos flyers et réseaux, ou un fichier vectoriel SVG redimensionnable à l’infini pour vos supports comptoir et vitrines. Export contact .vcf inclus.',
+          es: 'Descarga PNG nítido en 1024 px para folletos y redes, o SVG vectorial escalable para soportes y escaparates. Incluye exportación directa .vcf.',
+        },
+      },
+      {
+        value: 'Logo',
+        label: { en: 'Center logo, HEX & vCard studio', fr: 'Logo central, HEX & studio vCard', es: 'Logo central, HEX y vCard' },
+        detail: {
+          en: 'Upload your own logo (PNG, JPG, WebP, or SVG) centered automatically with high error correction and custom HEX color — connected directly to the 5-template portrait vCard Creator (07. vCard).',
+          fr: 'Importez votre propre logo (PNG, JPG, WebP ou SVG) affiché au centre avec correction d’erreur renforcée et couleur HEX — relié directement au Créateur vCard à 5 modèles portrait (07. vCard).',
+          es: 'Sube tu propio logo (PNG, JPG, WebP o SVG) centrado con corrección de errores reforzada y color HEX — conectado directamente al Creador vCard con 5 plantillas (07. vCard).',
+        },
+      },
+      {
+        value: 'Live',
+        label: { en: 'Scan analytics & active control', fr: 'Suivi des scans & contrôle actif', es: 'Conteo de escaneos y control activo' },
+        detail: {
+          en: 'Track real scan counts in real time for every dynamic QR stand, update destinations live without reprinting, and pause or reactivate any printed code in one click.',
+          fr: 'Suivez le nombre réel de scans en temps réel pour chaque support dynamique, modifiez vos liens en direct et mettez en pause ou réactivez n’importe quel QR imprimé en un clic.',
+          es: 'Consulta el conteo real de escaneos en tiempo real, actualiza destinos sin reimprimir y pausa o reactiva cualquier QR impreso en un clic.',
+        },
+      },
     ],
     benefits: [
       { en: 'Update destination URLs anytime while keeping the exact same printed QR code', fr: 'Modifiez la destination à tout moment sans changer les supports déjà imprimés', es: 'Cambia el destino cuando quieras sin volver a imprimir' },
@@ -776,8 +817,286 @@ export const SERVICES_DATA: ServiceData[] = [
     ],
     faqs: [
       {
-        q: { en: 'What happens if my website URL changes later?', fr: 'Que se passe-t-il si mon lien change plus tard ?', es: '¿Qué pasa si cambio la URL después?' },
-        a: { en: 'Dynamic QR codes point through a redirect rule you control in your dashboard, so printed counter stands and flyers keep working seamlessly.', fr: 'Les codes QR dynamiques redirigent via une règle éditable : vos supports imprimés continuent de fonctionner sans réimpression.', es: 'Los QR dinámicos permiten editar el enlace sin reimprimir tus soportes.' },
+        q: {
+          en: 'What happens if my website URL changes later?',
+          fr: 'Que se passe-t-il si mon lien change plus tard ?',
+          es: '¿Qué pasa si cambio la URL después?',
+        },
+        a: {
+          en: 'Dynamic QR codes point through a redirect rule you control in your dashboard, so printed counter stands and flyers keep working seamlessly without reprinting.',
+          fr: 'Les codes QR dynamiques redirigent via une règle éditable dans votre tableau de bord : vos supports imprimés et flyers continuent de fonctionner sans réimpression.',
+          es: 'Los QR dinámicos redirigen mediante una regla editable desde tu panel: tus soportes impresos siguen funcionando sin reimprimir.',
+        },
+      },
+      {
+        q: {
+          en: 'What is a vCard QR code?',
+          fr: 'Qu’est-ce qu’un code QR pour une vCard ?',
+          es: '¿Qué es un código QR para una vCard?',
+        },
+        a: {
+          en: 'A vCard QR code stores and shares all of your contact details in one scannable code so clients, partners, or guests can access and save your info instantly on their phone.',
+          fr: 'Un code QR vCard regroupe toutes vos coordonnées de contact dans un code scannable pour un accès et un enregistrement instantanés sur mobile.',
+          es: 'Un código QR vCard almacena todos tus datos de contacto en un código escaneable para acceso y guardado instantáneo en el móvil.',
+        },
+      },
+      {
+        q: {
+          en: 'What is a vCard QR code generator?',
+          fr: 'Qu’est-ce qu’un générateur de code QR vCard ?',
+          es: '¿Qué es un generador de códigos QR vCard?',
+        },
+        a: {
+          en: 'It is an online tool for digital business cards that turns your contact details, photo, logo, and links into a smartphone-ready QR code in just a few seconds.',
+          fr: 'Il s’agit d’une plateforme dédiée aux cartes de visite numériques qui convertit vos coordonnées, votre photo, votre logo et vos liens en un code scannable par smartphone en quelques secondes.',
+          es: 'Es una herramienta en línea que convierte tus datos de contacto, foto, logo y enlaces en un código QR escaneable en segundos.',
+        },
+      },
+      {
+        q: {
+          en: 'Is there a free QR code and vCard generator?',
+          fr: 'Y a-t-il un générateur gratuit de codes QR et vCard ?',
+          es: '¿Existe un generador gratuito de códigos QR y vCard?',
+        },
+        a: {
+          en: 'Yes. LocalBoost lets you build custom-colored QR codes with your own center logo and export print-ready PNG or SVG files right away for personal or business use.',
+          fr: 'Oui. LocalBoost vous permet de créer des codes QR personnalisés avec vos couleurs et votre logo central, et de les télécharger en PNG ou SVG haute qualité pour un usage personnel ou professionnel.',
+          es: 'Sí. LocalBoost te permite crear códigos QR personalizados con tu color y logo central, listos para descargar en PNG o SVG.',
+        },
+      },
+      {
+        q: {
+          en: 'How do visitors scan my QR code?',
+          fr: 'Comment scanner un code QR de carte de visite ou de lien ?',
+          es: '¿Cómo se escanea un código QR?',
+        },
+        a: {
+          en: 'Customers can scan any QR code using their built-in smartphone camera. As long as QR scanning is enabled, they simply point the camera at the code to open the link or save your contact immediately.',
+          fr: 'N’importe quel visiteur peut scanner votre code QR avec l’appareil photo intégré de son smartphone. Dès que la détection de QR est active, il suffit de pointer la caméra vers le code pour ouvrir le lien ou enregistrer les coordonnées.',
+          es: 'Cualquier persona puede escanear el código QR con la cámara de su móvil y acceder al enlace o guardar el contacto al instante.',
+        },
+      },
+      {
+        q: {
+          en: 'Can I edit the information stored in my QR code?',
+          fr: 'Puis-je modifier les informations stockées dans mon code QR ?',
+          es: '¿Puedo modificar la información de mi código QR?',
+        },
+        a: {
+          en: 'Yes. For dynamic QR codes and online vCards, open your LocalBoost dashboard, find the code you want to update, replace the old link or contact details, and save — no new code or reprint needed.',
+          fr: 'Oui. Pour les codes QR dynamiques et les vCards en ligne, ouvrez votre tableau de bord LocalBoost, sélectionnez votre code QR, remplacez les anciennes données par les nouvelles et enregistrez — sans réimprimer vos supports.',
+          es: 'Sí. En los QR dinámicos y vCards en línea, entra a tu panel LocalBoost, reemplaza los datos antiguos por los nuevos y guarda sin reimprimir.',
+        },
+      },
+    ],
+  },
+  {
+    id: 'vcard',
+    order: '07',
+    navLabel: {
+      en: 'vCard',
+      fr: 'vCard',
+      es: 'vCard',
+    },
+    shortTitle: {
+      en: 'Digital Business Cards (vCard + QR)',
+      fr: 'Cartes de visite numériques (vCard + QR)',
+      es: 'Tarjetas de visita digitales (vCard + QR)',
+    },
+    kicker: {
+      en: 'Service 07 · Smart Digital Identity',
+      fr: 'Service 07 · Carte de visite digitale',
+      es: 'Servicio 07 · Identidad digital inteligente',
+    },
+    headline: {
+      en: 'Create a branded digital business card clients save in one tap.',
+      fr: 'Créez une carte de visite numérique élégante enregistrée en un geste.',
+      es: 'Crea una tarjeta digital que tus clientes guardan en un toque.',
+    },
+    subheadline: {
+      en: 'Choose from 5 portrait templates, add your photo, company logo, socials, and contact details — then pair it directly with a dynamic LocalBoost QR code.',
+      fr: 'Choisissez parmi 5 modèles avec portrait et logo, ajoutez vos coordonnées et réseaux sociaux — puis générez instantanément son code QR dynamique.',
+      es: 'Elige entre 5 plantillas con retrato y logo, agrega tus datos y redes sociales y enlázala con un código QR dinámico.',
+    },
+    image: ASSETS.vcardHero,
+    imageAlt: {
+      en: 'Matte navy business card and modern smartphone on a warm oak desk with brass holder',
+      fr: 'Carte de visite bleu marine et smartphone posés sur un bureau en chêne avec porte-carte en laiton',
+      es: 'Tarjeta azul marino y smartphone sobre escritorio de roble con soporte de latón',
+    },
+    metrics: [
+      {
+        value: '5 styles',
+        label: { en: 'Portrait & logo templates', fr: 'Modèles portrait & logo', es: 'Plantillas con retrato' },
+        detail: {
+          en: 'Pick from Classic, Arch, Wave, Duo Split, or the curved Editorial portrait layout — ready to personalize in seconds.',
+          fr: 'Choisissez entre Classique, Arche, Vague, Duo compact ou le modèle Portrait incurvé — prêts à personnaliser immédiatement.',
+          es: 'Elige entre Clásico, Arco, Onda, Dúo o Editorial curvo y personaliza en segundos.',
+        },
+      },
+      {
+        value: 'Logo',
+        label: { en: 'Your photo & brand badge', fr: 'Photo & logo de marque', es: 'Foto y logo de marca' },
+        detail: {
+          en: 'Upload your portrait and custom company logo directly in the live smartphone preview with HEX solid or gradient colors.',
+          fr: 'Ajoutez votre portrait et le logo de votre entreprise en direct sur l’aperçu smartphone avec couleurs unies ou dégradées.',
+          es: 'Sube tu foto y logo de empresa en vivo con colores sólidos o degradados.',
+        },
+      },
+      {
+        value: '1 tap',
+        label: { en: 'Instant .vcf contact save', fr: 'Export contact .vcf', es: 'Guardar contacto .vcf' },
+        detail: {
+          en: 'Visitors save your phone numbers, email, website, and street address straight into iOS or Android Contacts with zero app needed.',
+          fr: 'Vos clients enregistrent numéros, email, site et adresse directement dans les contacts iPhone ou Android sans application.',
+          es: 'Tus clientes guardan todos tus datos directamente en iPhone o Android sin app.',
+        },
+      },
+      {
+        value: 'Dynamic',
+        label: { en: 'Linked to Step 3 QR Studio', fr: 'Reliée au QR Code dynamique', es: 'Enlazada a QR dinámico' },
+        detail: {
+          en: 'Publish your online card (?vcard=...) and bridge straight into the dynamic QR studio so updates never require reprinting.',
+          fr: 'Publiez votre carte en ligne (?vcard=...) et passez en un clic à l’étape Code QR pour ne jamais réimprimer.',
+          es: 'Publica tu tarjeta online y genera su QR dinámico sin reimprimir.',
+        },
+      },
+    ],
+    benefits: [
+      { en: 'Five studio-grade mobile card templates with instant live preview', fr: 'Cinq modèles mobiles prêts à l’emploi avec aperçu en direct', es: 'Cinco plantillas profesionales con vista previa en vivo' },
+      { en: 'Custom brand logo badge, solid/gradient HEX themes, and 8 social networks', fr: 'Badge logo personnalisé, thèmes HEX unis ou dégradés et 8 réseaux sociaux', es: 'Logo de marca, colores HEX y 8 redes sociales' },
+      { en: 'Works both online (?vcard=...) with analytics and offline as a .vcf file', fr: 'Fonctionne en ligne (?vcard=...) et hors ligne au format .vcf', es: 'Funciona online u offline en formato .vcf' },
+    ],
+    features: [
+      {
+        group: 'core',
+        title: { en: 'Step 1: Studio Portrait Templates', fr: 'Étape 1 : Modèles portrait & logo', es: 'Paso 1: Plantillas de retrato' },
+        description: {
+          en: 'Start immediately with curated mobile templates featuring high-resolution portraits, curved frames, and crisp brand badges.',
+          fr: 'Démarrez avec 5 modèles élégants incluant portraits haute résolution, cadres incurvés et badge logo LocalBoost ou personnalisé.',
+          es: 'Comienza con 5 plantillas elegantes con retratos nítidos y badge de marca.',
+        },
+        highlights: [
+          { en: 'Editorial curved portrait active at launch', fr: 'Modèle Portrait incurvé affiché au lancement', es: 'Plantilla Editorial activa al inicio' },
+          { en: 'Instant switching across 5 layouts', fr: 'Changement instantané entre 5 mises en page', es: 'Cambio inmediato entre 5 diseños' },
+        ],
+      },
+      {
+        group: 'core',
+        title: { en: 'Step 2: Complete Contact Profile', fr: 'Étape 2 : Coordonnées complètes', es: 'Paso 2: Perfil completo' },
+        description: {
+          en: 'Capture work/mobile phones, email, website, full address, bio, fonts, colors, logo, and up to 8 social links in one clean editor.',
+          fr: 'Renseignez téléphones, email, site web, adresse complète, biographie, police, couleurs, logo et jusqu’à 8 réseaux sociaux.',
+          es: 'Agrega teléfonos, correo, web, dirección, bio, colores, logo y redes sociales.',
+        },
+        highlights: [
+          { en: 'Live iPhone-style preview', fr: 'Aperçu smartphone en temps réel', es: 'Vista previa móvil en vivo' },
+          { en: 'Instant .vcf export', fr: 'Téléchargement .vcf immédiat', es: 'Exportación .vcf inmediata' },
+        ],
+      },
+      {
+        group: 'core',
+        title: { en: 'Step 3: Branded Dynamic QR Code', fr: 'Étape 3 : Code QR dynamique', es: 'Paso 3: Código QR dinámico' },
+        description: {
+          en: 'Send your finished card directly into the LocalBoost QR Studio with HEX coloring, center logo upload, and PNG/SVG export.',
+          fr: 'Envoyez votre carte directement vers le studio QR avec couleur HEX, logo central et export PNG / SVG haute résolution.',
+          es: 'Envía tu tarjeta al estudio QR con color HEX, logo central y PNG/SVG.',
+        },
+        highlights: [
+          { en: 'Zero reprinting when details change', fr: 'Aucune réimpression lors des modifications', es: 'Sin reimprimir al editar datos' },
+          { en: 'Print-ready PNG & SVG downloads', fr: 'Exports PNG & SVG prêts à imprimer', es: 'Descargas PNG y SVG' },
+        ],
+      },
+    ],
+    roadmap: [
+      { step: '01', title: { en: 'Pick a Template', fr: 'Choisissez un modèle', es: 'Elige una plantilla' }, desc: { en: 'Select from 5 mobile portrait layouts tailored to your brand.', fr: 'Sélectionnez l’un des 5 modèles portrait avec logo.', es: 'Selecciona una de las 5 plantillas.' } },
+      { step: '02', title: { en: 'Add Details & Logo', fr: 'Saisissez infos & logo', es: 'Agrega datos y logo' }, desc: { en: 'Enter contacts, upload your portrait/logo, and tune brand colors.', fr: 'Renseignez vos coordonnées, portrait, logo et couleurs.', es: 'Completa datos, foto, logo y colores.' } },
+      { step: '03', title: { en: 'Generate Your QR', fr: 'Créez votre QR Code', es: 'Genera tu QR' }, desc: { en: 'Download high-res PNG/SVG or print on cards & counter stands.', fr: 'Téléchargez en PNG/SVG pour cartes papier ou comptoir.', es: 'Descarga en PNG/SVG para imprimir.' } },
+    ],
+    faqs: [
+      {
+        q: {
+          en: 'What is a digital business card (vCard)?',
+          fr: 'Qu’est-ce qu’une carte de visite électronique (vCard) ?',
+          es: '¿Qué es una tarjeta de visita electrónica (vCard)?',
+        },
+        a: {
+          en: 'A vCard, or virtual business card, is a digital card that lets you share your contact details electronically — including your name, phone numbers, email, website, social links, and more — with maximum convenience.',
+          fr: 'Une vCard, ou carte de visite virtuelle, est une carte électronique qui vous permet de partager facilement vos coordonnées de façon numérique : nom, numéro de téléphone, adresse e-mail, site web, réseaux sociaux et bien plus encore.',
+          es: 'Una vCard o tarjeta virtual te permite compartir tus datos de contacto de forma digital — nombre, teléfono, correo, web, redes sociales y más — con total comodidad.',
+        },
+      },
+      {
+        q: {
+          en: 'What is a vCard QR code?',
+          fr: 'Qu’est-ce qu’un code QR pour une vCard ?',
+          es: '¿Qué es un código QR para una vCard?',
+        },
+        a: {
+          en: 'A vCard QR code turns your digital business card into one scannable code so anyone can view your profile and save your details directly into their smartphone contacts in one tap.',
+          fr: 'Un code QR vCard convertit votre carte de visite numérique en un code unique et scannable pour permettre à vos interlocuteurs d’afficher votre profil et d’enregistrer vos coordonnées sur leur smartphone en un seul geste.',
+          es: 'Un código QR vCard convierte tu tarjeta digital en un código escaneable para que cualquiera guarde tus datos en su móvil al instante.',
+        },
+      },
+      {
+        q: {
+          en: 'Why do I need a digital business card QR code?',
+          fr: 'Pourquoi ai-je besoin d’un code QR de carte de visite numérique ?',
+          es: '¿Por qué necesito un código QR para mi tarjeta digital?',
+        },
+        a: {
+          en: 'It saves time, money, and paper while helping you connect with valuable contacts in seconds at meetings, trade shows, conferences, or your front desk — and you never have to reprint when your details change.',
+          fr: 'Il vous fait gagner du temps, de l’argent et du papier tout en vous connectant à de nouveaux contacts en quelques secondes lors de conférences, rendez-vous, déplacements ou au comptoir — sans avoir à réimprimer vos cartes lors d’une mise à jour.',
+          es: 'Ahorra tiempo, dinero y papel al compartir tus datos en segundos en reuniones, eventos o en tu mostrador, sin reimprimir al cambiar tus datos.',
+        },
+      },
+      {
+        q: {
+          en: 'How do I create a QR code for my digital business card?',
+          fr: 'Comment créer un code QR pour une carte de visite numérique ?',
+          es: '¿Cómo creo un código QR para mi tarjeta digital?',
+        },
+        a: {
+          en: 'Right here on LocalBoost: Step 1, choose one of the 5 portrait templates. Step 2, enter your contact details, bio, social links, photo, and company logo. Step 3, generate your custom QR code with your brand color and center logo, then download it as PNG or SVG.',
+          fr: 'Directement sur LocalBoost : Étape 1, choisissez l’un des 5 modèles portrait. Étape 2, renseignez vos coordonnées, votre bio, vos réseaux, votre photo et votre logo. Étape 3, générez votre code QR personnalisé avec vos couleurs et votre logo central, puis téléchargez-le en PNG ou SVG.',
+          es: 'En LocalBoost: Paso 1, elige una plantilla. Paso 2, añade tus datos, foto, logo y redes. Paso 3, genera tu QR personalizado con logo y descárgalo en PNG o SVG.',
+        },
+      },
+      {
+        q: {
+          en: 'What information can a single vCard QR code store?',
+          fr: 'Quelles informations un seul code QR vCard peut-il contenir ?',
+          es: '¿Qué información puede almacenar un código QR vCard?',
+        },
+        a: {
+          en: 'A single vCard QR code can hold your full name, job title, company name, street address, mobile and work phone numbers, email, website, social media profiles, a personal bio, your headshot, and your company logo.',
+          fr: 'Un seul code QR vCard peut regrouper votre nom complet, votre poste, votre entreprise, votre adresse, vos numéros de téléphone, votre e-mail, votre site web, vos réseaux sociaux, une description personnelle, votre photo de profil et votre logo.',
+          es: 'Un solo QR vCard puede incluir nombre, cargo, empresa, dirección, teléfonos, correo, web, redes sociales, biografía, foto de perfil y logo.',
+        },
+      },
+      {
+        q: {
+          en: 'Can I update my phone number, title, or info later?',
+          fr: 'Puis-je modifier les informations stockées dans mon code QR vCard ?',
+          es: '¿Puedo modificar la información de mi vCard más tarde?',
+        },
+        a: {
+          en: 'Yes. Open your LocalBoost dashboard, find your published vCard QR code, replace the outdated details with the new ones, and save — every printed QR code updates immediately without reprinting.',
+          fr: 'Oui. Dans votre tableau de bord LocalBoost, retrouvez votre code QR vCard publié, remplacez les anciennes informations par les nouvelles et enregistrez : votre carte (?vcard=...) se met à jour instantanément sans changer le code imprimé.',
+          es: 'Sí. En tu panel LocalBoost edita tu vCard publicada, guarda los cambios y tu QR impreso mostrará los nuevos datos al instante.',
+        },
+      },
+      {
+        q: {
+          en: 'Is there a free vCard QR code generator?',
+          fr: 'Y a-t-il un générateur gratuit de codes QR vCard ?',
+          es: '¿Existe un generador gratuito de códigos QR vCard?',
+        },
+        a: {
+          en: 'Yes. LocalBoost gives you a free online vCard and QR code creator with customizable templates, colors, and logo support for both personal and business use.',
+          fr: 'Oui. LocalBoost met à disposition un générateur gratuit de cartes vCard et de codes QR avec modèles, couleurs et logo personnalisables pour un usage personnel ou professionnel.',
+          es: 'Sí. LocalBoost ofrece un creador gratuito de vCard y códigos QR en línea con plantillas, colores y logo personalizables.',
+        },
       },
     ],
   },

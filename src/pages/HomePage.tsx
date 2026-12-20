@@ -9,6 +9,7 @@ import {
   Users,
   ScanLine,
   QrCode,
+  IdCard,
   Check,
 } from 'lucide-react';
 import type { Lang, RouteState, ServiceId } from '../types/site';
@@ -39,6 +40,7 @@ const SERVICE_ICONS: Record<ServiceId, typeof MapPin> = {
   crm: Users,
   'card-scanner': ScanLine,
   'qr-codes': QrCode,
+  vcard: IdCard,
 };
 
 type PreviewTab = 'visibility' | 'audit' | 'ai' | 'assistant' | 'reviews';

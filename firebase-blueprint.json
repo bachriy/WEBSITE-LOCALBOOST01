@@ -66,6 +66,58 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["ownerId", "locationId", "title", "category", "createdAt"]
+    },
+    "QrCode": {
+      "title": "QrCode",
+      "description": "Dynamic QR code record supporting editable destination URLs, custom hex brand color, and atomic scan counting.",
+      "type": "object",
+      "properties": {
+        "shortCode": { "type": "string", "minLength": 1, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "locationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "type": { "type": "string", "enum": ["review", "booking", "vcard", "wifi", "menu", "url"] },
+        "destinationUrl": { "type": "string", "minLength": 1, "maxLength": 1000, "pattern": "^https?://.*" },
+        "color": { "type": "string", "minLength": 7, "maxLength": 7, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "scanCount": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shortCode", "ownerId", "label", "type", "destinationUrl", "color", "scanCount", "isActive", "createdAt", "updatedAt"]
+    },
+    "VCard": {
+      "title": "VCard",
+      "description": "Digital business card profile powering public shareable vCard pages and dynamic QR codes.",
+      "type": "object",
+      "properties": {
+        "shortCode": { "type": "string", "minLength": 1, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "templateId": { "type": "string", "enum": ["classic", "arch", "wave", "split", "editorial"] },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "jobTitle": { "type": "string", "maxLength": 100 },
+        "company": { "type": "string", "maxLength": 100 },
+        "website": { "type": "string", "maxLength": 300 },
+        "mobilePhone": { "type": "string", "maxLength": 40 },
+        "workPhone": { "type": "string", "maxLength": 40 },
+        "homePhone": { "type": "string", "maxLength": 40 },
+        "fax": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "country": { "type": "string", "maxLength": 80 },
+        "state": { "type": "string", "maxLength": 80 },
+        "street": { "type": "string", "maxLength": 160 },
+        "city": { "type": "string", "maxLength": 80 },
+        "postalCode": { "type": "string", "maxLength": 24 },
+        "bio": { "type": "string", "maxLength": 500 },
+        "bgMode": { "type": "string", "enum": ["solid", "gradient"] },
+        "primaryColor": { "type": "string", "minLength": 7, "maxLength": 7, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "secondaryColor": { "type": "string", "minLength": 7, "maxLength": 7, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "fontFamily": { "type": "string", "enum": ["Plus Jakarta Sans", "Manrope", "Inter", "Georgia", "JetBrains Mono"] },
+        "socialLinks": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shortCode", "ownerId", "templateId", "fullName", "bgMode", "primaryColor", "secondaryColor", "fontFamily", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -88,6 +140,14 @@
     "/updates/{updateId}": {
       "schema": { "$ref": "#/entities/WorkspaceUpdate" },
       "description": "Validated workspace updates tied to an existing location owned by the caller."
+    },
+    "/qrCodes/{shortCode}": {
+      "schema": { "$ref": "#/entities/QrCode" },
+      "description": "Dynamic QR codes with public single-code redirect lookup, atomic +1 scan counter, and strict owner/admin CRUD."
+    },
+    "/vcards/{shortCode}": {
+      "schema": { "$ref": "#/entities/VCard" },
+      "description": "Published digital business cards (vCard) with single-code lookup and strict owner/admin CRUD."
     }
   }
 }

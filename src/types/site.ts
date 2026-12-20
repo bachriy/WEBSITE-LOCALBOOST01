@@ -12,7 +12,8 @@ export type ServiceId =
   | 'ai-communication'
   | 'crm'
   | 'card-scanner'
-  | 'qr-codes';
+  | 'qr-codes'
+  | 'vcard';
 
 export type LegalPageId =
   | 'privacy'
@@ -51,7 +52,7 @@ export interface ServiceData {
   subheadline: LocalizedText;
   image?: string;
   imageAlt: LocalizedText;
-  metrics: Array<{ value: string; label: LocalizedText }>;
+  metrics: Array<{ value: string; label: LocalizedText; detail?: LocalizedText }>;
   benefits: LocalizedText[];
   features: ServiceFeatureItem[];
   roadmap: Array<{ step: string; title: LocalizedText; desc: LocalizedText }>;

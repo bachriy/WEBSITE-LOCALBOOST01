@@ -3,7 +3,6 @@ import {
   Globe,
   PhoneCall,
   ScanLine,
-  QrCode,
   Sparkles,
   Send,
   CheckCircle2,
@@ -11,7 +10,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import type { Lang } from '../../types/site';
-import { RealQrCode } from '../RealQrCode';
+import { DynamicQrStudio } from '../DynamicQrStudio';
 
 interface ServiceProps {
   lang: Lang;
@@ -167,9 +166,9 @@ export function AiVoiceServiceView({ lang, businessName, onAction }: ServiceProp
         </h3>
         <div className="divide-y divide-[#E5EAF1] text-sm tabular-nums">
           {[
-            { time: '10:12', from: '+33 6 12 •• •• 44', note: lang === 'fr' ? 'SMS envoyé · Rendez-vous réservé' : 'SMS sent · Appointment booked' },
-            { time: '09:41', from: '+33 6 88 •• •• 19', note: lang === 'fr' ? 'Qualifié par IA vocale' : 'Qualified by AI voice' },
-            { time: '08:55', from: '+33 7 50 •• •• 03', note: lang === 'fr' ? 'Message transmis au CRM' : 'Logged into CRM' },
+            { time: '10:12', from: '+1 (512) 555-••44', note: lang === 'fr' ? 'SMS envoyé · Rendez-vous réservé' : 'SMS sent · Appointment booked' },
+            { time: '09:41', from: '+1 (312) 555-••19', note: lang === 'fr' ? 'Qualifié par IA vocale' : 'Qualified by AI voice' },
+            { time: '08:55', from: '+1 (415) 555-••03', note: lang === 'fr' ? 'Message transmis au CRM' : 'Logged into CRM' },
           ].map((call) => (
             <div key={call.time} className="py-3 flex items-center justify-between gap-2">
               <div>
@@ -188,8 +187,8 @@ export function AiVoiceServiceView({ lang, businessName, onAction }: ServiceProp
 /* ── 3. BUSINESS CARD SCANNER ───────────────────────────────────────────── */
 export function CardScannerServiceView({ lang, onAction }: ServiceProps) {
   const [cards, setCards] = useState([
-    { name: 'Claire Moreau', company: 'Atelier Floral', phone: '+33 6 41 20 88 12', synced: false },
-    { name: 'Karim Benali', company: 'Immo Horizon', phone: '+33 6 58 90 14 70', synced: true },
+    { name: 'Hannah Brooks', company: 'Austin Floral Co.', phone: '+1 (512) 555-0134', synced: false },
+    { name: 'Daniel Rivera', company: 'Horizon Realty', phone: '+1 (312) 555-0178', synced: true },
   ]);
 
   const syncCard = (idx: number, name: string) => {
@@ -209,7 +208,7 @@ export function CardScannerServiceView({ lang, onAction }: ServiceProps) {
         <button
           type="button"
           onClick={() => {
-            const sample = { name: 'Lucie Martin', company: 'Studio Optique', phone: '+33 6 22 40 91 08', synced: false };
+            const sample = { name: 'Emily Parker', company: 'Bright Optical Studio', phone: '+1 (415) 555-0162', synced: false };
             setCards((prev) => [sample, ...prev]);
             onAction(lang === 'fr' ? 'Nouvelle carte scannée (démo)' : 'New card scanned (demo)', 'Plateforme');
           }}
@@ -247,66 +246,22 @@ export function CardScannerServiceView({ lang, onAction }: ServiceProps) {
 }
 
 /* ── 4. DYNAMIC QR CODES ────────────────────────────────────────────────── */
-export function QrCodesServiceView({ lang, businessName, onAction }: ServiceProps) {
-  const [target, setTarget] = useState('https://localboost.app/review/demo');
-  const [preset, setPreset] = useState<'review' | 'booking' | 'menu'>('review');
-
-  const handlePreset = (next: 'review' | 'booking' | 'menu') => {
-    setPreset(next);
-    const slug = businessName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    setTarget(`https://localboost.app/${next}/${slug}`);
-  };
-
+export function QrCodesServiceView({
+  lang,
+  businessName,
+  locationId,
+  locationPersisted,
+  onAction,
+}: ServiceProps & { locationId?: string; locationPersisted?: boolean }) {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-      <div className="lg:col-span-7 rounded-2xl border border-[#E5EAF1] bg-white p-6 space-y-4">
-        <div className="flex items-center gap-2">
-          <QrCode className="h-4 w-4 text-[#16B8A6]" />
-          <h2 className="font-display text-lg font-bold text-[#14213D]">
-            {lang === 'fr' ? 'Codes QR dynamiques' : 'Dynamic QR Codes'}
-          </h2>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {([
-            ['review', lang === 'fr' ? 'Avis Google' : 'Google Review'],
-            ['booking', lang === 'fr' ? 'Réservation' : 'Booking'],
-            ['menu', lang === 'fr' ? 'Menu / Catalogue' : 'Menu / Catalog'],
-          ] as const).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => handlePreset(key)}
-              className={`rounded-lg px-3.5 py-2 text-xs font-semibold border transition-colors ${
-                preset === key
-                  ? 'bg-[#14213D] text-white border-[#14213D]'
-                  : 'bg-[#F7F9FC] text-[#475569] border-[#E5EAF1]'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <input
-          type="url"
-          value={target}
-          onChange={(e) => setTarget(e.target.value)}
-          className="w-full rounded-lg border border-[#E5EAF1] bg-[#F7F9FC] px-3.5 py-2.5 text-sm font-mono-data focus:outline-none focus:border-[#16B8A6]"
-        />
-        <button
-          type="button"
-          onClick={() => onAction(lang === 'fr' ? `QR Code « ${preset} » enregistré pour ${businessName}` : `QR code "${preset}" saved`, 'Plateforme')}
-          className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-[#052E16] hover:bg-emerald-400"
-        >
-          <CheckCircle2 className="h-4 w-4" />
-          <span>{lang === 'fr' ? 'Enregistrer & valider le QR' : 'Save & Validate QR'}</span>
-        </button>
-      </div>
-
-      <div className="lg:col-span-5 rounded-2xl border border-[#E5EAF1] bg-white p-6 flex flex-col items-center text-center gap-3">
-        <RealQrCode value={target} size={184} />
-        <p className="text-xs text-[#64748B] truncate max-w-full font-mono-data">{target}</p>
-      </div>
-    </div>
+    <DynamicQrStudio
+      lang={lang}
+      businessName={businessName}
+      locationId={locationId}
+      locationPersisted={locationPersisted}
+      onAction={onAction}
+      compact
+    />
   );
 }
 

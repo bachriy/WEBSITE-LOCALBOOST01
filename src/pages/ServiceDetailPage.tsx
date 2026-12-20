@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useRef } from 'react';
 import {
   ArrowRight,
   Check,
@@ -8,7 +8,6 @@ import {
   Mic,
   BarChart3,
   ScanLine,
-  Download,
   ArrowLeft,
 } from 'lucide-react';
 import type { Lang, RouteState, ServiceId } from '../types/site';
@@ -22,7 +21,8 @@ import {
   ReviewSocialCardMockup,
   RoiCalculator,
 } from '../components/InteractiveMockups';
-import { RealQrCode } from '../components/RealQrCode';
+import { DynamicQrStudio } from '../components/DynamicQrStudio';
+import { VCardCreatorStudio, type VCardToQrPayload } from '../components/vcard/VCardCreatorStudio';
 
 interface ServiceDetailPageProps {
   lang: Lang;
@@ -40,22 +40,22 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
 
   // Interactive CRM demo state
   const [crmLeads, setCrmLeads] = useState([
-    { id: 1, name: 'Camille Laurent', source: 'Google Maps', service: 'Color & Cut', stage: 0 },
-    { id: 2, name: 'Marc Bernard', source: 'Missed-Call SMS', service: 'Beard Trim', stage: 1 },
+    { id: 1, name: 'Sarah Miller', source: 'Google Maps', service: 'Color & Cut', stage: 0 },
+    { id: 2, name: 'David Brooks', source: 'Missed-Call SMS', service: 'Beard Trim', stage: 1 },
     { id: 3, name: 'Sofia Navarro', source: 'QR Stand', service: 'Consultation', stage: 2 },
-    { id: 4, name: 'Thomas Petit', source: 'Website Form', service: 'Full Package', stage: 3 },
+    { id: 4, name: 'Michael Reed', source: 'Website Form', service: 'Full Package', stage: 3 },
   ]);
 
   // Interactive Card Scanner demo state
   const sampleCards = [
     {
       label: { en: 'Barber Supplier', fr: 'Fournisseur salon', es: 'Proveedor' },
-      name: 'Julien Moreau',
+      name: 'Ryan Carter',
       role: 'Regional Account Lead',
-      company: 'Atelier Grooming Supply',
-      phone: '+33 6 42 18 90 12',
-      email: 'j.moreau@atelier-supply.example',
-      city: 'Lyon',
+      company: 'Austin Grooming Supply',
+      phone: '+1 (512) 555-0184',
+      email: 'r.carter@austinsupply.example',
+      city: 'Austin, TX',
       tag: 'Trade Show · Partner',
     },
     {
@@ -63,9 +63,9 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
       name: 'Elena Costa',
       role: 'Principal Designer',
       company: 'Costa Interior Studio',
-      phone: '+34 612 480 219',
+      phone: '+1 (305) 555-0142',
       email: 'elena@costastudio.example',
-      city: 'Madrid',
+      city: 'Miami, FL',
       tag: 'Referral · Networking',
     },
     {
@@ -73,32 +73,28 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
       name: 'Daniel Brooks',
       role: 'Clinic Operations',
       company: 'Northside Care Group',
-      phone: '+44 7700 900412',
+      phone: '+1 (312) 555-0196',
       email: 'dbrooks@northsidecare.example',
-      city: 'London',
+      city: 'Chicago, IL',
       tag: 'B2B Lead · Multi-site',
     },
   ];
   const [cardIdx, setCardIdx] = useState(0);
   const [cardSaved, setCardSaved] = useState(false);
+  const [qrPrefill, setQrPrefill] = useState<{
+    id: number;
+    label: string;
+    destination: string;
+    preset: 'vcard' | 'url';
+    color?: string;
+  } | null>(null);
+  const step3Ref = useRef<HTMLDivElement>(null);
 
-  // Interactive QR generator state
-  const [qrUrl, setQrUrl] = useState('https://localboost.example/review/atelier-nord');
-  const [qrType, setQrType] = useState<'review' | 'vcard' | 'booking' | 'wifi'>('review');
-  const [qrColor, setQrColor] = useState('#14213D');
-  const [qrSvg, setQrSvg] = useState('');
-
-  const handleSvgReady = useCallback((svg: string) => setQrSvg(svg), []);
-
-  const downloadQrSvg = () => {
-    if (!qrSvg) return;
-    const blob = new Blob([qrSvg], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `localboost-qr-${qrType}.svg`;
-    a.click();
-    URL.revokeObjectURL(url);
+  const handleVCardToQr = (payload: VCardToQrPayload) => {
+    setQrPrefill({ id: Date.now(), ...payload });
+    window.setTimeout(() => {
+      step3Ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
   };
 
   const stages = [
@@ -268,11 +264,20 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
             </div>
           </div>
 
-          <div className="mt-12 pt-8 border-t border-white/10 grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div
+            className={`mt-12 pt-8 border-t border-white/10 grid gap-6 ${
+              service.metrics.length === 5
+                ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-5'
+                : 'grid-cols-2 md:grid-cols-4'
+            }`}
+          >
             {service.metrics.map((m) => (
-              <div key={m.value}>
+              <div key={m.value} className="space-y-1.5">
                 <p className="font-display text-2xl sm:text-3xl font-extrabold text-white tabular-nums">{m.value}</p>
-                <p className="mt-1 text-xs text-slate-400">{t(m.label, lang)}</p>
+                <p className="text-xs font-semibold text-[#16B8A6]">{t(m.label, lang)}</p>
+                {m.detail && (
+                  <p className="text-xs leading-relaxed text-slate-400">{t(m.detail, lang)}</p>
+                )}
               </div>
             ))}
           </div>
@@ -547,81 +552,44 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
           </div>
         )}
 
-        {serviceId === 'qr-codes' && (
-          <div className="rounded-2xl border border-[#E5EAF1] bg-white p-6 sm:p-8 shadow-sm">
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-              <div className="md:col-span-7 space-y-5">
-                <h2 className="font-display text-2xl font-bold text-[#14213D]">
-                  {lang === 'fr' ? 'Générateur de QR Code dynamique' : lang === 'es' ? 'Generador de QR dinámico' : 'Live QR Code Builder'}
-                </h2>
-                <div className="flex flex-wrap gap-2">
-                  {(['review', 'booking', 'vcard', 'wifi'] as const).map((type) => (
-                    <button
-                      key={type}
-                      type="button"
-                      onClick={() => {
-                        setQrType(type);
-                        const map = {
-                          review: 'https://localboost.example/review/atelier-nord',
-                          booking: 'https://localboost.example/book/atelier-nord',
-                          vcard: 'BEGIN:VCARD\nVERSION:3.0\nFN:Atelier Nord\nTEL:+33600000000\nEND:VCARD',
-                          wifi: 'WIFI:T:WPA;S:SalonGuest;P:Welcome2026;;',
-                        };
-                        setQrUrl(map[type]);
-                      }}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold uppercase ${
-                        qrType === type ? 'bg-[#14213D] text-white' : 'bg-[#F7F9FC] text-[#475569]'
-                      }`}
-                    >
-                      {type}
-                    </button>
-                  ))}
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1.5">
-                    {lang === 'fr' ? 'Destination ou contenu' : lang === 'es' ? 'Destino o contenido' : 'Destination URL or payload'}
-                  </label>
-                  <input
-                    type="text"
-                    value={qrUrl}
-                    onChange={(e) => setQrUrl(e.target.value)}
-                    className="w-full rounded-lg border border-[#E5EAF1] px-3.5 py-2.5 text-sm text-[#14213D] focus:border-[#16B8A6] focus:outline-none"
+        {(serviceId === 'qr-codes' || serviceId === 'vcard') && (
+          <div className="space-y-10">
+            {serviceId === 'qr-codes' ? (
+              <>
+                <div ref={step3Ref} className="scroll-mt-24">
+                  <DynamicQrStudio
+                    lang={lang}
+                    businessName="Northside Studio"
+                    prefill={qrPrefill}
+                    onOpenAuth={onOpenAuth}
                   />
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-xs font-semibold text-[#334155]">
-                    {lang === 'fr' ? 'Couleur' : lang === 'es' ? 'Color' : 'Brand Color'}
-                  </span>
-                  {['#14213D', '#0E7A6E', '#1E293B'].map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() => setQrColor(c)}
-                      className={`h-7 w-7 rounded-full border-2 ${qrColor === c ? 'border-[#16B8A6] scale-110' : 'border-transparent'}`}
-                      style={{ backgroundColor: c }}
-                      aria-label={`Color ${c}`}
-                    />
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  onClick={downloadQrSvg}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#14213D] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#1c2d52]"
-                >
-                  <Download className="h-4 w-4" />
-                  <span>{lang === 'fr' ? 'Télécharger en SVG' : lang === 'es' ? 'Descargar SVG' : 'Download SVG'}</span>
-                </button>
-              </div>
 
-              <div className="md:col-span-5 flex flex-col items-center justify-center rounded-2xl bg-[#F7F9FC] border border-[#E5EAF1] p-8">
-                <RealQrCode value={qrUrl} color={qrColor} size={190} onSvgReady={handleSvgReady} />
-                <p className="mt-4 text-xs font-semibold text-[#14213D]">
-                  {qrType === 'review'
-                    ? lang === 'fr' ? 'Scannez pour laisser un avis Google' : lang === 'es' ? 'Escanea para dejar tu reseña' : 'Scan to leave a Google Review'
-                    : lang === 'fr' ? 'Support comptoir prêt à imprimer' : lang === 'es' ? 'Soporte listo para imprimir' : 'Print-ready counter stand'}
-                </p>
-              </div>
-            </div>
+                <VCardCreatorStudio
+                  lang={lang}
+                  defaultCompany="Northside Studio"
+                  onSendToQrStep={handleVCardToQr}
+                />
+              </>
+            ) : (
+              <>
+                <VCardCreatorStudio
+                  lang={lang}
+                  defaultCompany="Northside Studio"
+                  onSendToQrStep={handleVCardToQr}
+                />
+
+                <div ref={step3Ref} className="scroll-mt-24">
+                  <DynamicQrStudio
+                    lang={lang}
+                    businessName="Northside Studio"
+                    stepBadge={lang === 'fr' ? 'Étape 3' : lang === 'es' ? 'Paso 3' : 'Step 3'}
+                    prefill={qrPrefill}
+                    onOpenAuth={onOpenAuth}
+                  />
+                </div>
+              </>
+            )}
           </div>
         )}
       </section>

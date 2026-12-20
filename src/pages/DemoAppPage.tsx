@@ -34,6 +34,7 @@ import {
   MessageSquare,
   LogOut,
   LogIn,
+  IdCard,
 } from 'lucide-react';
 import {
   collection,
@@ -62,7 +63,6 @@ import {
   WebsitesServiceView,
   AiVoiceServiceView,
   CardScannerServiceView,
-  QrCodesServiceView,
   AiAssistantChatView,
 } from '../components/platform/CoreServicesModules';
 import {
@@ -74,6 +74,8 @@ import {
 import { UI_COPY, t } from '../data/translations';
 import { useAuth } from '../context/AuthContext';
 import { db, clampText, handleFirestoreError, OperationType } from '../lib/firebase';
+import { VCardCreatorStudio, type VCardToQrPayload } from '../components/vcard/VCardCreatorStudio';
+import { DynamicQrStudio } from '../components/DynamicQrStudio';
 
 interface DemoAppPageProps {
   lang: Lang;
@@ -99,6 +101,7 @@ type AppSection =
   | 'ai-voice'
   | 'crm'
   | 'card-scanner'
+  | 'vcard-creator'
   | 'qr-codes'
   | 'integrations'
   | 'shared'
@@ -136,44 +139,44 @@ function formatTimeFromTimestamp(ts?: Timestamp | null): string {
 
 const DEFAULT_LOCATIONS: ClientLocation[] = [
   {
-    id: 'atelier-nord',
-    name: 'Atelier Nord Barbier',
-    address: '14 Rue de la République',
-    city: 'Lyon',
-    keyword: 'barbier',
+    id: 'northside-studio',
+    name: 'Northside Barber Studio',
+    address: '412 Congress Ave',
+    city: 'Austin, TX',
+    keyword: 'barber',
     score: '72/100',
     reviews: 128,
     plan: 'Professional',
     status: 'active',
   },
   {
-    id: 'salon-lumiere',
-    name: 'Salon Lumière',
-    address: '82 Avenue Parmentier',
-    city: 'Paris',
-    keyword: 'coiffeur',
+    id: 'bright-salon',
+    name: 'Brightside Hair Salon',
+    address: '218 W Superior St',
+    city: 'Chicago, IL',
+    keyword: 'hair salon',
     score: '84/100',
     reviews: 214,
     plan: 'Agency',
     status: 'active',
   },
   {
-    id: 'clinica-norte',
-    name: 'Clínica Norte Dental',
-    address: 'Calle de Alcalá 112',
-    city: 'Madrid',
-    keyword: 'dentista',
+    id: 'bayside-dental',
+    name: 'Bayside Dental Care',
+    address: '1500 Brickell Ave',
+    city: 'Miami, FL',
+    keyword: 'dentist',
     score: '68/100',
     reviews: 89,
     plan: 'Starter',
     status: 'active',
   },
   {
-    id: 'cafe-bellevue',
-    name: 'Café Bellevue',
-    address: '5 Place du Marché',
-    city: 'Bordeaux',
-    keyword: 'café',
+    id: 'harbor-coffee',
+    name: 'Harbor Coffee Roasters',
+    address: '904 Pike St',
+    city: 'Seattle, WA',
+    keyword: 'coffee shop',
     score: '76/100',
     reviews: 162,
     plan: 'Professional',
@@ -243,6 +246,24 @@ export function DemoAppPage({
   const [newClientName, setNewClientName] = useState('');
   const [newClientCity, setNewClientCity] = useState('');
   const [sharedCopied, setSharedCopied] = useState(false);
+  const [qrPrefill, setQrPrefill] = useState<{
+    id: number;
+    label: string;
+    destination: string;
+    preset: 'vcard' | 'url';
+    color?: string;
+  } | null>(null);
+
+  const handleVCardToQr = (payload: VCardToQrPayload) => {
+    setQrPrefill({ id: Date.now(), ...payload });
+    setSection('qr-codes');
+    pushUpdate(
+      lang === 'fr'
+        ? `Carte vCard envoyée vers le Studio QR : ${payload.label}`
+        : `vCard sent to QR Studio: ${payload.label}`,
+      'Plateforme',
+    );
+  };
 
   const locRef = useRef<HTMLDivElement>(null);
   const accRef = useRef<HTMLDivElement>(null);
@@ -478,7 +499,7 @@ export function DemoAppPage({
     e.preventDefault();
     const cleanName = clampText(newClientName, 120);
     if (!cleanName) return;
-    const cleanCity = clampText(newClientCity || 'Lyon', 80);
+    const cleanCity = clampText(newClientCity || 'Austin, TX', 80);
     const defaultAddress =
       lang === 'fr' ? 'Adresse à configurer' : lang === 'es' ? 'Dirección pendiente' : 'Address pending';
 
@@ -582,6 +603,7 @@ export function DemoAppPage({
         { id: 'ai-voice', icon: PhoneCall, label: { en: 'AI Voice & SMS', fr: 'IA Vocale & SMS', es: 'IA de voz y SMS' } },
         { id: 'crm', icon: UserPlus, label: { en: 'CRM & Prospects', fr: 'CRM & Prospects', es: 'CRM y Leads' } },
         { id: 'card-scanner', icon: ScanLine, label: { en: 'Card Scanner', fr: 'Cartes de visite', es: 'Escáner tarjetas' } },
+        { id: 'vcard-creator', icon: IdCard, label: { en: 'vCard Creator', fr: 'Créateur vCard', es: 'Creador vCard' } },
         { id: 'qr-codes', icon: QrCode, label: { en: 'Dynamic QR Codes', fr: 'Codes QR', es: 'Códigos QR' } },
       ],
     },
@@ -1235,7 +1257,26 @@ export function DemoAppPage({
           {section === 'websites' && <WebsitesServiceView lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
           {section === 'ai-voice' && <AiVoiceServiceView lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
           {section === 'card-scanner' && <CardScannerServiceView lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
-          {section === 'qr-codes' && <QrCodesServiceView lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
+          {section === 'vcard-creator' && (
+            <VCardCreatorStudio
+              lang={lang}
+              defaultCompany={activeLoc.name}
+              onSendToQrStep={handleVCardToQr}
+              onAction={pushUpdate}
+            />
+          )}
+          {section === 'qr-codes' && (
+            <DynamicQrStudio
+              lang={lang}
+              businessName={activeLoc.name}
+              locationId={activeLoc.id}
+              locationPersisted={Boolean(activeLoc.persisted)}
+              stepBadge={qrPrefill ? (lang === 'fr' ? 'Étape 3' : lang === 'es' ? 'Paso 3' : 'Step 3') : undefined}
+              prefill={qrPrefill}
+              onAction={pushUpdate}
+              compact
+            />
+          )}
 
           {/* CRM & PROSPECTS */}
           {section === 'crm' && (
@@ -1260,8 +1301,8 @@ export function DemoAppPage({
               </div>
               <div className="divide-y divide-[#E5EAF1] text-sm">
                 {[
-                  { name: 'Camille Laurent', source: 'Google Maps', status: lang === 'fr' ? 'Audit prêt' : 'Audit ready' },
-                  { name: 'Marc Bernard', source: 'Missed-Call SMS', status: lang === 'fr' ? 'Contacté' : 'Contacted' },
+                  { name: 'Sarah Miller', source: 'Google Maps', status: lang === 'fr' ? 'Audit prêt' : 'Audit ready' },
+                  { name: 'David Brooks', source: 'Missed-Call SMS', status: lang === 'fr' ? 'Contacté' : 'Contacted' },
                   { name: 'Sofia Navarro', source: 'QR Stand', status: lang === 'fr' ? 'Réservé' : 'Booked' },
                 ].map((lead) => (
                   <div key={lead.name} className="py-3 flex items-center justify-between">
