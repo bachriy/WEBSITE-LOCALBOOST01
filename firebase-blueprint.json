@@ -357,6 +357,43 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["ownerId", "suiteEnabled", "updatedAt"]
+    },
+    "CrmVoiceAgent": {
+      "title": "CrmVoiceAgent",
+      "description": "Tenant-isolated AI Voice Receptionist agent configuration including voice profile, goals, availability, and embeddable website widget settings.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "businessName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "language": { "type": "string", "enum": ["fr", "en", "es"] },
+        "voiceId": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "voiceName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "timezone": { "type": "string", "maxLength": 60 },
+        "llmModel": { "type": "string", "maxLength": 40 },
+        "initialMessage": { "type": "string", "maxLength": 400 },
+        "goalsMode": { "type": "string", "enum": ["basic", "advanced"] },
+        "collectFields": { "type": "array" },
+        "knowledgeBase": { "type": "string", "maxLength": 1500 },
+        "customPrompt": { "type": "string", "maxLength": 3000 },
+        "addSummaryNote": { "type": "boolean" },
+        "notifyEmail": { "type": "boolean" },
+        "triggerWorkflow": { "type": "boolean" },
+        "phoneNumber": { "type": "string", "maxLength": 40 },
+        "backupEnabled": { "type": "boolean" },
+        "workingHoursEnabled": { "type": "boolean" },
+        "workingHours": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["active", "draft"] },
+        "widgetEnabled": { "type": "boolean" },
+        "widgetTitle": { "type": "string", "maxLength": 80 },
+        "widgetGreeting": { "type": "string", "maxLength": 200 },
+        "widgetPosition": { "type": "string", "enum": ["bottom-right", "top-right", "bottom-left"] },
+        "widgetColor": { "type": "string", "minLength": 7, "maxLength": 7, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "widgetMode": { "type": "string", "enum": ["voice", "voice-chat"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "businessName", "language", "voiceId", "voiceName", "goalsMode", "status", "widgetColor", "widgetPosition", "widgetMode", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -435,6 +472,10 @@
     "/crmEntitlements/{ownerId}": {
       "schema": { "$ref": "#/entities/CrmEntitlements" },
       "description": "Admin-only Section 2 Field Service CRM module toggles per client tenant."
+    },
+    "/crmVoiceAgents/{agentId}": {
+      "schema": { "$ref": "#/entities/CrmVoiceAgent" },
+      "description": "Tenant-scoped AI Voice Receptionist agents and embeddable website voice widget settings."
     }
   }
 }

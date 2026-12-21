@@ -30,12 +30,17 @@ import {
   type CrmCampaign,
   type CrmConfig,
   type CrmEntitlements,
+  type CrmVoiceAgent,
+  type VoiceAgentLang,
+  type VoiceCollectField,
   CRM_LIMITS,
   DEFAULT_ENABLED_MODULES,
   SECTION_2_SUITE_MODULES,
+  VOICE_COLLECT_FIELDS,
   buildDemoSeedData,
   createDefaultSettings,
   createDefaultConfig,
+  createDemoVoiceAgents,
   calcDocumentTotal,
   sanitizeSafeHttpUrl,
 } from '../../types/crm';
@@ -69,6 +74,7 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
   const [campaigns, setCampaigns] = useState<CrmCampaign[]>(() => buildDemoSeedData().campaigns);
   const [settings, setSettings] = useState<CrmSettings>(() => createDefaultSettings());
   const [config, setConfig] = useState<CrmConfig>(() => createDefaultConfig());
+  const [voiceAgents, setVoiceAgents] = useState<CrmVoiceAgent[]>(() => createDemoVoiceAgents());
   const [entitlements, setEntitlements] = useState<CrmEntitlements>(() => ({
     ownerId: 'demo-tenant',
     suiteEnabled: true,
@@ -90,6 +96,7 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
       setCampaigns(seed.campaigns);
       setSettings(createDefaultSettings('demo-tenant'));
       setConfig(createDefaultConfig('demo-tenant'));
+      setVoiceAgents(createDemoVoiceAgents('demo-tenant'));
       setEntitlements({
         ownerId: 'demo-tenant',
         suiteEnabled: true,
@@ -108,7 +115,7 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
           ? query(collection(db, colName), limit(100))
           : query(collection(db, colName), where('ownerId', '==', user.uid), limit(100));
 
-      const [cSnap, lSnap, jSnap, tSnap, eSnap, iSnap, cmSnap, rSnap, cpSnap, sSnap, cfgSnap, entSnap] = await Promise.all([
+      const [cSnap, lSnap, jSnap, tSnap, eSnap, iSnap, cmSnap, rSnap, cpSnap, vaSnap, sSnap, cfgSnap, entSnap] = await Promise.all([
         getDocs(mkQ('crmCustomers')),
         getDocs(mkQ('crmLeads')),
         getDocs(mkQ('crmJobs')),
@@ -118,6 +125,7 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
         getDocs(mkQ('crmComms')),
         getDocs(mkQ('crmReviews')),
         getDocs(mkQ('crmCampaigns')),
+        getDocs(mkQ('crmVoiceAgents')),
         getDoc(doc(db, 'crmSettings', user.uid)),
         getDoc(doc(db, 'crmConfig', user.uid)),
         getDoc(doc(db, 'crmEntitlements', user.uid)),
@@ -315,6 +323,57 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
             scheduledDate: String(x.scheduledDate || ''),
             status: (x.status as CrmCampaign['status']) || 'Draft',
             caption: String(x.caption || ''),
+            createdAtIso: toIso(x.createdAt),
+            updatedAtIso: toIso(x.updatedAt),
+          };
+        }),
+      );
+
+      setVoiceAgents(
+        vaSnap.docs.map((d) => {
+          const x = d.data();
+          const rawLang = String(x.language || 'fr');
+          const language: VoiceAgentLang = rawLang === 'en' || rawLang === 'es' ? rawLang : 'fr';
+          const collectFields = Array.isArray(x.collectFields)
+            ? x.collectFields
+                .map(String)
+                .filter((f): f is VoiceCollectField => (VOICE_COLLECT_FIELDS as string[]).includes(f))
+                .slice(0, 8)
+            : [];
+          const rawColor = String(x.widgetColor || '#16B8A6');
+          const widgetColor = /^#[0-9a-fA-F]{6}$/.test(rawColor) ? rawColor : '#16B8A6';
+          return {
+            id: d.id,
+            ownerId: String(x.ownerId || user.uid),
+            name: String(x.name || ''),
+            businessName: String(x.businessName || ''),
+            language,
+            voiceId: String(x.voiceId || 'claire'),
+            voiceName: String(x.voiceName || 'Claire'),
+            timezone: String(x.timezone || 'Europe/Paris'),
+            llmModel: String(x.llmModel || 'recommended-fast'),
+            initialMessage: String(x.initialMessage || ''),
+            goalsMode: x.goalsMode === 'advanced' ? 'advanced' : 'basic',
+            collectFields,
+            knowledgeBase: String(x.knowledgeBase || ''),
+            customPrompt: String(x.customPrompt || ''),
+            addSummaryNote: Boolean(x.addSummaryNote ?? true),
+            notifyEmail: Boolean(x.notifyEmail ?? true),
+            triggerWorkflow: Boolean(x.triggerWorkflow ?? false),
+            phoneNumber: String(x.phoneNumber || ''),
+            backupEnabled: Boolean(x.backupEnabled ?? true),
+            workingHoursEnabled: Boolean(x.workingHoursEnabled ?? false),
+            workingHours: String(x.workingHours || ''),
+            status: x.status === 'active' ? 'active' : 'draft',
+            widgetEnabled: Boolean(x.widgetEnabled ?? true),
+            widgetTitle: String(x.widgetTitle || ''),
+            widgetGreeting: String(x.widgetGreeting || ''),
+            widgetPosition:
+              x.widgetPosition === 'top-right' || x.widgetPosition === 'bottom-left'
+                ? x.widgetPosition
+                : 'bottom-right',
+            widgetColor,
+            widgetMode: x.widgetMode === 'voice' ? 'voice' : 'voice-chat',
             createdAtIso: toIso(x.createdAt),
             updatedAtIso: toIso(x.updatedAt),
           };
@@ -684,6 +743,65 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
           );
         },
         onErr('crmCampaigns'),
+      ),
+    );
+
+    unsubs.push(
+      onSnapshot(
+        mkQ('crmVoiceAgents'),
+        (snap) => {
+          setVoiceAgents(
+            snap.docs.map((d) => {
+              const x = d.data();
+              const rawLang = String(x.language || 'fr');
+              const language: VoiceAgentLang = rawLang === 'en' || rawLang === 'es' ? rawLang : 'fr';
+              const collectFields = Array.isArray(x.collectFields)
+                ? x.collectFields
+                    .map(String)
+                    .filter((f): f is VoiceCollectField => (VOICE_COLLECT_FIELDS as string[]).includes(f))
+                    .slice(0, 8)
+                : [];
+              const rawColor = String(x.widgetColor || '#16B8A6');
+              const widgetColor = /^#[0-9a-fA-F]{6}$/.test(rawColor) ? rawColor : '#16B8A6';
+              return {
+                id: d.id,
+                ownerId: String(x.ownerId || uid),
+                name: String(x.name || ''),
+                businessName: String(x.businessName || ''),
+                language,
+                voiceId: String(x.voiceId || 'claire'),
+                voiceName: String(x.voiceName || 'Claire'),
+                timezone: String(x.timezone || 'Europe/Paris'),
+                llmModel: String(x.llmModel || 'recommended-fast'),
+                initialMessage: String(x.initialMessage || ''),
+                goalsMode: x.goalsMode === 'advanced' ? 'advanced' : 'basic',
+                collectFields,
+                knowledgeBase: String(x.knowledgeBase || ''),
+                customPrompt: String(x.customPrompt || ''),
+                addSummaryNote: Boolean(x.addSummaryNote ?? true),
+                notifyEmail: Boolean(x.notifyEmail ?? true),
+                triggerWorkflow: Boolean(x.triggerWorkflow ?? false),
+                phoneNumber: String(x.phoneNumber || ''),
+                backupEnabled: Boolean(x.backupEnabled ?? true),
+                workingHoursEnabled: Boolean(x.workingHoursEnabled ?? false),
+                workingHours: String(x.workingHours || ''),
+                status: x.status === 'active' ? 'active' : 'draft',
+                widgetEnabled: Boolean(x.widgetEnabled ?? true),
+                widgetTitle: String(x.widgetTitle || ''),
+                widgetGreeting: String(x.widgetGreeting || ''),
+                widgetPosition:
+                  x.widgetPosition === 'top-right' || x.widgetPosition === 'bottom-left'
+                    ? x.widgetPosition
+                    : 'bottom-right',
+                widgetColor,
+                widgetMode: x.widgetMode === 'voice' ? 'voice' : 'voice-chat',
+                createdAtIso: toIso(x.createdAt),
+                updatedAtIso: toIso(x.updatedAt),
+              };
+            }),
+          );
+        },
+        onErr('crmVoiceAgents'),
       ),
     );
 
@@ -1555,6 +1673,122 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
     onLog?.('CRM automation & receptionist config saved', 'Plateforme');
   };
 
+  // ── VOICE AI RECEPTIONIST AGENTS ─────────────────────────────────────────
+  const saveVoiceAgent = async (
+    input: Omit<CrmVoiceAgent, 'id' | 'ownerId' | 'createdAtIso' | 'updatedAtIso'>,
+    existingId?: string,
+  ): Promise<CrmVoiceAgent> => {
+    const cleanName = clampText(input.name, 60);
+    const cleanBusiness = clampText(input.businessName, 120);
+    if (!cleanName) throw new Error('Agent name is required.');
+    if (!cleanBusiness) throw new Error('Business name is required.');
+    const id = existingId || makeDocId('va');
+    const now = new Date().toISOString();
+    const safeColor = /^#[0-9a-fA-F]{6}$/.test(input.widgetColor) ? input.widgetColor : '#16B8A6';
+    const cleanFields = input.collectFields
+      .filter((f): f is VoiceCollectField => (VOICE_COLLECT_FIELDS as string[]).includes(f))
+      .slice(0, 8);
+
+    const record: CrmVoiceAgent = {
+      id,
+      ownerId: existingId ? (voiceAgents.find((a) => a.id === existingId)?.ownerId || ownerId) : ownerId,
+      name: cleanName,
+      businessName: cleanBusiness,
+      language: input.language,
+      voiceId: clampText(input.voiceId, 40) || 'claire',
+      voiceName: clampText(input.voiceName, 60) || 'Claire',
+      timezone: clampText(input.timezone, 60),
+      llmModel: clampText(input.llmModel, 40),
+      initialMessage: clampText(input.initialMessage, 400),
+      goalsMode: input.goalsMode === 'advanced' ? 'advanced' : 'basic',
+      collectFields: cleanFields,
+      knowledgeBase: clampText(input.knowledgeBase, 1500),
+      customPrompt: clampText(input.customPrompt, 3000),
+      addSummaryNote: Boolean(input.addSummaryNote),
+      notifyEmail: Boolean(input.notifyEmail),
+      triggerWorkflow: Boolean(input.triggerWorkflow),
+      phoneNumber: clampText(input.phoneNumber, 40),
+      backupEnabled: Boolean(input.backupEnabled),
+      workingHoursEnabled: Boolean(input.workingHoursEnabled),
+      workingHours: clampText(input.workingHours, 200),
+      status: input.status === 'active' ? 'active' : 'draft',
+      widgetEnabled: Boolean(input.widgetEnabled),
+      widgetTitle: clampText(input.widgetTitle, 80),
+      widgetGreeting: clampText(input.widgetGreeting, 200),
+      widgetPosition:
+        input.widgetPosition === 'top-right' || input.widgetPosition === 'bottom-left'
+          ? input.widgetPosition
+          : 'bottom-right',
+      widgetColor: safeColor,
+      widgetMode: input.widgetMode === 'voice' ? 'voice' : 'voice-chat',
+      createdAtIso: existingId ? (voiceAgents.find((a) => a.id === existingId)?.createdAtIso || now) : now,
+      updatedAtIso: now,
+    };
+
+    if (user) {
+      try {
+        const baseFields = {
+          name: record.name,
+          businessName: record.businessName,
+          language: record.language,
+          voiceId: record.voiceId,
+          voiceName: record.voiceName,
+          timezone: record.timezone,
+          llmModel: record.llmModel,
+          initialMessage: record.initialMessage,
+          goalsMode: record.goalsMode,
+          collectFields: record.collectFields,
+          knowledgeBase: record.knowledgeBase,
+          customPrompt: record.customPrompt,
+          addSummaryNote: record.addSummaryNote,
+          notifyEmail: record.notifyEmail,
+          triggerWorkflow: record.triggerWorkflow,
+          phoneNumber: record.phoneNumber,
+          backupEnabled: record.backupEnabled,
+          workingHoursEnabled: record.workingHoursEnabled,
+          workingHours: record.workingHours,
+          status: record.status,
+          widgetEnabled: record.widgetEnabled,
+          widgetTitle: record.widgetTitle,
+          widgetGreeting: record.widgetGreeting,
+          widgetPosition: record.widgetPosition,
+          widgetColor: record.widgetColor,
+          widgetMode: record.widgetMode,
+          updatedAt: serverTimestamp(),
+        };
+        if (existingId) {
+          await updateDoc(doc(db, 'crmVoiceAgents', id), baseFields);
+        } else {
+          await setDoc(doc(db, 'crmVoiceAgents', id), {
+            ...baseFields,
+            ownerId: user.uid,
+            createdAt: serverTimestamp(),
+          });
+        }
+      } catch (err) {
+        handleFirestoreError(err, existingId ? OperationType.UPDATE : OperationType.CREATE, `crmVoiceAgents/${id}`);
+      }
+    }
+
+    setVoiceAgents((prev) =>
+      existingId ? prev.map((a) => (a.id === id ? record : a)) : [record, ...prev],
+    );
+    onLog?.(`Voice AI agent ${existingId ? 'updated' : 'created'}: ${record.name}`, 'Plateforme');
+    return record;
+  };
+
+  const deleteVoiceAgent = async (id: string) => {
+    if (user) {
+      try {
+        await deleteDoc(doc(db, 'crmVoiceAgents', id));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `crmVoiceAgents/${id}`);
+      }
+    }
+    setVoiceAgents((prev) => prev.filter((a) => a.id !== id));
+    onLog?.('Voice AI agent deleted', 'Plateforme');
+  };
+
   return {
     isLive,
     realtimeActive,
@@ -1569,6 +1803,7 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
     comms,
     reviews,
     campaigns,
+    voiceAgents,
     settings,
     config,
     entitlements,
@@ -1591,6 +1826,8 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
     deleteReview,
     saveCampaign,
     deleteCampaign,
+    saveVoiceAgent,
+    deleteVoiceAgent,
     saveSettings,
     saveConfig,
     seedDemoDataToFirestore,

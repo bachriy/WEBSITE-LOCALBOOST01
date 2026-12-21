@@ -277,6 +277,340 @@ export interface CrmConfig {
   updatedAtIso: string;
 }
 
+export type VoiceAgentLang = 'fr' | 'en' | 'es';
+export type VoiceAgentGoalsMode = 'basic' | 'advanced';
+export type VoiceAgentStatus = 'active' | 'draft';
+export type VoiceWidgetPosition = 'bottom-right' | 'top-right' | 'bottom-left';
+export type VoiceWidgetMode = 'voice' | 'voice-chat';
+export type VoiceCollectField = 'name' | 'email' | 'address' | 'issue' | 'preferredDate';
+
+export const VOICE_COLLECT_FIELDS: VoiceCollectField[] = [
+  'name',
+  'email',
+  'address',
+  'issue',
+  'preferredDate',
+];
+
+export interface CrmVoiceAgent {
+  id: string;
+  ownerId: string;
+  name: string;
+  businessName: string;
+  language: VoiceAgentLang;
+  voiceId: string;
+  voiceName: string;
+  timezone: string;
+  llmModel: string;
+  initialMessage: string;
+  goalsMode: VoiceAgentGoalsMode;
+  collectFields: VoiceCollectField[];
+  knowledgeBase: string;
+  customPrompt: string;
+  addSummaryNote: boolean;
+  notifyEmail: boolean;
+  triggerWorkflow: boolean;
+  phoneNumber: string;
+  backupEnabled: boolean;
+  workingHoursEnabled: boolean;
+  workingHours: string;
+  status: VoiceAgentStatus;
+  widgetEnabled: boolean;
+  widgetTitle: string;
+  widgetGreeting: string;
+  widgetPosition: VoiceWidgetPosition;
+  widgetColor: string;
+  widgetMode: VoiceWidgetMode;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export interface VoiceCatalogEntry {
+  id: string;
+  name: string;
+  language: VoiceAgentLang;
+  accent: string;
+  gender: 'female' | 'male';
+  tone: { fr: string; en: string; es: string };
+  highQuality: boolean;
+  speechPitch: number;
+  speechRate: number;
+}
+
+export const VOICE_LIBRARY: VoiceCatalogEntry[] = [
+  {
+    id: 'claire',
+    name: 'Claire',
+    language: 'fr',
+    accent: 'Français (FR)',
+    gender: 'female',
+    tone: { fr: 'Chaleureuse et naturelle', en: 'Warm & conversational', es: 'Cálida y natural' },
+    highQuality: true,
+    speechPitch: 1.05,
+    speechRate: 0.98,
+  },
+  {
+    id: 'lucas',
+    name: 'Lucas',
+    language: 'fr',
+    accent: 'Français (FR)',
+    gender: 'male',
+    tone: { fr: 'Calme et professionnel', en: 'Calm & professional', es: 'Tranquilo y profesional' },
+    highQuality: true,
+    speechPitch: 0.92,
+    speechRate: 0.96,
+  },
+  {
+    id: 'amandine',
+    name: 'Amandine',
+    language: 'fr',
+    accent: 'Français (QC / CA)',
+    gender: 'female',
+    tone: { fr: 'Souriante et claire', en: 'Friendly & clear', es: 'Amable y clara' },
+    highQuality: true,
+    speechPitch: 1.1,
+    speechRate: 1.02,
+  },
+  {
+    id: 'jessica',
+    name: 'Jessica',
+    language: 'en',
+    accent: 'English (US)',
+    gender: 'female',
+    tone: { fr: 'Amicale et fluide', en: 'Friendly & conversational', es: 'Amigable y fluida' },
+    highQuality: true,
+    speechPitch: 1.05,
+    speechRate: 0.98,
+  },
+  {
+    id: 'christopher',
+    name: 'Christopher',
+    language: 'en',
+    accent: 'English (US)',
+    gender: 'male',
+    tone: { fr: 'Rassurant et direct', en: 'Friendly Guy Next Door', es: 'Cercano y confiable' },
+    highQuality: true,
+    speechPitch: 0.94,
+    speechRate: 0.97,
+  },
+  {
+    id: 'phil',
+    name: 'Phil',
+    language: 'en',
+    accent: 'English (UK)',
+    gender: 'male',
+    tone: { fr: 'Posé et élégant', en: 'Calm & articulate', es: 'Sereno y claro' },
+    highQuality: true,
+    speechPitch: 0.9,
+    speechRate: 0.94,
+  },
+  {
+    id: 'sofia',
+    name: 'Sofía',
+    language: 'es',
+    accent: 'Español (ES)',
+    gender: 'female',
+    tone: { fr: 'Accueillante et dynamique', en: 'Warm & upbeat', es: 'Acogedora y dinámica' },
+    highQuality: true,
+    speechPitch: 1.08,
+    speechRate: 1.0,
+  },
+  {
+    id: 'carlos',
+    name: 'Carlos',
+    language: 'es',
+    accent: 'Español (US / LATAM)',
+    gender: 'male',
+    tone: { fr: 'Posé et sérieux', en: 'Clear & trustworthy', es: 'Claro y profesional' },
+    highQuality: true,
+    speechPitch: 0.93,
+    speechRate: 0.96,
+  },
+];
+
+export const VOICE_LLM_MODELS: Array<{
+  id: string;
+  label: string;
+  badge: { fr: string; en: string; es: string };
+}> = [
+  {
+    id: 'recommended-fast',
+    label: 'Mode Rapide (Recommandé)',
+    badge: { fr: 'Recommandé', en: 'Recommended', es: 'Recomendado' },
+  },
+  {
+    id: 'balanced-pro',
+    label: 'Mode Pro (Conversations complexes)',
+    badge: { fr: 'Précision', en: 'High Accuracy', es: 'Alta precisión' },
+  },
+  {
+    id: 'economy-lite',
+    label: 'Mode Éco (Accueil simple & FAQ)',
+    badge: { fr: 'Économique', en: 'Lightweight', es: 'Ligero' },
+  },
+];
+
+export function buildDefaultVoicePrompt(
+  agentName: string,
+  businessName: string,
+  lang: VoiceAgentLang,
+  collectFields: VoiceCollectField[],
+): string {
+  const fieldsText = collectFields.join(', ') || 'name, phone';
+  if (lang === 'fr') {
+    return `RÔLE & OBJECTIF :
+Tu es ${agentName}, l'assistant vocal d'accueil de "${businessName}".
+Ton objectif est d'accueillir chaleureusement chaque appelant, de répondre simplement aux questions fréquentes et de recueillir : ${fieldsText}.
+
+RÈGLES DE CONVERSATION :
+1. Sois poli, bref et naturel (1 à 2 phrases par réponse).
+2. Demande une seule information à la fois puis confirme-la (épelle l'e-mail si nécessaire).
+3. Termine en confirmant qu'un membre de l'équipe rappellera rapidement.`;
+  }
+  if (lang === 'es') {
+    return `ROL Y OBJETIVO:
+Eres ${agentName}, el asistente de voz de "${businessName}".
+Tu objetivo es saludar amablemente a cada persona que llama, responder dudas frecuentes y recopilar: ${fieldsText}.
+
+REGLAS:
+1. Sé cordial, breve y natural (1 a 2 frases por respuesta).
+2. Pide un dato a la vez y confírmalo antes de continuar.
+3. Finaliza confirmando que el equipo se pondrá en contacto pronto.`;
+  }
+  return `AGENT ROLE & OBJECTIVE:
+You are ${agentName}, a dedicated voice receptionist at "${businessName}".
+Your goal is to warmly greet callers, answer common questions, and gather: ${fieldsText}.
+
+HANDLING CALLER QUERIES:
+1. Keep every reply concise, polite, and natural (1–2 sentences).
+2. Collect one detail at a time and confirm accuracy back to the caller.
+3. Close by confirming a team member will follow up shortly.`;
+}
+
+export interface VoiceAgentTemplate {
+  id: string;
+  label: { fr: string; en: string; es: string };
+  desc: { fr: string; en: string; es: string };
+  agentName: { fr: string; en: string; es: string };
+  greeting: { fr: string; en: string; es: string };
+  faq: { fr: string; en: string; es: string };
+  collectFields: VoiceCollectField[];
+}
+
+export const VOICE_AGENT_TEMPLATES: VoiceAgentTemplate[] = [
+  {
+    id: 'plumber',
+    label: { fr: 'Plombier / Dépannage', en: 'Plumber & Emergency', es: 'Fontanero / Urgencias' },
+    desc: { fr: 'Fuites, débouchage, chauffe-eau et urgences 24/7', en: 'Leaks, clogs, water heaters & urgent dispatch', es: 'Fugas, desatascos y urgencias 24/7' },
+    agentName: { fr: 'Assistant Plomberie', en: 'Plumbing Voice Agent', es: 'Asistente Fontanería' },
+    greeting: {
+      fr: 'Bonjour ! Vous êtes bien chez {{business.name}}. Avez-vous une urgence ou souhaitez-vous planifier une intervention ?',
+      en: 'Hey {{contact.first_name}}, you have reached {{business.name}}. How can I help with your plumbing today?',
+      es: '¡Hola! Has llamado a {{business.name}}. ¿Cómo podemos ayudarte con tu problema de fontanería hoy?',
+    },
+    faq: {
+      fr: 'Déplacement standard : 79 € (déduit si réparation). Urgences 24h/24 et 7j/7. Devis gratuit avant travaux.',
+      en: 'Service call fee: $89 (waived with repair). 24/7 emergency dispatch available. Free estimates before work begins.',
+      es: 'Visita estándar: 69 € (descontada si se repara). Urgencias 24/7. Presupuesto claro antes de empezar.',
+    },
+    collectFields: ['name', 'email', 'address', 'issue'],
+  },
+  {
+    id: 'dental',
+    label: { fr: 'Dentiste / Cabinet médical', en: 'Dental / Clinic', es: 'Clínica dental' },
+    desc: { fr: 'Prise de rendez-vous, détartrage, urgences dentaires', en: 'Cleanings, check-ups & urgent appointments', es: 'Limpiezas, revisiones y citas urgentes' },
+    agentName: { fr: 'Accueil Cabinet', en: 'Clinic Reception Agent', es: 'Recepción Clínica' },
+    greeting: {
+      fr: 'Bonjour et bienvenue chez {{business.name}}. Souhaitez-vous prendre rendez-vous ou poser une question ?',
+      en: 'Hello, thank you for calling {{business.name}}. Are you looking to schedule a visit or ask a question?',
+      es: 'Hola, gracias por llamar a {{business.name}}. ¿Deseas agendar una cita o hacer una consulta?',
+    },
+    faq: {
+      fr: 'Consultations du lundi au vendredi de 9h à 18h. Nouveaux patients acceptés. Merci d’apporter votre carte vitale ou assurance.',
+      en: 'Open Mon–Fri 8 AM – 5 PM. New patients welcome. Most major dental insurance plans accepted.',
+      es: 'Abierto de lunes a viernes de 9:00 a 18:00. Aceptamos nuevos pacientes y seguros principales.',
+    },
+    collectFields: ['name', 'email', 'preferredDate', 'issue'],
+  },
+  {
+    id: 'hvac',
+    label: { fr: 'Clim / Chauffage (HVAC)', en: 'HVAC & Heating', es: 'Clima y Calefacción' },
+    desc: { fr: 'Entretien, panne de climatisation, devis pompe à chaleur', en: 'AC repair, tune-ups & system quotes', es: 'Reparación AC, mantenimiento y presupuestos' },
+    agentName: { fr: 'Assistant Confort', en: 'HVAC Voice Agent', es: 'Asistente Clima' },
+    greeting: {
+      fr: 'Bonjour ! Vous avez joint {{business.name}}. Comment pouvons-nous vous aider pour votre chauffage ou climatisation ?',
+      en: 'Hi! Thanks for calling {{business.name}}. How can we help with your heating or cooling today?',
+      es: '¡Hola! Gracias por llamar a {{business.name}}. ¿Cómo podemos ayudarte con tu calefacción o aire acondicionado?',
+    },
+    faq: {
+      fr: 'Entretien saisonnier dès 99 €. Interventions rapides sous 24–48h. Devis gratuit pour remplacement d’équipement.',
+      en: 'Seasonal tune-up special: $89. Same-day emergency service available. Free replacement quotes.',
+      es: 'Mantenimiento estacional desde 89 €. Servicio rápido en 24h. Presupuesto gratuito para equipos nuevos.',
+    },
+    collectFields: ['name', 'address', 'issue', 'preferredDate'],
+  },
+  {
+    id: 'general',
+    label: { fr: 'Commerce / Service local', en: 'General Local Business', es: 'Negocio local' },
+    desc: { fr: 'Modèle polyvalent pour tout type de service de proximité', en: 'Flexible receptionist for any local business', es: 'Recepcionista versátil para cualquier negocio local' },
+    agentName: { fr: 'Assistant Accueil', en: 'Main Voice Agent', es: 'Asistente Principal' },
+    greeting: {
+      fr: 'Bonjour {{contact.first_name}}, vous êtes bien chez {{business.name}}. Comment puis-je vous aider aujourd’hui ?',
+      en: 'Hey {{contact.first_name}}, you have reached {{business.name}}. How can I help you today?',
+      es: 'Hola {{contact.first_name}}, has llamado a {{business.name}}. ¿En qué puedo ayudarte hoy?',
+    },
+    faq: {
+      fr: 'Ouvert du lundi au samedi. Nous répondons à toutes les demandes sous 2 heures ouvrées.',
+      en: 'Open Mon–Sat. We return every call and quote request promptly during business hours.',
+      es: 'Abierto de lunes a sábado. Devolvemos todas las llamadas durante el horario laboral.',
+    },
+    collectFields: ['name', 'email', 'address', 'issue'],
+  },
+];
+
+export function createDemoVoiceAgents(
+  ownerId = 'demo-tenant',
+  businessName = 'Northside Home Services',
+  phone = '+1 (512) 555-0148',
+  hours = 'Mon–Sat · 7:30 AM – 6:30 PM',
+): CrmVoiceAgent[] {
+  const now = new Date().toISOString();
+  return [
+    {
+      id: 'va-demo-main',
+      ownerId,
+      name: 'Demo AI Voice Agent',
+      businessName,
+      language: 'fr',
+      voiceId: 'claire',
+      voiceName: 'Claire',
+      timezone: 'Europe/Paris',
+      llmModel: 'recommended-fast',
+      initialMessage: `Bonjour {{contact.first_name}}, vous avez joint ${businessName}. Comment puis-je vous aider aujourd’hui ?`,
+      goalsMode: 'basic',
+      collectFields: ['name', 'email', 'address', 'issue'],
+      knowledgeBase: 'Déplacement standard : 79 € (déduit si réparation). Devis gratuit avant travaux. Urgences 7j/7.',
+      customPrompt: buildDefaultVoicePrompt('Demo AI Voice Agent', businessName, 'fr', ['name', 'email', 'address', 'issue']),
+      addSummaryNote: true,
+      notifyEmail: true,
+      triggerWorkflow: false,
+      phoneNumber: phone,
+      backupEnabled: true,
+      workingHoursEnabled: false,
+      workingHours: hours,
+      status: 'active',
+      widgetEnabled: true,
+      widgetTitle: 'Parler à notre assistant',
+      widgetGreeting: 'Une question ? Appelez notre assistant vocal en 1 clic.',
+      widgetPosition: 'bottom-right',
+      widgetColor: '#16B8A6',
+      widgetMode: 'voice-chat',
+      createdAtIso: now,
+      updatedAtIso: now,
+    },
+  ];
+}
+
 export const AUTOMATION_RULES: Array<{
   id: string;
   title: string;

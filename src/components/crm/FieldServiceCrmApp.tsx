@@ -65,10 +65,10 @@ import {
 } from './CrmGrowthViews';
 import {
   CoreCommsHubView,
-  CoreAiVoiceView,
   CoreReviewsSuiteView,
   CoreSocialSuiteView,
 } from './CrmCoreServicesViews';
+import { VoiceAiStudioView } from './VoiceAiStudioView';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
 
 interface FieldServiceCrmAppProps {
@@ -110,7 +110,7 @@ const COPY = {
     businessTitle: 'Business Operations (Enabled by Admin)',
     businessEmpty: 'No extra business modules enabled. You only see the simple tools you need.',
     voiceTitle: 'Voice Receptionist',
-    voiceDesc: 'Set your greeting message, opening hours, and fallback phone number.',
+    voiceDesc: 'Create AI voice agents, test calls, and prepare your website voice widget.',
     settingsTitle: 'Settings',
     settingsDesc: 'Company name, phone number, address, currency, and integrations.',
     reviewsStat: (n: number, avg: string) => `${n} review requests · ${avg}`,
@@ -192,7 +192,7 @@ const COPY = {
     businessTitle: 'Gestion d’entreprise (activée par l’admin)',
     businessEmpty: 'Aucun module avancé activé. Votre écran reste simple et épuré.',
     voiceTitle: 'Réceptionniste vocal',
-    voiceDesc: 'Configurez le message d’accueil, les horaires et le numéro de transfert.',
+    voiceDesc: 'Créez vos agents vocaux IA, testez les appels et préparez le widget pour votre site web.',
     settingsTitle: 'Réglages',
     settingsDesc: 'Nom de l’entreprise, téléphone, adresse, devise et connexions.',
     reviewsStat: (n: number, avg: string) => `${n} demandes · ${avg}`,
@@ -274,7 +274,7 @@ const COPY = {
     businessTitle: 'Gestión del negocio (activada por admin)',
     businessEmpty: 'No hay módulos extra activados. Tu vista se mantiene limpia.',
     voiceTitle: 'Recepcionista de voz',
-    voiceDesc: 'Configura tu saludo, horario y teléfono de desvío.',
+    voiceDesc: 'Crea agentes de voz IA, prueba llamadas y prepara el widget para tu web.',
     settingsTitle: 'Ajustes',
     settingsDesc: 'Datos de empresa, moneda, impuestos y conexiones.',
     reviewsStat: (n: number, avg: string) => `${n} solicitudes · ${avg}`,
@@ -1282,7 +1282,18 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
         )}
 
         {currentView === 'ai-reception' && (
-          <CoreAiVoiceView config={store.config} onSaveConfig={store.saveConfig} />
+          <VoiceAiStudioView
+            lang={lang}
+            agents={store.voiceAgents}
+            comms={store.comms}
+            customers={store.customers}
+            settings={store.settings}
+            config={store.config}
+            onSaveAgent={store.saveVoiceAgent}
+            onDeleteAgent={store.deleteVoiceAgent}
+            onSaveConfig={store.saveConfig}
+            onSaveComm={store.saveComm}
+          />
         )}
 
         {currentView === 'reviews' && (

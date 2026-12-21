@@ -485,6 +485,54 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidCrmVoiceAgent(data) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 60
+        && data.businessName is string
+        && data.businessName.size() >= 1
+        && data.businessName.size() <= 120
+        && data.language is string
+        && data.language in ['fr', 'en', 'es']
+        && data.voiceId is string
+        && data.voiceId.size() >= 1
+        && data.voiceId.size() <= 40
+        && data.voiceName is string
+        && data.voiceName.size() >= 1
+        && data.voiceName.size() <= 60
+        && isValidOptionalStr(data, 'timezone', 60)
+        && isValidOptionalStr(data, 'llmModel', 40)
+        && isValidOptionalStr(data, 'initialMessage', 400)
+        && data.goalsMode is string
+        && data.goalsMode in ['basic', 'advanced']
+        && isValidBoundedStringList(data, 'collectFields', 8)
+        && isValidOptionalStr(data, 'knowledgeBase', 1500)
+        && isValidOptionalStr(data, 'customPrompt', 3000)
+        && (!('addSummaryNote' in data) || data.addSummaryNote is bool)
+        && (!('notifyEmail' in data) || data.notifyEmail is bool)
+        && (!('triggerWorkflow' in data) || data.triggerWorkflow is bool)
+        && isValidOptionalStr(data, 'phoneNumber', 40)
+        && (!('backupEnabled' in data) || data.backupEnabled is bool)
+        && (!('workingHoursEnabled' in data) || data.workingHoursEnabled is bool)
+        && isValidOptionalStr(data, 'workingHours', 200)
+        && data.status is string
+        && data.status in ['active', 'draft']
+        && (!('widgetEnabled' in data) || data.widgetEnabled is bool)
+        && isValidOptionalStr(data, 'widgetTitle', 80)
+        && isValidOptionalStr(data, 'widgetGreeting', 200)
+        && data.widgetPosition is string
+        && data.widgetPosition in ['bottom-right', 'top-right', 'bottom-left']
+        && data.widgetColor is string
+        && data.widgetColor.size() == 7
+        && data.widgetColor.matches('^#[0-9a-fA-F]{6}$')
+        && data.widgetMode is string
+        && data.widgetMode in ['voice', 'voice-chat']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // ── Existing Collections ─────────────────────────────────────────────
     match /admins/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
@@ -1030,6 +1078,32 @@ service cloud.firestore {
         && incoming().diff(existing()).affectedKeys().hasOnly(['suiteEnabled', 'enabledSuiteModules', 'updatedAt']);
 
       allow delete: if isAdmin() && isValidId(ownerId);
+    }
+
+    // ── Voice AI Receptionist Agents (Strict Tenant Isolation) ───────────
+    match /crmVoiceAgents/{agentId} {
+      allow get: if isValidId(agentId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isVerified()
+        && isValidId(agentId)
+        && isValidCrmVoiceAgent(incoming())
+        && incoming().keys().hasAll(['ownerId', 'name', 'businessName', 'language', 'voiceId', 'voiceName', 'goalsMode', 'status', 'widgetColor', 'widgetPosition', 'widgetMode', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'name', 'businessName', 'language', 'voiceId', 'voiceName', 'timezone', 'llmModel', 'initialMessage', 'goalsMode', 'collectFields', 'knowledgeBase', 'customPrompt', 'addSummaryNote', 'notifyEmail', 'triggerWorkflow', 'phoneNumber', 'backupEnabled', 'workingHoursEnabled', 'workingHours', 'status', 'widgetEnabled', 'widgetTitle', 'widgetGreeting', 'widgetPosition', 'widgetColor', 'widgetMode', 'createdAt', 'updatedAt'])
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(agentId)
+        && isValidCrmVoiceAgent(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'businessName', 'language', 'voiceId', 'voiceName', 'timezone', 'llmModel', 'initialMessage', 'goalsMode', 'collectFields', 'knowledgeBase', 'customPrompt', 'addSummaryNote', 'notifyEmail', 'triggerWorkflow', 'phoneNumber', 'backupEnabled', 'workingHoursEnabled', 'workingHours', 'status', 'widgetEnabled', 'widgetTitle', 'widgetGreeting', 'widgetPosition', 'widgetColor', 'widgetMode', 'updatedAt']);
+
+      allow delete: if isVerified() && isValidId(agentId) && (existing().ownerId == request.auth.uid || isAdmin());
     }
   }
 }
