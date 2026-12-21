@@ -1269,11 +1269,15 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
 
         {currentView === 'comms' && (
           <CoreCommsHubView
+            lang={lang}
             comms={store.comms}
             customers={store.customers}
             settings={store.settings}
+            config={store.config}
             onSave={store.saveComm}
             onDelete={store.deleteComm}
+            onSaveSettings={store.saveSettings}
+            onSaveConfig={store.saveConfig}
           />
         )}
 
