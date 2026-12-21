@@ -1161,13 +1161,21 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
 
         {currentView === 'customers' && (
           <CrmCustomersView
+            lang={lang}
             customers={store.customers}
+            comms={store.comms}
+            reviews={store.reviews}
             jobs={store.jobs}
             estimates={store.estimates}
             invoices={store.invoices}
             settings={store.settings}
+            showJobs={isSuiteAllowed('jobs')}
+            showEstimates={isSuiteAllowed('estimates')}
+            showInvoices={isSuiteAllowed('invoices')}
             onSave={store.saveCustomer}
             onDelete={store.deleteCustomer}
+            onSaveComm={store.saveComm}
+            onSaveReview={store.saveReview}
             onCreateJobFor={openJobForCustomer}
             onCreateEstimateFor={openEstimateForCustomer}
             onCreateInvoiceFor={openInvoiceForCustomer}

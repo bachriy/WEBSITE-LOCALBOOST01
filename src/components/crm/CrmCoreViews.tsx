@@ -20,7 +20,13 @@ import {
   MessageCircle,
   Copy,
   Check,
+  Star,
+  MessageSquare,
+  PhoneCall,
+  Clock,
+  ArrowUpDown,
 } from 'lucide-react';
+import type { Lang } from '../../types/site';
 import {
   scanCardLocally,
   scanCardWithServerAi,
@@ -40,6 +46,8 @@ import {
   type CrmJob,
   type CrmEstimate,
   type CrmInvoice,
+  type CrmCommLog,
+  type CrmReviewRequest,
   type CrmTeamMember,
   type CrmSettings,
   type LeadStatus,
@@ -298,32 +306,339 @@ export function CrmDashboardView({
 }
 
 // ── MODULE 2: CRM & CUSTOMERS ───────────────────────────────────────────────
+const CUSTOMERS_COPY = {
+  en: {
+    title: 'Customers',
+    subtitle: (n: number) => `${n} total · Google Maps location, ID/card scan, call history & reviews`,
+    exportCsv: 'Export CSV',
+    addCustomer: 'Add Customer',
+    searchPlaceholder: 'Search name, phone, email, address, tag, or notes...',
+    filterAll: 'All',
+    filterActive: 'Active',
+    filterLead: 'Lead',
+    filterInactive: 'Inactive',
+    filterFollowUp: 'Follow-up',
+    sortNewest: 'Newest',
+    sortName: 'Name A–Z',
+    sortFollowUp: 'Follow-up first',
+    colCustomer: 'Customer',
+    colContact: 'Contact',
+    colLocation: 'Location',
+    colStatus: 'Status',
+    colActions: 'Actions',
+    empty: 'No customers match this filter. Add a customer to get started.',
+    confirmDelete: 'Delete?',
+    cancel: 'Cancel',
+    editProfile: 'Edit Profile',
+    closeProfile: 'Close profile',
+    noAddress: 'No address saved',
+    openInMaps: 'Open in Maps',
+    directions: 'Directions',
+    copyLink: 'Copy Link',
+    copied: 'Copied!',
+    copyError: 'Could not copy link automatically.',
+    quickCall: 'Call',
+    quickSms: 'SMS',
+    askReview: 'Ask Review',
+    reviewRequestedToast: 'Google review request added.',
+    quickLogTitle: 'Quick Call / Note',
+    quickLogPlaceholder: 'Write a quick call summary or reminder...',
+    quickLogSave: 'Save Note',
+    quickLogFollowUp: 'Mark follow-up',
+    quickLogAdded: 'Added to customer history.',
+    historyComms: 'Calls & Messages',
+    noComms: 'No calls or messages logged yet.',
+    markDone: 'Done',
+    markFollowUp: 'Follow-up',
+    historyReviews: 'Google Reviews',
+    noReviews: 'No review request sent yet.',
+    scheduleJob: '+ Schedule Job',
+    addEstimate: '+ Estimate',
+    addInvoice: '+ Invoice',
+    jobsLabel: 'Jobs',
+    noJobs: 'No jobs scheduled yet.',
+    estimatesLabel: 'Estimates',
+    invoicesLabel: 'Invoices',
+    needsFollowUpBadge: 'Follow-up',
+    modalAddTitle: 'Add Customer',
+    modalEditTitle: 'Edit Customer',
+    modalSubtitle: 'Store Google Maps location, social links, or scan an ID / business card.',
+    duplicateWarn: (name: string) => `Possible duplicate found: ${name} shares this phone or email.`,
+    scanHeader: 'Optional: Scan ID / Business Card (photo is never stored)',
+    clear: 'Clear',
+    retakePhoto: 'Retake Photo',
+    takePhoto: 'Take / Upload Photo',
+    localReader: 'Read Locally (Free)',
+    localReading: (pct: number) => `Reading locally... ${pct}%`,
+    aiReader: 'Read with AI (High Accuracy)',
+    aiReading: 'Reading with AI...',
+    photoReady: 'Photo ready. Choose a reading option below (optional), or type details manually.',
+    fullName: 'Full Name *',
+    phone: 'Phone',
+    email: 'Email',
+    addressSearch: 'Search Address (Google Maps)',
+    street: 'Street Address',
+    city: 'City',
+    state: 'State / Region',
+    postalCode: 'Postal Code',
+    latitude: 'Latitude (Maps)',
+    longitude: 'Longitude (Maps)',
+    useGps: 'Use GPS',
+    clearGps: 'Clear GPS',
+    mapsUrl: 'Google Maps Link (optional)',
+    website: 'Website (optional)',
+    whatsapp: 'WhatsApp (link or number)',
+    facebook: 'Facebook (optional)',
+    instagram: 'Instagram (optional)',
+    status: 'Status',
+    source: 'Source',
+    tags: 'Tags (comma-separated, max 8)',
+    notes: 'Notes',
+    saving: 'Saving...',
+    saveChanges: 'Save Changes',
+    createCustomer: 'Create Customer',
+    nameRequired: 'Customer name is required.',
+    saveError: 'Failed to save customer.',
+    gpsUnsupported: 'Geolocation is not supported in this browser.',
+    gpsDenied: 'Location permission denied. Enter latitude/longitude manually if needed.',
+  },
+  fr: {
+    title: 'Clients',
+    subtitle: (n: number) => `${n} au total · Localisation Google Maps, scan de carte, historique d’appels et avis`,
+    exportCsv: 'Exporter CSV',
+    addCustomer: 'Ajouter un client',
+    searchPlaceholder: 'Rechercher nom, téléphone, e-mail, adresse, tag ou note...',
+    filterAll: 'Tous',
+    filterActive: 'Actifs',
+    filterLead: 'Prospects',
+    filterInactive: 'Inactifs',
+    filterFollowUp: 'À rappeler',
+    sortNewest: 'Plus récents',
+    sortName: 'Nom A–Z',
+    sortFollowUp: 'Rappels en premier',
+    colCustomer: 'Client',
+    colContact: 'Contact',
+    colLocation: 'Localisation',
+    colStatus: 'Statut',
+    colActions: 'Actions',
+    empty: 'Aucun client ne correspond à ce filtre. Ajoutez votre premier client.',
+    confirmDelete: 'Supprimer ?',
+    cancel: 'Annuler',
+    editProfile: 'Modifier la fiche',
+    closeProfile: 'Fermer la fiche',
+    noAddress: 'Aucune adresse enregistrée',
+    openInMaps: 'Ouvrir dans Maps',
+    directions: 'Itinéraire',
+    copyLink: 'Copier le lien',
+    copied: 'Copié !',
+    copyError: 'Impossible de copier le lien automatiquement.',
+    quickCall: 'Appeler',
+    quickSms: 'SMS',
+    askReview: 'Demander un avis',
+    reviewRequestedToast: 'Demande d’avis Google ajoutée.',
+    quickLogTitle: 'Appel / Note rapide',
+    quickLogPlaceholder: 'Ajoutez un résumé d’appel ou un mémo...',
+    quickLogSave: 'Ajouter',
+    quickLogFollowUp: 'À rappeler',
+    quickLogAdded: 'Ajouté à l’historique du client.',
+    historyComms: 'Appels & messages',
+    noComms: 'Aucun appel ou message enregistré.',
+    markDone: 'Fait',
+    markFollowUp: 'À rappeler',
+    historyReviews: 'Avis Google',
+    noReviews: 'Aucune demande d’avis envoyée.',
+    scheduleJob: '+ Planifier RDV',
+    addEstimate: '+ Devis',
+    addInvoice: '+ Facture',
+    jobsLabel: 'Interventions',
+    noJobs: 'Aucune intervention planifiée.',
+    estimatesLabel: 'Devis',
+    invoicesLabel: 'Factures',
+    needsFollowUpBadge: 'À rappeler',
+    modalAddTitle: 'Ajouter un client',
+    modalEditTitle: 'Modifier le client',
+    modalSubtitle: 'Enregistrez l’adresse Google Maps, les liens sociaux ou scannez une carte.',
+    duplicateWarn: (name: string) => `Doublon possible : ${name} utilise déjà ce téléphone ou e-mail.`,
+    scanHeader: 'Optionnel : Scanner une carte / pièce d’identité (photo jamais conservée)',
+    clear: 'Retirer',
+    retakePhoto: 'Reprendre photo',
+    takePhoto: 'Photo / Importer',
+    localReader: 'Lire en local (Gratuit)',
+    localReading: (pct: number) => `Lecture locale... ${pct}%`,
+    aiReader: 'Lire avec IA (Haute précision)',
+    aiReading: 'Lecture IA...',
+    photoReady: 'Photo prête. Choisissez une option de lecture (facultatif) ou saisissez les infos.',
+    fullName: 'Nom complet *',
+    phone: 'Téléphone',
+    email: 'E-mail',
+    addressSearch: 'Rechercher une adresse (Google Maps)',
+    street: 'Adresse',
+    city: 'Ville',
+    state: 'État / Région',
+    postalCode: 'Code postal',
+    latitude: 'Latitude (Maps)',
+    longitude: 'Longitude (Maps)',
+    useGps: 'Ma position GPS',
+    clearGps: 'Effacer GPS',
+    mapsUrl: 'Lien Google Maps (optionnel)',
+    website: 'Site web (optionnel)',
+    whatsapp: 'WhatsApp (lien ou numéro)',
+    facebook: 'Facebook (optionnel)',
+    instagram: 'Instagram (optionnel)',
+    status: 'Statut',
+    source: 'Origine',
+    tags: 'Tags (séparés par virgules, max 8)',
+    notes: 'Notes',
+    saving: 'Enregistrement...',
+    saveChanges: 'Enregistrer',
+    createCustomer: 'Créer le client',
+    nameRequired: 'Le nom du client est obligatoire.',
+    saveError: 'Impossible d’enregistrer le client.',
+    gpsUnsupported: 'La géolocalisation n’est pas disponible sur cet appareil.',
+    gpsDenied: 'Position refusée. Saisissez les coordonnées manuellement si besoin.',
+  },
+  es: {
+    title: 'Clientes',
+    subtitle: (n: number) => `${n} en total · Ubicación Google Maps, escaneo de tarjeta, historial y reseñas`,
+    exportCsv: 'Exportar CSV',
+    addCustomer: 'Añadir cliente',
+    searchPlaceholder: 'Buscar nombre, teléfono, correo, dirección, etiqueta o notas...',
+    filterAll: 'Todos',
+    filterActive: 'Activos',
+    filterLead: 'Prospectos',
+    filterInactive: 'Inactivos',
+    filterFollowUp: 'Seguimiento',
+    sortNewest: 'Más recientes',
+    sortName: 'Nombre A–Z',
+    sortFollowUp: 'Seguimiento primero',
+    colCustomer: 'Cliente',
+    colContact: 'Contacto',
+    colLocation: 'Ubicación',
+    colStatus: 'Estado',
+    colActions: 'Acciones',
+    empty: 'Ningún cliente coincide con este filtro. Añade tu primer cliente.',
+    confirmDelete: '¿Borrar?',
+    cancel: 'Cancelar',
+    editProfile: 'Editar ficha',
+    closeProfile: 'Cerrar ficha',
+    noAddress: 'Sin dirección guardada',
+    openInMaps: 'Abrir en Maps',
+    directions: 'Cómo llegar',
+    copyLink: 'Copiar enlace',
+    copied: '¡Copiado!',
+    copyError: 'No se pudo copiar el enlace automáticamente.',
+    quickCall: 'Llamar',
+    quickSms: 'SMS',
+    askReview: 'Pedir reseña',
+    reviewRequestedToast: 'Solicitud de reseña Google creada.',
+    quickLogTitle: 'Llamada / Nota rápida',
+    quickLogPlaceholder: 'Escribe un resumen de llamada o recordatorio...',
+    quickLogSave: 'Guardar',
+    quickLogFollowUp: 'Seguimiento',
+    quickLogAdded: 'Guardado en el historial del cliente.',
+    historyComms: 'Llamadas y mensajes',
+    noComms: 'Sin llamadas ni mensajes registrados.',
+    markDone: 'Hecho',
+    markFollowUp: 'Seguimiento',
+    historyReviews: 'Reseñas Google',
+    noReviews: 'Aún no se ha pedido reseña.',
+    scheduleJob: '+ Agendar cita',
+    addEstimate: '+ Presupuesto',
+    addInvoice: '+ Factura',
+    jobsLabel: 'Trabajos',
+    noJobs: 'Sin trabajos agendados.',
+    estimatesLabel: 'Presupuestos',
+    invoicesLabel: 'Facturas',
+    needsFollowUpBadge: 'Seguimiento',
+    modalAddTitle: 'Añadir cliente',
+    modalEditTitle: 'Editar cliente',
+    modalSubtitle: 'Guarda ubicación Google Maps, redes o escanea una tarjeta.',
+    duplicateWarn: (name: string) => `Posible duplicado: ${name} comparte este teléfono o correo.`,
+    scanHeader: 'Opcional: Escanear tarjeta / documento (la foto nunca se guarda)',
+    clear: 'Quitar',
+    retakePhoto: 'Repetir foto',
+    takePhoto: 'Foto / Subir',
+    localReader: 'Leer en local (Gratis)',
+    localReading: (pct: number) => `Leyendo en local... ${pct}%`,
+    aiReader: 'Leer con IA (Alta precisión)',
+    aiReading: 'Leyendo con IA...',
+    photoReady: 'Foto lista. Elige un lector (opcional) o escribe los datos manualmente.',
+    fullName: 'Nombre completo *',
+    phone: 'Teléfono',
+    email: 'Correo',
+    addressSearch: 'Buscar dirección (Google Maps)',
+    street: 'Dirección',
+    city: 'Ciudad',
+    state: 'Estado / Región',
+    postalCode: 'Código postal',
+    latitude: 'Latitud (Maps)',
+    longitude: 'Longitud (Maps)',
+    useGps: 'Usar GPS',
+    clearGps: 'Limpiar GPS',
+    mapsUrl: 'Enlace Google Maps (opcional)',
+    website: 'Sitio web (opcional)',
+    whatsapp: 'WhatsApp (enlace o número)',
+    facebook: 'Facebook (opcional)',
+    instagram: 'Instagram (opcional)',
+    status: 'Estado',
+    source: 'Origen',
+    tags: 'Etiquetas (separadas por coma, máx 8)',
+    notes: 'Notas',
+    saving: 'Guardando...',
+    saveChanges: 'Guardar cambios',
+    createCustomer: 'Crear cliente',
+    nameRequired: 'El nombre del cliente es obligatorio.',
+    saveError: 'No se pudo guardar el cliente.',
+    gpsUnsupported: 'La geolocalización no está disponible en este navegador.',
+    gpsDenied: 'Permiso denegado. Introduce coordenadas manualmente si hace falta.',
+  },
+};
+
 export function CrmCustomersView({
+  lang = 'en',
   customers,
+  comms = [],
+  reviews = [],
   jobs,
   estimates,
   invoices,
   settings,
+  showJobs = false,
+  showEstimates = false,
+  showInvoices = false,
   onSave,
   onDelete,
+  onSaveComm,
+  onSaveReview,
   onCreateJobFor,
   onCreateEstimateFor,
   onCreateInvoiceFor,
 }: {
+  lang?: Lang;
   customers: CrmCustomer[];
+  comms?: CrmCommLog[];
+  reviews?: CrmReviewRequest[];
   jobs: CrmJob[];
   estimates: CrmEstimate[];
   invoices: CrmInvoice[];
   settings: CrmSettings;
+  showJobs?: boolean;
+  showEstimates?: boolean;
+  showInvoices?: boolean;
   onSave: (input: Omit<CrmCustomer, 'id' | 'ownerId' | 'createdAtIso' | 'updatedAtIso'>, existingId?: string) => Promise<CrmCustomer>;
   onDelete: (id: string) => Promise<void>;
+  onSaveComm?: (input: Omit<CrmCommLog, 'id' | 'ownerId' | 'createdAtIso' | 'updatedAtIso'>, existingId?: string) => Promise<CrmCommLog>;
+  onSaveReview?: (input: Omit<CrmReviewRequest, 'id' | 'ownerId' | 'createdAtIso' | 'updatedAtIso'>, existingId?: string) => Promise<CrmReviewRequest>;
   onCreateJobFor: (c: CrmCustomer) => void;
   onCreateEstimateFor: (c: CrmCustomer) => void;
   onCreateInvoiceFor: (c: CrmCustomer) => void;
 }) {
+  const t = CUSTOMERS_COPY[lang] || CUSTOMERS_COPY.en;
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'lead' | 'inactive'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'lead' | 'inactive' | 'followup'>('all');
+  const [sortBy, setSortBy] = useState<'newest' | 'name' | 'followup'>('newest');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<CrmCustomer | null>(null);
   const [scanPreviewUrl, setScanPreviewUrl] = useState<string | null>(null);
@@ -334,7 +649,15 @@ export function CrmCustomersView({
   const [formErr, setFormErr] = useState('');
   const [saving, setSaving] = useState(false);
   const [copiedMapId, setCopiedMapId] = useState<string | null>(null);
+  const [quickNote, setQuickNote] = useState('');
+  const [quickNoteFollowUp, setQuickNoteFollowUp] = useState(false);
+  const [quickBusy, setQuickBusy] = useState(false);
+  const [profileNotice, setProfileNotice] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
+
+  const followUpCustomerIds = new Set(
+    comms.filter((cm) => cm.status === 'Follow-up').map((cm) => cm.customerId),
+  );
 
   const handleCopyMapsLink = async (customer: CrmCustomer) => {
     const url = buildGoogleMapsUrl(customer);
@@ -343,7 +666,7 @@ export function CrmCustomersView({
       setCopiedMapId(customer.id);
       setTimeout(() => setCopiedMapId((prev) => (prev === customer.id ? null : prev)), 2000);
     } catch {
-      setFormErr('Could not copy link automatically.');
+      setFormErr(t.copyError);
     }
   };
 
@@ -352,9 +675,9 @@ export function CrmCustomersView({
     phone: '',
     email: '',
     street: '',
-    city: 'Austin',
-    state: 'TX',
-    postalCode: '',
+    city: settings.city || '',
+    state: settings.state || '',
+    postalCode: settings.postalCode || '',
     lat: '',
     lng: '',
     mapsUrl: '',
@@ -368,19 +691,73 @@ export function CrmCustomersView({
     notes: '',
   });
 
-  const filtered = customers.filter((c) => {
-    const matchStatus = statusFilter === 'all' || c.status === statusFilter;
-    const q = search.trim().toLowerCase();
-    const matchQ =
-      !q ||
-      c.name.toLowerCase().includes(q) ||
-      c.city.toLowerCase().includes(q) ||
-      c.phone.toLowerCase().includes(q) ||
-      c.email.toLowerCase().includes(q);
-    return matchStatus && matchQ;
-  });
+  const statusCounts = {
+    all: customers.length,
+    active: customers.filter((c) => c.status === 'active').length,
+    lead: customers.filter((c) => c.status === 'lead').length,
+    inactive: customers.filter((c) => c.status === 'inactive').length,
+    followup: customers.filter((c) => followUpCustomerIds.has(c.id)).length,
+  };
+
+  const filtered = customers
+    .filter((c) => {
+      const matchStatus =
+        statusFilter === 'all' ||
+        (statusFilter === 'followup' ? followUpCustomerIds.has(c.id) : c.status === statusFilter);
+      const q = search.trim().toLowerCase();
+      const matchQ =
+        !q ||
+        c.name.toLowerCase().includes(q) ||
+        c.street.toLowerCase().includes(q) ||
+        c.city.toLowerCase().includes(q) ||
+        c.state.toLowerCase().includes(q) ||
+        c.postalCode.toLowerCase().includes(q) ||
+        c.phone.toLowerCase().includes(q) ||
+        c.email.toLowerCase().includes(q) ||
+        c.source.toLowerCase().includes(q) ||
+        c.notes.toLowerCase().includes(q) ||
+        c.tags.some((tag) => tag.toLowerCase().includes(q));
+      return matchStatus && matchQ;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'name') return a.name.localeCompare(b.name);
+      if (sortBy === 'followup') {
+        const af = followUpCustomerIds.has(a.id) ? 1 : 0;
+        const bf = followUpCustomerIds.has(b.id) ? 1 : 0;
+        if (af !== bf) return bf - af;
+      }
+      return b.updatedAtIso.localeCompare(a.updatedAtIso);
+    });
 
   const selectedCustomer = customers.find((c) => c.id === selectedId) || null;
+  const selectedComms = selectedCustomer
+    ? comms
+        .filter((cm) => cm.customerId === selectedCustomer.id)
+        .sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso))
+    : [];
+  const selectedReviews = selectedCustomer
+    ? reviews
+        .filter((rv) => rv.customerId === selectedCustomer.id)
+        .sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso))
+    : [];
+
+  const duplicateCandidate = (() => {
+    const digits = form.phone.replace(/\D+/g, '');
+    const mail = form.email.trim().toLowerCase();
+    if (digits.length < 7 && !mail) return null;
+    return (
+      customers.find((c) => {
+        if (editing && c.id === editing.id) return false;
+        const cDigits = c.phone.replace(/\D+/g, '');
+        const phoneMatch =
+          digits.length >= 7 &&
+          cDigits.length >= 7 &&
+          (cDigits === digits || cDigits.endsWith(digits.slice(-7)) || digits.endsWith(cDigits.slice(-7)));
+        const emailMatch = Boolean(mail && c.email && c.email.trim().toLowerCase() === mail);
+        return phoneMatch || emailMatch;
+      }) || null
+    );
+  })();
 
   const clearScan = () => {
     if (scanPreviewUrl) URL.revokeObjectURL(scanPreviewUrl);
@@ -401,9 +778,9 @@ export function CrmCustomersView({
       phone: '',
       email: '',
       street: '',
-      city: 'Austin',
-      state: 'TX',
-      postalCode: '',
+      city: settings.city || '',
+      state: settings.state || '',
+      postalCode: settings.postalCode || '',
       lat: '',
       lng: '',
       mapsUrl: '',
@@ -479,8 +856,8 @@ export function CrmCustomersView({
 
     setScanStatus(
       foundKeys.length > 0
-        ? `${modeLabel}: filled ${foundKeys.join(', ')}. Please review before saving.`
-        : `${modeLabel}: no clear text detected. You can type the details manually.`,
+        ? `${modeLabel}: ${foundKeys.join(', ')}.`
+        : `${modeLabel}: no clear text detected.`,
     );
   };
 
@@ -490,7 +867,7 @@ export function CrmCustomersView({
     if (scanPreviewUrl) URL.revokeObjectURL(scanPreviewUrl);
     setScanFile(f);
     setScanPreviewUrl(URL.createObjectURL(f));
-    setScanStatus('Photo ready. Choose a reading option below (optional), or type details manually.');
+    setScanStatus(t.photoReady);
     setFormErr('');
     setForm((prev) => ({
       ...prev,
@@ -503,10 +880,9 @@ export function CrmCustomersView({
     setScanBusy('local');
     setScanProgress(0);
     setFormErr('');
-    setScanStatus('Reading photo locally on your device...');
     try {
       const fields = await scanCardLocally(scanFile, (pct) => setScanProgress(pct));
-      applyScannedFields(fields, 'Local Reader');
+      applyScannedFields(fields, t.localReader);
     } catch (err) {
       setFormErr(err instanceof Error ? err.message : 'Local reader failed.');
       setScanStatus('');
@@ -520,10 +896,9 @@ export function CrmCustomersView({
     if (!scanFile) return;
     setScanBusy('ai');
     setFormErr('');
-    setScanStatus('Reading photo with AI (image is not saved)...');
     try {
       const fields = await scanCardWithServerAi(scanFile);
-      applyScannedFields(fields, 'AI Reader');
+      applyScannedFields(fields, t.aiReader);
     } catch (err) {
       setFormErr(err instanceof Error ? err.message : 'AI reader is unavailable right now.');
       setScanStatus('');
@@ -534,7 +909,7 @@ export function CrmCustomersView({
 
   const handleUseGps = () => {
     if (!navigator.geolocation) {
-      setFormErr('Geolocation is not supported in this browser.');
+      setFormErr(t.gpsUnsupported);
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -545,14 +920,74 @@ export function CrmCustomersView({
           lng: pos.coords.longitude.toFixed(6),
         }));
       },
-      () => setFormErr('Location permission denied. Enter latitude/longitude manually if needed.'),
+      () => setFormErr(t.gpsDenied),
     );
+  };
+
+  const handleQuickLogSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!selectedCustomer || !onSaveComm || !quickNote.trim()) return;
+    setQuickBusy(true);
+    try {
+      await onSaveComm({
+        customerId: selectedCustomer.id,
+        customerName: selectedCustomer.name,
+        channel: 'Call',
+        direction: 'Outbound',
+        summary: quickNote.trim().slice(0, 600),
+        status: quickNoteFollowUp ? 'Follow-up' : 'Logged',
+      });
+      setQuickNote('');
+      setQuickNoteFollowUp(false);
+      setProfileNotice(t.quickLogAdded);
+      setTimeout(() => setProfileNotice(''), 2500);
+    } catch (err) {
+      setProfileNotice(err instanceof Error ? err.message : t.saveError);
+    } finally {
+      setQuickBusy(false);
+    }
+  };
+
+  const handleToggleCommStatus = async (cm: CrmCommLog) => {
+    if (!onSaveComm) return;
+    await onSaveComm(
+      {
+        customerId: cm.customerId,
+        customerName: cm.customerName,
+        channel: cm.channel,
+        direction: cm.direction,
+        summary: cm.summary,
+        status: cm.status === 'Follow-up' ? 'Logged' : 'Follow-up',
+      },
+      cm.id,
+    );
+  };
+
+  const handleAskReview = async (cust: CrmCustomer) => {
+    if (!onSaveReview) return;
+    setQuickBusy(true);
+    try {
+      await onSaveReview({
+        customerId: cust.id,
+        customerName: cust.name,
+        channel: 'SMS',
+        status: 'Requested',
+        rating: 0,
+        notes: `Review invite created from customer profile for ${cust.name}.`,
+      });
+      setProfileNotice(t.reviewRequestedToast);
+      setTimeout(() => setProfileNotice(''), 2500);
+    } catch (err) {
+      setProfileNotice(err instanceof Error ? err.message : t.saveError);
+    } finally {
+      setQuickBusy(false);
+    }
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!form.name.trim()) {
-      setFormErr('Customer name is required.');
+      setFormErr(t.nameRequired);
       return;
     }
     setSaving(true);
@@ -580,7 +1015,7 @@ export function CrmCustomersView({
           source: form.source,
           tags: form.tagsInput
             .split(',')
-            .map((t) => t.trim())
+            .map((tag) => tag.trim())
             .filter(Boolean)
             .slice(0, 8),
           notes: form.notes,
@@ -590,19 +1025,27 @@ export function CrmCustomersView({
       setModalOpen(false);
       setSelectedId(saved.id);
     } catch (err) {
-      setFormErr(err instanceof Error ? err.message : 'Failed to save customer.');
+      setFormErr(err instanceof Error ? err.message : t.saveError);
     } finally {
       setSaving(false);
     }
+  };
+
+  const filterLabel = (st: typeof statusFilter) => {
+    if (st === 'all') return `${t.filterAll} (${statusCounts.all})`;
+    if (st === 'active') return `${t.filterActive} (${statusCounts.active})`;
+    if (st === 'lead') return `${t.filterLead} (${statusCounts.lead})`;
+    if (st === 'inactive') return `${t.filterInactive} (${statusCounts.inactive})`;
+    return `${t.filterFollowUp} (${statusCounts.followup})`;
   };
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-2xl font-bold text-[#14213D] dark:text-white">Customers</h2>
+          <h2 className="font-display text-2xl font-bold text-[#14213D] dark:text-white">{t.title}</h2>
           <p className="text-xs text-[#64748B] dark:text-slate-400">
-            {customers.length} total · Google Maps location, ID/card photo capture & full service history
+            {t.subtitle(customers.length)}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -611,7 +1054,7 @@ export function CrmCustomersView({
             onClick={() =>
               exportCsv(
                 'customers.csv',
-                ['Name', 'Phone', 'Email', 'Street', 'City', 'State', 'ZIP', 'Website', 'Facebook', 'Instagram', 'WhatsApp', 'Maps URL', 'Status', 'Source'],
+                ['Name', 'Phone', 'Email', 'Street', 'City', 'State', 'ZIP', 'Website', 'Facebook', 'Instagram', 'WhatsApp', 'Maps URL', 'Status', 'Source', 'Tags', 'Notes'],
                 filtered.map((c) => [
                   c.name,
                   c.phone,
@@ -627,13 +1070,15 @@ export function CrmCustomersView({
                   c.mapsUrl || '',
                   c.status,
                   c.source,
+                  c.tags.join('; '),
+                  c.notes,
                 ]),
               )
             }
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-3 py-2 text-xs font-semibold text-[#14213D] dark:text-slate-200 hover:bg-[#F7F9FC] dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
           >
             <Download className="h-3.5 w-3.5" />
-            <span>Export CSV</span>
+            <span>{t.exportCsv}</span>
           </button>
           <button
             type="button"
@@ -641,37 +1086,50 @@ export function CrmCustomersView({
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#14213D] dark:bg-[#16B8A6] px-4 py-2 text-xs font-semibold text-white dark:text-[#0B1426] hover:bg-[#1c2d52] dark:hover:bg-[#19ccb8] whitespace-nowrap shrink-0"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>Add Customer</span>
+            <span>{t.addCustomer}</span>
           </button>
         </div>
       </div>
 
-      {/* Filters */}
+      {/* Filters & Sort */}
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative flex-1 min-w-[220px] max-w-sm">
+        <div className="relative flex-1 min-w-[220px] max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#94A3B8]" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search name, phone, email, or city..."
+            placeholder={t.searchPlaceholder}
             className={`${crmInputClass} pl-9`}
           />
         </div>
-        <div className="inline-flex items-center gap-1 rounded-lg bg-[#EEF2F6] dark:bg-slate-800 p-1">
-          {(['all', 'active', 'lead', 'inactive'] as const).map((st) => (
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-[#EEF2F6] dark:bg-slate-800 p-1">
+          {(['all', 'active', 'lead', 'inactive', 'followup'] as const).map((st) => (
             <button
               key={st}
               type="button"
               onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1.5 rounded-md text-xs font-semibold capitalize whitespace-nowrap shrink-0 ${
+              className={`px-2.5 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 ${
                 statusFilter === st
                   ? 'bg-white dark:bg-[#0D1117] text-[#14213D] dark:text-white shadow-sm'
                   : 'text-[#64748B] dark:text-slate-300'
               }`}
             >
-              {st}
+              {filterLabel(st)}
             </button>
           ))}
+        </div>
+        <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8E1EC] dark:border-slate-700 bg-white dark:bg-[#0D1117] px-2.5 py-1.5 text-xs">
+          <ArrowUpDown className="h-3.5 w-3.5 text-[#64748B]" />
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+            className="bg-transparent text-xs font-semibold text-[#14213D] dark:text-slate-200 focus:outline-none"
+            aria-label="Sort customers"
+          >
+            <option value="newest">{t.sortNewest}</option>
+            <option value="name">{t.sortName}</option>
+            <option value="followup">{t.sortFollowUp}</option>
+          </select>
         </div>
       </div>
 
@@ -681,77 +1139,120 @@ export function CrmCustomersView({
             <table className="w-full text-left text-sm min-w-[600px]">
               <thead className="bg-[#F7F9FC] dark:bg-slate-900 text-xs font-semibold text-[#475569] dark:text-slate-300 border-b border-[#E5EAF1] dark:border-slate-800">
                 <tr>
-                  <th className="py-2.5 px-5">Customer</th>
-                  <th className="py-2.5 px-4">Contact</th>
-                  <th className="py-2.5 px-4">Location</th>
-                  <th className="py-2.5 px-4">Status</th>
-                  <th className="py-2.5 px-5 text-right">Actions</th>
+                  <th className="py-2.5 px-5">{t.colCustomer}</th>
+                  <th className="py-2.5 px-4">{t.colContact}</th>
+                  <th className="py-2.5 px-4">{t.colLocation}</th>
+                  <th className="py-2.5 px-4">{t.colStatus}</th>
+                  <th className="py-2.5 px-5 text-right">{t.colActions}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E5EAF1] dark:divide-slate-800">
                 {filtered.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="py-10 px-5 text-center text-sm text-[#64748B] dark:text-slate-400">
-                      No customers match this filter. Click <strong className="text-[#14213D] dark:text-white">Add Customer</strong> to create one.
+                      {t.empty}
                     </td>
                   </tr>
                 ) : (
-                  filtered.map((c) => (
-                    <tr
-                      key={c.id}
-                      onClick={() => setSelectedId(c.id)}
-                      className={`cursor-pointer transition-colors hover:bg-[#F7F9FC] dark:hover:bg-slate-900/50 ${
-                        selectedId === c.id ? 'bg-[#F0FDFA] dark:bg-[#16B8A6]/10' : ''
-                      }`}
-                    >
-                      <td className="py-3 px-5">
-                        <p className="font-semibold text-[#14213D] dark:text-white">{c.name}</p>
-                        <p className="text-xs text-[#64748B] dark:text-slate-400">
-                          {c.source || 'Direct'}{c.tags.length > 0 ? ` · ${c.tags.slice(0, 2).join(', ')}` : ''}
-                        </p>
-                      </td>
-                      <td className="py-3 px-4 text-xs text-[#334155] dark:text-slate-300 tabular-nums">
-                        <div>{c.phone || '—'}</div>
-                        <div className="text-[#64748B] dark:text-slate-400 truncate max-w-[180px]">{c.email || '—'}</div>
-                      </td>
-                      <td className="py-3 px-4 text-xs text-[#334155] dark:text-slate-300" onClick={(e) => e.stopPropagation()}>
-                        <a
-                          href={buildGoogleMapsUrl(c)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 hover:text-[#0E7A6E] dark:hover:text-[#16B8A6]"
-                          title="Open in Google Maps"
-                        >
-                          <MapPin className={`h-3.5 w-3.5 shrink-0 ${c.mapsUrl || (typeof c.lat === 'number' && typeof c.lng === 'number') ? 'text-[#16B8A6]' : 'text-[#94A3B8]'}`} />
-                          <span>{[c.city, c.state].filter(Boolean).join(', ') || 'Maps'}</span>
-                        </a>
-                      </td>
-                      <td className={`py-3 px-4 text-xs font-semibold capitalize ${statusTextColor(c.status)}`}>
-                        {c.status}
-                      </td>
-                      <td className="py-3 px-5 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                        <button
-                          type="button"
-                          onClick={() => openEdit(c)}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#64748B] hover:text-[#14213D] dark:hover:text-white hover:bg-[#EEF2F6] dark:hover:bg-slate-800"
-                          aria-label={`Edit ${c.name}`}
-                        >
-                          <Edit3 className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (selectedId === c.id) setSelectedId(null);
-                            void onDelete(c.id);
-                          }}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#64748B] hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"
-                          aria-label={`Delete ${c.name}`}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))
+                  filtered.map((c) => {
+                    const needsFollowUp = followUpCustomerIds.has(c.id);
+                    const topReview = reviews.find((rv) => rv.customerId === c.id && rv.rating > 0);
+                    return (
+                      <tr
+                        key={c.id}
+                        onClick={() => {
+                          setSelectedId(c.id);
+                          setProfileNotice('');
+                        }}
+                        className={`cursor-pointer transition-colors hover:bg-[#F7F9FC] dark:hover:bg-slate-900/50 ${
+                          selectedId === c.id ? 'bg-[#F0FDFA] dark:bg-[#16B8A6]/10' : ''
+                        }`}
+                      >
+                        <td className="py-3 px-5">
+                          <div className="flex items-center gap-2">
+                            <p className="font-semibold text-[#14213D] dark:text-white">{c.name}</p>
+                            {needsFollowUp && (
+                              <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 dark:bg-amber-950/60 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:text-amber-300">
+                                <Clock className="h-2.5 w-2.5" />
+                                {t.needsFollowUpBadge}
+                              </span>
+                            )}
+                            {topReview && (
+                              <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-amber-500">
+                                <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                                {topReview.rating}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-[#64748B] dark:text-slate-400">
+                            {c.source || 'Direct'}{c.tags.length > 0 ? ` · ${c.tags.slice(0, 2).join(', ')}` : ''}
+                          </p>
+                        </td>
+                        <td className="py-3 px-4 text-xs text-[#334155] dark:text-slate-300 tabular-nums">
+                          <div>{c.phone || '—'}</div>
+                          <div className="text-[#64748B] dark:text-slate-400 truncate max-w-[180px]">{c.email || '—'}</div>
+                        </td>
+                        <td className="py-3 px-4 text-xs text-[#334155] dark:text-slate-300" onClick={(e) => e.stopPropagation()}>
+                          <a
+                            href={buildGoogleMapsUrl(c)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 hover:text-[#0E7A6E] dark:hover:text-[#16B8A6]"
+                            title={t.openInMaps}
+                          >
+                            <MapPin className={`h-3.5 w-3.5 shrink-0 ${c.mapsUrl || (typeof c.lat === 'number' && typeof c.lng === 'number') ? 'text-[#16B8A6]' : 'text-[#94A3B8]'}`} />
+                            <span>{[c.city, c.state].filter(Boolean).join(', ') || 'Maps'}</span>
+                          </a>
+                        </td>
+                        <td className={`py-3 px-4 text-xs font-semibold capitalize ${statusTextColor(c.status)}`}>
+                          {c.status}
+                        </td>
+                        <td className="py-3 px-5 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                          {confirmDeleteId === c.id ? (
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (selectedId === c.id) setSelectedId(null);
+                                  setConfirmDeleteId(null);
+                                  void onDelete(c.id);
+                                }}
+                                className="rounded-md bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-rose-700"
+                              >
+                                {t.confirmDelete}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="rounded-md border border-[#D8E1EC] dark:border-slate-700 px-2 py-1 text-[11px] font-semibold text-[#64748B]"
+                              >
+                                {t.cancel}
+                              </button>
+                            </div>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => openEdit(c)}
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#64748B] hover:text-[#14213D] dark:hover:text-white hover:bg-[#EEF2F6] dark:hover:bg-slate-800"
+                                aria-label={`${t.editProfile} ${c.name}`}
+                              >
+                                <Edit3 className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(c.id)}
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#64748B] hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                                aria-label={`Delete ${c.name}`}
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>
@@ -762,8 +1263,8 @@ export function CrmCustomersView({
         {selectedCustomer && (
           <div className="lg:col-span-5 rounded-xl border border-[#E5EAF1] dark:border-slate-800 bg-white dark:bg-[#0D1117] p-6 space-y-5">
             <div className="flex items-start justify-between gap-3">
-              <div>
-                <h3 className="font-display text-xl font-bold text-[#14213D] dark:text-white">
+              <div className="min-w-0">
+                <h3 className="font-display text-xl font-bold text-[#14213D] dark:text-white truncate">
                   {selectedCustomer.name}
                 </h3>
                 <p className="text-xs text-[#64748B] dark:text-slate-400">
@@ -774,13 +1275,62 @@ export function CrmCustomersView({
                   {selectedCustomer.source || 'Direct'}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => openEdit(selectedCustomer)}
-                className="text-xs font-semibold text-[#0E7A6E] dark:text-[#16B8A6] hover:underline"
-              >
-                Edit Profile
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => openEdit(selectedCustomer)}
+                  className="text-xs font-semibold text-[#0E7A6E] dark:text-[#16B8A6] hover:underline"
+                >
+                  {t.editProfile}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedId(null)}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#64748B] hover:bg-[#EEF2F6] dark:hover:bg-slate-800"
+                  aria-label={t.closeProfile}
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            {profileNotice && (
+              <p className="rounded-lg bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-200">
+                {profileNotice}
+              </p>
+            )}
+
+            {/* Quick Contact Actions */}
+            <div className="flex flex-wrap gap-2">
+              {selectedCustomer.phone && (
+                <>
+                  <a
+                    href={`tel:${selectedCustomer.phone}`}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#16B8A6] px-3 py-1.5 text-xs font-semibold text-[#0B1426] hover:bg-[#19ccb8]"
+                  >
+                    <PhoneCall className="h-3.5 w-3.5" />
+                    <span>{t.quickCall}</span>
+                  </a>
+                  <a
+                    href={`sms:${selectedCustomer.phone}`}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-[#14213D] dark:text-slate-200 hover:border-[#16B8A6]"
+                  >
+                    <MessageSquare className="h-3.5 w-3.5 text-[#16B8A6]" />
+                    <span>{t.quickSms}</span>
+                  </a>
+                </>
+              )}
+              {onSaveReview && (
+                <button
+                  type="button"
+                  disabled={quickBusy}
+                  onClick={() => void handleAskReview(selectedCustomer)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-[#14213D] dark:text-slate-200 hover:border-[#16B8A6] disabled:opacity-60"
+                >
+                  <Star className="h-3.5 w-3.5 text-amber-500" />
+                  <span>{t.askReview}</span>
+                </button>
+              )}
             </div>
 
             <div className="space-y-2 text-sm border-t border-[#E5EAF1] dark:border-slate-800 pt-4">
@@ -803,7 +1353,7 @@ export function CrmCustomersView({
                     <p>
                       {[selectedCustomer.street, selectedCustomer.city, selectedCustomer.state, selectedCustomer.postalCode]
                         .filter(Boolean)
-                        .join(', ') || 'No address saved'}
+                        .join(', ') || t.noAddress}
                     </p>
                     {typeof selectedCustomer.lat === 'number' && typeof selectedCustomer.lng === 'number' && (
                       <p className="text-[11px] text-[#64748B] dark:text-slate-400 font-mono-data mt-0.5">
@@ -820,7 +1370,7 @@ export function CrmCustomersView({
                     className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-[#0E7A6E] dark:text-[#16B8A6] hover:border-[#16B8A6]"
                   >
                     <MapPin className="h-3.5 w-3.5" />
-                    <span>Open in Maps</span>
+                    <span>{t.openInMaps}</span>
                     <ExternalLink className="h-3 w-3 opacity-70" />
                   </a>
                   <a
@@ -830,7 +1380,7 @@ export function CrmCustomersView({
                     className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-[#14213D] dark:text-slate-200 hover:border-[#16B8A6]"
                   >
                     <Navigation className="h-3.5 w-3.5 text-[#16B8A6]" />
-                    <span>Directions</span>
+                    <span>{t.directions}</span>
                   </a>
                   <button
                     type="button"
@@ -840,12 +1390,12 @@ export function CrmCustomersView({
                     {copiedMapId === selectedCustomer.id ? (
                       <>
                         <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                        <span>Copied!</span>
+                        <span>{t.copied}</span>
                       </>
                     ) : (
                       <>
                         <Copy className="h-3.5 w-3.5" />
-                        <span>Copy Link</span>
+                        <span>{t.copyLink}</span>
                       </>
                     )}
                   </button>
@@ -890,75 +1440,200 @@ export function CrmCustomersView({
                   </div>
                 );
               })()}
+              {selectedCustomer.tags.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 pt-2">
+                  {selectedCustomer.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-md bg-[#EEF2F6] dark:bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-[#334155] dark:text-slate-300"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
               {selectedCustomer.notes && (
-                <p className="text-xs text-[#64748B] dark:text-slate-400 pt-2 leading-relaxed">
+                <p className="text-xs text-[#64748B] dark:text-slate-400 pt-2 leading-relaxed whitespace-pre-line">
                   {selectedCustomer.notes}
                 </p>
               )}
             </div>
 
-            <div className="flex flex-wrap gap-2 border-t border-[#E5EAF1] dark:border-slate-800 pt-4">
-              <button
-                type="button"
-                onClick={() => onCreateJobFor(selectedCustomer)}
-                className="rounded-lg bg-[#14213D] dark:bg-[#16B8A6] px-3 py-1.5 text-xs font-semibold text-white dark:text-[#0B1426]"
-              >
-                + Schedule Job
-              </button>
-              <button
-                type="button"
-                onClick={() => onCreateEstimateFor(selectedCustomer)}
-                className="rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-[#14213D] dark:text-slate-200"
-              >
-                + Estimate
-              </button>
-              <button
-                type="button"
-                onClick={() => onCreateInvoiceFor(selectedCustomer)}
-                className="rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-[#14213D] dark:text-slate-200"
-              >
-                + Invoice
-              </button>
-            </div>
+            {/* Quick Call / Note Logger */}
+            {onSaveComm && (
+              <form onSubmit={handleQuickLogSubmit} className="space-y-2 border-t border-[#E5EAF1] dark:border-slate-800 pt-4">
+                <p className="text-xs font-semibold text-[#14213D] dark:text-white">{t.quickLogTitle}</p>
+                <div className="flex gap-2">
+                  <input
+                    value={quickNote}
+                    onChange={(e) => setQuickNote(e.target.value)}
+                    placeholder={t.quickLogPlaceholder}
+                    className={`${crmInputClass} text-xs py-1.5`}
+                  />
+                  <button
+                    type="submit"
+                    disabled={quickBusy || !quickNote.trim()}
+                    className="rounded-lg bg-[#14213D] dark:bg-[#16B8A6] px-3 py-1.5 text-xs font-semibold text-white dark:text-[#0B1426] whitespace-nowrap disabled:opacity-50"
+                  >
+                    {t.quickLogSave}
+                  </button>
+                </div>
+                <label className="inline-flex items-center gap-2 text-[11px] text-[#475569] dark:text-slate-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={quickNoteFollowUp}
+                    onChange={(e) => setQuickNoteFollowUp(e.target.checked)}
+                    className="rounded border-[#CBD5E1] text-[#16B8A6] focus:ring-[#16B8A6]"
+                  />
+                  <span>{t.quickLogFollowUp}</span>
+                </label>
+              </form>
+            )}
 
-            {/* Linked Jobs, Estimates, Invoices */}
+            {/* Core Section-1 History: Calls & Messages + Google Reviews */}
             <div className="space-y-3 border-t border-[#E5EAF1] dark:border-slate-800 pt-4 text-xs">
               <div>
                 <p className="font-semibold text-[#14213D] dark:text-white mb-1.5">
-                  Jobs ({jobs.filter((j) => j.customerId === selectedCustomer.id).length})
+                  {t.historyComms} ({selectedComms.length})
                 </p>
-                {jobs.filter((j) => j.customerId === selectedCustomer.id).length === 0 ? (
-                  <p className="text-[#64748B] dark:text-slate-400">No jobs scheduled yet.</p>
+                {selectedComms.length === 0 ? (
+                  <p className="text-[#64748B] dark:text-slate-400">{t.noComms}</p>
                 ) : (
-                  <ul className="space-y-1.5">
-                    {jobs
-                      .filter((j) => j.customerId === selectedCustomer.id)
-                      .map((j) => (
-                        <li key={j.id} className="flex items-center justify-between gap-2 text-[#334155] dark:text-slate-300">
-                          <span className="truncate">{j.title} · {formatUsDate(j.scheduledDate)}</span>
-                          <span className={`font-semibold shrink-0 ${statusTextColor(j.status)}`}>{j.status}</span>
-                        </li>
-                      ))}
+                  <ul className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                    {selectedComms.slice(0, 8).map((cm) => (
+                      <li
+                        key={cm.id}
+                        className="rounded-lg border border-[#E5EAF1] dark:border-slate-800 p-2.5 space-y-1"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-[#14213D] dark:text-slate-200">
+                            {cm.channel} · {cm.direction}
+                          </span>
+                          {onSaveComm ? (
+                            <button
+                              type="button"
+                              onClick={() => void handleToggleCommStatus(cm)}
+                              className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
+                                cm.status === 'Follow-up'
+                                  ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                                  : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                              }`}
+                            >
+                              {cm.status === 'Follow-up' ? t.markDone : t.markFollowUp}
+                            </button>
+                          ) : (
+                            <span className="text-[10px] text-[#64748B]">{cm.status}</span>
+                          )}
+                        </div>
+                        <p className="text-[#475569] dark:text-slate-300 leading-snug">{cm.summary}</p>
+                        <p className="text-[10px] text-[#94A3B8]">{formatUsDate(cm.createdAtIso)}</p>
+                      </li>
+                    ))}
                   </ul>
                 )}
               </div>
 
               <div>
                 <p className="font-semibold text-[#14213D] dark:text-white mb-1.5">
-                  Estimates ({estimates.filter((e) => e.customerId === selectedCustomer.id).length}) · Invoices ({invoices.filter((i) => i.customerId === selectedCustomer.id).length})
+                  {t.historyReviews} ({selectedReviews.length})
                 </p>
-                {invoices
-                  .filter((i) => i.customerId === selectedCustomer.id)
-                  .map((i) => (
-                    <div key={i.id} className="flex items-center justify-between py-1 tabular-nums text-[#334155] dark:text-slate-300">
-                      <span>{i.number} · {i.title}</span>
-                      <span className={`font-semibold ${statusTextColor(i.status)}`}>
-                        {formatMoney(i.total, settings.currency)} ({i.status})
-                      </span>
-                    </div>
-                  ))}
+                {selectedReviews.length === 0 ? (
+                  <p className="text-[#64748B] dark:text-slate-400">{t.noReviews}</p>
+                ) : (
+                  <ul className="space-y-1.5">
+                    {selectedReviews.map((rv) => (
+                      <li key={rv.id} className="flex items-center justify-between gap-2 text-[#334155] dark:text-slate-300">
+                        <span className="truncate">
+                          {rv.channel} · {rv.status}
+                          {rv.rating > 0 ? ` · ${rv.rating}★` : ''}
+                        </span>
+                        <span className="text-[10px] text-[#94A3B8] shrink-0">{formatUsDate(rv.createdAtIso)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             </div>
+
+            {/* Optional Section-2 Suite Buttons & Linked History (only visible if enabled by Admin) */}
+            {(showJobs || showEstimates || showInvoices) && (
+              <>
+                <div className="flex flex-wrap gap-2 border-t border-[#E5EAF1] dark:border-slate-800 pt-4">
+                  {showJobs && (
+                    <button
+                      type="button"
+                      onClick={() => onCreateJobFor(selectedCustomer)}
+                      className="rounded-lg bg-[#14213D] dark:bg-[#16B8A6] px-3 py-1.5 text-xs font-semibold text-white dark:text-[#0B1426]"
+                    >
+                      {t.scheduleJob}
+                    </button>
+                  )}
+                  {showEstimates && (
+                    <button
+                      type="button"
+                      onClick={() => onCreateEstimateFor(selectedCustomer)}
+                      className="rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-[#14213D] dark:text-slate-200"
+                    >
+                      {t.addEstimate}
+                    </button>
+                  )}
+                  {showInvoices && (
+                    <button
+                      type="button"
+                      onClick={() => onCreateInvoiceFor(selectedCustomer)}
+                      className="rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-[#14213D] dark:text-slate-200"
+                    >
+                      {t.addInvoice}
+                    </button>
+                  )}
+                </div>
+
+                <div className="space-y-3 border-t border-[#E5EAF1] dark:border-slate-800 pt-4 text-xs">
+                  {showJobs && (
+                    <div>
+                      <p className="font-semibold text-[#14213D] dark:text-white mb-1.5">
+                        {t.jobsLabel} ({jobs.filter((j) => j.customerId === selectedCustomer.id).length})
+                      </p>
+                      {jobs.filter((j) => j.customerId === selectedCustomer.id).length === 0 ? (
+                        <p className="text-[#64748B] dark:text-slate-400">{t.noJobs}</p>
+                      ) : (
+                        <ul className="space-y-1.5">
+                          {jobs
+                            .filter((j) => j.customerId === selectedCustomer.id)
+                            .map((j) => (
+                              <li key={j.id} className="flex items-center justify-between gap-2 text-[#334155] dark:text-slate-300">
+                                <span className="truncate">{j.title} · {formatUsDate(j.scheduledDate)}</span>
+                                <span className={`font-semibold shrink-0 ${statusTextColor(j.status)}`}>{j.status}</span>
+                              </li>
+                            ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+
+                  {(showEstimates || showInvoices) && (
+                    <div>
+                      <p className="font-semibold text-[#14213D] dark:text-white mb-1.5">
+                        {showEstimates ? `${t.estimatesLabel} (${estimates.filter((e) => e.customerId === selectedCustomer.id).length})` : ''}
+                        {showEstimates && showInvoices ? ' · ' : ''}
+                        {showInvoices ? `${t.invoicesLabel} (${invoices.filter((i) => i.customerId === selectedCustomer.id).length})` : ''}
+                      </p>
+                      {showInvoices &&
+                        invoices
+                          .filter((i) => i.customerId === selectedCustomer.id)
+                          .map((i) => (
+                            <div key={i.id} className="flex items-center justify-between py-1 tabular-nums text-[#334155] dark:text-slate-300">
+                              <span>{i.number} · {i.title}</span>
+                              <span className={`font-semibold ${statusTextColor(i.status)}`}>
+                                {formatMoney(i.total, settings.currency)} ({i.status})
+                              </span>
+                            </div>
+                          ))}
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
           </div>
         )}
       </div>
@@ -966,19 +1641,24 @@ export function CrmCustomersView({
       {/* Add / Edit Customer Modal (with ID / Card Scan & Google Maps GPS) */}
       <CrmModal
         open={modalOpen}
-        title={editing ? 'Edit Customer' : 'Add Customer'}
-        subtitle="Store Google Maps location or attach an ID / business card photo for quick verification."
+        title={editing ? t.modalEditTitle : t.modalAddTitle}
+        subtitle={t.modalSubtitle}
         onClose={() => setModalOpen(false)}
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           {formErr && <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">{formErr}</p>}
+          {duplicateCandidate && (
+            <div className="rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/40 px-3.5 py-2.5 text-xs font-semibold text-amber-800 dark:text-amber-200">
+              {t.duplicateWarn(duplicateCandidate.name)}
+            </div>
+          )}
 
           {/* Optional Dual-Mode ID / Card Scanner (Local Free OCR + Server AI Reader) */}
           <div className="rounded-xl border border-dashed border-[#CBD5E1] dark:border-slate-700 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#14213D] dark:text-slate-200">
                 <ScanLine className="h-4 w-4 text-[#16B8A6] shrink-0" />
-                <span>Optional: Scan ID / Business Card (photo is never stored)</span>
+                <span>{t.scanHeader}</span>
               </div>
               <div className="flex items-center gap-2">
                 <input
@@ -994,10 +1674,10 @@ export function CrmCustomersView({
                     type="button"
                     onClick={clearScan}
                     className="inline-flex items-center gap-1 rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-[#64748B] hover:text-rose-600"
-                    aria-label="Remove photo"
+                    aria-label={t.clear}
                   >
                     <X className="h-3.5 w-3.5" />
-                    <span>Clear</span>
+                    <span>{t.clear}</span>
                   </button>
                 )}
                 <button
@@ -1005,7 +1685,7 @@ export function CrmCustomersView({
                   onClick={() => fileRef.current?.click()}
                   className="rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-[#14213D] dark:text-slate-200 hover:border-[#16B8A6]"
                 >
-                  {scanPreviewUrl ? 'Retake Photo' : 'Take / Upload Photo'}
+                  {scanPreviewUrl ? t.retakePhoto : t.takePhoto}
                 </button>
               </div>
             </div>
@@ -1026,9 +1706,7 @@ export function CrmCustomersView({
                   >
                     <Cpu className="h-3.5 w-3.5 text-[#16B8A6]" />
                     <span>
-                      {scanBusy === 'local'
-                        ? `Reading locally... ${scanProgress}%`
-                        : 'Read Locally (Free)'}
+                      {scanBusy === 'local' ? t.localReading(scanProgress) : t.localReader}
                     </span>
                   </button>
                   <button
@@ -1038,11 +1716,7 @@ export function CrmCustomersView({
                     className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#16B8A6] px-3 py-2 text-xs font-semibold text-[#0B1426] hover:bg-[#19ccb8] disabled:opacity-50"
                   >
                     <Sparkles className="h-3.5 w-3.5" />
-                    <span>
-                      {scanBusy === 'ai'
-                        ? 'Reading with AI...'
-                        : 'Read with AI (High Accuracy)'}
-                    </span>
+                    <span>{scanBusy === 'ai' ? t.aiReading : t.aiReader}</span>
                   </button>
                 </div>
               </div>
@@ -1057,19 +1731,19 @@ export function CrmCustomersView({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div className="sm:col-span-2">
-              <label className={crmLabelClass}>Full Name *</label>
+              <label className={crmLabelClass}>{t.fullName}</label>
               <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Sarah Miller" className={crmInputClass} required />
             </div>
             <div>
-              <label className={crmLabelClass}>Phone (US)</label>
+              <label className={crmLabelClass}>{t.phone}</label>
               <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+1 (512) 555-0148" className={crmInputClass} />
             </div>
             <div>
-              <label className={crmLabelClass}>Email</label>
+              <label className={crmLabelClass}>{t.email}</label>
               <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="name@example.com" className={crmInputClass} />
             </div>
             <div className="sm:col-span-2">
-              <label className={crmLabelClass}>Search Address (Google Maps)</label>
+              <label className={crmLabelClass}>{t.addressSearch}</label>
               <CustomerAddressAutocomplete
                 onSelectPlace={(addr: PickedPlaceAddress) =>
                   setForm((prev) => ({
@@ -1086,30 +1760,30 @@ export function CrmCustomersView({
               />
             </div>
             <div className="sm:col-span-2">
-              <label className={crmLabelClass}>Street Address</label>
+              <label className={crmLabelClass}>{t.street}</label>
               <input value={form.street} onChange={(e) => setForm({ ...form, street: e.target.value })} placeholder="412 Congress Ave" className={crmInputClass} />
             </div>
             <div>
-              <label className={crmLabelClass}>City</label>
+              <label className={crmLabelClass}>{t.city}</label>
               <input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} placeholder="Austin" className={crmInputClass} />
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className={crmLabelClass}>State</label>
+                <label className={crmLabelClass}>{t.state}</label>
                 <input value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} placeholder="TX" className={crmInputClass} />
               </div>
               <div>
-                <label className={crmLabelClass}>ZIP</label>
+                <label className={crmLabelClass}>{t.postalCode}</label>
                 <input value={form.postalCode} onChange={(e) => setForm({ ...form, postalCode: e.target.value })} placeholder="78701" className={crmInputClass} />
               </div>
             </div>
             <div className="sm:col-span-2 flex flex-wrap items-end gap-2">
               <div className="flex-1 min-w-[110px]">
-                <label className={crmLabelClass}>Latitude (Maps)</label>
+                <label className={crmLabelClass}>{t.latitude}</label>
                 <input value={form.lat} onChange={(e) => setForm({ ...form, lat: e.target.value })} placeholder="30.267153" className={`${crmInputClass} font-mono-data`} />
               </div>
               <div className="flex-1 min-w-[110px]">
-                <label className={crmLabelClass}>Longitude (Maps)</label>
+                <label className={crmLabelClass}>{t.longitude}</label>
                 <input value={form.lng} onChange={(e) => setForm({ ...form, lng: e.target.value })} placeholder="-97.743061" className={`${crmInputClass} font-mono-data`} />
               </div>
               <button
@@ -1118,8 +1792,17 @@ export function CrmCustomersView({
                 className="inline-flex items-center gap-1 rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-3 py-2 text-xs font-semibold text-[#14213D] dark:text-slate-200 hover:bg-[#F7F9FC] dark:hover:bg-slate-800 whitespace-nowrap"
               >
                 <Navigation className="h-3.5 w-3.5 text-[#16B8A6]" />
-                <span>Use GPS</span>
+                <span>{t.useGps}</span>
               </button>
+              {(form.lat || form.lng) && (
+                <button
+                  type="button"
+                  onClick={() => setForm((prev) => ({ ...prev, lat: '', lng: '' }))}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-2.5 py-2 text-xs font-semibold text-[#64748B] hover:text-rose-600 whitespace-nowrap"
+                >
+                  {t.clearGps}
+                </button>
+              )}
             </div>
             <div className="sm:col-span-2">
               <CustomerInteractiveMap
@@ -1137,53 +1820,53 @@ export function CrmCustomersView({
               />
             </div>
             <div className="sm:col-span-2">
-              <label className={crmLabelClass}>Google Maps Link (optional)</label>
+              <label className={crmLabelClass}>{t.mapsUrl}</label>
               <input value={form.mapsUrl} onChange={(e) => setForm({ ...form, mapsUrl: e.target.value })} placeholder="https://maps.app.goo.gl/..." className={crmInputClass} />
             </div>
             <div>
-              <label className={crmLabelClass}>Website (optional)</label>
+              <label className={crmLabelClass}>{t.website}</label>
               <input value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} placeholder="https://example.com" className={crmInputClass} />
             </div>
             <div>
-              <label className={crmLabelClass}>WhatsApp (link or number)</label>
+              <label className={crmLabelClass}>{t.whatsapp}</label>
               <input value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} placeholder="https://wa.me/... or +1 512 555 0148" className={crmInputClass} />
             </div>
             <div>
-              <label className={crmLabelClass}>Facebook (optional)</label>
+              <label className={crmLabelClass}>{t.facebook}</label>
               <input value={form.facebook} onChange={(e) => setForm({ ...form, facebook: e.target.value })} placeholder="https://facebook.com/..." className={crmInputClass} />
             </div>
             <div>
-              <label className={crmLabelClass}>Instagram (optional)</label>
+              <label className={crmLabelClass}>{t.instagram}</label>
               <input value={form.instagram} onChange={(e) => setForm({ ...form, instagram: e.target.value })} placeholder="https://instagram.com/..." className={crmInputClass} />
             </div>
             <div>
-              <label className={crmLabelClass}>Status</label>
+              <label className={crmLabelClass}>{t.status}</label>
               <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as CrmCustomer['status'] })} className={crmInputClass}>
-                <option value="active">Active</option>
-                <option value="lead">Lead</option>
-                <option value="inactive">Inactive</option>
+                <option value="active">{t.filterActive}</option>
+                <option value="lead">{t.filterLead}</option>
+                <option value="inactive">{t.filterInactive}</option>
               </select>
             </div>
             <div>
-              <label className={crmLabelClass}>Lead Source</label>
+              <label className={crmLabelClass}>{t.source}</label>
               <input value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} placeholder="Google Maps, Phone Call..." className={crmInputClass} />
             </div>
             <div className="sm:col-span-2">
-              <label className={crmLabelClass}>Tags (comma-separated, max 8)</label>
+              <label className={crmLabelClass}>{t.tags}</label>
               <input value={form.tagsInput} onChange={(e) => setForm({ ...form, tagsInput: e.target.value })} placeholder="HVAC, Priority, Commercial" className={crmInputClass} />
             </div>
             <div className="sm:col-span-2">
-              <label className={crmLabelClass}>Notes</label>
-              <textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Gate code, preferences, equipment notes..." className={crmInputClass} />
+              <label className={crmLabelClass}>{t.notes}</label>
+              <textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="..." className={crmInputClass} />
             </div>
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setModalOpen(false)} className="rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-4 py-2 text-xs font-semibold text-[#475569] dark:text-slate-300">
-              Cancel
+              {t.cancel}
             </button>
             <button type="submit" disabled={saving} className="rounded-lg bg-[#14213D] dark:bg-[#16B8A6] px-4 py-2 text-xs font-semibold text-white dark:text-[#0B1426] disabled:opacity-60">
-              {saving ? 'Saving...' : editing ? 'Save Changes' : 'Create Customer'}
+              {saving ? t.saving : editing ? t.saveChanges : t.createCustomer}
             </button>
           </div>
         </form>

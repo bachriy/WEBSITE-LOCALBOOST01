@@ -11,6 +11,7 @@ import {
   updateDoc,
   deleteDoc,
   doc,
+  deleteField,
   serverTimestamp,
   type Timestamp,
 } from 'firebase/firestore';
@@ -787,7 +788,11 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
           updatedAt: serverTimestamp(),
         };
         if (existingId) {
-          await updateDoc(doc(db, 'crmCustomers', id), baseFields);
+          await updateDoc(doc(db, 'crmCustomers', id), {
+            ...baseFields,
+            lat: hasLat ? record.lat : deleteField(),
+            lng: hasLng ? record.lng : deleteField(),
+          });
         } else {
           await setDoc(doc(db, 'crmCustomers', id), {
             ...baseFields,
