@@ -13,7 +13,27 @@ import {
   ExternalLink,
   UserCheck,
   Navigation,
+  Sparkles,
+  Cpu,
+  X,
+  Globe,
+  MessageCircle,
+  Copy,
+  Check,
 } from 'lucide-react';
+import {
+  scanCardLocally,
+  scanCardWithServerAi,
+  normalizeSafeUrl,
+  normalizeWhatsAppInput,
+  normalizeSocialHandle,
+  type ScannedCardFields,
+} from './cardOcr';
+import {
+  CustomerAddressAutocomplete,
+  CustomerInteractiveMap,
+  type PickedPlaceAddress,
+} from './CustomerGoogleMap';
 import {
   type CrmCustomer,
   type CrmLead,
@@ -27,6 +47,8 @@ import {
   formatMoney,
   formatUsDate,
   buildGoogleMapsUrl,
+  buildGoogleMapsDirectionsUrl,
+  sanitizeSafeHttpUrl,
 } from '../../types/crm';
 import {
   KpiStat,
@@ -305,9 +327,25 @@ export function CrmCustomersView({
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<CrmCustomer | null>(null);
   const [scanPreviewUrl, setScanPreviewUrl] = useState<string | null>(null);
+  const [scanFile, setScanFile] = useState<File | null>(null);
+  const [scanBusy, setScanBusy] = useState<'local' | 'ai' | null>(null);
+  const [scanProgress, setScanProgress] = useState(0);
+  const [scanStatus, setScanStatus] = useState('');
   const [formErr, setFormErr] = useState('');
   const [saving, setSaving] = useState(false);
+  const [copiedMapId, setCopiedMapId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  const handleCopyMapsLink = async (customer: CrmCustomer) => {
+    const url = buildGoogleMapsUrl(customer);
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedMapId(customer.id);
+      setTimeout(() => setCopiedMapId((prev) => (prev === customer.id ? null : prev)), 2000);
+    } catch {
+      setFormErr('Could not copy link automatically.');
+    }
+  };
 
   const [form, setForm] = useState({
     name: '',
@@ -319,6 +357,11 @@ export function CrmCustomersView({
     postalCode: '',
     lat: '',
     lng: '',
+    mapsUrl: '',
+    website: '',
+    facebook: '',
+    instagram: '',
+    whatsapp: '',
     status: 'active' as CrmCustomer['status'],
     source: 'Google Maps',
     tagsInput: '',
@@ -339,9 +382,19 @@ export function CrmCustomersView({
 
   const selectedCustomer = customers.find((c) => c.id === selectedId) || null;
 
+  const clearScan = () => {
+    if (scanPreviewUrl) URL.revokeObjectURL(scanPreviewUrl);
+    setScanPreviewUrl(null);
+    setScanFile(null);
+    setScanBusy(null);
+    setScanProgress(0);
+    setScanStatus('');
+    if (fileRef.current) fileRef.current.value = '';
+  };
+
   const openNew = () => {
     setEditing(null);
-    setScanPreviewUrl(null);
+    clearScan();
     setFormErr('');
     setForm({
       name: '',
@@ -353,6 +406,11 @@ export function CrmCustomersView({
       postalCode: '',
       lat: '',
       lng: '',
+      mapsUrl: '',
+      website: '',
+      facebook: '',
+      instagram: '',
+      whatsapp: '',
       status: 'active',
       source: 'Phone Call',
       tagsInput: '',
@@ -363,7 +421,7 @@ export function CrmCustomersView({
 
   const openEdit = (c: CrmCustomer) => {
     setEditing(c);
-    setScanPreviewUrl(null);
+    clearScan();
     setFormErr('');
     setForm({
       name: c.name,
@@ -375,6 +433,11 @@ export function CrmCustomersView({
       postalCode: c.postalCode,
       lat: typeof c.lat === 'number' ? String(c.lat) : '',
       lng: typeof c.lng === 'number' ? String(c.lng) : '',
+      mapsUrl: c.mapsUrl || '',
+      website: c.website || '',
+      facebook: c.facebook || '',
+      instagram: c.instagram || '',
+      whatsapp: c.whatsapp || '',
       status: c.status,
       source: c.source,
       tagsInput: c.tags.join(', '),
@@ -383,16 +446,90 @@ export function CrmCustomersView({
     setModalOpen(true);
   };
 
+  const applyScannedFields = (fields: ScannedCardFields, modeLabel: string) => {
+    const foundKeys: string[] = [];
+    if (fields.name) foundKeys.push('name');
+    if (fields.phone) foundKeys.push('phone');
+    if (fields.email) foundKeys.push('email');
+    if (fields.street || fields.city || fields.postalCode) foundKeys.push('address');
+    if (fields.website) foundKeys.push('website');
+    if (fields.facebook) foundKeys.push('Facebook');
+    if (fields.instagram) foundKeys.push('Instagram');
+    if (fields.whatsapp) foundKeys.push('WhatsApp');
+    if (fields.mapsUrl || (fields.lat && fields.lng)) foundKeys.push('location');
+
+    setForm((prev) => ({
+      ...prev,
+      name: fields.name || prev.name,
+      phone: fields.phone || prev.phone,
+      email: fields.email || prev.email,
+      street: fields.street || prev.street,
+      city: fields.city || prev.city,
+      state: fields.state || prev.state,
+      postalCode: fields.postalCode || prev.postalCode,
+      website: fields.website || prev.website,
+      facebook: fields.facebook || prev.facebook,
+      instagram: fields.instagram || prev.instagram,
+      whatsapp: fields.whatsapp || prev.whatsapp,
+      mapsUrl: fields.mapsUrl || prev.mapsUrl,
+      lat: fields.lat || prev.lat,
+      lng: fields.lng || prev.lng,
+      source: 'ID / Card Scan',
+    }));
+
+    setScanStatus(
+      foundKeys.length > 0
+        ? `${modeLabel}: filled ${foundKeys.join(', ')}. Please review before saving.`
+        : `${modeLabel}: no clear text detected. You can type the details manually.`,
+    );
+  };
+
   const handleScanFile = (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
-    const url = URL.createObjectURL(f);
-    setScanPreviewUrl(url);
+    if (scanPreviewUrl) URL.revokeObjectURL(scanPreviewUrl);
+    setScanFile(f);
+    setScanPreviewUrl(URL.createObjectURL(f));
+    setScanStatus('Photo ready. Choose a reading option below (optional), or type details manually.');
+    setFormErr('');
     setForm((prev) => ({
       ...prev,
       source: 'ID / Card Scan',
-      notes: prev.notes || 'Verify contact details read from captured card photo before saving.',
     }));
+  };
+
+  const handleRunLocalOcr = async () => {
+    if (!scanFile) return;
+    setScanBusy('local');
+    setScanProgress(0);
+    setFormErr('');
+    setScanStatus('Reading photo locally on your device...');
+    try {
+      const fields = await scanCardLocally(scanFile, (pct) => setScanProgress(pct));
+      applyScannedFields(fields, 'Local Reader');
+    } catch (err) {
+      setFormErr(err instanceof Error ? err.message : 'Local reader failed.');
+      setScanStatus('');
+    } finally {
+      setScanBusy(null);
+      setScanProgress(0);
+    }
+  };
+
+  const handleRunAiOcr = async () => {
+    if (!scanFile) return;
+    setScanBusy('ai');
+    setFormErr('');
+    setScanStatus('Reading photo with AI (image is not saved)...');
+    try {
+      const fields = await scanCardWithServerAi(scanFile);
+      applyScannedFields(fields, 'AI Reader');
+    } catch (err) {
+      setFormErr(err instanceof Error ? err.message : 'AI reader is unavailable right now.');
+      setScanStatus('');
+    } finally {
+      setScanBusy(null);
+    }
   };
 
   const handleUseGps = () => {
@@ -434,6 +571,11 @@ export function CrmCustomersView({
           postalCode: form.postalCode,
           ...(typeof latNum === 'number' && Number.isFinite(latNum) ? { lat: latNum } : {}),
           ...(typeof lngNum === 'number' && Number.isFinite(lngNum) ? { lng: lngNum } : {}),
+          mapsUrl: normalizeSafeUrl(form.mapsUrl, 400),
+          website: normalizeSafeUrl(form.website, 300),
+          facebook: normalizeSocialHandle(form.facebook, 'facebook'),
+          instagram: normalizeSocialHandle(form.instagram, 'instagram'),
+          whatsapp: normalizeWhatsAppInput(form.whatsapp),
           status: form.status,
           source: form.source,
           tags: form.tagsInput
@@ -469,8 +611,23 @@ export function CrmCustomersView({
             onClick={() =>
               exportCsv(
                 'customers.csv',
-                ['Name', 'Phone', 'Email', 'Street', 'City', 'State', 'ZIP', 'Status', 'Source'],
-                filtered.map((c) => [c.name, c.phone, c.email, c.street, c.city, c.state, c.postalCode, c.status, c.source]),
+                ['Name', 'Phone', 'Email', 'Street', 'City', 'State', 'ZIP', 'Website', 'Facebook', 'Instagram', 'WhatsApp', 'Maps URL', 'Status', 'Source'],
+                filtered.map((c) => [
+                  c.name,
+                  c.phone,
+                  c.email,
+                  c.street,
+                  c.city,
+                  c.state,
+                  c.postalCode,
+                  c.website || '',
+                  c.facebook || '',
+                  c.instagram || '',
+                  c.whatsapp || '',
+                  c.mapsUrl || '',
+                  c.status,
+                  c.source,
+                ]),
               )
             }
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-3 py-2 text-xs font-semibold text-[#14213D] dark:text-slate-200 hover:bg-[#F7F9FC] dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
@@ -557,8 +714,17 @@ export function CrmCustomersView({
                         <div>{c.phone || '—'}</div>
                         <div className="text-[#64748B] dark:text-slate-400 truncate max-w-[180px]">{c.email || '—'}</div>
                       </td>
-                      <td className="py-3 px-4 text-xs text-[#334155] dark:text-slate-300">
-                        {c.city}{c.state ? `, ${c.state}` : ''}
+                      <td className="py-3 px-4 text-xs text-[#334155] dark:text-slate-300" onClick={(e) => e.stopPropagation()}>
+                        <a
+                          href={buildGoogleMapsUrl(c)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 hover:text-[#0E7A6E] dark:hover:text-[#16B8A6]"
+                          title="Open in Google Maps"
+                        >
+                          <MapPin className={`h-3.5 w-3.5 shrink-0 ${c.mapsUrl || (typeof c.lat === 'number' && typeof c.lng === 'number') ? 'text-[#16B8A6]' : 'text-[#94A3B8]'}`} />
+                          <span>{[c.city, c.state].filter(Boolean).join(', ') || 'Maps'}</span>
+                        </a>
                       </td>
                       <td className={`py-3 px-4 text-xs font-semibold capitalize ${statusTextColor(c.status)}`}>
                         {c.status}
@@ -630,25 +796,100 @@ export function CrmCustomersView({
                   <span className="truncate">{selectedCustomer.email}</span>
                 </a>
               )}
-              <div className="flex items-start justify-between gap-3 pt-1">
+              <div className="space-y-2.5 pt-1">
                 <div className="flex items-start gap-2 text-xs text-[#475569] dark:text-slate-300">
                   <MapPin className="h-3.5 w-3.5 text-[#16B8A6] shrink-0 mt-0.5" />
-                  <span>
-                    {[selectedCustomer.street, selectedCustomer.city, selectedCustomer.state, selectedCustomer.postalCode]
-                      .filter(Boolean)
-                      .join(', ') || 'No address saved'}
-                  </span>
+                  <div className="min-w-0">
+                    <p>
+                      {[selectedCustomer.street, selectedCustomer.city, selectedCustomer.state, selectedCustomer.postalCode]
+                        .filter(Boolean)
+                        .join(', ') || 'No address saved'}
+                    </p>
+                    {typeof selectedCustomer.lat === 'number' && typeof selectedCustomer.lng === 'number' && (
+                      <p className="text-[11px] text-[#64748B] dark:text-slate-400 font-mono-data mt-0.5">
+                        GPS: {selectedCustomer.lat.toFixed(5)}, {selectedCustomer.lng.toFixed(5)}
+                      </p>
+                    )}
+                  </div>
                 </div>
-                <a
-                  href={buildGoogleMapsUrl(selectedCustomer)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#0E7A6E] dark:text-[#16B8A6] hover:underline shrink-0"
-                >
-                  <span>Maps</span>
-                  <ExternalLink className="h-3 w-3" />
-                </a>
+                <div className="flex flex-wrap gap-2">
+                  <a
+                    href={buildGoogleMapsUrl(selectedCustomer)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-[#0E7A6E] dark:text-[#16B8A6] hover:border-[#16B8A6]"
+                  >
+                    <MapPin className="h-3.5 w-3.5" />
+                    <span>Open in Maps</span>
+                    <ExternalLink className="h-3 w-3 opacity-70" />
+                  </a>
+                  <a
+                    href={buildGoogleMapsDirectionsUrl(selectedCustomer)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-[#14213D] dark:text-slate-200 hover:border-[#16B8A6]"
+                  >
+                    <Navigation className="h-3.5 w-3.5 text-[#16B8A6]" />
+                    <span>Directions</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyMapsLink(selectedCustomer)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-[#475569] dark:text-slate-300 hover:border-[#16B8A6]"
+                  >
+                    {copiedMapId === selectedCustomer.id ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                        <span>Copied!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        <span>Copy Link</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+                <CustomerInteractiveMap
+                  lat={selectedCustomer.lat}
+                  lng={selectedCustomer.lng}
+                  label={selectedCustomer.name}
+                  heightClass="h-44"
+                />
               </div>
+              {(() => {
+                const links: Array<{ label: string; href: string; icon: 'web' | 'wa' }> = [];
+                const web = sanitizeSafeHttpUrl(selectedCustomer.website, 300);
+                const fb = sanitizeSafeHttpUrl(selectedCustomer.facebook, 300);
+                const ig = sanitizeSafeHttpUrl(selectedCustomer.instagram, 300);
+                const wa = sanitizeSafeHttpUrl(selectedCustomer.whatsapp, 300);
+                if (web) links.push({ label: 'Website', href: web, icon: 'web' });
+                if (fb) links.push({ label: 'Facebook', href: fb, icon: 'web' });
+                if (ig) links.push({ label: 'Instagram', href: ig, icon: 'web' });
+                if (wa) links.push({ label: 'WhatsApp', href: wa, icon: 'wa' });
+                if (links.length === 0) return null;
+                return (
+                  <div className="flex flex-wrap gap-2 pt-2">
+                    {links.map((item) => (
+                      <a
+                        key={item.label}
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-2.5 py-1 text-xs font-semibold text-[#14213D] dark:text-slate-200 hover:border-[#16B8A6] hover:text-[#0E7A6E] dark:hover:text-[#16B8A6]"
+                      >
+                        {item.icon === 'wa' ? (
+                          <MessageCircle className="h-3.5 w-3.5 text-[#16B8A6]" />
+                        ) : (
+                          <Globe className="h-3.5 w-3.5 text-[#16B8A6]" />
+                        )}
+                        <span>{item.label}</span>
+                        <ExternalLink className="h-2.5 w-2.5 opacity-60" />
+                      </a>
+                    ))}
+                  </div>
+                );
+              })()}
               {selectedCustomer.notes && (
                 <p className="text-xs text-[#64748B] dark:text-slate-400 pt-2 leading-relaxed">
                   {selectedCustomer.notes}
@@ -732,35 +973,85 @@ export function CrmCustomersView({
         <form onSubmit={handleSubmit} className="space-y-4">
           {formErr && <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">{formErr}</p>}
 
-          {/* Client-side ID / Card Photo Capture */}
-          <div className="rounded-lg border border-dashed border-[#CBD5E1] dark:border-slate-700 p-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 text-xs text-[#475569] dark:text-slate-300">
-              <ScanLine className="h-4 w-4 text-[#16B8A6] shrink-0" />
-              <span>
-                Scan ID / Business Card (preview only — server OCR connects in Phase 4)
-              </span>
+          {/* Optional Dual-Mode ID / Card Scanner (Local Free OCR + Server AI Reader) */}
+          <div className="rounded-xl border border-dashed border-[#CBD5E1] dark:border-slate-700 p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#14213D] dark:text-slate-200">
+                <ScanLine className="h-4 w-4 text-[#16B8A6] shrink-0" />
+                <span>Optional: Scan ID / Business Card (photo is never stored)</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={handleScanFile}
+                  className="hidden"
+                />
+                {scanPreviewUrl && (
+                  <button
+                    type="button"
+                    onClick={clearScan}
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-[#64748B] hover:text-rose-600"
+                    aria-label="Remove photo"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                    <span>Clear</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  className="rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-[#14213D] dark:text-slate-200 hover:border-[#16B8A6]"
+                >
+                  {scanPreviewUrl ? 'Retake Photo' : 'Take / Upload Photo'}
+                </button>
+              </div>
             </div>
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/*"
-              capture="environment"
-              onChange={handleScanFile}
-              className="hidden"
-            />
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              className="rounded-md border border-[#D8E1EC] dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-[#14213D] dark:text-slate-200 hover:bg-[#F7F9FC] dark:hover:bg-slate-800"
-            >
-              Take / Upload Photo
-            </button>
+
             {scanPreviewUrl && (
-              <img
-                src={scanPreviewUrl}
-                alt="Captured ID or card preview"
-                className="w-full max-h-36 object-contain rounded-md border border-[#E5EAF1] dark:border-slate-700 mt-2"
-              />
+              <div className="space-y-3">
+                <img
+                  src={scanPreviewUrl}
+                  alt="Captured ID or card preview"
+                  className="w-full max-h-40 object-contain rounded-lg border border-[#E5EAF1] dark:border-slate-700 bg-[#F7F9FC] dark:bg-slate-900"
+                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    disabled={scanBusy !== null}
+                    onClick={() => void handleRunLocalOcr()}
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#D8E1EC] dark:border-slate-700 bg-white dark:bg-[#0D1117] px-3 py-2 text-xs font-semibold text-[#14213D] dark:text-slate-200 hover:border-[#16B8A6] disabled:opacity-50"
+                  >
+                    <Cpu className="h-3.5 w-3.5 text-[#16B8A6]" />
+                    <span>
+                      {scanBusy === 'local'
+                        ? `Reading locally... ${scanProgress}%`
+                        : 'Read Locally (Free)'}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={scanBusy !== null}
+                    onClick={() => void handleRunAiOcr()}
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#16B8A6] px-3 py-2 text-xs font-semibold text-[#0B1426] hover:bg-[#19ccb8] disabled:opacity-50"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>
+                      {scanBusy === 'ai'
+                        ? 'Reading with AI...'
+                        : 'Read with AI (High Accuracy)'}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {scanStatus && (
+              <p className="text-xs text-[#0E7A6E] dark:text-[#16B8A6] font-medium">
+                {scanStatus}
+              </p>
             )}
           </div>
 
@@ -776,6 +1067,23 @@ export function CrmCustomersView({
             <div>
               <label className={crmLabelClass}>Email</label>
               <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="name@example.com" className={crmInputClass} />
+            </div>
+            <div className="sm:col-span-2">
+              <label className={crmLabelClass}>Search Address (Google Maps)</label>
+              <CustomerAddressAutocomplete
+                onSelectPlace={(addr: PickedPlaceAddress) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    street: addr.street || prev.street,
+                    city: addr.city || prev.city,
+                    state: addr.state || prev.state,
+                    postalCode: addr.postalCode || prev.postalCode,
+                    lat: addr.lat || prev.lat,
+                    lng: addr.lng || prev.lng,
+                    mapsUrl: addr.mapsUrl || prev.mapsUrl,
+                  }))
+                }
+              />
             </div>
             <div className="sm:col-span-2">
               <label className={crmLabelClass}>Street Address</label>
@@ -812,6 +1120,41 @@ export function CrmCustomersView({
                 <Navigation className="h-3.5 w-3.5 text-[#16B8A6]" />
                 <span>Use GPS</span>
               </button>
+            </div>
+            <div className="sm:col-span-2">
+              <CustomerInteractiveMap
+                lat={form.lat.trim() ? Number(form.lat) : undefined}
+                lng={form.lng.trim() ? Number(form.lng) : undefined}
+                label={form.name || 'Customer pin'}
+                heightClass="h-44"
+                onPickLocation={({ lat, lng }) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    lat: lat.toFixed(6),
+                    lng: lng.toFixed(6),
+                  }))
+                }
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className={crmLabelClass}>Google Maps Link (optional)</label>
+              <input value={form.mapsUrl} onChange={(e) => setForm({ ...form, mapsUrl: e.target.value })} placeholder="https://maps.app.goo.gl/..." className={crmInputClass} />
+            </div>
+            <div>
+              <label className={crmLabelClass}>Website (optional)</label>
+              <input value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} placeholder="https://example.com" className={crmInputClass} />
+            </div>
+            <div>
+              <label className={crmLabelClass}>WhatsApp (link or number)</label>
+              <input value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} placeholder="https://wa.me/... or +1 512 555 0148" className={crmInputClass} />
+            </div>
+            <div>
+              <label className={crmLabelClass}>Facebook (optional)</label>
+              <input value={form.facebook} onChange={(e) => setForm({ ...form, facebook: e.target.value })} placeholder="https://facebook.com/..." className={crmInputClass} />
+            </div>
+            <div>
+              <label className={crmLabelClass}>Instagram (optional)</label>
+              <input value={form.instagram} onChange={(e) => setForm({ ...form, instagram: e.target.value })} placeholder="https://instagram.com/..." className={crmInputClass} />
             </div>
             <div>
               <label className={crmLabelClass}>Status</label>

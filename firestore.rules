@@ -48,6 +48,14 @@ service cloud.firestore {
       return !(key in data) || (data[key] is number && data[key] >= minVal && data[key] <= maxVal);
     }
 
+    function isValidOptionalUrl(data, key, maxLen) {
+      return !(key in data) || (
+        data[key] is string &&
+        data[key].size() <= maxLen &&
+        (data[key] == '' || data[key].matches('^https?://.*'))
+      );
+    }
+
     function isValidBoundedStringList(data, key, maxItems) {
       return !(key in data) || (
         data[key] is list &&
@@ -216,6 +224,11 @@ service cloud.firestore {
         && isValidOptionalStr(data, 'postalCode', 24)
         && isValidOptionalNum(data, 'lat', -90, 90)
         && isValidOptionalNum(data, 'lng', -180, 180)
+        && isValidOptionalUrl(data, 'mapsUrl', 400)
+        && isValidOptionalUrl(data, 'website', 300)
+        && isValidOptionalUrl(data, 'facebook', 300)
+        && isValidOptionalUrl(data, 'instagram', 300)
+        && isValidOptionalUrl(data, 'whatsapp', 300)
         && data.status is string
         && data.status in ['active', 'lead', 'inactive']
         && isValidOptionalStr(data, 'source', 60)
@@ -700,7 +713,7 @@ service cloud.firestore {
         && isValidId(customerId)
         && isValidCrmCustomer(incoming())
         && incoming().keys().hasAll(['ownerId', 'name', 'status', 'createdAt', 'updatedAt'])
-        && incoming().keys().hasOnly(['ownerId', 'name', 'phone', 'email', 'street', 'city', 'state', 'postalCode', 'lat', 'lng', 'status', 'source', 'tags', 'notes', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'name', 'phone', 'email', 'street', 'city', 'state', 'postalCode', 'lat', 'lng', 'mapsUrl', 'website', 'facebook', 'instagram', 'whatsapp', 'status', 'source', 'tags', 'notes', 'createdAt', 'updatedAt'])
         && incoming().ownerId == request.auth.uid
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
@@ -712,7 +725,7 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && (existing().ownerId == request.auth.uid || isAdmin())
-        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'email', 'street', 'city', 'state', 'postalCode', 'lat', 'lng', 'status', 'source', 'tags', 'notes', 'updatedAt']);
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'email', 'street', 'city', 'state', 'postalCode', 'lat', 'lng', 'mapsUrl', 'website', 'facebook', 'instagram', 'whatsapp', 'status', 'source', 'tags', 'notes', 'updatedAt']);
 
       allow delete: if isVerified() && isValidId(customerId) && (existing().ownerId == request.auth.uid || isAdmin());
     }

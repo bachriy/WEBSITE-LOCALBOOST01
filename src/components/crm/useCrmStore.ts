@@ -36,6 +36,7 @@ import {
   createDefaultSettings,
   createDefaultConfig,
   calcDocumentTotal,
+  sanitizeSafeHttpUrl,
 } from '../../types/crm';
 
 function toIso(ts?: Timestamp | string | null): string {
@@ -136,6 +137,11 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
             postalCode: String(x.postalCode || ''),
             lat: typeof x.lat === 'number' ? x.lat : undefined,
             lng: typeof x.lng === 'number' ? x.lng : undefined,
+            mapsUrl: typeof x.mapsUrl === 'string' ? x.mapsUrl : '',
+            website: typeof x.website === 'string' ? x.website : '',
+            facebook: typeof x.facebook === 'string' ? x.facebook : '',
+            instagram: typeof x.instagram === 'string' ? x.instagram : '',
+            whatsapp: typeof x.whatsapp === 'string' ? x.whatsapp : '',
             status: (x.status as CrmCustomer['status']) || 'active',
             source: String(x.source || ''),
             tags: Array.isArray(x.tags) ? x.tags.map(String).slice(0, CRM_LIMITS.maxTags) : [],
@@ -429,6 +435,11 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
                 postalCode: String(x.postalCode || ''),
                 lat: typeof x.lat === 'number' ? x.lat : undefined,
                 lng: typeof x.lng === 'number' ? x.lng : undefined,
+                mapsUrl: typeof x.mapsUrl === 'string' ? x.mapsUrl : '',
+                website: typeof x.website === 'string' ? x.website : '',
+                facebook: typeof x.facebook === 'string' ? x.facebook : '',
+                instagram: typeof x.instagram === 'string' ? x.instagram : '',
+                whatsapp: typeof x.whatsapp === 'string' ? x.whatsapp : '',
                 status: (x.status as CrmCustomer['status']) || 'active',
                 source: String(x.source || ''),
                 tags: Array.isArray(x.tags) ? x.tags.map(String).slice(0, CRM_LIMITS.maxTags) : [],
@@ -721,6 +732,11 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
     const cleanTags = input.tags.map((t) => clampText(t, 40)).filter(Boolean).slice(0, CRM_LIMITS.maxTags);
     const hasLat = typeof input.lat === 'number' && Number.isFinite(input.lat) && input.lat >= -90 && input.lat <= 90;
     const hasLng = typeof input.lng === 'number' && Number.isFinite(input.lng) && input.lng >= -180 && input.lng <= 180;
+    const mapsUrl = sanitizeSafeHttpUrl(input.mapsUrl, CRM_LIMITS.mapsUrl);
+    const website = sanitizeSafeHttpUrl(input.website, CRM_LIMITS.socialUrl);
+    const facebook = sanitizeSafeHttpUrl(input.facebook, CRM_LIMITS.socialUrl);
+    const instagram = sanitizeSafeHttpUrl(input.instagram, CRM_LIMITS.socialUrl);
+    const whatsapp = sanitizeSafeHttpUrl(input.whatsapp, CRM_LIMITS.socialUrl);
 
     const record: CrmCustomer = {
       id,
@@ -734,6 +750,11 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
       postalCode: clampText(input.postalCode, CRM_LIMITS.postalCode),
       ...(hasLat ? { lat: input.lat } : {}),
       ...(hasLng ? { lng: input.lng } : {}),
+      mapsUrl,
+      website,
+      facebook,
+      instagram,
+      whatsapp,
       status: input.status,
       source: clampText(input.source, CRM_LIMITS.source),
       tags: cleanTags,
@@ -754,6 +775,11 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
           postalCode: record.postalCode,
           ...(hasLat ? { lat: record.lat } : {}),
           ...(hasLng ? { lng: record.lng } : {}),
+          mapsUrl: record.mapsUrl || '',
+          website: record.website || '',
+          facebook: record.facebook || '',
+          instagram: record.instagram || '',
+          whatsapp: record.whatsapp || '',
           status: record.status,
           source: record.source,
           tags: record.tags,

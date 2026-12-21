@@ -93,6 +93,11 @@ export interface CrmCustomer {
   postalCode: string;
   lat?: number;
   lng?: number;
+  mapsUrl?: string;
+  website?: string;
+  facebook?: string;
+  instagram?: string;
+  whatsapp?: string;
   status: CustomerStatus;
   source: string;
   tags: string[];
@@ -396,6 +401,8 @@ export const CRM_LIMITS = {
   caption: 800,
   maxTags: 8,
   maxModules: 20,
+  socialUrl: 300,
+  mapsUrl: 400,
 };
 
 export const ROLE_PERMISSIONS_MATRIX: Array<{
@@ -438,12 +445,40 @@ export function calcDocumentTotal(subtotal: number, discount: number, taxRate: n
   return Math.round((sub - disc) * (1 + tax / 100) * 100) / 100;
 }
 
-export function buildGoogleMapsUrl(customer: Pick<CrmCustomer, 'street' | 'city' | 'state' | 'postalCode' | 'lat' | 'lng'>): string {
+export function sanitizeSafeHttpUrl(raw: string | undefined, maxLen = 300): string {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return '';
+  if (/^(javascript|data|vbscript|file):/i.test(trimmed)) return '';
+  const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const u = new URL(withScheme);
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+    return u.toString().slice(0, maxLen);
+  } catch {
+    return '';
+  }
+}
+
+export function buildGoogleMapsUrl(
+  customer: Pick<CrmCustomer, 'street' | 'city' | 'state' | 'postalCode' | 'lat' | 'lng' | 'mapsUrl'>,
+): string {
+  const safeMaps = sanitizeSafeHttpUrl(customer.mapsUrl, CRM_LIMITS.mapsUrl);
+  if (safeMaps) return safeMaps;
   if (typeof customer.lat === 'number' && typeof customer.lng === 'number' && Number.isFinite(customer.lat) && Number.isFinite(customer.lng)) {
     return `https://www.google.com/maps/search/?api=1&query=${customer.lat},${customer.lng}`;
   }
   const addr = [customer.street, customer.city, customer.state, customer.postalCode].filter(Boolean).join(', ');
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr || 'Austin, TX')}`;
+}
+
+export function buildGoogleMapsDirectionsUrl(
+  customer: Pick<CrmCustomer, 'street' | 'city' | 'state' | 'postalCode' | 'lat' | 'lng'>,
+): string {
+  if (typeof customer.lat === 'number' && typeof customer.lng === 'number' && Number.isFinite(customer.lat) && Number.isFinite(customer.lng)) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${customer.lat},${customer.lng}`;
+  }
+  const addr = [customer.street, customer.city, customer.state, customer.postalCode].filter(Boolean).join(', ');
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(addr || 'Austin, TX')}`;
 }
 
 export function todayIsoDate(offsetDays = 0): string {

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, useEffect, type FormEvent } from 'react';
 import {
   Home,
   LayoutDashboard,
@@ -28,6 +28,10 @@ import {
   ArrowRight,
   Grid2x2,
   X,
+  Navigation,
+  Clock,
+  MessageCircle,
+  UserPlus,
 } from 'lucide-react';
 import type { Lang } from '../../types/site';
 import {
@@ -37,8 +41,12 @@ import {
   type CrmJob,
   type CrmEstimate,
   type CrmReviewRequest,
+  type CommChannel,
+  type CommDirection,
   todayIsoDate,
 } from '../../types/crm';
+import { normalizeSafeUrl, normalizeWhatsAppInput } from './cardOcr';
+import { CustomerAddressAutocomplete, type PickedPlaceAddress } from './CustomerGoogleMap';
 import { useCrmStore } from './useCrmStore';
 import { CrmModal, crmInputClass, crmLabelClass } from './CrmShared';
 import { CrmDashboardView, CrmCustomersView, CrmLeadsView } from './CrmCoreViews';
@@ -113,25 +121,45 @@ const COPY = {
     quickCallBannerDesc: 'Write down the caller name, number, and address in seconds.',
     moreShortcut: 'View AI Voice, Settings & more',
     modalTitle: 'New Phone Call',
-    modalSubtitle: 'Write down caller details while speaking on the phone.',
-    modeLead: 'Save Customer + Lead',
-    modeJob: 'Save Customer + Book Visit',
+    modalSubtitle: 'Capture caller details fast while speaking on the phone.',
+    modeCall: 'Save Customer & Call',
+    modeLead: 'Also Create Lead',
+    modeJob: 'Also Book Visit',
+    callInbound: 'Inbound Call',
+    callOutbound: 'Outbound Call',
+    callMissed: 'Missed Call',
+    timerLabel: 'Call time',
+    followUpToggle: 'Mark for follow-up / callback',
+    whatsappToggle: 'Same number on WhatsApp',
+    matchedBanner: (name: string) => `Existing customer found: ${name}`,
+    matchedHint: 'The call will be logged on this profile without creating a duplicate.',
+    createNewAnyway: 'Create as new',
+    useExisting: 'Use existing',
     callerName: 'Caller Full Name *',
     callerPhone: 'Phone Number *',
-    serviceNeeded: 'What do they need? *',
+    serviceNeeded: 'Reason / Service (optional)',
     estValue: 'Estimated Value',
+    addressSearch: 'Search Address (Google Maps)',
     street: 'Street Address',
     city: 'City',
     state: 'State',
     zip: 'ZIP',
+    mapsLink: 'Google Maps Link (optional)',
+    useGps: 'Use GPS',
     visitDate: 'Visit Date',
     visitTime: 'Arrival Time',
     email: 'Email (optional)',
     notes: 'Notes from the call',
     cancel: 'Cancel',
     saving: 'Saving...',
-    saveLead: 'Save Customer & Lead',
-    saveJob: 'Save Customer & Visit',
+    saveCall: 'Save Customer & Call Log',
+    saveLead: 'Save Customer, Call & Lead',
+    saveJob: 'Save Customer, Call & Visit',
+    savedCallNotice: (name: string) => `Saved call log for "${name}".`,
+    savedLeadNotice: (name: string) => `Saved caller "${name}" with call log and lead.`,
+    savedJobNotice: (name: string) => `Saved caller "${name}", logged call, and booked visit.`,
+    gpsUnsupported: 'Geolocation is not supported in this browser.',
+    gpsDenied: 'Location permission denied.',
   },
   fr: {
     title: 'Espace Clients & Avis Google',
@@ -175,25 +203,45 @@ const COPY = {
     quickCallBannerDesc: 'Notez son nom, son numéro et son adresse en quelques secondes.',
     moreShortcut: 'Réceptionniste vocal, Réglages et autres',
     modalTitle: 'Nouvel appel téléphonique',
-    modalSubtitle: 'Notez les infos du client pendant la conversation.',
-    modeLead: 'Enregistrer Client + Prospect',
-    modeJob: 'Enregistrer Client + RDV',
+    modalSubtitle: 'Notez les infos du client pendant la conversation. L’appel est ajouté à son historique.',
+    modeCall: 'Client + Appel',
+    modeLead: '+ Prospect',
+    modeJob: '+ RDV',
+    callInbound: 'Appel entrant',
+    callOutbound: 'Appel sortant',
+    callMissed: 'Appel manqué',
+    timerLabel: 'Durée',
+    followUpToggle: 'À rappeler / suivi nécessaire',
+    whatsappToggle: 'Même numéro sur WhatsApp',
+    matchedBanner: (name: string) => `Client déjà enregistré : ${name}`,
+    matchedHint: 'L’appel sera ajouté à sa fiche sans créer de doublon.',
+    createNewAnyway: 'Créer un nouveau client',
+    useExisting: 'Utiliser cette fiche',
     callerName: 'Nom complet du client *',
     callerPhone: 'Numéro de téléphone *',
-    serviceNeeded: 'Service demandé *',
+    serviceNeeded: 'Demande / service (optionnel)',
     estValue: 'Montant estimé',
+    addressSearch: 'Rechercher une adresse (Google Maps)',
     street: 'Adresse',
     city: 'Ville',
-    state: 'État',
+    state: 'État / Région',
     zip: 'Code postal',
+    mapsLink: 'Lien Google Maps (optionnel)',
+    useGps: 'Ma position GPS',
     visitDate: 'Date de visite',
     visitTime: 'Heure d’arrivée',
     email: 'E-mail (optionnel)',
     notes: 'Notes de l’appel',
     cancel: 'Annuler',
     saving: 'Enregistrement...',
-    saveLead: 'Enregistrer le client',
-    saveJob: 'Enregistrer & planifier',
+    saveCall: 'Enregistrer le client & l’appel',
+    saveLead: 'Enregistrer client, appel & prospect',
+    saveJob: 'Enregistrer, appel & planifier RDV',
+    savedCallNotice: (name: string) => `Appel enregistré sur la fiche de « ${name} ».`,
+    savedLeadNotice: (name: string) => `Client « ${name} », appel et prospect enregistrés.`,
+    savedJobNotice: (name: string) => `Client « ${name} », appel et rendez-vous enregistrés.`,
+    gpsUnsupported: 'La géolocalisation n’est pas disponible sur cet appareil.',
+    gpsDenied: 'Accès à la position refusé.',
   },
   es: {
     title: 'Espacio de Clientes y Reseñas',
@@ -238,24 +286,44 @@ const COPY = {
     moreShortcut: 'Voz IA, Ajustes y más',
     modalTitle: 'Nueva llamada',
     modalSubtitle: 'Guarda los datos del cliente mientras hablas por teléfono.',
-    modeLead: 'Guardar Cliente + Prospecto',
-    modeJob: 'Guardar Cliente + Visita',
+    modeCall: 'Cliente + Llamada',
+    modeLead: '+ Prospecto',
+    modeJob: '+ Cita',
+    callInbound: 'Entrante',
+    callOutbound: 'Saliente',
+    callMissed: 'Perdida',
+    timerLabel: 'Duración',
+    followUpToggle: 'Marcar para devolver llamada / seguimiento',
+    whatsappToggle: 'Mismo número en WhatsApp',
+    matchedBanner: (name: string) => `Cliente ya registrado: ${name}`,
+    matchedHint: 'La llamada se guardará en su ficha sin duplicar.',
+    createNewAnyway: 'Crear nuevo',
+    useExisting: 'Usar ficha',
     callerName: 'Nombre completo *',
     callerPhone: 'Teléfono *',
-    serviceNeeded: '¿Qué necesita? *',
+    serviceNeeded: 'Motivo / servicio (opcional)',
     estValue: 'Valor estimado',
+    addressSearch: 'Buscar dirección (Google Maps)',
     street: 'Dirección',
     city: 'Ciudad',
     state: 'Estado',
     zip: 'Código postal',
+    mapsLink: 'Enlace de Google Maps (opcional)',
+    useGps: 'Usar GPS',
     visitDate: 'Fecha',
     visitTime: 'Hora',
     email: 'Correo (opcional)',
     notes: 'Notas',
     cancel: 'Cancelar',
     saving: 'Guardando...',
-    saveLead: 'Guardar cliente',
-    saveJob: 'Guardar y agendar',
+    saveCall: 'Guardar cliente y llamada',
+    saveLead: 'Guardar cliente, llamada y prospecto',
+    saveJob: 'Guardar, llamada y agendar',
+    savedCallNotice: (name: string) => `Llamada guardada para «${name}».`,
+    savedLeadNotice: (name: string) => `Cliente «${name}», llamada y prospecto guardados.`,
+    savedJobNotice: (name: string) => `Cliente «${name}», llamada y cita guardados.`,
+    gpsUnsupported: 'La geolocalización no está disponible.',
+    gpsDenied: 'Permiso de ubicación denegado.',
   },
 };
 
@@ -366,21 +434,62 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
   // Quick Call Intake modal state
   const [callModalOpen, setCallModalOpen] = useState(false);
   const [callSaving, setCallSaving] = useState(false);
+  const [callSeconds, setCallSeconds] = useState(0);
+  const [callErr, setCallErr] = useState('');
+  const [ignoreMatchId, setIgnoreMatchId] = useState<string | null>(null);
   const [callForm, setCallForm] = useState({
     name: '',
-    phone: '+1 (512) 555-0199',
+    phone: '',
     email: '',
     serviceNeeded: '',
     street: '',
-    city: 'Austin',
-    state: 'TX',
-    postalCode: '78701',
-    estimatedValue: '350',
+    city: '',
+    state: '',
+    postalCode: '',
+    lat: '',
+    lng: '',
+    mapsUrl: '',
+    estimatedValue: '',
     scheduledDate: todayIsoDate(0),
     scheduledTime: '10:00',
-    mode: 'lead' as 'lead' | 'job',
+    mode: 'call' as 'call' | 'lead' | 'job',
+    callType: 'inbound' as 'inbound' | 'outbound' | 'missed',
+    needsFollowUp: true,
+    sameWhatsApp: true,
     notes: '',
   });
+
+  useEffect(() => {
+    if (!callModalOpen) {
+      setCallSeconds(0);
+      return;
+    }
+    const timer = window.setInterval(() => setCallSeconds((s) => s + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [callModalOpen]);
+
+  const formatCallDuration = (secs: number) => {
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
+
+  const phoneDigits = callForm.phone.replace(/\D+/g, '');
+  const matchedCaller =
+    phoneDigits.length >= 7
+      ? store.customers.find((cust) => {
+          const existingDigits = cust.phone.replace(/\D+/g, '');
+          return (
+            existingDigits.length >= 7 &&
+            (existingDigits === phoneDigits ||
+              existingDigits.endsWith(phoneDigits.slice(-7)) ||
+              phoneDigits.endsWith(existingDigits.slice(-7)))
+          );
+        }) || null
+      : null;
+
+  const activeMatchedCustomer =
+    matchedCaller && matchedCaller.id !== ignoreMatchId ? matchedCaller : null;
 
   const pushNotice = (type: 'ok' | 'err', text: string) => setNotice({ type, text });
 
@@ -547,26 +656,133 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
     }
   };
 
+  const handleCallUseGps = () => {
+    if (!navigator.geolocation) {
+      setCallErr(c.gpsUnsupported);
+      return;
+    }
+    setCallErr('');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setCallForm((prev) => ({
+          ...prev,
+          lat: pos.coords.latitude.toFixed(6),
+          lng: pos.coords.longitude.toFixed(6),
+        }));
+      },
+      () => setCallErr(c.gpsDenied),
+    );
+  };
+
+  const resetCallForm = () => {
+    setCallErr('');
+    setIgnoreMatchId(null);
+    setCallForm({
+      name: '',
+      phone: '',
+      email: '',
+      serviceNeeded: '',
+      street: '',
+      city: store.settings.city || '',
+      state: store.settings.state || '',
+      postalCode: store.settings.postalCode || '',
+      lat: '',
+      lng: '',
+      mapsUrl: '',
+      estimatedValue: '',
+      scheduledDate: todayIsoDate(0),
+      scheduledTime: '10:00',
+      mode: 'call',
+      callType: 'inbound',
+      needsFollowUp: true,
+      sameWhatsApp: true,
+      notes: '',
+    });
+  };
+
+  const openCallModal = () => {
+    resetCallForm();
+    setCallModalOpen(true);
+  };
+
   const handleQuickCallSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!callForm.name.trim()) return;
+    const resolvedName = (activeMatchedCustomer?.name || callForm.name).trim();
+    if (!resolvedName) {
+      setCallErr(c.callerName);
+      return;
+    }
     setCallSaving(true);
+    setCallErr('');
     try {
-      const customer = await store.saveCustomer({
-        name: callForm.name.trim(),
-        phone: callForm.phone.trim(),
-        email: callForm.email.trim(),
-        street: callForm.street.trim(),
-        city: callForm.city.trim(),
-        state: callForm.state.trim(),
-        postalCode: callForm.postalCode.trim(),
-        status: callForm.mode === 'job' ? 'active' : 'lead',
-        source: 'Phone Call',
-        tags: callForm.serviceNeeded.trim() ? [callForm.serviceNeeded.trim().slice(0, 28)] : ['Phone Intake'],
-        notes: callForm.notes.trim(),
+      const latNum = callForm.lat.trim() ? Number(callForm.lat) : undefined;
+      const lngNum = callForm.lng.trim() ? Number(callForm.lng) : undefined;
+      const cleanPhone = callForm.phone.trim() || activeMatchedCustomer?.phone || '';
+      const whatsappUrl = callForm.sameWhatsApp
+        ? normalizeWhatsAppInput(cleanPhone) || activeMatchedCustomer?.whatsapp || ''
+        : activeMatchedCustomer?.whatsapp || '';
+
+      const customer = await store.saveCustomer(
+        {
+          name: resolvedName,
+          phone: cleanPhone,
+          email: callForm.email.trim() || activeMatchedCustomer?.email || '',
+          street: callForm.street.trim() || activeMatchedCustomer?.street || '',
+          city: callForm.city.trim() || activeMatchedCustomer?.city || '',
+          state: callForm.state.trim() || activeMatchedCustomer?.state || '',
+          postalCode: callForm.postalCode.trim() || activeMatchedCustomer?.postalCode || '',
+          ...(typeof latNum === 'number' && Number.isFinite(latNum)
+            ? { lat: latNum }
+            : typeof activeMatchedCustomer?.lat === 'number'
+              ? { lat: activeMatchedCustomer.lat }
+              : {}),
+          ...(typeof lngNum === 'number' && Number.isFinite(lngNum)
+            ? { lng: lngNum }
+            : typeof activeMatchedCustomer?.lng === 'number'
+              ? { lng: activeMatchedCustomer.lng }
+              : {}),
+          mapsUrl: normalizeSafeUrl(callForm.mapsUrl, 400) || activeMatchedCustomer?.mapsUrl || '',
+          website: activeMatchedCustomer?.website || '',
+          facebook: activeMatchedCustomer?.facebook || '',
+          instagram: activeMatchedCustomer?.instagram || '',
+          whatsapp: whatsappUrl,
+          status:
+            activeMatchedCustomer?.status ||
+            (callForm.mode === 'job' ? 'active' : 'lead'),
+          source: activeMatchedCustomer?.source || 'Phone Call',
+          tags:
+            activeMatchedCustomer?.tags?.length
+              ? activeMatchedCustomer.tags
+              : callForm.serviceNeeded.trim()
+                ? [callForm.serviceNeeded.trim().slice(0, 28)]
+                : ['Phone Intake'],
+          notes: callForm.notes.trim()
+            ? [activeMatchedCustomer?.notes, callForm.notes.trim()].filter(Boolean).join('\n').slice(0, 1000)
+            : activeMatchedCustomer?.notes || '',
+        },
+        activeMatchedCustomer?.id,
+      );
+
+      // Always log the call in Calls & Messages (crmComms)
+      const channel: CommChannel = callForm.callType === 'missed' ? 'Missed Call' : 'Call';
+      const direction: CommDirection = callForm.callType === 'outbound' ? 'Outbound' : 'Inbound';
+      const durLabel = callSeconds > 0 ? ` (${formatCallDuration(callSeconds)})` : '';
+      const summaryParts = [
+        `${channel === 'Missed Call' ? 'Missed call' : `${direction} call`}${durLabel}`,
+        callForm.serviceNeeded.trim() ? `Service: ${callForm.serviceNeeded.trim()}` : '',
+        callForm.notes.trim(),
+      ].filter(Boolean);
+
+      await store.saveComm({
+        customerId: customer.id,
+        customerName: customer.name,
+        channel,
+        direction,
+        summary: summaryParts.join(' · ').slice(0, 600),
+        status: callForm.needsFollowUp || callForm.callType === 'missed' ? 'Follow-up' : 'Logged',
       });
 
-      if (callForm.mode === 'lead') {
+      if (callForm.mode === 'lead' && isSuiteAllowed('leads')) {
         await store.saveLead({
           name: customer.name,
           phone: customer.phone,
@@ -580,9 +796,9 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
           notes: callForm.notes.trim(),
           convertedCustomerId: customer.id,
         });
-        pushNotice('ok', `Saved caller "${customer.name}".`);
-        setActiveView(isSuiteAllowed('leads') ? 'leads' : 'customers');
-      } else {
+        pushNotice('ok', c.savedLeadNotice(customer.name));
+        setActiveView('leads');
+      } else if (callForm.mode === 'job' && isSuiteAllowed('jobs')) {
         const address = [customer.street, customer.city, customer.state, customer.postalCode]
           .filter(Boolean)
           .join(', ');
@@ -602,28 +818,17 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
           notes: callForm.notes.trim(),
           signedBy: '',
         });
-        pushNotice('ok', `Saved caller "${customer.name}" and scheduled their visit.`);
-        setActiveView(isSuiteAllowed('jobs') ? 'jobs' : 'customers');
+        pushNotice('ok', c.savedJobNotice(customer.name));
+        setActiveView('jobs');
+      } else {
+        pushNotice('ok', c.savedCallNotice(customer.name));
+        setActiveView('customers');
       }
 
       setCallModalOpen(false);
-      setCallForm({
-        name: '',
-        phone: '+1 (512) 555-0199',
-        email: '',
-        serviceNeeded: '',
-        street: '',
-        city: store.settings.city || 'Austin',
-        state: store.settings.state || 'TX',
-        postalCode: store.settings.postalCode || '78701',
-        estimatedValue: '350',
-        scheduledDate: todayIsoDate(0),
-        scheduledTime: '10:00',
-        mode: 'lead',
-        notes: '',
-      });
+      resetCallForm();
     } catch (err) {
-      pushNotice('err', err instanceof Error ? err.message : 'Could not save call details.');
+      setCallErr(err instanceof Error ? err.message : 'Could not save call details.');
     } finally {
       setCallSaving(false);
     }
@@ -678,7 +883,7 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
           </button>
           <button
             type="button"
-            onClick={() => setCallModalOpen(true)}
+            onClick={openCallModal}
             className="inline-flex items-center gap-2 rounded-xl bg-[#16B8A6] px-5 py-2.5 text-sm font-semibold text-[#0B1426] hover:bg-[#19ccb8] transition-colors whitespace-nowrap"
           >
             <PhoneCall className="h-4 w-4" />
@@ -851,7 +1056,7 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
               </button>
               <button
                 type="button"
-                onClick={() => setCallModalOpen(true)}
+                onClick={openCallModal}
                 className="inline-flex items-center gap-2 rounded-xl bg-[#16B8A6] px-5 py-2.5 text-sm font-semibold text-[#0B1426] hover:bg-[#19ccb8] transition-colors"
               >
                 <PhoneCall className="h-4 w-4" />
@@ -1129,78 +1334,226 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
         onClose={() => setCallModalOpen(false)}
       >
         <form onSubmit={handleQuickCallSubmit} className="space-y-4">
-          <div className="inline-flex w-full rounded-xl bg-[#EEF2F6] dark:bg-slate-800 p-1">
-            {([
-              ['lead', c.modeLead],
-              ['job', c.modeJob],
-            ] as const).map(([val, label]) => (
+          {callErr && (
+            <div className="rounded-lg border border-rose-200 bg-rose-50 dark:border-rose-900/60 dark:bg-rose-950/40 px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-200">
+              {callErr}
+            </div>
+          )}
+
+          {/* Call Type + Live Duration Timer */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="inline-flex flex-1 min-w-[220px] rounded-xl bg-[#EEF2F6] dark:bg-slate-800 p-1">
+              {([
+                ['inbound', c.callInbound],
+                ['outbound', c.callOutbound],
+                ['missed', c.callMissed],
+              ] as const).map(([val, label]) => (
+                <button
+                  key={val}
+                  type="button"
+                  onClick={() =>
+                    setCallForm({
+                      ...callForm,
+                      callType: val,
+                      needsFollowUp: val === 'missed' ? true : callForm.needsFollowUp,
+                    })
+                  }
+                  className={`flex-1 rounded-lg px-2 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+                    callForm.callType === val
+                      ? 'bg-white dark:bg-[#0D1117] text-[#14213D] dark:text-white shadow-sm'
+                      : 'text-[#64748B] dark:text-slate-300'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5EAF1] dark:border-slate-700 px-3 py-2 text-xs font-semibold text-[#14213D] dark:text-slate-200 tabular-nums">
+              <Clock className="h-3.5 w-3.5 text-[#16B8A6]" />
+              <span>{c.timerLabel}:</span>
+              <span className="font-mono-data">{formatCallDuration(callSeconds)}</span>
+            </div>
+          </div>
+
+          {/* Save Mode (only shows Lead / Visit when enabled in Section 2) */}
+          {(isSuiteAllowed('leads') || isSuiteAllowed('jobs')) && (
+            <div className="inline-flex w-full rounded-xl bg-[#EEF2F6] dark:bg-slate-800 p-1">
               <button
-                key={val}
                 type="button"
-                onClick={() => setCallForm({ ...callForm, mode: val })}
-                className={`flex-1 rounded-lg py-2.5 text-sm font-semibold transition-colors ${
-                  callForm.mode === val
+                onClick={() => setCallForm({ ...callForm, mode: 'call' })}
+                className={`flex-1 rounded-lg py-2 text-xs font-semibold transition-colors ${
+                  callForm.mode === 'call'
                     ? 'bg-white dark:bg-[#0D1117] text-[#14213D] dark:text-white shadow-sm'
                     : 'text-[#64748B] dark:text-slate-300'
                 }`}
               >
-                {label}
+                {c.modeCall}
               </button>
-            ))}
-          </div>
+              {isSuiteAllowed('leads') && (
+                <button
+                  type="button"
+                  onClick={() => setCallForm({ ...callForm, mode: 'lead' })}
+                  className={`flex-1 rounded-lg py-2 text-xs font-semibold transition-colors ${
+                    callForm.mode === 'lead'
+                      ? 'bg-white dark:bg-[#0D1117] text-[#14213D] dark:text-white shadow-sm'
+                      : 'text-[#64748B] dark:text-slate-300'
+                  }`}
+                >
+                  {c.modeLead}
+                </button>
+              )}
+              {isSuiteAllowed('jobs') && (
+                <button
+                  type="button"
+                  onClick={() => setCallForm({ ...callForm, mode: 'job' })}
+                  className={`flex-1 rounded-lg py-2 text-xs font-semibold transition-colors ${
+                    callForm.mode === 'job'
+                      ? 'bg-white dark:bg-[#0D1117] text-[#14213D] dark:text-white shadow-sm'
+                      : 'text-[#64748B] dark:text-slate-300'
+                  }`}
+                >
+                  {c.modeJob}
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Duplicate Detection Banner when Phone Matches Existing Customer */}
+          {matchedCaller && (
+            <div className="rounded-xl border border-[#16B8A6]/40 bg-[#F0FDFA] dark:bg-[#16B8A6]/10 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="space-y-0.5 min-w-0">
+                <p className="font-bold text-[#0E7A6E] dark:text-[#16B8A6] inline-flex items-center gap-1.5">
+                  <UserPlus className="h-3.5 w-3.5 shrink-0" />
+                  <span>{c.matchedBanner(matchedCaller.name)}</span>
+                </p>
+                {activeMatchedCustomer && (
+                  <p className="text-[#475569] dark:text-slate-300">{c.matchedHint}</p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setIgnoreMatchId(activeMatchedCustomer ? matchedCaller.id : null)
+                }
+                className="font-semibold text-[#14213D] dark:text-white underline hover:no-underline shrink-0"
+              >
+                {activeMatchedCustomer ? c.createNewAnyway : c.useExisting}
+              </button>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className={crmLabelClass}>{c.callerName}</label>
-              <input
-                value={callForm.name}
-                onChange={(e) => setCallForm({ ...callForm, name: e.target.value })}
-                placeholder="e.g. Laura Bennett"
-                className={crmInputClass}
-                required
-              />
-            </div>
-            <div>
               <label className={crmLabelClass}>{c.callerPhone}</label>
               <input
+                autoFocus
+                type="tel"
                 value={callForm.phone}
-                onChange={(e) => setCallForm({ ...callForm, phone: e.target.value })}
+                onChange={(e) => {
+                  setIgnoreMatchId(null);
+                  setCallForm({ ...callForm, phone: e.target.value });
+                }}
                 placeholder="+1 (512) 555-0199"
-                className={crmInputClass}
+                className={`${crmInputClass} tabular-nums`}
                 required
               />
             </div>
             <div>
+              <label className={crmLabelClass}>{c.callerName}</label>
+              <input
+                value={activeMatchedCustomer ? activeMatchedCustomer.name : callForm.name}
+                onChange={(e) => setCallForm({ ...callForm, name: e.target.value })}
+                disabled={Boolean(activeMatchedCustomer)}
+                placeholder="e.g. Laura Bennett"
+                className={`${crmInputClass} disabled:opacity-75`}
+                required={!activeMatchedCustomer}
+              />
+            </div>
+
+            <div className="sm:col-span-2 flex flex-wrap gap-4 text-xs font-medium text-[#334155] dark:text-slate-300">
+              <label className="inline-flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={callForm.sameWhatsApp}
+                  onChange={(e) => setCallForm({ ...callForm, sameWhatsApp: e.target.checked })}
+                  className="rounded border-[#CBD5E1] text-[#16B8A6] focus:ring-[#16B8A6]"
+                />
+                <MessageCircle className="h-3.5 w-3.5 text-[#16B8A6]" />
+                <span>{c.whatsappToggle}</span>
+              </label>
+              <label className="inline-flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={callForm.needsFollowUp}
+                  onChange={(e) => setCallForm({ ...callForm, needsFollowUp: e.target.checked })}
+                  className="rounded border-[#CBD5E1] text-[#16B8A6] focus:ring-[#16B8A6]"
+                />
+                <span>{c.followUpToggle}</span>
+              </label>
+            </div>
+
+            <div className={callForm.mode === 'call' ? 'sm:col-span-2' : ''}>
               <label className={crmLabelClass}>{c.serviceNeeded}</label>
               <input
                 value={callForm.serviceNeeded}
                 onChange={(e) => setCallForm({ ...callForm, serviceNeeded: e.target.value })}
                 placeholder="e.g. AC Repair, Leak Check"
                 className={crmInputClass}
-                required
               />
             </div>
-            <div>
-              <label className={crmLabelClass}>
-                {c.estValue} ({store.settings.currency})
-              </label>
-              <input
-                type="number"
-                min="0"
-                step="1"
-                value={callForm.estimatedValue}
-                onChange={(e) => setCallForm({ ...callForm, estimatedValue: e.target.value })}
-                className={`${crmInputClass} tabular-nums`}
-              />
-            </div>
+            {callForm.mode !== 'call' && (
+              <div>
+                <label className={crmLabelClass}>
+                  {c.estValue} ({store.settings.currency})
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  value={callForm.estimatedValue}
+                  onChange={(e) => setCallForm({ ...callForm, estimatedValue: e.target.value })}
+                  placeholder="350"
+                  className={`${crmInputClass} tabular-nums`}
+                />
+              </div>
+            )}
+
             <div className="sm:col-span-2">
-              <label className={crmLabelClass}>{c.street}</label>
-              <input
-                value={callForm.street}
-                onChange={(e) => setCallForm({ ...callForm, street: e.target.value })}
-                placeholder="e.g. 812 Lamar Blvd"
-                className={crmInputClass}
+              <label className={crmLabelClass}>{c.addressSearch}</label>
+              <CustomerAddressAutocomplete
+                onSelectPlace={(addr: PickedPlaceAddress) =>
+                  setCallForm((prev) => ({
+                    ...prev,
+                    street: addr.street || prev.street,
+                    city: addr.city || prev.city,
+                    state: addr.state || prev.state,
+                    postalCode: addr.postalCode || prev.postalCode,
+                    lat: addr.lat || prev.lat,
+                    lng: addr.lng || prev.lng,
+                    mapsUrl: addr.mapsUrl || prev.mapsUrl,
+                  }))
+                }
               />
+            </div>
+
+            <div className="sm:col-span-2 flex flex-wrap items-end gap-2">
+              <div className="flex-1 min-w-[200px]">
+                <label className={crmLabelClass}>{c.street}</label>
+                <input
+                  value={callForm.street}
+                  onChange={(e) => setCallForm({ ...callForm, street: e.target.value })}
+                  placeholder="e.g. 812 Lamar Blvd"
+                  className={crmInputClass}
+                />
+              </div>
+              <button
+                type="button"
+                onClick={handleCallUseGps}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-3 py-2 text-xs font-semibold text-[#14213D] dark:text-slate-200 hover:border-[#16B8A6] whitespace-nowrap"
+              >
+                <Navigation className="h-3.5 w-3.5 text-[#16B8A6]" />
+                <span>{c.useGps}</span>
+              </button>
             </div>
             <div>
               <label className={crmLabelClass}>{c.city}</label>
@@ -1231,8 +1584,17 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
                 />
               </div>
             </div>
+            <div className="sm:col-span-2">
+              <label className={crmLabelClass}>{c.mapsLink}</label>
+              <input
+                value={callForm.mapsUrl}
+                onChange={(e) => setCallForm({ ...callForm, mapsUrl: e.target.value })}
+                placeholder="https://maps.app.goo.gl/..."
+                className={crmInputClass}
+              />
+            </div>
 
-            {callForm.mode === 'job' && (
+            {callForm.mode === 'job' && isSuiteAllowed('jobs') && (
               <>
                 <div>
                   <label className={crmLabelClass}>{c.visitDate}</label>
@@ -1290,7 +1652,13 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
               disabled={callSaving}
               className="rounded-xl bg-[#16B8A6] px-6 py-2.5 text-sm font-semibold text-[#0B1426] hover:bg-[#19ccb8] disabled:opacity-50"
             >
-              {callSaving ? c.saving : callForm.mode === 'job' ? c.saveJob : c.saveLead}
+              {callSaving
+                ? c.saving
+                : callForm.mode === 'job' && isSuiteAllowed('jobs')
+                  ? c.saveJob
+                  : callForm.mode === 'lead' && isSuiteAllowed('leads')
+                    ? c.saveLead
+                    : c.saveCall}
             </button>
           </div>
         </form>
