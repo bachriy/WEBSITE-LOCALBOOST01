@@ -15,6 +15,7 @@ import { LegalPage } from './pages/LegalPage';
 import { DemoAppPage } from './pages/DemoAppPage';
 import { QrRedirectPage } from './pages/QrRedirectPage';
 import { VCardPublicPage } from './pages/VCardPublicPage';
+import { OfflineIndicator } from './components/pwa/OfflineIndicator';
 
 export default function App() {
   const [lang, setLang] = useState<Lang>('en');
@@ -106,14 +107,17 @@ export default function App() {
 
   if (route.page === 'demo-app') {
     return (
-      <DemoAppPage
-        lang={lang}
-        initialView="client"
-        darkMode={darkMode}
-        onToggleDarkMode={toggleDarkMode}
-        onNavigate={setRoute}
-        onLangChange={setLang}
-      />
+      <>
+        <DemoAppPage
+          lang={lang}
+          initialView="client"
+          darkMode={darkMode}
+          onToggleDarkMode={toggleDarkMode}
+          onNavigate={setRoute}
+          onLangChange={setLang}
+        />
+        <OfflineIndicator lang={lang} />
+      </>
     );
   }
 
@@ -189,6 +193,7 @@ export default function App() {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
       />
+      <OfflineIndicator lang={lang} />
     </div>
   );
 }

@@ -118,6 +118,240 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["shortCode", "ownerId", "templateId", "fullName", "bgMode", "primaryColor", "secondaryColor", "fontFamily", "createdAt", "updatedAt"]
+    },
+    "CrmCustomer": {
+      "title": "CrmCustomer",
+      "description": "Tenant-isolated customer record for All-in-One Field Service CRM with Google Maps location support.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "street": { "type": "string", "maxLength": 200 },
+        "city": { "type": "string", "maxLength": 80 },
+        "state": { "type": "string", "maxLength": 40 },
+        "postalCode": { "type": "string", "maxLength": 24 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "lead", "inactive"] },
+        "source": { "type": "string", "maxLength": 60 },
+        "tags": { "type": "array" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "status", "createdAt", "updatedAt"]
+    },
+    "CrmLead": {
+      "title": "CrmLead",
+      "description": "Tenant-isolated sales lead tracked through the 7-stage field service pipeline.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "source": { "type": "string", "maxLength": 60 },
+        "serviceNeeded": { "type": "string", "maxLength": 140 },
+        "estimatedValue": { "type": "number" },
+        "status": { "type": "string", "enum": ["New", "Contacted", "Qualified", "Estimate Sent", "Negotiation", "Won", "Lost"] },
+        "assigneeName": { "type": "string", "maxLength": 80 },
+        "followUpDate": { "type": "string", "maxLength": 32 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "convertedCustomerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "status", "estimatedValue", "createdAt", "updatedAt"]
+    },
+    "CrmJob": {
+      "title": "CrmJob",
+      "description": "Field service job or scheduled appointment linked to a customer.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "address": { "type": "string", "maxLength": 240 },
+        "technicianName": { "type": "string", "maxLength": 80 },
+        "scheduledDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "scheduledTime": { "type": "string", "maxLength": 16 },
+        "durationMins": { "type": "number" },
+        "status": { "type": "string", "enum": ["New", "Scheduled", "Dispatched", "In Progress", "Completed", "Cancelled"] },
+        "laborCost": { "type": "number" },
+        "materialsCost": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "signedBy": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "customerId", "customerName", "title", "scheduledDate", "durationMins", "status", "laborCost", "materialsCost", "createdAt", "updatedAt"]
+    },
+    "CrmTeamMember": {
+      "title": "CrmTeamMember",
+      "description": "Employee or technician record with configurable RBAC role label.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["Account Owner", "Administrator", "Manager", "Dispatcher", "Technician", "Sales Representative"] },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "specialty": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["active", "off"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "role", "status", "createdAt", "updatedAt"]
+    },
+    "CrmEstimate": {
+      "title": "CrmEstimate",
+      "description": "Customer estimate/quote with calculated subtotal, discount, tax, and total.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "number": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "lineSummary": { "type": "string", "maxLength": 600 },
+        "subtotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "taxRate": { "type": "number" },
+        "total": { "type": "number" },
+        "status": { "type": "string", "enum": ["Draft", "Sent", "Approved", "Declined"] },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "customerId", "customerName", "number", "title", "subtotal", "discount", "taxRate", "total", "status", "createdAt", "updatedAt"]
+    },
+    "CrmInvoice": {
+      "title": "CrmInvoice",
+      "description": "Customer invoice and payment tracking record.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "number": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "lineSummary": { "type": "string", "maxLength": 600 },
+        "subtotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "taxRate": { "type": "number" },
+        "total": { "type": "number" },
+        "amountPaid": { "type": "number" },
+        "status": { "type": "string", "enum": ["Draft", "Sent", "Paid", "Overdue"] },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "customerId", "customerName", "number", "title", "subtotal", "discount", "taxRate", "total", "amountPaid", "status", "createdAt", "updatedAt"]
+    },
+    "CrmSettings": {
+      "title": "CrmSettings",
+      "description": "Per-tenant company preferences, currency, tax rate, and enabled module toggles.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "address": { "type": "string", "maxLength": 200 },
+        "city": { "type": "string", "maxLength": 80 },
+        "state": { "type": "string", "maxLength": 40 },
+        "postalCode": { "type": "string", "maxLength": 24 },
+        "timezone": { "type": "string", "maxLength": 60 },
+        "currency": { "type": "string", "enum": ["USD", "CAD", "EUR"] },
+        "taxRate": { "type": "number" },
+        "enabledModules": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "companyName", "currency", "taxRate", "updatedAt"]
+    },
+    "CrmCommLog": {
+      "title": "CrmCommLog",
+      "description": "Call, SMS, or email communication log entry linked to a customer.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "channel": { "type": "string", "enum": ["Call", "SMS", "Email", "Missed Call"] },
+        "direction": { "type": "string", "enum": ["Inbound", "Outbound"] },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "status": { "type": "string", "enum": ["Logged", "Draft", "Follow-up"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "customerId", "customerName", "channel", "direction", "summary", "status", "createdAt", "updatedAt"]
+    },
+    "CrmReviewRequest": {
+      "title": "CrmReviewRequest",
+      "description": "Google review request and customer feedback record linked to a customer.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "channel": { "type": "string", "enum": ["SMS", "Email", "QR"] },
+        "status": { "type": "string", "enum": ["Requested", "Clicked", "Received"] },
+        "rating": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "customerId", "customerName", "channel", "status", "rating", "createdAt", "updatedAt"]
+    },
+    "CrmCampaign": {
+      "title": "CrmCampaign",
+      "description": "Marketing or social media campaign draft planned for home service promotions.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "channel": { "type": "string", "enum": ["Google Post", "Facebook", "Instagram", "SMS Promo", "Email"] },
+        "scheduledDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["Draft", "Scheduled", "Published"] },
+        "caption": { "type": "string", "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "channel", "status", "createdAt", "updatedAt"]
+    },
+    "CrmConfig": {
+      "title": "CrmConfig",
+      "description": "Per-tenant CRM automation rules, AI receptionist script config, and Google review link.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "automations": { "type": "array" },
+        "receptionistEnabled": { "type": "boolean" },
+        "receptionistGreeting": { "type": "string", "maxLength": 600 },
+        "receptionistHours": { "type": "string", "maxLength": 200 },
+        "receptionistForwardPhone": { "type": "string", "maxLength": 40 },
+        "receptionistFaq": { "type": "string", "maxLength": 1000 },
+        "googleReviewUrl": { "type": "string", "maxLength": 400 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "receptionistEnabled", "updatedAt"]
+    },
+    "CrmEntitlements": {
+      "title": "CrmEntitlements",
+      "description": "Admin-managed Section 2 Field Service CRM module entitlements per client tenant. Clients can only read their own record.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "suiteEnabled": { "type": "boolean" },
+        "enabledSuiteModules": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "suiteEnabled", "updatedAt"]
     }
   },
   "firestore": {
@@ -148,6 +382,54 @@
     "/vcards/{shortCode}": {
       "schema": { "$ref": "#/entities/VCard" },
       "description": "Published digital business cards (vCard) with single-code lookup and strict owner/admin CRUD."
+    },
+    "/crmCustomers/{customerId}": {
+      "schema": { "$ref": "#/entities/CrmCustomer" },
+      "description": "Tenant-scoped customer directory containing PII; strictly restricted to owner or admin."
+    },
+    "/crmLeads/{leadId}": {
+      "schema": { "$ref": "#/entities/CrmLead" },
+      "description": "Tenant-scoped sales leads pipeline; strictly restricted to owner or admin."
+    },
+    "/crmJobs/{jobId}": {
+      "schema": { "$ref": "#/entities/CrmJob" },
+      "description": "Tenant-scoped field service jobs and calendar appointments."
+    },
+    "/crmTeam/{memberId}": {
+      "schema": { "$ref": "#/entities/CrmTeamMember" },
+      "description": "Tenant-scoped employees, technicians, and role definitions."
+    },
+    "/crmEstimates/{estimateId}": {
+      "schema": { "$ref": "#/entities/CrmEstimate" },
+      "description": "Tenant-scoped quotes and estimates linked to customers."
+    },
+    "/crmInvoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/CrmInvoice" },
+      "description": "Tenant-scoped invoices and payment tracking linked to customers."
+    },
+    "/crmSettings/{ownerId}": {
+      "schema": { "$ref": "#/entities/CrmSettings" },
+      "description": "Tenant-scoped company settings, currency, tax rate, and enabled module defaults."
+    },
+    "/crmComms/{commId}": {
+      "schema": { "$ref": "#/entities/CrmCommLog" },
+      "description": "Tenant-scoped call, SMS, and email logs linked to customers."
+    },
+    "/crmReviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/CrmReviewRequest" },
+      "description": "Tenant-scoped Google review requests and feedback entries linked to customers."
+    },
+    "/crmCampaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/CrmCampaign" },
+      "description": "Tenant-scoped marketing and social campaign drafts."
+    },
+    "/crmConfig/{ownerId}": {
+      "schema": { "$ref": "#/entities/CrmConfig" },
+      "description": "Tenant-scoped automation toggles, AI receptionist script config, and Google review URL."
+    },
+    "/crmEntitlements/{ownerId}": {
+      "schema": { "$ref": "#/entities/CrmEntitlements" },
+      "description": "Admin-only Section 2 Field Service CRM module toggles per client tenant."
     }
   }
 }

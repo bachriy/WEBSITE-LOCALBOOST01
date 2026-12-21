@@ -12,18 +12,38 @@ export interface SolutionItem {
 
 export const SOLUTIONS_DATA: SolutionItem[] = [
   {
+    id: 'home-services',
+    title: { en: 'Home Services', fr: 'Services à domicile', es: 'Servicios a domicilio' },
+    subtitle: {
+      en: 'HVAC, plumbing, electrical, roofing, cleaning & landscaping',
+      fr: 'Plomberie, chauffage/clim, électricité, toiture, ménage & jardinage',
+      es: 'Fontanería, climatización, electricidad, techos, limpieza y jardinería',
+    },
+    description: {
+      en: 'Capture high-intent homeowners calling from Google Maps, reply to missed job calls in under 15 seconds via SMS, collect 5-star reviews right after each visit, and manage estimates inside one simple CRM.',
+      fr: 'Captez les demandes urgentes de particuliers sur Google Maps, rappelez automatiquement par SMS les appels manqués pendant vos interventions, collectez des avis 5 étoiles après chaque chantier et suivez vos devis dans un CRM clair.',
+      es: 'Capta solicitudes urgentes en Google Maps, responde llamadas perdidas por SMS en segundos, consigue reseñas tras cada trabajo y gestiona presupuestos en un CRM simple.',
+    },
+    recommended: [
+      { en: 'Service-area GBP optimization & 49-point geo-grid', fr: 'Optimisation fiche Google zone d’intervention & grille 49 pts', es: 'Optimización por zona de servicio y mapa 49 pts' },
+      { en: '24/7 AI call answering & missed-call SMS for field crews', fr: 'IA vocale 24h/24 & SMS appel manqué sur le terrain', es: 'IA de voz 24/7 y SMS llamada perdida en campo' },
+      { en: 'Simple job-request CRM, quotes & post-visit review requests', fr: 'CRM devis/interventions & demandes d’avis après chantier', es: 'CRM de trabajos, presupuestos y reseñas' },
+    ],
+    focusServices: ['local-seo-gmb', 'ai-communication', 'crm'],
+  },
+  {
     id: 'local-businesses',
     title: { en: 'Local Businesses', fr: 'Commerces locaux', es: 'Negocios locales' },
-    subtitle: { en: 'Barbers, salons, cafés, trades & clinics', fr: 'Barbiers, salons, cafés, artisans & cliniques', es: 'Barberías, salones, cafés y clínicas' },
+    subtitle: { en: 'Home services, barbers, salons, cafés & clinics', fr: 'Services à domicile, barbiers, salons, cafés & cliniques', es: 'Servicios del hogar, barberías, salones y clínicas' },
     description: {
-      en: 'Simple daily tools to move into the Google Maps top 3, answer missed calls while serving clients, and build steady 5-star review momentum.',
-      fr: 'Des outils simples pour entrer dans le top 3 Google Maps, ne plus rater d’appels pendant vos prestations et générer des avis 5 étoiles chaque semaine.',
+      en: 'Simple daily tools to move into the Google Maps top 3, answer missed calls while serving clients or on a job site, and build steady 5-star review momentum.',
+      fr: 'Des outils simples pour entrer dans le top 3 Google Maps, ne plus rater d’appels en intervention ou en prestation et générer des avis 5 étoiles chaque semaine.',
       es: 'Herramientas simples para llegar al top 3 de Google Maps, no perder llamadas y conseguir reseñas cada semana.',
     },
     recommended: [
       { en: 'Weekly GBP optimization & review automation', fr: 'Gestion fiche Google et avis automatiques', es: 'Perfil de Google y reseñas automáticas' },
-      { en: 'Missed-call text back & QR counter stands', fr: 'SMS appel manqué et supports QR comptoir', es: 'SMS llamada perdida y soportes QR' },
-      { en: 'Mobile-first booking website', fr: 'Site web conçu pour la réservation', es: 'Web optimizada para reservas' },
+      { en: 'Missed-call text back & free QR counter stands', fr: 'SMS appel manqué et supports QR gratuits', es: 'SMS llamada perdida y soportes QR gratis' },
+      { en: 'Mobile-first quote & booking website', fr: 'Site web conçu pour devis et réservations', es: 'Web optimizada para presupuestos y reservas' },
     ],
     focusServices: ['local-seo-gmb', 'ai-communication', 'qr-codes'],
   },
@@ -180,7 +200,7 @@ export const PRICING_TIERS: PricingTier[] = [
   {
     id: 'starter',
     name: { en: 'Starter', fr: 'Starter', es: 'Starter' },
-    audience: { en: 'Solo barbers, salons & trades', fr: 'Indépendants, salons & artisans', es: 'Autónomos y pequeños locales' },
+    audience: { en: 'Home services, salons & local trades', fr: 'Services à domicile, salons & artisans', es: 'Servicios del hogar, salones y locales' },
     monthly: 39,
     quarterly: 32,
     annual: 24,
@@ -340,9 +360,9 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     date: '2026-12-04',
     image: ASSETS.heroStorefront,
     title: {
-      en: 'Preparing your salon or local business to be recommended by AI assistants',
-      fr: 'Préparer votre salon ou commerce à être recommandé par les assistants IA',
-      es: 'Prepara tu negocio local para ser recomendado por asistentes de IA',
+      en: 'Preparing your home service or local business to be recommended by AI assistants',
+      fr: 'Préparer votre entreprise de services à domicile ou commerce à être recommandé par les IA',
+      es: 'Prepara tu empresa de servicios a domicilio o negocio local para la IA',
     },
     excerpt: {
       en: 'Why structured service pages, consistent citations, and detailed customer reviews influence ChatGPT, Claude, Perplexity, and Gemini recommendations.',
@@ -356,9 +376,9 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     ],
     body: [
       {
-        en: 'When prospective clients ask an AI assistant for the best barber, dentist, or plumber nearby, the system synthesizes structured web data, directory consistency, and customer review context.',
-        fr: 'Lorsqu’un client demande à une IA le meilleur barbier, salon ou artisan près de chez lui, elle synthétise les données structurées de votre site, vos annuaires locaux et vos avis clients.',
-        es: 'Cuando los clientes preguntan a una IA por el mejor negocio cercano, el modelo combina datos estructurados, consistencia en directorios y reseñas.',
+        en: 'When homeowners or local buyers ask an AI assistant for the best plumber, HVAC pro, electrician, dentist, or barber nearby, the system synthesizes structured web data, directory consistency, and customer review context.',
+        fr: 'Lorsqu’un particulier demande à une IA le meilleur plombier, chauffagiste, électricien, barbier ou salon près de chez lui, elle synthétise les données structurées de votre site, vos annuaires locaux et vos avis clients.',
+        es: 'Cuando los clientes preguntan a una IA por el mejor fontanero, técnico HVAC, electricista o negocio cercano, el modelo combina datos estructurados, consistencia en directorios y reseñas.',
       },
       {
         en: 'Publishing dedicated service pages with explicit pricing ranges, neighborhoods served, FAQs, and clean JSON-LD markup makes it far easier for search and AI systems to cite your business accurately.',
@@ -423,14 +443,48 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     ],
     body: [
       {
-        en: 'Barbers, hairdressers, installers, and clinicians cannot safely pick up every call mid-appointment. Yet immediate response speed strongly shapes who wins the customer.',
-        fr: 'Coiffeurs, barbiers, artisans et praticiens ne peuvent pas décrocher en plein soin ou chantier. Pourtant, la rapidité de réponse détermine souvent qui remporte le client.',
-        es: 'Peluqueros, barberos y técnicos no pueden contestar mientras atienden. La velocidad de respuesta decide quién gana al cliente.',
+        en: 'Plumbers, HVAC technicians, electricians, roofers, cleaners, barbers, and clinicians cannot safely pick up every call mid-job. Yet immediate response speed strongly shapes who wins the customer.',
+        fr: 'Plombiers, techniciens chauffage/clim, électriciens, couvreurs, équipes de nettoyage, barbiers et praticiens ne peuvent pas décrocher en plein chantier ou soin. Pourtant, la rapidité de réponse détermine souvent qui remporte le client.',
+        es: 'Fontaneros, técnicos HVAC, electricistas, limpieza, peluqueros y clínicas no pueden contestar mientras trabajan. La velocidad de respuesta decide quién gana al cliente.',
       },
       {
         en: 'Connecting missed calls to a polite automated text and Voice AI overflow captures caller intent inside your CRM automatically so you call back prepared.',
         fr: 'Relier les appels manqués à un SMS courtois et à l’IA vocale permet de centraliser chaque demande dans le CRM et de rappeler sereinement.',
         es: 'Conectar llamadas perdidas con SMS y voz IA guarda la solicitud en tu CRM al instante.',
+      },
+    ],
+  },
+  {
+    slug: 'home-services-local-seo-leads-playbook',
+    category: { en: 'Home Services Growth', fr: 'Services à domicile', es: 'Servicios a domicilio' },
+    readTime: '5 min',
+    date: '2026-12-16',
+    image: ASSETS.blogStreetfront,
+    title: {
+      en: 'How home service pros turn Google Maps & CRM follow-up into steady booked jobs',
+      fr: 'Comment les entreprises de services à domicile transforment Google Maps et le CRM en chantiers réguliers',
+      es: 'Cómo las empresas de servicios a domicilio convierten Google Maps y el CRM en trabajos constantes',
+    },
+    excerpt: {
+      en: 'A practical system for HVAC, plumbing, electrical, roofing, cleaning, and landscaping teams to win emergency calls and repeat maintenance clients.',
+      fr: 'Une méthode concrète pour la plomberie, climatisation, électricité, toiture, ménage et jardinage afin de capter les urgences et fidéliser les contrats d’entretien.',
+      es: 'Un sistema práctico para fontanería, climatización, electricidad, techos, limpieza y jardinería.',
+    },
+    toc: [
+      { en: '1. Map your real service areas', fr: '1. Couvrir vos vraies zones d’intervention', es: '1. Mapea tus zonas de servicio' },
+      { en: '2. Turn missed field calls into instant SMS leads', fr: '2. Convertir les appels manqués en SMS qualifiés', es: '2. Convierte llamadas perdidas en SMS' },
+      { en: '3. Request reviews the moment the job wraps', fr: '3. Demander un avis dès la fin de l’intervention', es: '3. Pide reseñas al terminar el trabajo' },
+    ],
+    body: [
+      {
+        en: 'Homeowners rarely browse ten websites when a pipe bursts, an AC stops cooling, or a roof leaks. They call one of the top three Google Maps listings with strong recent reviews and fast answers.',
+        fr: 'Face à une fuite d’eau, une panne de climatisation ou une toiture à vérifier, un particulier compare rarement dix sites : il appelle l’un des trois premiers professionnels sur Google Maps disposant d’avis récents et réactifs.',
+        es: 'Ante una avería urgente, los propietarios llaman a uno de los tres primeros resultados de Google Maps con reseñas recientes y respuesta rápida.',
+      },
+      {
+        en: 'By pairing service-area SEO pages, instant missed-call text back, a simple estimate pipeline in your CRM, and free vCard QR codes on technician uniforms and invoices, every finished job fuels the next referral.',
+        fr: 'En combinant des pages locales par zone, le rappel SMS automatique, un pipeline devis clair dans le CRM et des QR codes vCard gratuits sur vos devis ou véhicules, chaque intervention réussie alimente la suivante.',
+        es: 'Al combinar páginas por zona, SMS automático, un CRM de presupuestos y QR vCard gratis en facturas y vehículos, cada trabajo genera el siguiente.',
       },
     ],
   },

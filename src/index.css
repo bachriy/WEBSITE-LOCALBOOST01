@@ -121,19 +121,19 @@ html.dark .bg-\[\#0B1426\]:not(.lb-phone-screen):not(.lb-phone-screen *) {
   background-color: #050608;
 }
 
-html.dark .bg-\[\#14213D\]:not(.lb-phone-screen):not(.lb-phone-screen *):not(.lb-keep-light) {
+html.dark .bg-\[\#14213D\]:not(.lb-phone-screen):not(.lb-phone-screen *):not(.lb-keep-light):not([class*="dark:bg-[#16B8A6]"]) {
   background-color: #0e1218;
 }
 
-html.dark button.bg-\[\#14213D\]:not(.lb-phone-screen *):not(.lb-keep-light),
-html.dark a.bg-\[\#14213D\]:not(.lb-phone-screen *):not(.lb-keep-light) {
+html.dark button.bg-\[\#14213D\]:not(.lb-phone-screen *):not(.lb-keep-light):not([class*="dark:bg-[#16B8A6]"]),
+html.dark a.bg-\[\#14213D\]:not(.lb-phone-screen *):not(.lb-keep-light):not([class*="dark:bg-[#16B8A6]"]) {
   background-color: #1c2533;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 
-html.dark button.bg-\[\#14213D\]:hover:not(.lb-phone-screen *):not(.lb-keep-light),
-html.dark a.bg-\[\#14213D\]:hover:not(.lb-phone-screen *):not(.lb-keep-light),
-html.dark .hover\:bg-\[\#1c2d52\]:hover:not(.lb-phone-screen *) {
+html.dark button.bg-\[\#14213D\]:hover:not(.lb-phone-screen *):not(.lb-keep-light):not([class*="dark:bg-[#16B8A6]"]),
+html.dark a.bg-\[\#14213D\]:hover:not(.lb-phone-screen *):not(.lb-keep-light):not([class*="dark:bg-[#16B8A6]"]),
+html.dark .hover\:bg-\[\#1c2d52\]:hover:not(.lb-phone-screen *):not([class*="dark:hover:bg-"]) {
   background-color: #253143;
 }
 

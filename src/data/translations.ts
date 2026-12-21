@@ -10,7 +10,7 @@ export const UI_COPY = {
     blog: { en: 'Blog', fr: 'Blog', es: 'Blog' },
     login: { en: 'Login', fr: 'Connexion', es: 'Iniciar sesión' },
     startFree: { en: 'Start Free', fr: 'Essai gratuit', es: 'Empezar gratis' },
-    allServices: { en: 'Explore the 6 core services', fr: 'Découvrir les 6 services', es: 'Ver los 6 servicios' },
+    allServices: { en: 'Explore all 7 services', fr: 'Découvrir les 7 services', es: 'Ver los 7 servicios' },
     demoPreview: { en: 'Preview App', fr: 'Aperçu App', es: 'Vista previa App' },
     darkMode: { en: 'Black screen', fr: 'Écran noir', es: 'Pantalla negra' },
     lightMode: { en: 'Light mode', fr: 'Mode clair', es: 'Modo claro' },
@@ -27,9 +27,9 @@ export const UI_COPY = {
       es: 'Domina la búsqueda local. Aparece en todas partes.',
     },
     subheadline: {
-      en: 'Track your Google Maps rankings, automate 5-star reviews, launch conversion-ready websites, answer missed calls with AI, and run your local CRM from one calm workspace.',
-      fr: 'Suivez vos positions Google Maps, automatisez vos avis 5 étoiles, lancez un site conçu pour réserver, gérez vos appels par IA et pilotez votre CRM local depuis une seule plateforme.',
-      es: 'Sigue tus posiciones en Google Maps, automatiza reseñas de 5 estrellas, lanza webs que convierten, atiende llamadas con IA y gestiona tu CRM local desde una sola plataforma.',
+      en: 'Built for home services and local businesses. Track Google Maps rankings, automate 5-star reviews, launch high-converting websites, answer missed calls with AI, and run your CRM from one calm workspace.',
+      fr: 'Conçu pour les entreprises de services à domicile et commerces locaux. Suivez vos positions Google Maps, automatisez vos avis 5 étoiles, lancez un site orienté devis et réservations, gérez vos appels par IA et pilotez votre CRM depuis une seule plateforme.',
+      es: 'Diseñado para servicios a domicilio y negocios locales. Sigue tus posiciones en Google Maps, automatiza reseñas, lanza webs que convierten, atiende llamadas con IA y gestiona tu CRM desde una sola plataforma.',
     },
     searchPlaceholder: {
       en: 'Enter your business name or Google Maps URL...',
@@ -148,14 +148,14 @@ export const UI_COPY = {
       },
     ],
     servicesTitle: {
-      en: 'Six dedicated services built for local professionals',
-      fr: 'Six services dédiés aux professionnels de proximité',
-      es: 'Seis servicios dedicados a profesionales locales',
+      en: 'Seven dedicated services built for home services & local pros',
+      fr: 'Sept services dédiés aux services à domicile et pros locaux',
+      es: 'Siete servicios dedicados a servicios del hogar y locales',
     },
     servicesSub: {
-      en: 'Designed for hair salons, barbers, clinics, home services, restaurants, agencies, and multi-location brands. Open any service for its full specification.',
-      fr: 'Conçus pour les coiffeurs, barbiers, artisans, restaurants, agences et marques multi-sites. Ouvrez chaque service pour explorer sa page dédiée.',
-      es: 'Diseñados para barberías, peluquerías, clínicas, servicios locales, restaurantes y agencias. Abre cada servicio para ver su página completa.',
+      en: 'Designed for home services (HVAC, plumbing, electrical, roofing, cleaning, landscaping), salons, barbers, clinics, restaurants, agencies, and multi-location brands. Open any service for its full specification.',
+      fr: 'Conçus pour les entreprises de services à domicile (plomberie, climatisation, électricité, toiture, nettoyage, jardinage), salons, barbiers, cliniques, restaurants, agences et marques multi-sites.',
+      es: 'Diseñados para servicios a domicilio (fontanería, climatización, electricidad, limpieza, jardinería), barberías, peluquerías, clínicas, restaurantes y agencias.',
     },
     openService: { en: 'View Service Page', fr: 'Voir la page service', es: 'Ver página del servicio' },
     audienceTitle: {
@@ -170,11 +170,11 @@ export const UI_COPY = {
     },
     audiences: [
       {
-        title: { en: 'Local Businesses', fr: 'Commerces locaux', es: 'Negocios locales' },
+        title: { en: 'Home Services & Local Businesses', fr: 'Services à domicile & commerces', es: 'Servicios del hogar y locales' },
         desc: {
-          en: 'Barbers, salons, cafés, trades, and clinics. See if customers within 5 km find you first on Google Maps and AI answers.',
-          fr: 'Barbiers, salons, cafés, artisans et cabinets. Vérifiez si les clients dans un rayon de 5 km vous trouvent en premier.',
-          es: 'Barberías, salones, cafeterías y clínicas. Comprueba si tus clientes a 5 km te encuentran primero en Google Maps.',
+          en: 'HVAC, plumbing, electrical, roofing, cleaning, landscaping, barbers, salons, and clinics. See if homeowners and nearby buyers find you first on Google Maps and AI answers.',
+          fr: 'Plomberie, chauffage/clim, électricité, toiture, ménage, jardinage, salons, barbiers et cliniques. Vérifiez si les clients proches vous trouvent en premier sur Google Maps et les IA.',
+          es: 'Fontanería, climatización, electricidad, techos, limpieza, jardinería, salones y clínicas. Comprueba si te encuentran primero en Google Maps e IA.',
         },
         points: [
           { en: 'Simple weekly visibility summary', fr: 'Synthèse hebdomadaire claire', es: 'Resumen semanal claro' },

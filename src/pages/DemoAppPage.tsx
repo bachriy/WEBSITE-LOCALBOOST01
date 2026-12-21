@@ -35,6 +35,7 @@ import {
   LogOut,
   LogIn,
   IdCard,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   collection,
@@ -76,6 +77,9 @@ import { useAuth } from '../context/AuthContext';
 import { db, clampText, handleFirestoreError, OperationType } from '../lib/firebase';
 import { VCardCreatorStudio, type VCardToQrPayload } from '../components/vcard/VCardCreatorStudio';
 import { DynamicQrStudio } from '../components/DynamicQrStudio';
+import { FieldServiceCrmApp } from '../components/crm/FieldServiceCrmApp';
+import { CrmAdminModulesPanel } from '../components/crm/CrmAdminModulesPanel';
+import { PWAInstallButton } from '../components/pwa/PWAInstallButton';
 
 interface DemoAppPageProps {
   lang: Lang;
@@ -100,6 +104,7 @@ type AppSection =
   | 'websites'
   | 'ai-voice'
   | 'crm'
+  | 'crm-admin'
   | 'card-scanner'
   | 'vcard-creator'
   | 'qr-codes'
@@ -601,7 +606,7 @@ export function DemoAppPage({
       items: [
         { id: 'websites', icon: Globe, label: { en: 'PRO & 3D Sites', fr: 'Sites web PRO', es: 'Webs PRO y 3D' } },
         { id: 'ai-voice', icon: PhoneCall, label: { en: 'AI Voice & SMS', fr: 'IA Vocale & SMS', es: 'IA de voz y SMS' } },
-        { id: 'crm', icon: UserPlus, label: { en: 'CRM & Prospects', fr: 'CRM & Prospects', es: 'CRM y Leads' } },
+        { id: 'crm', icon: UserPlus, label: { en: 'Field Service CRM', fr: 'CRM Terrain', es: 'CRM Campo' } },
         { id: 'card-scanner', icon: ScanLine, label: { en: 'Card Scanner', fr: 'Cartes de visite', es: 'Escáner tarjetas' } },
         { id: 'vcard-creator', icon: IdCard, label: { en: 'vCard Creator', fr: 'Créateur vCard', es: 'Creador vCard' } },
         { id: 'qr-codes', icon: QrCode, label: { en: 'Dynamic QR Codes', fr: 'Codes QR', es: 'Códigos QR' } },
@@ -624,6 +629,24 @@ export function DemoAppPage({
         { id: 'roadmap', icon: Compass, label: { en: 'Roadmap', fr: 'Feuille de route', es: 'Hoja de ruta' } },
       ],
     },
+    ...(user && isAdmin
+      ? [
+          {
+            title: { en: 'Admin Controls', fr: 'Administration', es: 'Administración' },
+            items: [
+              {
+                id: 'crm-admin' as AppSection,
+                icon: ShieldCheck,
+                label: {
+                  en: 'Client CRM Modules',
+                  fr: 'Modules CRM Clients',
+                  es: 'Módulos CRM',
+                },
+              },
+            ],
+          },
+        ]
+      : []),
   ];
 
   const allNavItems = navGroups.flatMap((g) => g.items);
@@ -819,6 +842,8 @@ export function DemoAppPage({
             {darkMode ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
           </button>
         </div>
+
+        <PWAInstallButton lang={lang} variant="sidebar" />
 
         <button
           type="button"
@@ -1278,43 +1303,10 @@ export function DemoAppPage({
             />
           )}
 
-          {/* CRM & PROSPECTS */}
-          {section === 'crm' && (
-            <div className="rounded-2xl border border-[#E5EAF1] bg-white p-6 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 className="font-display text-lg font-bold text-[#14213D]">
-                    {lang === 'fr' ? 'CRM & Prospection locale (démo)' : 'CRM & Local Prospecting (demo)'}
-                  </h2>
-                  <p className="text-xs text-[#64748B]">
-                    {lang === 'fr' ? 'Centralisez vos prospects Google Maps, appels, scans de cartes et rapports d’audit.' : 'Centralize leads from Maps, calls, card scans, and audits.'}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => pushUpdate(lang === 'fr' ? 'Export CSV prospects validé' : 'Prospects CSV export validated', 'Plateforme')}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-[#052E16] hover:bg-emerald-400"
-                >
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  <span>{lang === 'fr' ? 'Valider l’export' : 'Validate export'}</span>
-                </button>
-              </div>
-              <div className="divide-y divide-[#E5EAF1] text-sm">
-                {[
-                  { name: 'Sarah Miller', source: 'Google Maps', status: lang === 'fr' ? 'Audit prêt' : 'Audit ready' },
-                  { name: 'David Brooks', source: 'Missed-Call SMS', status: lang === 'fr' ? 'Contacté' : 'Contacted' },
-                  { name: 'Sofia Navarro', source: 'QR Stand', status: lang === 'fr' ? 'Réservé' : 'Booked' },
-                ].map((lead) => (
-                  <div key={lead.name} className="py-3 flex items-center justify-between">
-                    <div>
-                      <p className="font-semibold text-[#14213D]">{lead.name}</p>
-                      <p className="text-xs text-[#64748B]">{lead.source}</p>
-                    </div>
-                    <span className="text-xs font-semibold text-[#0E7A6E]">{lead.status}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
+          {/* ALL-IN-ONE FIELD SERVICE CRM */}
+          {section === 'crm' && <FieldServiceCrmApp lang={lang} onLog={pushUpdate} />}
+          {section === 'crm-admin' && (
+            <CrmAdminModulesPanel onSaved={(msg) => pushUpdate(msg, 'Plateforme')} />
           )}
 
           {/* API & MCP */}

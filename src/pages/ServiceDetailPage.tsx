@@ -40,10 +40,10 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
 
   // Interactive CRM demo state
   const [crmLeads, setCrmLeads] = useState([
-    { id: 1, name: 'Sarah Miller', source: 'Google Maps', service: 'Color & Cut', stage: 0 },
-    { id: 2, name: 'David Brooks', source: 'Missed-Call SMS', service: 'Beard Trim', stage: 1 },
-    { id: 3, name: 'Sofia Navarro', source: 'QR Stand', service: 'Consultation', stage: 2 },
-    { id: 4, name: 'Michael Reed', source: 'Website Form', service: 'Full Package', stage: 3 },
+    { id: 1, name: 'Sarah Miller', source: 'Google Maps', service: 'HVAC Tune-Up', stage: 0 },
+    { id: 2, name: 'David Brooks', source: 'Missed-Call SMS', service: 'Water Heater Repair', stage: 1 },
+    { id: 3, name: 'Sofia Navarro', source: 'QR Stand', service: 'Home Cleaning', stage: 2 },
+    { id: 4, name: 'Michael Reed', source: 'Website Form', service: 'Roof Inspection', stage: 3 },
   ]);
 
   // Interactive Card Scanner demo state
@@ -470,15 +470,33 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
 
         {serviceId === 'crm' && (
           <div className="rounded-2xl border border-[#E5EAF1] bg-white p-6 sm:p-8 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-5 border-b border-[#E5EAF1]">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-[#E5EAF1]">
               <div>
                 <h2 className="font-display text-xl font-bold text-[#14213D]">
-                  {lang === 'fr' ? 'Pipeline CRM interactif (démo)' : lang === 'es' ? 'Pipeline CRM interactivo (demo)' : 'Interactive CRM Pipeline (demo)'}
+                  {lang === 'fr'
+                    ? 'Aperçu Pipeline — CRM Terrain Tout-en-Un (Phase 1 active)'
+                    : lang === 'es'
+                      ? 'Vista Pipeline — CRM de Campo Todo en Uno (Fase 1 activa)'
+                      : 'Interactive Pipeline — All-in-One Field Service CRM (Phase 1 Live)'}
                 </h2>
                 <p className="text-xs text-[#64748B]">
-                  {lang === 'fr' ? 'Cliquez sur une carte prospect pour le faire avancer d’étape.' : lang === 'es' ? 'Pulsa una tarjeta para avanzar al siguiente estado.' : 'Click any lead card to advance it through the workflow.'}
+                  {lang === 'fr'
+                    ? 'Cliquez sur une carte prospect pour la faire avancer, ou ouvrez le CRM complet (18 modules, synchro mobile/PC, Google Maps, saisie rapide d’appel).'
+                    : lang === 'es'
+                      ? 'Pulsa una tarjeta para avanzar o abre el CRM completo (18 módulos, sincronización, Google Maps y captura de llamada).'
+                      : 'Click any lead card to advance it, or open the full 18-module CRM (Firestore sync, Google Maps pins, Dispatch, Portal, Reviews, Marketing, Automations & Quick Call Intake).'}
                 </p>
               </div>
+              <button
+                type="button"
+                onClick={() => onNavigate({ page: 'demo-app', view: 'client' })}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#14213D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E3158] transition-colors shrink-0"
+              >
+                <span>
+                  {lang === 'fr' ? 'Ouvrir le CRM complet' : lang === 'es' ? 'Abrir CRM completo' : 'Open Full CRM App'}
+                </span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
             </div>
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {stages.map((st, idx) => (
