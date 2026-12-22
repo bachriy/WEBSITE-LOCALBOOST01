@@ -29,6 +29,9 @@ import {
   Layers,
   Send,
   X,
+  ChevronDown,
+  ChevronRight,
+  Headphones,
 } from 'lucide-react';
 import type { Lang } from '../../types/site';
 import {
@@ -49,6 +52,7 @@ import {
   formatUsDate,
 } from '../../types/crm';
 import { CrmModal, KpiStat, crmInputClass, crmLabelClass } from './CrmShared';
+import { useCrmStore } from './useCrmStore';
 
 const primaryBtn =
   'inline-flex items-center gap-2 rounded-xl bg-[#16B8A6] px-4 py-2.5 text-sm font-semibold text-[#0B1426] hover:bg-[#19ccb8] transition-colors whitespace-nowrap shrink-0';
@@ -656,8 +660,11 @@ export function VoiceAiStudioView({
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
 
-  // Create modal
+  // Create modal (2-step: choose custom vs template, matching screenshot 05)
   const [createOpen, setCreateOpen] = useState(false);
+  const [createChoice, setCreateChoice] = useState<'custom' | 'template'>('template');
+  const [notifyRoles, setNotifyRoles] = useState({ admins: true, users: false, assigned: false, custom: false });
+  const [openAccordion, setOpenAccordion] = useState<'transcript' | 'recording' | 'summary' | null>('transcript');
 
   // Wizard state
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -1384,15 +1391,40 @@ export function VoiceAiStudioView({
                 />
                 <span>{t.optSummaryNote}</span>
               </label>
-              <label className="flex items-center gap-2.5 text-xs text-[#334155] dark:text-slate-300 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={draft.notifyEmail}
-                  onChange={(e) => setDraft({ ...draft, notifyEmail: e.target.checked })}
-                  className="h-4 w-4 accent-[#16B8A6]"
-                />
-                <span>{t.optEmailNotify}</span>
-              </label>
+              <div className="rounded-xl border border-[#E5EAF1] dark:border-slate-800 p-4 space-y-3">
+                <label className="flex items-center justify-between gap-3 cursor-pointer">
+                  <span className="text-xs font-bold text-[#14213D] dark:text-white">{t.optEmailNotify}</span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={draft.notifyEmail}
+                    onClick={() => setDraft({ ...draft, notifyEmail: !draft.notifyEmail })}
+                    className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors ${draft.notifyEmail ? 'bg-[#16B8A6]' : 'bg-[#CBD5E1] dark:bg-slate-700'}`}
+                  >
+                    <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transform transition-transform mt-0.5 ${draft.notifyEmail ? 'translate-x-5.5' : 'translate-x-0.5'}`} />
+                  </button>
+                </label>
+                {draft.notifyEmail && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-[#E5EAF1] dark:border-slate-800 text-xs text-[#334155] dark:text-slate-300">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" checked={notifyRoles.admins} onChange={(e) => setNotifyRoles({ ...notifyRoles, admins: e.target.checked })} className="h-3.5 w-3.5 accent-[#16B8A6]" />
+                      <span>{lang === 'fr' ? 'Tous les administrateurs' : lang === 'es' ? 'Todos los admins' : 'All Admins'}</span>
+                    </label>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" checked={notifyRoles.users} onChange={(e) => setNotifyRoles({ ...notifyRoles, users: e.target.checked })} className="h-3.5 w-3.5 accent-[#16B8A6]" />
+                      <span>{lang === 'fr' ? 'Tous les utilisateurs' : lang === 'es' ? 'Todos los usuarios' : 'All Users'}</span>
+                    </label>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" checked={notifyRoles.assigned} onChange={(e) => setNotifyRoles({ ...notifyRoles, assigned: e.target.checked })} className="h-3.5 w-3.5 accent-[#16B8A6]" />
+                      <span>{lang === 'fr' ? 'Utilisateur assigné au contact' : lang === 'es' ? 'Usuario asignado' : "Contact's Assigned User"}</span>
+                    </label>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" checked={notifyRoles.custom} onChange={(e) => setNotifyRoles({ ...notifyRoles, custom: e.target.checked })} className="h-3.5 w-3.5 accent-[#16B8A6]" />
+                      <span>{lang === 'fr' ? 'E-mail personnalisé' : lang === 'es' ? 'Correo personalizado' : 'Custom Email'}</span>
+                    </label>
+                  </div>
+                )}
+              </div>
               <label className="flex items-center gap-2.5 text-xs text-[#334155] dark:text-slate-300 cursor-pointer">
                 <input
                   type="checkbox"
@@ -1441,32 +1473,38 @@ export function VoiceAiStudioView({
                 <p className="mt-1 text-[11px] text-[#64748B] dark:text-slate-400">{t.phoneNote}</p>
               </div>
 
-              <label className="flex items-start gap-3 rounded-xl border border-[#E5EAF1] dark:border-slate-800 p-3.5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={draft.backupEnabled}
-                  onChange={(e) => setDraft({ ...draft, backupEnabled: e.target.checked })}
-                  className="h-4 w-4 mt-0.5 accent-[#16B8A6]"
-                />
-                <span>
+              <div className="flex items-start justify-between gap-3 rounded-xl border border-[#E5EAF1] dark:border-slate-800 p-3.5">
+                <span className="min-w-0">
                   <span className="block text-xs font-bold text-[#14213D] dark:text-white">{t.backupToggle}</span>
                   <span className="block text-[11px] text-[#64748B] dark:text-slate-400 mt-0.5">{t.backupDesc}</span>
                 </span>
-              </label>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={draft.backupEnabled}
+                  onClick={() => setDraft({ ...draft, backupEnabled: !draft.backupEnabled })}
+                  className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors mt-0.5 ${draft.backupEnabled ? 'bg-[#16B8A6]' : 'bg-[#CBD5E1] dark:bg-slate-700'}`}
+                >
+                  <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transform transition-transform mt-0.5 ${draft.backupEnabled ? 'translate-x-5.5' : 'translate-x-0.5'}`} />
+                </button>
+              </div>
 
               <div className="space-y-2.5">
-                <label className="flex items-start gap-3 rounded-xl border border-[#E5EAF1] dark:border-slate-800 p-3.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={draft.workingHoursEnabled}
-                    onChange={(e) => setDraft({ ...draft, workingHoursEnabled: e.target.checked })}
-                    className="h-4 w-4 mt-0.5 accent-[#16B8A6]"
-                  />
-                  <span>
+                <div className="flex items-start justify-between gap-3 rounded-xl border border-[#E5EAF1] dark:border-slate-800 p-3.5">
+                  <span className="min-w-0">
                     <span className="block text-xs font-bold text-[#14213D] dark:text-white">{t.hoursToggle}</span>
                     <span className="block text-[11px] text-[#64748B] dark:text-slate-400 mt-0.5">{t.hoursDesc}</span>
                   </span>
-                </label>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={draft.workingHoursEnabled}
+                    onClick={() => setDraft({ ...draft, workingHoursEnabled: !draft.workingHoursEnabled })}
+                    className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors mt-0.5 ${draft.workingHoursEnabled ? 'bg-[#16B8A6]' : 'bg-[#CBD5E1] dark:bg-slate-700'}`}
+                  >
+                    <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transform transition-transform mt-0.5 ${draft.workingHoursEnabled ? 'translate-x-5.5' : 'translate-x-0.5'}`} />
+                  </button>
+                </div>
                 {draft.workingHoursEnabled && (
                   <div>
                     <label className={crmLabelClass}>{t.hoursField}</label>
@@ -1618,9 +1656,9 @@ export function VoiceAiStudioView({
                         </button>
                       </div>
                     ) : (
-                      <div className="rounded-xl border border-[#E5EAF1] dark:border-slate-800 bg-[#F7F9FC] dark:bg-slate-900 p-4 space-y-3">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-bold text-[#14213D] dark:text-white">{t.testStatusLabel} · {formatTimer(simSecs)}</span>
+                      <div className="rounded-xl border border-[#E5EAF1] dark:border-slate-800 bg-[#F7F9FC] dark:bg-slate-900 p-4 space-y-2.5">
+                        <div className="flex items-center justify-between text-xs pb-1 border-b border-[#E5EAF1] dark:border-slate-800">
+                          <span className="font-bold text-[#14213D] dark:text-white">{t.testDuration}: {formatTimer(simSecs)} · {t.testStatusLabel}</span>
                           <div className="flex items-center gap-1.5">
                             <button
                               type="button"
@@ -1638,12 +1676,60 @@ export function VoiceAiStudioView({
                             </button>
                           </div>
                         </div>
-                        <div className="text-[11px] text-[#475569] dark:text-slate-300 space-y-1">
-                          <p className="font-bold text-[#14213D] dark:text-white">{t.testSummaryLabel}</p>
-                          {Object.entries(simCollected).map(([k, v]) => (
-                            <p key={k}><span className="font-semibold">{k}:</span> {v}</p>
-                          ))}
+
+                        {/* Accordions matching screenshot 30: Transcript, Recording, Summary */}
+                        <div className="space-y-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setOpenAccordion(openAccordion === 'transcript' ? null : 'transcript')}
+                            className="w-full flex items-center justify-between rounded-lg border border-[#E5EAF1] dark:border-slate-700 bg-white dark:bg-[#0D1117] px-3 py-2 text-xs font-semibold text-[#14213D] dark:text-white"
+                          >
+                            <span>{t.testTranscriptLabel}</span>
+                            {openAccordion === 'transcript' ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+                          </button>
+                          {openAccordion === 'transcript' && (
+                            <div className="rounded-lg bg-white dark:bg-[#0D1117] px-3 py-2 text-[11px] text-[#475569] dark:text-slate-300 space-y-1 max-h-28 overflow-y-auto">
+                              {simMessages.map((m, i) => (
+                                <p key={i}><span className="font-semibold">{m.role === 'agent' ? draft.name : 'Client'}:</span> {m.text}</p>
+                              ))}
+                            </div>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => setOpenAccordion(openAccordion === 'recording' ? null : 'recording')}
+                            className="w-full flex items-center justify-between rounded-lg border border-[#E5EAF1] dark:border-slate-700 bg-white dark:bg-[#0D1117] px-3 py-2 text-xs font-semibold text-[#14213D] dark:text-white"
+                          >
+                            <span className="inline-flex items-center gap-1.5"><Headphones className="h-3.5 w-3.5 text-[#16B8A6]" />{lang === 'fr' ? 'Enregistrement audio' : lang === 'es' ? 'Grabación' : 'Recording'}</span>
+                            {openAccordion === 'recording' ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+                          </button>
+                          {openAccordion === 'recording' && (
+                            <div className="rounded-lg bg-white dark:bg-[#0D1117] px-3 py-2 text-[11px] text-[#64748B]">
+                              {lang === 'fr'
+                                ? 'L’enregistrement MP3 réel sera disponible une fois la téléphonie (Twilio / SIP) connectée.'
+                                : lang === 'es'
+                                  ? 'La grabación real se activará al conectar la telefonía.'
+                                  : 'Live audio recording will activate once telephony (Twilio / SIP) is connected.'}
+                            </div>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => setOpenAccordion(openAccordion === 'summary' ? null : 'summary')}
+                            className="w-full flex items-center justify-between rounded-lg border border-[#E5EAF1] dark:border-slate-700 bg-white dark:bg-[#0D1117] px-3 py-2 text-xs font-semibold text-[#14213D] dark:text-white"
+                          >
+                            <span>{t.testSummaryLabel}</span>
+                            {openAccordion === 'summary' ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+                          </button>
+                          {openAccordion === 'summary' && (
+                            <div className="rounded-lg bg-white dark:bg-[#0D1117] px-3 py-2 text-[11px] text-[#475569] dark:text-slate-300 space-y-1">
+                              {Object.entries(simCollected).map(([k, v]) => (
+                                <p key={k}><span className="font-semibold">{k}:</span> {v}</p>
+                              ))}
+                            </div>
+                          )}
                         </div>
+
                         <div className="flex flex-wrap items-center gap-2 pt-1">
                           <button type="button" onClick={() => void handleSaveSimToComms()} disabled={!customers[0]} className="rounded-lg bg-[#14213D] dark:bg-[#16B8A6] px-3 py-1.5 text-xs font-semibold text-white dark:text-[#0B1426] disabled:opacity-50">
                             {t.testSaveLog}
@@ -1746,10 +1832,41 @@ export function VoiceAiStudioView({
     );
   }
 
-  // ── MAIN STUDIO SHELL ────────────────────────────────────────────────────
+  // ── MAIN STUDIO SHELL (MATCHING AI AGENTS -> VOICE AI SCREENSHOTS) ───────
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-5">
+      {/* Top AI Agents module bar matching screenshots 33/05/10/16 */}
+      <div className="flex flex-wrap items-center gap-6 border-b border-[#E5EAF1] dark:border-slate-800 pb-0">
+        <span className="pb-3 font-display text-sm font-bold text-[#14213D] dark:text-white flex items-center gap-2 shrink-0">
+          <Sparkles className="h-4 w-4 text-[#16B8A6]" />
+          <span>{lang === 'fr' ? 'Agents IA' : lang === 'es' ? 'Agentes IA' : 'AI Agents'}</span>
+        </span>
+        <div className="flex flex-wrap items-center gap-5 text-xs sm:text-sm">
+          {([
+            ['start', t.tabStart],
+            ['agents', 'Voice AI'],
+            ['logs', t.tabLogs],
+            ['widget', t.tabWidget],
+            ['clone', t.tabClone],
+          ] as const).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setStudioTab(id)}
+              className={`pb-3 font-semibold border-b-2 transition-colors whitespace-nowrap ${
+                studioTab === id
+                  ? 'border-[#16B8A6] text-[#0E7A6E] dark:text-[#16B8A6]'
+                  : 'border-transparent text-[#64748B] dark:text-slate-400 hover:text-[#14213D] dark:hover:text-white'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Header matching screenshot 33 */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
         <div>
           <h2 className="font-display text-2xl font-bold text-[#14213D] dark:text-white flex items-center gap-2">
             <Bot className="h-6 w-6 text-[#16B8A6]" />
@@ -1757,8 +1874,16 @@ export function VoiceAiStudioView({
           </h2>
           <p className="mt-1 text-sm text-[#64748B] dark:text-slate-400 max-w-2xl">{t.subtitle}</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           {notice && <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">{notice}</span>}
+          <button
+            type="button"
+            onClick={() => setStudioTab('widget')}
+            className="inline-flex items-center gap-2 rounded-xl border border-[#D8E1EC] dark:border-slate-700 bg-white dark:bg-[#0D1117] px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#14213D] dark:text-slate-200 hover:border-[#16B8A6] whitespace-nowrap"
+          >
+            <Code2 className="h-4 w-4 text-[#16B8A6]" />
+            <span>{t.tabWidget}</span>
+          </button>
           <button type="button" onClick={() => setCreateOpen(true)} className={primaryBtn}>
             <Plus className="h-4 w-4" />
             <span>{t.createAgent}</span>
@@ -1766,29 +1891,33 @@ export function VoiceAiStudioView({
         </div>
       </div>
 
-      {/* Clean 5-tab bar */}
-      <div className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-[#EEF2F6] dark:bg-slate-800 p-1">
-        {([
-          ['agents', t.tabAgents],
-          ['start', t.tabStart],
-          ['logs', t.tabLogs],
-          ['widget', t.tabWidget],
-          ['clone', t.tabClone],
-        ] as const).map(([id, label]) => (
+      {/* Underline sub-tabs for Dashboard & Logs vs Agent List (matching screenshot 33) */}
+      {(studioTab === 'agents' || studioTab === 'logs') && (
+        <div className="flex items-center gap-6 border-b border-[#E5EAF1] dark:border-slate-800">
           <button
-            key={id}
             type="button"
-            onClick={() => setStudioTab(id)}
-            className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors ${
-              studioTab === id
-                ? 'bg-white dark:bg-[#0D1117] text-[#14213D] dark:text-white shadow-sm'
-                : 'text-[#475569] dark:text-slate-300'
+            onClick={() => setStudioTab('logs')}
+            className={`pb-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors ${
+              studioTab === 'logs'
+                ? 'border-[#16B8A6] text-[#0E7A6E] dark:text-[#16B8A6]'
+                : 'border-transparent text-[#64748B] hover:text-[#14213D] dark:hover:text-white'
             }`}
           >
-            {label}
+            {t.tabLogs}
           </button>
-        ))}
-      </div>
+          <button
+            type="button"
+            onClick={() => setStudioTab('agents')}
+            className={`pb-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors ${
+              studioTab === 'agents'
+                ? 'border-[#16B8A6] text-[#0E7A6E] dark:text-[#16B8A6]'
+                : 'border-transparent text-[#64748B] hover:text-[#14213D] dark:hover:text-white'
+            }`}
+          >
+            {t.tabAgents} ({agents.length})
+          </button>
+        </div>
+      )}
 
       {/* AGENT LIST TAB */}
       {studioTab === 'agents' && (
@@ -2231,24 +2360,50 @@ export function VoiceAiStudioView({
         </div>
       )}
 
-      {/* Create Agent Modal (Custom vs Templates — matching screenshots 05/09) */}
+      {/* Create Agent Modal — 2 side-by-side selectable cards matching screenshot 05 */}
       <CrmModal open={createOpen} title={t.createModalTitle} onClose={() => setCreateOpen(false)}>
         <div className="space-y-5">
-          <button
-            type="button"
-            onClick={openCreateCustom}
-            className="w-full text-left rounded-xl border-2 border-[#16B8A6] bg-[#16B8A6]/5 p-4 hover:bg-[#16B8A6]/10 transition-colors flex items-center justify-between gap-3"
-          >
-            <div>
-              <p className="text-sm font-bold text-[#14213D] dark:text-white">{t.createCustomTitle}</p>
-              <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">{t.createCustomDesc}</p>
-            </div>
-            <Plus className="h-5 w-5 text-[#0E7A6E] dark:text-[#16B8A6] shrink-0" />
-          </button>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <button
+              type="button"
+              onClick={() => setCreateChoice('template')}
+              className={`text-left rounded-xl border-2 p-4 transition-colors space-y-2 ${
+                createChoice === 'template'
+                  ? 'border-[#16B8A6] bg-[#16B8A6]/6'
+                  : 'border-[#E5EAF1] dark:border-slate-800 hover:border-[#16B8A6]/50'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <Sparkles className="h-5 w-5 text-[#0E7A6E] dark:text-[#16B8A6]" />
+                <span className={`h-4 w-4 rounded-full border-2 flex items-center justify-center ${createChoice === 'template' ? 'border-[#16B8A6]' : 'border-[#CBD5E1]'}`}>
+                  {createChoice === 'template' && <span className="h-2 w-2 rounded-full bg-[#16B8A6]" />}
+                </span>
+              </div>
+              <p className="text-sm font-bold text-[#14213D] dark:text-white">{t.createTemplateTitle}</p>
+              <p className="text-xs text-[#64748B] dark:text-slate-400 leading-snug">{t.createTemplateDesc}</p>
+            </button>
 
-          <div className="space-y-2.5">
-            <p className="text-xs font-bold text-[#14213D] dark:text-white">{t.createTemplateTitle}</p>
-            <p className="text-[11px] text-[#64748B]">{t.createTemplateDesc}</p>
+            <button
+              type="button"
+              onClick={() => setCreateChoice('custom')}
+              className={`text-left rounded-xl border-2 p-4 transition-colors space-y-2 ${
+                createChoice === 'custom'
+                  ? 'border-[#16B8A6] bg-[#16B8A6]/6'
+                  : 'border-[#E5EAF1] dark:border-slate-800 hover:border-[#16B8A6]/50'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <Plus className="h-5 w-5 text-[#0E7A6E] dark:text-[#16B8A6]" />
+                <span className={`h-4 w-4 rounded-full border-2 flex items-center justify-center ${createChoice === 'custom' ? 'border-[#16B8A6]' : 'border-[#CBD5E1]'}`}>
+                  {createChoice === 'custom' && <span className="h-2 w-2 rounded-full bg-[#16B8A6]" />}
+                </span>
+              </div>
+              <p className="text-sm font-bold text-[#14213D] dark:text-white">{t.createCustomTitle}</p>
+              <p className="text-xs text-[#64748B] dark:text-slate-400 leading-snug">{t.createCustomDesc}</p>
+            </button>
+          </div>
+
+          {createChoice === 'template' ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
               {VOICE_AGENT_TEMPLATES.map((tpl) => {
                 const vLang: VoiceAgentLang = lang === 'fr' || lang === 'es' ? lang : 'en';
@@ -2265,6 +2420,22 @@ export function VoiceAiStudioView({
                 );
               })}
             </div>
+          ) : null}
+
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E5EAF1] dark:border-slate-800">
+            <button
+              type="button"
+              onClick={() => setCreateOpen(false)}
+              className="rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-4 py-2 text-xs font-semibold text-[#475569] dark:text-slate-300"
+            >
+              {t.cancel}
+            </button>
+            {createChoice === 'custom' && (
+              <button type="button" onClick={openCreateCustom} className={primaryBtn}>
+                <span>{t.continueBtn}</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            )}
           </div>
         </div>
       </CrmModal>
@@ -2303,3 +2474,32 @@ export function VoiceAiStudioView({
     </div>
   );
 }
+
+/**
+ * Connected standalone entry point for the main "AI Voice & SMS" sidebar route
+ * so users land straight inside the full AI Voice Studio without hunting inside CRM submenus.
+ */
+export function ConnectedVoiceAiStudio({
+  lang = 'fr',
+  onLog,
+}: {
+  lang?: Lang;
+  onLog?: (title: string, category: 'Plateforme') => void;
+}) {
+  const store = useCrmStore(onLog);
+  return (
+    <VoiceAiStudioView
+      lang={lang}
+      agents={store.voiceAgents}
+      comms={store.comms}
+      customers={store.customers}
+      settings={store.settings}
+      config={store.config}
+      onSaveAgent={store.saveVoiceAgent}
+      onDeleteAgent={store.deleteVoiceAgent}
+      onSaveConfig={store.saveConfig}
+      onSaveComm={store.saveComm}
+    />
+  );
+}
+

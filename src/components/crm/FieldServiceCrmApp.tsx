@@ -91,6 +91,7 @@ const COPY = {
     navReviews: 'Google Reviews',
     navCustomers: 'Customers',
     navMessages: 'Calls & SMS',
+    navAiVoice: 'AI Voice',
     navPosts: 'Social Posts',
     navMore: 'More Tools',
     homeQuestion: 'What would you like to do today?',
@@ -173,6 +174,7 @@ const COPY = {
     navReviews: 'Avis Google',
     navCustomers: 'Clients',
     navMessages: 'Appels & SMS',
+    navAiVoice: 'IA Vocale',
     navPosts: 'Posts',
     navMore: 'Plus d’outils',
     homeQuestion: 'Que voulez-vous faire ?',
@@ -255,6 +257,7 @@ const COPY = {
     navReviews: 'Reseñas',
     navCustomers: 'Clientes',
     navMessages: 'Llamadas y SMS',
+    navAiVoice: 'Voz IA',
     navPosts: 'Publicaciones',
     navMore: 'Más herramientas',
     homeQuestion: '¿Qué quieres hacer hoy?',
@@ -516,6 +519,7 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
 
   const primaryNav: Array<{ id: CrmViewId; label: string; icon: typeof Home }> = [
     { id: 'home', label: c.navHome, icon: Home },
+    { id: 'ai-reception', label: c.navAiVoice, icon: Bot },
     { id: 'reviews', label: c.navReviews, icon: Star },
     { id: 'customers', label: c.navCustomers, icon: Users },
     { id: 'comms', label: c.navMessages, icon: MessageSquare },
@@ -838,7 +842,6 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
     if (id === 'more') {
       return (
         currentView === 'more' ||
-        currentView === 'ai-reception' ||
         currentView === 'settings' ||
         enabledSuiteItems.some((item) => item.id === currentView)
       );
@@ -892,8 +895,8 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
         </div>
       </div>
 
-      {/* Simple, Clean 6-Button Main Bar (zero cramped overflow scrolling) */}
-      <nav aria-label="CRM navigation" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+      {/* Simple, Clean Main Bar (zero cramped overflow scrolling) */}
+      <nav aria-label="CRM navigation" className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
         {primaryNav.map((item) => {
           const Icon = item.icon;
           const active = isNavActive(item.id);
@@ -974,6 +977,13 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {([
               {
+                id: 'ai-reception' as CrmViewId,
+                icon: Bot,
+                title: c.voiceTitle,
+                desc: c.voiceDesc,
+                stat: `${store.voiceAgents.length} ${lang === 'fr' ? 'agents' : lang === 'es' ? 'agentes' : 'agents'}`,
+              },
+              {
                 id: 'reviews' as CrmViewId,
                 icon: Star,
                 title: c.cardReviewsTitle,
@@ -1008,7 +1018,11 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
                   key={card.id}
                   type="button"
                   onClick={() => setActiveView(card.id)}
-                  className="group text-left rounded-2xl border border-[#E5EAF1] dark:border-slate-800 bg-white dark:bg-[#0D1117] p-7 hover:border-[#16B8A6] transition-colors flex flex-col justify-between gap-5"
+                  className={`group text-left rounded-2xl border bg-white dark:bg-[#0D1117] p-7 hover:border-[#16B8A6] transition-colors flex flex-col justify-between gap-5 ${
+                    card.id === 'ai-reception'
+                      ? 'md:col-span-2 border-[#16B8A6]/40 bg-[#16B8A6]/[0.03]'
+                      : 'border-[#E5EAF1] dark:border-slate-800'
+                  }`}
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-3">

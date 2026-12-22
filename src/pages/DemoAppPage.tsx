@@ -62,10 +62,10 @@ import {
 } from '../components/platform/GrowthModules';
 import {
   WebsitesServiceView,
-  AiVoiceServiceView,
   CardScannerServiceView,
   AiAssistantChatView,
 } from '../components/platform/CoreServicesModules';
+import { ConnectedVoiceAiStudio } from '../components/crm/VoiceAiStudioView';
 import {
   EarnCreditsView,
   AffiliateView,
@@ -605,7 +605,7 @@ export function DemoAppPage({
       title: { en: 'LocalBoost Services', fr: 'Services LocalBoost', es: 'Servicios LocalBoost' },
       items: [
         { id: 'websites', icon: Globe, label: { en: 'PRO & 3D Sites', fr: 'Sites web PRO', es: 'Webs PRO y 3D' } },
-        { id: 'ai-voice', icon: PhoneCall, label: { en: 'AI Voice & SMS', fr: 'IA Vocale & SMS', es: 'IA de voz y SMS' } },
+        { id: 'ai-voice', icon: PhoneCall, label: { en: 'AI Voice', fr: 'IA Vocale (Voice AI)', es: 'Voz IA' } },
         { id: 'crm', icon: UserPlus, label: { en: 'Field Service CRM', fr: 'CRM Terrain', es: 'CRM Campo' } },
         { id: 'card-scanner', icon: ScanLine, label: { en: 'Card Scanner', fr: 'Cartes de visite', es: 'Escáner tarjetas' } },
         { id: 'vcard-creator', icon: IdCard, label: { en: 'vCard Creator', fr: 'Créateur vCard', es: 'Creador vCard' } },
@@ -1280,7 +1280,7 @@ export function DemoAppPage({
 
           {/* CORE LOCALBOOST SERVICES */}
           {section === 'websites' && <WebsitesServiceView lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
-          {section === 'ai-voice' && <AiVoiceServiceView lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
+          {section === 'ai-voice' && <ConnectedVoiceAiStudio lang={lang} onLog={pushUpdate} />}
           {section === 'card-scanner' && <CardScannerServiceView lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
           {section === 'vcard-creator' && (
             <VCardCreatorStudio
