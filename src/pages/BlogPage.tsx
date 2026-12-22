@@ -12,13 +12,21 @@ interface BlogPageProps {
 export function BlogPage({ lang, initialSlug }: BlogPageProps) {
   const [selectedSlug, setSelectedSlug] = useState<string | null>(initialSlug || null);
   const [search, setSearch] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+
+  const categories = Array.from(new Map(BLOG_ARTICLES.map((a) => [a.category.en, a.category])).values());
 
   const activeArticle = selectedSlug ? BLOG_ARTICLES.find((a) => a.slug === selectedSlug) : null;
 
   const filtered = BLOG_ARTICLES.filter((a) => {
+    const matchCat = selectedCategory === 'all' || a.category.en === selectedCategory;
     const q = search.trim().toLowerCase();
-    if (!q) return true;
-    return t(a.title, lang).toLowerCase().includes(q) || t(a.category, lang).toLowerCase().includes(q);
+    const matchQ =
+      !q ||
+      t(a.title, lang).toLowerCase().includes(q) ||
+      t(a.category, lang).toLowerCase().includes(q) ||
+      t(a.excerpt, lang).toLowerCase().includes(q);
+    return matchCat && matchQ;
   });
 
   if (activeArticle) {
@@ -82,8 +90,15 @@ export function BlogPage({ lang, initialSlug }: BlogPageProps) {
             <h1 className="mt-2 font-display text-4xl font-extrabold tracking-tight">
               {lang === 'fr' ? 'Guides pratiques de croissance locale' : lang === 'es' ? 'Guías prácticas de crecimiento local' : 'Practical local growth guides'}
             </h1>
+            <p className="mt-2 text-sm text-slate-300 max-w-2xl">
+              {lang === 'fr'
+                ? `${BLOG_ARTICLES.length} articles pratiques pour gagner du temps, ne plus manquer d’appels, offrir un accueil à la voix naturelle et attirer plus de clients locaux.`
+                : lang === 'es'
+                  ? `${BLOG_ARTICLES.length} artículos prácticos para ahorrar tiempo, no perder llamadas, ofrecer una voz natural y captar más clientes locales.`
+                  : `${BLOG_ARTICLES.length} practical guides to save time, never miss a call, greet customers with a natural voice, and win more local business.`}
+            </p>
           </div>
-          <div className="relative w-full md:w-72">
+          <div className="relative w-full md:w-72 shrink-0">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <input
               type="text"
@@ -96,44 +111,88 @@ export function BlogPage({ lang, initialSlug }: BlogPageProps) {
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {filtered.map((article) => (
-            <button
-              key={article.slug}
-              type="button"
-              onClick={() => {
-                setSelectedSlug(article.slug);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="group text-left rounded-2xl border border-[#E5EAF1] bg-white overflow-hidden hover:border-[#16B8A6] transition-colors flex flex-col justify-between"
-            >
-              <div>
-                <div className="overflow-hidden aspect-[16/9] bg-[#14213D]">
-                  <img
-                    src={article.image}
-                    alt={t(article.title, lang)}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                  />
-                </div>
-                <div className="p-6">
-                  <p className="text-xs text-[#64748B]">
-                    {t(article.category, lang)} · {article.date} · {article.readTime}
-                  </p>
-                  <h2 className="mt-2 font-display text-xl font-bold text-[#14213D] group-hover:text-[#0E7A6E] transition-colors">
-                    {t(article.title, lang)}
-                  </h2>
-                  <p className="mt-2 text-sm text-[#475569] leading-relaxed">{t(article.excerpt, lang)}</p>
-                </div>
-              </div>
-              <div className="px-6 pb-6 inline-flex items-center gap-1.5 text-xs font-semibold text-[#14213D]">
-                <span>{lang === 'fr' ? 'Lire l’article' : lang === 'es' ? 'Leer artículo' : 'Read guide'}</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </div>
-            </button>
-          ))}
+      <section className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 pt-8">
+        <div className="flex flex-wrap items-center gap-4 border-b border-[#E5EAF1]">
+          <button
+            type="button"
+            onClick={() => setSelectedCategory('all')}
+            className={`pb-3 text-xs sm:text-sm font-semibold border-b-2 transition-colors whitespace-nowrap ${
+              selectedCategory === 'all'
+                ? 'border-[#16B8A6] text-[#0E7A6E]'
+                : 'border-transparent text-[#64748B] hover:text-[#14213D]'
+            }`}
+          >
+            {lang === 'fr' ? `Tous (${BLOG_ARTICLES.length})` : lang === 'es' ? `Todos (${BLOG_ARTICLES.length})` : `All (${BLOG_ARTICLES.length})`}
+          </button>
+          {categories.map((cat) => {
+            const count = BLOG_ARTICLES.filter((a) => a.category.en === cat.en).length;
+            const active = selectedCategory === cat.en;
+            return (
+              <button
+                key={cat.en}
+                type="button"
+                onClick={() => setSelectedCategory(cat.en)}
+                className={`pb-3 text-xs sm:text-sm font-semibold border-b-2 transition-colors whitespace-nowrap ${
+                  active
+                    ? 'border-[#16B8A6] text-[#0E7A6E]'
+                    : 'border-transparent text-[#64748B] hover:text-[#14213D]'
+                }`}
+              >
+                {t(cat, lang)} ({count})
+              </button>
+            );
+          })}
         </div>
+      </section>
+
+      <section className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-12">
+        {filtered.length === 0 ? (
+          <p className="text-center text-sm text-[#64748B] py-12">
+            {lang === 'fr'
+              ? 'Aucun article ne correspond à votre recherche.'
+              : lang === 'es'
+                ? 'Ningún artículo coincide con tu búsqueda.'
+                : 'No articles match your search.'}
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filtered.map((article) => (
+              <button
+                key={article.slug}
+                type="button"
+                onClick={() => {
+                  setSelectedSlug(article.slug);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="group text-left rounded-2xl border border-[#E5EAF1] bg-white overflow-hidden hover:border-[#16B8A6] transition-colors flex flex-col justify-between"
+              >
+                <div>
+                  <div className="overflow-hidden aspect-[16/9] bg-[#14213D]">
+                    <img
+                      src={article.image}
+                      alt={t(article.title, lang)}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <div className="p-6">
+                    <p className="text-xs text-[#64748B]">
+                      {t(article.category, lang)} · {article.date} · {article.readTime}
+                    </p>
+                    <h2 className="mt-2 font-display text-lg font-bold text-[#14213D] group-hover:text-[#0E7A6E] transition-colors leading-snug">
+                      {t(article.title, lang)}
+                    </h2>
+                    <p className="mt-2 text-sm text-[#475569] leading-relaxed">{t(article.excerpt, lang)}</p>
+                  </div>
+                </div>
+                <div className="px-6 pb-6 inline-flex items-center gap-1.5 text-xs font-semibold text-[#14213D]">
+                  <span>{lang === 'fr' ? 'Lire l’article' : lang === 'es' ? 'Leer artículo' : 'Read guide'}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

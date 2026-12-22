@@ -162,7 +162,7 @@ export function FeaturesPage({ lang, onNavigate, onOpenAuth }: FeaturesPageProps
               onClick={() => onOpenAuth('signup')}
               className="inline-flex items-center gap-2 rounded-lg bg-[#16B8A6] px-5 py-3 text-sm font-semibold text-[#0B1426] hover:bg-[#19ccb8]"
             >
-              <span>{lang === 'fr' ? 'Essayer la plateforme' : lang === 'es' ? 'Probar plataforma' : 'Start Free Preview'}</span>
+              <span>{lang === 'fr' ? 'Créer un compte' : lang === 'es' ? 'Crear cuenta' : 'Create Account'}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
             <button

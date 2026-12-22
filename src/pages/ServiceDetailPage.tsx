@@ -120,8 +120,8 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
       icon: Mic,
       title: { en: '3.1 — Voice AI Receptionist', fr: '3.1 — IA Vocale', es: '3.1 — IA de Voz' },
       transcript: [
-        { who: lang === 'fr' ? 'Client' : lang === 'es' ? 'Cliente' : 'Caller', text: lang === 'fr' ? 'Bonjour, avez-vous un créneau barbe demain matin ?' : lang === 'es' ? 'Hola, ¿tenéis cita para barba mañana por la mañana?' : 'Hi, do you have a beard trim slot tomorrow morning?' },
-        { who: 'Voice AI', text: lang === 'fr' ? 'Oui, 10h15 et 11h30 sont disponibles. Souhaitez-vous recevoir un SMS de confirmation ?' : lang === 'es' ? 'Sí, hay hueco a las 10:15 y 11:30. ¿Te envío confirmación por SMS?' : 'Yes, 10:15 AM and 11:30 AM are open. Would you like an SMS booking link?' },
+        { who: lang === 'fr' ? 'Client' : lang === 'es' ? 'Cliente' : 'Caller', text: lang === 'fr' ? 'Bonjour, avez-vous une disponibilité demain matin pour une intervention ?' : lang === 'es' ? 'Hola, ¿tenéis cita mañana por la mañana?' : 'Hi, do you have an opening tomorrow morning?' },
+        { who: lang === 'fr' ? 'Accueil Vocal IA' : lang === 'es' ? 'Recepción Voz IA' : 'AI Voice', text: lang === 'fr' ? 'Oui, 10h15 et 11h30 sont disponibles. Je note vos coordonnées et vous envoie un SMS de confirmation ?' : lang === 'es' ? 'Sí, hay hueco a las 10:15 y 11:30. ¿Tomo tus datos y te envío confirmación por SMS?' : 'Yes, 10:15 AM and 11:30 AM are open. Shall I take your details and send an SMS confirmation?' },
       ],
     },
     tracking: {
@@ -180,7 +180,7 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
                   : 'text-[#475569] hover:bg-[#F7F9FC] hover:text-[#14213D]'
               }`}
             >
-              {item.order}. {t(item.navLabel, lang)}
+              {t(item.navLabel, lang)}
             </button>
           ))}
         </div>
@@ -298,23 +298,36 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
             </div>
           </div>
 
-          <div
-            className={`mt-12 pt-8 border-t border-white/10 grid gap-6 ${
-              service.metrics.length === 5
-                ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-5'
-                : 'grid-cols-2 md:grid-cols-4'
-            }`}
-          >
-            {service.metrics.map((m) => (
-              <div key={m.value} className="space-y-1.5">
-                <p className="font-display text-2xl sm:text-3xl font-extrabold text-white tabular-nums">{m.value}</p>
-                <p className="text-xs font-semibold text-[#16B8A6]">{t(m.label, lang)}</p>
-                {m.detail && (
-                  <p className="text-xs leading-relaxed text-slate-400">{t(m.detail, lang)}</p>
-                )}
-              </div>
-            ))}
-          </div>
+          {service.bannerHeadline ? (
+            <div className="mt-12 pt-8 border-t border-white/10 max-w-3xl space-y-2.5">
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug text-white">
+                {t(service.bannerHeadline, lang)}
+              </h2>
+              {service.bannerSubline && (
+                <p className="text-sm sm:text-base leading-relaxed text-slate-300">
+                  {t(service.bannerSubline, lang)}
+                </p>
+              )}
+            </div>
+          ) : (
+            <div
+              className={`mt-12 pt-8 border-t border-white/10 grid gap-6 ${
+                service.metrics.length === 5
+                  ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-5'
+                  : 'grid-cols-2 md:grid-cols-4'
+              }`}
+            >
+              {service.metrics.map((m) => (
+                <div key={m.value} className="space-y-1.5">
+                  <p className="font-display text-2xl sm:text-3xl font-extrabold text-white tabular-nums">{m.value}</p>
+                  <p className="text-xs font-semibold text-[#16B8A6]">{t(m.label, lang)}</p>
+                  {m.detail && (
+                    <p className="text-xs leading-relaxed text-slate-400">{t(m.detail, lang)}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -450,20 +463,47 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
               })}
             </div>
 
-            <div className="mt-6 space-y-3 max-w-2xl">
-              {commPanels[commTab].transcript.map((row) => (
-                <div key={row.who} className="rounded-xl bg-[#F7F9FC] border border-[#E5EAF1] p-4">
-                  <p className="text-xs font-semibold text-[#0E7A6E]">{row.who}</p>
-                  <p className="mt-1 text-sm text-[#202B3C] leading-relaxed">{row.text}</p>
-                </div>
-              ))}
-              <p className="text-xs text-[#64748B] pt-2">
-                {lang === 'fr'
-                  ? 'Aperçu de démonstration — la téléphonie réelle et les webhooks DM s’activent après connexion de vos API.'
-                  : lang === 'es'
-                  ? 'Vista demo — la telefonía real y los webhooks sociales se activan con tus APIs.'
-                  : 'Demonstration preview — live telephony, SMS, and social DM delivery require authorized API connectors.'}
-              </p>
+            <div className="mt-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="space-y-3 max-w-2xl flex-1">
+                {commPanels[commTab].transcript.map((row) => (
+                  <div key={row.who} className="rounded-xl bg-[#F7F9FC] border border-[#E5EAF1] p-4">
+                    <p className="text-xs font-semibold text-[#0E7A6E]">{row.who}</p>
+                    <p className="mt-1 text-sm text-[#202B3C] leading-relaxed">{row.text}</p>
+                  </div>
+                ))}
+                <p className="text-xs text-[#64748B] pt-1">
+                  {lang === 'fr'
+                    ? 'Une voix chaleureuse et naturelle accueille vos clients dès que vous êtes occupé, en rendez-vous ou fermé — pour gagner du temps et ne manquer aucune demande.'
+                    : lang === 'es'
+                      ? 'Una voz cercana y natural atiende a tus clientes cuando estás ocupado o cerrado, para ahorrar tiempo y no perder ninguna solicitud.'
+                      : 'A warm, natural voice welcomes every caller whenever you are busy, with a client, or closed — saving you hours and helping every inquiry turn into a booking.'}
+                </p>
+              </div>
+              <div className="lg:w-72 rounded-xl bg-[#0B1426] text-white p-5 space-y-3 shrink-0">
+                <p className="text-xs font-semibold text-[#16B8A6]">
+                  {lang === 'fr' ? 'IA Vocale & Appels' : lang === 'es' ? 'IA de Voz y Llamadas' : 'AI Voice & Calls'}
+                </p>
+                <p className="text-sm font-semibold leading-snug">
+                  {lang === 'fr'
+                    ? 'Découvrez nos formules et confiez-nous la mise en place complète de votre accueil vocal.'
+                    : lang === 'es'
+                      ? 'Descubre nuestros planes y deja que nuestro equipo se encargue de toda la configuración.'
+                      : 'Explore our plans and let our team handle the complete setup of your AI receptionist.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onNavigate({ page: 'pricing' });
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#16B8A6] px-4 py-2.5 text-xs font-bold text-[#0B1426] hover:bg-[#19ccb8] transition-colors"
+                >
+                  <span>
+                    {lang === 'fr' ? 'Voir nos tarifs' : lang === 'es' ? 'Ver precios' : 'View Pricing'}
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -474,26 +514,29 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
               <div>
                 <h2 className="font-display text-xl font-bold text-[#14213D]">
                   {lang === 'fr'
-                    ? 'Aperçu Pipeline — CRM Terrain Tout-en-Un (Phase 1 active)'
+                    ? 'Essayez votre suivi de demandes en un clic'
                     : lang === 'es'
-                      ? 'Vista Pipeline — CRM de Campo Todo en Uno (Fase 1 activa)'
-                      : 'Interactive Pipeline — All-in-One Field Service CRM (Phase 1 Live)'}
+                      ? 'Prueba el seguimiento de solicitudes en un clic'
+                      : 'See how smoothly every customer moves forward'}
                 </h2>
                 <p className="text-xs text-[#64748B]">
                   {lang === 'fr'
-                    ? 'Cliquez sur une carte prospect pour la faire avancer, ou ouvrez le CRM complet (18 modules, synchro mobile/PC, Google Maps, saisie rapide d’appel).'
+                    ? 'Cliquez sur une carte client pour la faire avancer d’une étape à l’autre — de la première demande jusqu’à l’avis 5 étoiles.'
                     : lang === 'es'
-                      ? 'Pulsa una tarjeta para avanzar o abre el CRM completo (18 módulos, sincronización, Google Maps y captura de llamada).'
-                      : 'Click any lead card to advance it, or open the full 18-module CRM (Firestore sync, Google Maps pins, Dispatch, Portal, Reviews, Marketing, Automations & Quick Call Intake).'}
+                      ? 'Pulsa cualquier tarjeta para avanzar un paso — desde la primera llamada hasta la reseña de 5 estrellas.'
+                      : 'Click any customer card to advance it — from first inquiry all the way to a completed job and five-star review.'}
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => onNavigate({ page: 'demo-app', view: 'client' })}
+                onClick={() => {
+                  onNavigate({ page: 'pricing' });
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[#14213D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E3158] transition-colors shrink-0"
               >
                 <span>
-                  {lang === 'fr' ? 'Ouvrir le CRM complet' : lang === 'es' ? 'Abrir CRM completo' : 'Open Full CRM App'}
+                  {lang === 'fr' ? 'Voir nos tarifs' : lang === 'es' ? 'Ver precios' : 'View Pricing'}
                 </span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
@@ -685,12 +728,27 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredFeatures.map((feat) => (
-              <div key={feat.title.en} className="rounded-2xl border border-[#E5EAF1] bg-[#F7F9FC] p-6 flex flex-col justify-between">
+              <div
+                key={feat.title.en}
+                className="rounded-2xl border border-[#E5EAF1] bg-[#F7F9FC] overflow-hidden flex flex-col justify-between"
+              >
                 <div>
-                  <h3 className="font-display text-lg font-bold text-[#14213D]">{t(feat.title, lang)}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#475569]">{t(feat.description, lang)}</p>
+                  {feat.image && (
+                    <div className="aspect-[4/3] w-full overflow-hidden bg-[#0B1426]">
+                      <img
+                        src={feat.image}
+                        alt={feat.imageAlt ? t(feat.imageAlt, lang) : t(feat.title, lang)}
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <div className="p-6 pb-0">
+                    <h3 className="font-display text-lg font-bold text-[#14213D]">{t(feat.title, lang)}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#475569]">{t(feat.description, lang)}</p>
+                  </div>
                 </div>
-                <ul className="mt-4 pt-4 border-t border-[#E5EAF1] space-y-1.5 text-xs text-[#334155]">
+                <ul className="m-6 mt-4 pt-4 border-t border-[#E5EAF1] space-y-1.5 text-xs text-[#334155]">
                   {feat.highlights.map((h) => (
                     <li key={h.en} className="flex items-center gap-2">
                       <Check className="h-3.5 w-3.5 text-[#16B8A6] shrink-0" />
@@ -707,12 +765,18 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
       {/* ROADMAP */}
       <section className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16">
         <h2 className="font-display text-3xl font-bold text-[#14213D]">
-          {lang === 'fr' ? 'Feuille de route de déploiement' : lang === 'es' ? 'Hoja de ruta de despliegue' : 'Deployment roadmap'}
+          {lang === 'fr' ? 'Comment cela fonctionne' : lang === 'es' ? 'Cómo funciona' : 'How it works'}
         </h2>
         <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {service.roadmap.map((r) => (
-            <div key={r.step} className="pt-4 border-t border-[#14213D]/20">
-              <span className="font-mono-data text-sm font-bold text-[#16B8A6]">{r.step}</span>
+            <div key={r.title.en} className="pt-4 border-t border-[#14213D]/20">
+              {r.step === 'check' ? (
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#16B8A6]/15 text-[#0E7A6E]">
+                  <Check className="h-4 w-4" />
+                </span>
+              ) : (
+                <span className="font-mono-data text-sm font-bold text-[#16B8A6]">{r.step}</span>
+              )}
               <h3 className="mt-2 font-display text-lg font-bold text-[#14213D]">{t(r.title, lang)}</h3>
               <p className="mt-1.5 text-sm text-[#64748B] leading-relaxed">{t(r.desc, lang)}</p>
             </div>

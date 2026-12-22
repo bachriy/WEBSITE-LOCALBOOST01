@@ -39,6 +39,8 @@ export interface ServiceFeatureItem {
   title: LocalizedText;
   description: LocalizedText;
   highlights: LocalizedText[];
+  image?: string;
+  imageAlt?: LocalizedText;
   group?: 'visibility' | 'reviews' | 'core';
 }
 
@@ -50,6 +52,8 @@ export interface ServiceData {
   kicker: LocalizedText;
   headline: LocalizedText;
   subheadline: LocalizedText;
+  bannerHeadline?: LocalizedText;
+  bannerSubline?: LocalizedText;
   image?: string;
   imageAlt: LocalizedText;
   metrics: Array<{ value: string; label: LocalizedText; detail?: LocalizedText }>;

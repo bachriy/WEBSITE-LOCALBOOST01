@@ -213,12 +213,44 @@ export const SERVICES_DATA: ServiceData[] = [
     ],
     faqs: [
       {
-        q: { en: 'How many factors does the Local SEO audit evaluate?', fr: 'Combien de facteurs l’audit SEO local analyse-t-il ?', es: '¿Cuántos factores evalúa la auditoría local?' },
-        a: { en: '116 factors across 9 categories: Google Business Profile, reviews, photos, posts, local SERP, website on-page, technical crawl, backlinks, and local citations.', fr: '116 facteurs répartis sur 9 catégories : fiche Google, avis, photos, posts, SERP, site web, crawl, backlinks et citations locales.', es: '116 factores divididos en 9 categorías clave.' },
+        q: { en: 'What does the initial Google Business Profile optimization include?', fr: 'Que comprend l’optimisation initiale de ma fiche Google ?', es: '¿Qué incluye la optimización inicial de mi perfil de Google?' },
+        a: { en: 'Our team reviews and refreshes your main and secondary categories, services list, business description, opening hours, practical attributes, photos, and questions-and-answers so local customers clearly understand what you offer.', fr: 'Notre équipe revoit et enrichit vos catégories principale et secondaires, la liste de vos services, votre description, vos horaires, vos attributs pratiques, vos photos et la rubrique questions-réponses afin que les clients locaux comprennent immédiatement votre offre.', es: 'Nuestro equipo revisa y mejora tus categorías, lista de servicios, descripción, horarios, atributos útiles, fotos y preguntas frecuentes para que los vecinos entiendan claramente qué ofreces.' },
       },
       {
-        q: { en: 'Do I need API credentials to track live rankings and AI engines?', fr: 'Faut-il des accès API pour activer le suivi en temps réel ?', es: '¿Se requieren credenciales API para seguimiento en vivo?' },
-        a: { en: 'Yes. In production, Google Business Profile API, Maps Platform, and AI search providers require authorized server-side keys. This showcase shows clearly labeled demonstration interfaces.', fr: 'Oui. En production, les connecteurs Google Maps, GBP et moteurs IA s’activent via des clés sécurisées côté serveur. Cet aperçu utilise des données de démonstration.', es: 'Sí. En producción las conexiones externas usan claves seguras en servidor. Esta vista muestra datos demo.' },
+        q: { en: 'How quickly can I notice better local visibility on Google Maps?', fr: 'En combien de temps peut-on voir des progrès sur Google Maps ?', es: '¿En cuánto tiempo se notan mejoras en Google Maps?' },
+        a: { en: 'Every neighborhood and level of competition is different, yet many businesses notice clearer profile activity, stronger impressions, and more regular calls within the first few weeks as fresh posts, photos, and reviews build steadily.', fr: 'Chaque quartier et chaque métier évoluent à leur rythme, mais de nombreuses entreprises constatent une fiche plus active, davantage de vues et des appels plus réguliers dès les premières semaines grâce aux nouveaux posts, photos et avis.', es: 'Cada zona y sector es distinto, pero muchos negocios ven mayor movimiento en su perfil, más visitas y más llamadas en las primeras semanas gracias a las publicaciones, fotos y reseñas constantes.' },
+      },
+      {
+        q: { en: 'Do I have to log in and write Google Posts or reply to reviews myself?', fr: 'Dois-je rédiger moi-même les posts Google et répondre aux avis ?', es: '¿Tengo que escribir yo mismo los posts y responder reseñas?' },
+        a: { en: 'No. Our team takes care of preparing weekly posts, replying warmly to positive reviews in your tone, and keeping your profile active — while you simply follow your progress and results in your client view.', fr: 'Non. Notre équipe s’occupe de préparer les publications hebdomadaires, de répondre avec chaleur à vos avis positifs dans votre ton et d’animer votre fiche — vous suivez simplement vos résultats dans votre espace client.', es: 'No. Nuestro equipo prepara las publicaciones semanales, responde con cercanía a tus reseñas positivas y mantiene vivo tu perfil mientras tú sigues el progreso desde tu vista de cliente.' },
+      },
+      {
+        q: { en: 'How do you help turn past satisfied customers into new 5-star reviews?', fr: 'Comment transformez-vous mes anciens clients satisfaits en avis 5 étoiles ?', es: '¿Cómo ayudáis a conseguir reseñas de clientes satisfechos anteriores?' },
+        a: { en: 'We reach out gently in small weekly groups with a short, polite thank-you message and a direct review link — stopping automatically as soon as someone responds so no customer ever feels bothered.', fr: 'Nous invitons avec douceur vos clients satisfaits par petits groupes chaque semaine via un court message poli et un lien direct vers Google — en arrêtant toute relance dès qu’ils répondent pour ne jamais les déranger.', es: 'Invitamos con suavidad a tus clientes satisfechos en pequeños grupos semanales mediante un mensaje amable con enlace directo, deteniendo cualquier recordatorio en cuanto responden.' },
+      },
+      {
+        q: { en: 'What happens when my business receives a negative or unfair review?', fr: 'Que se passe-t-il si je reçois un avis négatif ou injuste ?', es: '¿Qué ocurre si recibo una reseña negativa o injusta?' },
+        a: { en: 'We help craft a calm, respectful public reply that protects your reputation in front of future customers — and when a comment breaks Google’s guidelines, we guide the review request to ask for its removal.', fr: 'Nous préparons une réponse calme et respectueuse qui protège votre image auprès des futurs lecteurs — et lorsqu’un avis ne respecte pas les règles de Google, nous accompagnons la demande de signalement et de retrait.', es: 'Redactamos una respuesta serena y respetuosa que cuida tu reputación ante futuros clientes, y cuando un comentario incumple las normas de Google, gestionamos la solicitud de revisión.' },
+      },
+      {
+        q: { en: 'Why does ranking vary from one neighborhood street to another?', fr: 'Pourquoi ma position change-t-elle d’une rue ou d’un quartier à l’autre ?', es: '¿Por qué mi posición varía de un barrio a otro?' },
+        a: { en: 'Google Maps heavily weighs distance from the person searching. Checking how you show up across surrounding streets reveals exactly where your visibility is already strong and where extra care will bring new inquiries.', fr: 'Google Maps tient fortement compte de la distance entre votre adresse et l’internaute. Observer votre présence sur les quartiers voisins montre précisément où vous êtes déjà fort et où quelques améliorations attireront de nouveaux appels.', es: 'Google Maps tiene muy en cuenta la cercanía al usuario. Ver cómo apareces en distintos barrios muestra dónde ya destacas y dónde conviene reforzar tu presencia para ganar llamadas.' },
+      },
+      {
+        q: { en: 'Can this help modern AI assistants recommend my business too?', fr: 'Est-ce que cela aide aussi les assistants IA à recommander mon entreprise ?', es: '¿Esto también ayuda a que los asistentes de IA recomienden mi negocio?' },
+        a: { en: 'Yes. Clear service descriptions, accurate opening hours, consistent contact details across the web, and real customer reviews make it much easier for conversational assistants to recommend your business with confidence.', fr: 'Oui. Des services clairement décrits, des horaires fiables, des coordonnées identiques partout et des avis clients détaillés permettent aux assistants modernes de recommander votre entreprise beaucoup plus facilement.', es: 'Sí. Servicios bien explicados, horarios exactos, datos coherentes en internet y reseñas detalladas facilitan que los asistentes modernos recomienden tu negocio.' },
+      },
+      {
+        q: { en: 'Do I keep full ownership of my Google Business Profile?', fr: 'Est-ce que je reste toujours propriétaire de ma fiche Google ?', es: '¿Sigo siendo siempre el propietario de mi perfil de Google?' },
+        a: { en: 'Always. Your business profile, photos, and customer reviews remain 100% yours at every moment. Our team simply helps manage and improve it on your behalf.', fr: 'Toujours. Votre fiche Google, vos photos et vos avis clients vous appartiennent intégralement à chaque instant. Notre équipe agit uniquement pour vous aider à la développer.', es: 'Siempre. Tu ficha, fotos y reseñas te pertenecen al 100 % en todo momento; nuestro equipo solo te ayuda a cuidarla y hacerla crecer.' },
+      },
+      {
+        q: { en: 'Does this service work for home-service trades without a public storefront?', fr: 'Ce service fonctionne-t-il pour les artisans sans boutique ouverte au public ?', es: '¿Sirve para profesionales a domicilio sin local abierto al público?' },
+        a: { en: 'Yes. Plumbers, electricians, roofers, cleaners, and mobile pros benefit enormously from clear service-area optimization covering every nearby town they drive to.', fr: 'Oui. Les plombiers, électriciens, couvreurs, chauffagistes et professionnels mobiles profitent pleinement d’une fiche pensée pour couvrir toutes les villes où ils interviennent.', es: 'Sí. Fontaneros, electricistas, limpiadores y técnicos móviles aprovechan muchísimo la optimización por zonas reales de servicio.' },
+      },
+      {
+        q: { en: 'What kind of progress updates will I receive?', fr: 'Quel type de suivi vais-je recevoir sur mes résultats ?', es: '¿Qué tipo de seguimiento recibiré sobre mis resultados?' },
+        a: { en: 'You receive clear, easy-to-read summaries showing profile views, calls, reviews gained, posts published, and your next planned steps — without overwhelming jargon or cluttered charts.', fr: 'Vous retrouvez des bilans simples et lisibles présentant vos vues, vos appels, vos nouveaux avis, vos publications et les prochaines actions prévues — sans jargon ni graphiques compliqués.', es: 'Recibes resúmenes sencillos y claros con visitas, llamadas, nuevas reseñas, publicaciones y próximos pasos, sin tecnicismos ni gráficos confusos.' },
       },
     ],
   },
@@ -356,11 +388,43 @@ export const SERVICES_DATA: ServiceData[] = [
     faqs: [
       {
         q: { en: 'Can I pay monthly or buy the website outright?', fr: 'Puis-je payer au mois ou acheter le site directement ?', es: '¿Puedo pagar mensualmente o comprar la web?' },
-        a: { en: 'Both options are supported on Starter (15 pages), Standard (20 pages), and Scale (40 pages). Monthly plans include hosting, security, and 48h revisions.', fr: 'Les deux options sont disponibles sur Starter (15 pages), Standard (20 pages) et Scale (40 pages), avec hébergement, sécurité et révisions 48h inclus.', es: 'Ambas opciones están disponibles en Starter, Standard y Scale.' },
+        a: { en: 'Both options are available on every package. Monthly plans include hosting, security, updates, and ongoing revisions within 48 business hours so you never worry about unexpected bills.', fr: 'Les deux formules sont proposées sur chaque offre. Le paiement mensuel comprend l’hébergement, la sécurité, la maintenance et les modifications sous 48h ouvrables sans surprise.', es: 'Ambas opciones están disponibles en todos los planes. El pago mensual incluye alojamiento, seguridad y cambios en 48h hábiles.' },
       },
       {
         q: { en: 'What is the Site Booster add-on?', fr: 'Qu’est-ce que l’option Site Booster ?', es: '¿Qué incluye el complemento Site Booster?' },
-        a: { en: 'Two new SEO-optimized service or city landing pages written and published every month to steadily widen your local organic footprint.', fr: '2 nouvelles pages optimisées SEO rédigées et publiées chaque mois pour couvrir davantage de services et de quartiers.', es: '2 nuevas páginas SEO mensuales para ampliar tu cobertura local.' },
+        a: { en: 'Two new locally optimized service or neighborhood pages written and added every month so more nearby customers discover you for the exact jobs you offer.', fr: 'Deux nouvelles pages dédiées à vos services ou à vos villes rédigées et ajoutées chaque mois afin d’attirer davantage de clients locaux.', es: 'Dos nuevas páginas locales optimizadas cada mes para cubrir más servicios y barrios cercanos.' },
+      },
+      {
+        q: { en: 'Will my website look great and work smoothly on mobile phones?', fr: 'Mon site sera-t-il parfaitement adapté aux téléphones mobiles ?', es: '¿Mi web se verá bien y funcionará rápido en móviles?' },
+        a: { en: 'Yes. Since most local visitors search from their phone, every page is designed for fast loading, clean reading, one-tap calling, and effortless quote requests on small screens.', fr: 'Oui. Comme la majorité des clients locaux cherchent depuis leur smartphone, chaque page est pensée pour s’afficher vite, rester très lisible et permettre d’appeler ou demander un devis en un seul geste.', es: 'Sí. Como la mayoría busca desde el móvil, cada página carga rápido, se lee con comodidad y permite llamar o pedir presupuesto con un toque.' },
+      },
+      {
+        q: { en: 'Do I have to write all the text or pick photos myself?', fr: 'Dois-je rédiger tous les textes ou fournir toutes les photos moi-même ?', es: '¿Tengo que redactar los textos o conseguir todas las fotos?' },
+        a: { en: 'No. We help draft clear, reassuring copy tailored to your trade and can combine your real job photos with clean illustrative imagery so launch stays quick and stress-free.', fr: 'Non. Nous rédigeons des textes clairs et rassurants adaptés à votre métier et associons vos vraies photos de réalisations à des visuels soignés pour avancer vite et sereinement.', es: 'No. Redactamos textos claros y cercanos para tu sector y combinamos tus fotos reales con imágenes cuidadas para lanzar rápido.' },
+      },
+      {
+        q: { en: 'Can I request edits after my site is launched?', fr: 'Puis-je demander des modifications après la mise en ligne ?', es: '¿Puedo pedir cambios después de publicar la web?' },
+        a: { en: 'Yes. Simply send us your update — new hours, seasonal offer, photo, or price tweak — and our team handles it cleanly within 48 business hours with unlimited revisions on monthly plans.', fr: 'Oui. Transmettez-nous simplement votre demande (nouveaux horaires, photo, offre ou tarif) et notre équipe effectue la mise à jour sous 48h ouvrables.', es: 'Sí. Solo envíanos el cambio (horarios, foto, promoción o servicio) y nuestro equipo lo actualiza en 48h hábiles.' },
+      },
+      {
+        q: { en: 'Can visitors ask questions or request a callback right from the site?', fr: 'Les visiteurs peuvent-ils poser une question ou demander un rappel depuis le site ?', es: '¿Pueden los visitantes preguntar o pedir llamada desde la web?' },
+        a: { en: 'Yes. Every site includes clear call-to-action buttons, simple quote forms, and optional voice or chat welcome bubbles so impatient evening visitors still reach you easily.', fr: 'Oui. Chaque site intègre des boutons d’appel clairs, des formulaires rapides et en option une bulle d’accueil vocale ou écrite pour ne perdre aucun visiteur du soir.', es: 'Sí. Incluye botones de llamada claros, formularios sencillos y la opción de botón de voz o mensaje para atender también fuera de horario.' },
+      },
+      {
+        q: { en: 'Do I own my domain name and business brand assets?', fr: 'Est-ce que je conserve mon nom de domaine et mon image de marque ?', es: '¿Sigo siendo dueño de mi dominio y de mi marca?' },
+        a: { en: 'Yes. Your brand, logo, photos, and domain remain yours. We help connect everything properly and keep it running smoothly behind the scenes.', fr: 'Oui. Votre marque, votre logo, vos photos et votre nom de domaine restent votre propriété. Notre équipe gère simplement toute la mise en ligne.', es: 'Sí. Tu marca, logo, fotos y dominio siguen siendo tuyos; nosotros nos encargamos de que todo funcione bien.' },
+      },
+      {
+        q: { en: 'Are my 5-star Google reviews displayed on the new website?', fr: 'Mes avis Google 5 étoiles s’affichent-ils sur le nouveau site ?', es: '¿Se muestran mis reseñas de 5 estrellas en la web?' },
+        a: { en: 'Yes. Highlighting genuine customer praise right next to your services reassures hesitant visitors and turns curious clicks into confident phone calls.', fr: 'Oui. Afficher vos vrais témoignages clients juste à côté de vos prestations rassure immédiatement les visiteurs et déclenche davantage d’appels.', es: 'Sí. Mostrar opiniones reales junto a tus servicios genera confianza al instante y aumenta las llamadas.' },
+      },
+      {
+        q: { en: 'Can my new website be created in more than one language?', fr: 'Mon site peut-il être proposé en plusieurs langues ?', es: '¿Puede crearse mi sitio web en varios idiomas?' },
+        a: { en: 'Yes. If your neighborhood serves English, French, or Spanish speakers, we can structure clean multilingual pages so every local family feels right at home.', fr: 'Oui. Si votre clientèle parle français, anglais ou espagnol, nous pouvons structurer votre site en plusieurs langues pour accueillir chacun naturellement.', es: 'Sí. Si atiendes a clientes en español, inglés o francés, preparamos páginas multilingües claras para todos.' },
+      },
+      {
+        q: { en: 'What makes a PRO or 3D website different from a basic template?', fr: 'Quelle différence entre un site PRO ou 3D et un modèle basique ?', es: '¿En qué se diferencia una web PRO o 3D de una plantilla básica?' },
+        a: { en: 'Basic templates often look generic and fail to bring calls. Our sites are crafted specifically around your local trade — combining standout presentation, neighborhood structure, and clear paths that invite visitors to contact you right away.', fr: 'Un modèle basique ressemble à tous les autres et génère peu de contacts. Nos sites sont conçus sur mesure autour de votre métier local : présentation soignée, structure claire par quartier et parcours pensé pour déclencher des appels.', es: 'Una plantilla básica suele parecer genérica y genera pocas consultas. Nuestras webs se diseñan para tu oficio local con una presentación destacada y caminos claros para que te contacten enseguida.' },
       },
     ],
   },
@@ -368,110 +432,215 @@ export const SERVICES_DATA: ServiceData[] = [
     id: 'ai-communication',
     order: '03',
     navLabel: {
-      en: 'AI Communication',
+      en: 'AI Voice & Calls',
       fr: 'IA Vocale & Appels',
-      es: 'Comunicación IA',
+      es: 'IA de Voz y Llamadas',
     },
     shortTitle: {
-      en: 'AI Communication & Call Management',
-      fr: 'Communication IA & Gestion des appels',
-      es: 'Comunicación IA y Gestión de Llamadas',
+      en: 'AI Voice Receptionist & Call Management',
+      fr: 'Réceptionniste Vocal IA & Gestion des appels',
+      es: 'Recepcionista de Voz IA y Llamadas',
     },
     kicker: {
-      en: 'Service 03 · 24/7 Local Reception',
-      fr: 'Service 03 · Accueil client 24h/24',
-      es: 'Servicio 03 · Recepción 24/7',
+      en: 'Effortless Caller Reception',
+      fr: 'Accueil client sans effort',
+      es: 'Atención cercana sin esfuerzo',
     },
     headline: {
-      en: 'Never lose a booking to a missed call or late DM again.',
-      fr: 'Ne perdez plus aucun rendez-vous à cause d’un appel manqué.',
-      es: 'No pierdas más reservas por llamadas perdidas o mensajes tardíos.',
+      en: 'Never lose a customer just because you are busy and cannot answer the phone.',
+      fr: 'Ne perdez plus jamais un client parce que vous êtes occupé et ne pouvez pas décrocher.',
+      es: 'No pierdas más clientes solo por estar ocupado y no poder contestar el teléfono.',
     },
     subheadline: {
-      en: 'Four synchronized communication channels engineered for home service crews (HVAC, plumbing, electrical, roofing, cleaning), salons, barbers, and clinics whose hands are full when customers call.',
-      fr: 'Quatre canaux synchronisés pensés pour les équipes de services à domicile (plomberie, clim, électricité, toiture, ménage), salons, barbiers et praticiens occupés lorsque les clients appellent.',
-      es: 'Cuatro canales sincronizados para profesionales de servicios a domicilio (fontanería, HVAC, electricidad, limpieza), salones y clínicas cuando entran llamadas.',
+      en: 'Keep your hands free and your focus on your work. A warm, natural-sounding voice welcomes your callers day and night, saves you hours of phone tag every week, gathers what they need, and sends you every ready-to-book inquiry — for plumbers, roofers, HVAC pros, clinics, salons, and local businesses.',
+      fr: 'Gardez l’esprit libre et restez concentré sur votre métier. Une voix chaleureuse et naturelle accueille vos clients jour et nuit, vous fait gagner des heures chaque semaine, note l’essentiel de leur demande et vous transmet chaque rendez-vous prêt à confirmer.',
+      es: 'Concéntrate en tu trabajo con total tranquilidad. Una voz cálida y natural saluda a tus clientes día y noche, te ahorra horas cada semana, recoge lo importante y te envía cada solicitud lista para confirmar.',
     },
-    image: ASSETS.aiVoiceDesk,
+    bannerHeadline: {
+      en: 'A warm, natural voice that welcomes every caller — so your business stays open even when your hands are full.',
+      fr: 'Une voix chaleureuse qui accueille chaque client — pour rester disponible même quand vous êtes occupé.',
+      es: 'Una voz cercana que atiende cada llamada — para estar disponible incluso cuando estás ocupado.',
+    },
+    bannerSubline: {
+      en: 'Our team sets everything up for your business and keeps it running smoothly. You simply enjoy saved time, happier callers, and more confirmed bookings.',
+      fr: 'Notre équipe s’occupe de toute la mise en place et du suivi. Vous profitez simplement du temps gagné, de clients mieux accueillis et de plus de demandes confirmées.',
+      es: 'Nuestro equipo se encarga de toda la configuración y el seguimiento. Tú disfrutas de más tiempo libre, clientes bien atendidos y más solicitudes confirmadas.',
+    },
+    image: ASSETS.artisanPlumberBusy,
     imageAlt: {
-      en: 'Smartphone and earbuds resting on a dark walnut salon reception counter under warm amber light',
-      fr: 'Smartphone sur un comptoir de salon en noyer foncé sous un éclairage ambré chaleureux',
-      es: 'Smartphone sobre mostrador de recepción en nogal con luz cálida',
+      en: 'Plumber kneeling under a kitchen sink with both hands tightening brass pipes while a phone rings out of reach on the counter',
+      fr: 'Plombier agenouillé sous un évier les deux mains occupées par des clés pendant que son téléphone sonne hors de portée',
+      es: 'Fontanero bajo un fregadero con ambas manos ocupadas mientras su teléfono suena fuera de alcance',
     },
-    metrics: [
-      { value: '24/7', label: { en: 'Voice AI reception coverage', fr: 'Disponibilité IA vocale', es: 'Cobertura IA de voz' } },
-      { value: '<15s', label: { en: 'Missed-call SMS trigger target', fr: 'Délai cible rappel SMS', es: 'Disparo SMS llamada perdida' } },
-      { value: '4 in 1', label: { en: 'Unified inbox channels', fr: 'Canaux dans une seule boîte', es: 'Canales unificados' } },
-      { value: '100%', label: { en: 'Call attribution log ready', fr: 'Journal d’attribution appels', es: 'Registro de atribución' } },
-    ],
+    metrics: [],
     benefits: [
-      { en: 'Answer common questions and qualify bookings automatically with Voice AI', fr: 'Répondez aux questions fréquentes et qualifiez les demandes grâce à l’IA vocale', es: 'Responde preguntas y cualifica reservas con IA de voz' },
-      { en: 'Instant SMS callback text whenever a caller hangs up unanswered', fr: 'Rappel instantané par SMS dès qu’un appel reste sans réponse', es: 'SMS automático inmediato cuando una llamada queda sin contestar' },
-      { en: 'Centralize inbound SMS, Instagram DMs, Facebook Messenger, and WhatsApp', fr: 'Regroupez SMS entrants, DM Instagram, Messenger et WhatsApp en un seul flux', es: 'Centraliza SMS entrantes y mensajes directos de redes sociales' },
+      { en: 'A natural, welcoming voice that greets every caller warmly — even evenings, weekends, and peak hours', fr: 'Une voix naturelle et chaleureuse qui accueille chaque appelant avec soin — soirs, week-ends et heures de pointe', es: 'Una voz natural y cercana que recibe a cada cliente con calidez, incluso noches y fines de semana' },
+      { en: 'Save hours every week: no more endless voicemails, repeating business hours, or chasing cold callbacks', fr: 'Gagnez des heures chaque semaine : fini les messages vocaux interminables, les horaires répétés et les rappels tardifs', es: 'Ahorra horas semanales: sin buzones largos ni repetir horarios y precios una y otra vez' },
+      { en: 'Stay focused on your clients or job site while every new request is neatly summarized and ready for you', fr: 'Restez concentré sur vos clients ou chantiers pendant que chaque demande est résumée et classée pour vous', es: 'Atiende a tus clientes con calma mientras cada nueva solicitud queda resumida y lista para ti' },
+      { en: 'Let website visitors reach you effortlessly with a friendly call button that fits right onto your site', fr: 'Permettez aux visiteurs de votre site de vous joindre facilement grâce à un simple bouton d’appel intégré', es: 'Facilita que los visitantes de tu web te contacten con un botón de llamada directo y amigable' },
     ],
     features: [
       {
         group: 'core',
-        title: { en: '3.1 — Voice AI Receptionist', fr: '3.1 — IA Vocale', es: '3.1 — IA de Voz' },
+        image: ASSETS.artisanBarberBusy,
+        imageAlt: {
+          en: 'Barber carefully cutting hair with scissors and comb in both hands while a phone rests glowing on the walnut counter',
+          fr: 'Coiffeur barbier concentré avec ciseaux et peigne dans les mains pendant que son téléphone reste posé sur le comptoir',
+          es: 'Barbero cortando el cabello con ambas manos ocupadas mientras el teléfono brilla sobre la mesa',
+        },
+        title: { en: 'Natural AI Voice Receptionist', fr: 'Accueil vocal naturel & chaleureux', es: 'Recepcionista de voz natural' },
         description: {
-          en: 'A natural-sounding AI voice assistant handles after-hours or overflow calls, answers pricing/hours FAQs, captures caller intent, and routes appointment requests directly into your CRM.',
-          fr: 'Un assistant vocal naturel décroche en débordement ou hors horaires, répond aux questions courantes (tarifs, horaires, adresse) et enregistre la demande dans votre CRM.',
-          es: 'Asistente vocal natural que atiende llamadas fuera de horario, responde dudas frecuentes y envía solicitudes al CRM.',
+          en: 'When you are with a customer, driving, or closed for the day, a calm, natural voice picks up warmly, answers everyday questions (hours, location, pricing), and notes who called and why.',
+          fr: 'Lorsque vous êtes en rendez-vous, sur la route ou fermé, une voix calme et naturelle décroche avec courtoisie, répond aux questions courantes (horaires, zone, tarifs) et note qui vous appelle et pourquoi.',
+          es: 'Cuando estás con un cliente, conduciendo o cerrado, una voz natural contesta amablemente, resuelve dudas frecuentes y toma nota del motivo de la llamada.',
         },
         highlights: [
-          { en: 'Multilingual scripts (EN / FR / ES)', fr: 'Scénarios multilingues (FR / EN / ES)', es: 'Guiones multilingües' },
-          { en: 'Automatic transcript & CRM note', fr: 'Transcription et résumé dans le CRM', es: 'Transcripción y nota en CRM' },
+          { en: 'Speaks naturally in English, French & Spanish', fr: 'Parle naturellement en français, anglais et espagnol', es: 'Habla con naturalidad en español, inglés y francés' },
+          { en: 'Friendly tone matched to your business', fr: 'Ton chaleureux adapté à votre entreprise', es: 'Tono amable adaptado a tu negocio' },
         ],
       },
       {
         group: 'core',
-        title: { en: '3.2 — Call Tracking & Attribution', fr: '3.2 — Suivi des appels', es: '3.2 — Seguimiento de llamadas' },
+        image: ASSETS.artisanElectricianBusy,
+        imageAlt: {
+          en: 'Electrician wearing safety gloves wiring a breaker panel with both hands while a phone rings on the ladder behind',
+          fr: 'Électricienne gantée câblant un tableau électrique les deux mains prises pendant que son téléphone sonne sur l’escabeau',
+          es: 'Electricista con ambas manos ocupadas en el cuadro eléctrico mientras el teléfono suena en la escalera',
+        },
+        title: { en: 'Less Time on the Phone, More Bookings', fr: 'Moins de téléphone, plus de rendez-vous', es: 'Menos teléfono, más reservas' },
         description: {
-          en: 'Dedicated local tracking numbers show whether calls come from your Google Business Profile, website, QR stand, or ad campaigns — with clean duration and missed-call logs.',
-          fr: 'Des numéros de suivi dédiés identifient exactement l’origine de chaque appel (fiche Google, site web, code QR, campagne) avec historique détaillé.',
-          es: 'Números dedicados para saber qué canal genera cada llamada: Google Maps, web, QR o anuncios.',
+          en: 'Stop interrupting your work to answer the same three questions. Your receptionist gathers the caller’s name, address, and request automatically so you call back prepared — or book straight in.',
+          fr: 'Ne coupez plus votre travail pour répondre toujours aux mêmes questions. L’assistant recueille nom, adresse et besoin pour que vous rappeliez sereinement avec toutes les informations en main.',
+          es: 'No interrumpas tu trabajo para responder lo mismo. El asistente recoge nombre, dirección y necesidad para que devuelvas la llamada con todo listo.',
         },
         highlights: [
-          { en: 'Source-by-source attribution', fr: 'Attribution par canal d’acquisition', es: 'Atribución por fuente' },
-          { en: 'Missed vs. answered KPIs', fr: 'Taux d’appels répondus et manqués', es: 'Métricas de atención' },
+          { en: 'Tailored to your daily business workflow', fr: 'Adapté naturellement à votre métier', es: 'Adaptado a tu día a día profesional' },
+          { en: 'Works after hours or as backup anytime', fr: 'Actif hors horaires ou en secours continu', es: 'Disponible fuera de horario o como respaldo' },
         ],
       },
       {
         group: 'core',
-        title: { en: '3.3 — Missed-Call Text Back', fr: '3.3 — Rappel par SMS d’appel manqué', es: '3.3 — SMS tras llamada perdida' },
+        image: ASSETS.artisanMechanicBusy,
+        imageAlt: {
+          en: 'Auto mechanic with greasy hands using a socket wrench under a car hood while a phone glows on the rolling tool cart',
+          fr: 'Mécanicien les mains prises sous le capot d’une voiture pendant que son téléphone reste sur la servante à outils',
+          es: 'Mecánico con las manos manchadas bajo el capó mientras su teléfono permanece en el carrito de herramientas',
+        },
+        title: { en: 'Effortless Follow-Up & Instant Summaries', fr: 'Suivi automatique & résumés clairs', es: 'Seguimiento ágil y resúmenes claros' },
         description: {
-          en: 'Within seconds of a missed call, send a polite personalized SMS ("Sorry we missed you — how can we help or book your slot?") so callers stop dialing your competitor next.',
-          fr: 'Quelques secondes après un appel manqué, un SMS courtois et personnalisé est envoyé automatiquement pour capter la demande avant que le prospect n’appelle un concurrent.',
-          es: 'Envía un SMS amable segundos después de perder una llamada para evitar que el cliente llame a la competencia.',
+          en: 'Every conversation turns into a short, readable summary sent to your team and saved to the customer profile. Transfer urgent calls, confirm appointments, or send quick updates without lifting a finger.',
+          fr: 'Chaque échange devient un résumé court et clair envoyé à votre équipe et enregistré sur la fiche client. Transférez les urgences, confirmez un rendez-vous ou envoyez un SMS de suivi sans effort.',
+          es: 'Cada llamada genera un resumen claro enviado a tu equipo y guardado en la ficha del cliente, listo para transferir urgencias o confirmar citas.',
         },
         highlights: [
-          { en: 'Stops competitor bounce', fr: 'Évite la perte vers la concurrence', es: 'Evita pérdida de clientes' },
-          { en: 'Editable business hours rules', fr: 'Règles horaires personnalisables', es: 'Horarios personalizables' },
+          { en: 'Clear summary right after every call', fr: 'Compte rendu immédiat après chaque appel', es: 'Resumen claro al terminar la llamada' },
+          { en: 'Keep your whole day organized effortlessly', fr: 'Une organisation fluide tout au long de la journée', es: 'Organización sencilla durante todo el día' },
         ],
       },
       {
         group: 'core',
-        title: { en: '3.4 — Inbound SMS & Social Direct Messages', fr: '3.4 — SMS entrants & DM réseaux sociaux', es: '3.4 — SMS entrantes y DMs sociales' },
+        image: ASSETS.artisanCarpenterBusy,
+        imageAlt: {
+          en: 'Carpenter planing walnut wood with both hands while a phone rings untouched on the sawdust-covered workbench',
+          fr: 'Menuisier tenant son rabot à deux mains pendant que son téléphone sonne sur l’établi couvert de copeaux',
+          es: 'Carpintero cepillando madera con ambas manos mientras el teléfono suena sobre el banco de trabajo',
+        },
+        title: { en: 'Friendly Website Call Button', fr: 'Bouton d’appel intégré à votre site web', es: 'Botón de llamada para tu sitio web' },
         description: {
-          en: 'Stop switching between four apps between clients. Read and reply to SMS, Instagram DMs, Facebook Messenger, and webchat inside one clean chronological thread per contact.',
-          fr: 'Fini de jongler entre quatre applications. Lisez et répondez aux SMS entrants, messages Instagram, Messenger et chat web depuis une seule messagerie unifiée.',
-          es: 'Responde SMS, Instagram DM y Messenger desde un único hilo unificado por contacto.',
+          en: 'Many visitors hesitate to fill out a long form. Give them a simple, reassuring button on your website so they can ask a question by voice or message and become a confirmed lead immediately.',
+          fr: 'Beaucoup de visiteurs hésitent devant un long formulaire. Offrez-leur une bulle d’appel simple et rassurante sur votre site pour poser leur question à l’oral ou par écrit immédiatement.',
+          es: 'Muchos visitantes prefieren no rellenar formularios largos. Ofréceles un botón cercano en tu web para preguntar por voz o mensaje al instante.',
         },
         highlights: [
-          { en: 'One thread per customer', fr: 'Un seul fil par client', es: 'Un solo hilo por cliente' },
-          { en: 'Quick-reply templates & assignment', fr: 'Réponses rapides et attribution équipe', es: 'Respuestas rápidas' },
+          { en: 'Matches your brand colors & welcome message', fr: 'Personnalisé à vos couleurs et votre accueil', es: 'Adaptado a tus colores y mensaje de bienvenida' },
+          { en: 'Installed and maintained by our team', fr: 'Installé et entretenu par notre équipe', es: 'Instalado y cuidado por nuestro equipo' },
+        ],
+      },
+      {
+        group: 'core',
+        image: ASSETS.artisanHvacBusy,
+        imageAlt: {
+          en: 'HVAC technician calibrating pressure gauges with both hands while a phone rests inside the open tool bag',
+          fr: 'Technicien climatisation réglant ses manomètres à deux mains pendant que son téléphone reste dans son sac à outils',
+          es: 'Técnico HVAC conectando manómetros con ambas manos mientras el teléfono descansa en la bolsa de herramientas',
+        },
+        title: { en: 'Know Which Calls Bring Clients', fr: 'Suivi clair de l’origine des appels', es: 'Origen claro de cada llamada' },
+        description: {
+          en: 'See at a glance whether new customers found you through Google Maps, your website, a flyer, or a QR stand — so you always know what works best for your business.',
+          fr: 'Voyez en un coup d’œil si vos clients vous appellent grâce à Google Maps, votre site web, un flyer ou un QR code — pour savoir exactement ce qui vous rapporte le plus.',
+          es: 'Comprueba de un vistazo si los clientes llegan desde Google Maps, tu web o tus códigos QR.',
+        },
+        highlights: [
+          { en: 'Simple source-by-source overview', fr: 'Vue claire par source de contact', es: 'Resumen claro por canal' },
+          { en: 'Track answered & missed calls easily', fr: 'Suivi simple des appels répondus et manqués', es: 'Control de llamadas atendidas y perdidas' },
+        ],
+      },
+      {
+        group: 'core',
+        image: ASSETS.artisanPainterBusy,
+        imageAlt: {
+          en: 'House painter rolling a tall wall with both hands from a stepladder while a phone sits untouched on a drop-cloth stool',
+          fr: 'Peintre en bâtiment tenant son rouleau à deux mains sur son escabeau pendant que son téléphone reste posé sur un tabouret',
+          es: 'Pintora trabajando con el rodillo a dos manos mientras su teléfono descansa sobre un taburete',
+        },
+        title: { en: 'Missed-Call Text Back & Unified Messages', fr: 'SMS appel manqué & messages réunis', es: 'SMS inmediato y mensajes juntos' },
+        description: {
+          en: 'If a caller hangs up unanswered, a polite text message goes out within seconds so they stay with you instead of calling a competitor. Manage SMS, Instagram, and Messenger in one calm place.',
+          fr: 'Si un appel reste sans réponse, un SMS poli part en quelques secondes pour retenir le client avant qu’il n’appelle un concurrent. Répondez aussi à vos SMS, messages Instagram et Messenger au même endroit.',
+          es: 'Si pierdes una llamada, un SMS amable sale en segundos para evitar que llamen a la competencia. Gestiona SMS y redes en un solo lugar.',
+        },
+        highlights: [
+          { en: 'Keeps callers from moving to competitors', fr: 'Évite de perdre des demandes au profit des concurrents', es: 'Evita perder clientes frente a la competencia' },
+          { en: 'One calm inbox for your whole team', fr: 'Une seule boîte simple pour toute votre équipe', es: 'Una sola bandeja para todo el equipo' },
         ],
       },
     ],
     roadmap: [
-      { step: '01', title: { en: 'Connect Numbers & Socials', fr: 'Connexion lignes & réseaux', es: 'Conectar líneas y redes' }, desc: { en: 'Configure tracking number forwarding and social page authorization.', fr: 'Paramétrage des numéros de suivi et pages sociales.', es: 'Configuración de números y perfiles sociales.' } },
-      { step: '02', title: { en: 'Write Voice & SMS Rules', fr: 'Scénarios IA & SMS', es: 'Guiones IA y SMS' }, desc: { en: 'Tailor greeting tone, opening hours, FAQs, and missed-call message text.', fr: 'Personnalisation du message vocal, horaires et SMS automatique.', es: 'Personaliza saludos, horarios y respuestas automáticas.' } },
-      { step: '03', title: { en: 'Sync With CRM', fr: 'Synchronisation CRM', es: 'Sincronización CRM' }, desc: { en: 'Every caller and DM sender automatically creates or updates a contact timeline.', fr: 'Chaque appelant ou message enrichit la fiche contact CRM.', es: 'Cada contacto actualiza su historial en CRM.' } },
+      { step: 'check', title: { en: 'We Listen to Your Needs', fr: 'Écoute de vos besoins', es: 'Escuchamos tus necesidades' }, desc: { en: 'Tell us your hours, common customer questions, and the warm tone you want callers to hear.', fr: 'Vous nous partagez vos horaires, les questions fréquentes et le ton que vous souhaitez.', es: 'Compártenos tus horarios, dudas frecuentes y el tono que prefieres.' } },
+      { step: 'check', title: { en: 'We Set Everything Up', fr: 'Mise en place complète', es: 'Configuración completa' }, desc: { en: 'Our team configures your voice greeting, summaries, and website button — nothing technical for you.', fr: 'Notre équipe configure votre accueil vocal, vos résumés et votre bouton web — sans rien à régler.', es: 'Nuestro equipo configura tu saludo vocal, resúmenes y botón web.' } },
+      { step: 'check', title: { en: 'You Approve the Voice', fr: 'Validation à l’écoute', es: 'Validación escuchándolo' }, desc: { en: 'Listen to your future receptionist speak naturally and request any wording tweaks anytime.', fr: 'Écoutez le rendu naturel avec le nom de votre entreprise et demandez tout ajustement.', es: 'Escucha cómo suena de natural y pide cualquier ajuste cuando quieras.' } },
+      { step: 'check', title: { en: 'Relax & Save Hours', fr: 'Gagnez du temps chaque jour', es: 'Ahorra tiempo cada día' }, desc: { en: 'Your clients are welcomed warmly day and night while we keep improving results behind the scenes.', fr: 'Vos clients sont accueillis avec soin jour et nuit pendant que nous veillons au suivi.', es: 'Tus clientes reciben atención día y noche mientras seguimos mejorando tus resultados.' } },
     ],
     faqs: [
       {
-        q: { en: 'Does Voice AI require external telephony API setup?', fr: 'L’IA vocale nécessite-t-elle un connecteur téléphonie ?', es: '¿Requiere la IA de voz configuración telefónica?' },
-        a: { en: 'Yes. Production call forwarding, SMS delivery, and social DM webhooks connect through authorized telecom and Meta APIs on the server side.', fr: 'Oui. En production, les appels, SMS et DM sociaux passent par des API télécom et Meta sécurisées côté serveur.', es: 'Sí. En producción funciona con APIs autorizadas de telefonía y mensajería.' },
+        q: { en: 'Will my customers hear a robotic voice?', fr: 'Mes clients entendront-ils une voix robotique ?', es: '¿Mis clientes escucharán una voz robótica?' },
+        a: { en: 'No. Your callers are greeted by a warm, natural, reassuring voice with human pacing — and you can listen to samples with your own business name before activating it.', fr: 'Non. Vos appelants sont accueillis par une voix chaleureuse, naturelle et posée — et vous pouvez écouter plusieurs exemples avec le nom de votre entreprise avant de choisir.', es: 'No. Tus clientes escuchan una voz cálida, natural y cercana, y puedes probarla con el nombre de tu negocio antes de activarla.' },
+      },
+      {
+        q: { en: 'Can it step in only when I am busy or closed?', fr: 'Peut-il répondre uniquement quand je suis occupé ou fermé ?', es: '¿Puede responder solo cuando estoy ocupado o cerrado?' },
+        a: { en: 'Yes. Use it 24/7 or strictly as backup when you cannot pick up, on weekends, or outside your opening hours. You stay completely in control.', fr: 'Oui. Utilisez-le 24h/24 ou uniquement en secours lorsque vous ne décrochez pas, le week-end ou hors de vos horaires d’ouverture. Vous gardez le contrôle total.', es: 'Sí. Úsalo 24/7 o solo como respaldo cuando no puedas contestar, en fines de semana o fuera de horario.' },
+      },
+      {
+        q: { en: 'Can it match our own voice in the future?', fr: 'Pourra-t-il reprendre ma propre voix plus tard ?', es: '¿Podrá usar nuestra propia voz más adelante?' },
+        a: { en: 'Yes — an optional personalized voice feature is built in and strictly protected so it is only ever used with your explicit written agreement.', fr: 'Oui — une option de voix personnalisée est prévue et strictement protégée pour n’être utilisée qu’avec votre accord écrit explicite.', es: 'Sí, hay una opción de voz personalizada protegida que solo se activa con tu consentimiento escrito.' },
+      },
+      {
+        q: { en: 'What happens when a caller hangs up before leaving a message?', fr: 'Que se passe-t-il si un appelant raccroche avant de laisser un message ?', es: '¿Qué pasa si alguien cuelga sin dejar mensaje?' },
+        a: { en: 'A polite missed-call text message goes out right away acknowledging them warmly and inviting a short reply — keeping them from calling the next competitor.', fr: 'Un SMS courtois part immédiatement pour s’excuser de l’absence et l’inviter à préciser son besoin par écrit — évitant qu’il n’appelle aussitôt un concurrent.', es: 'Se envía enseguida un SMS amable disculpándose por no contestar e invitando a escribir su consulta para no perder al cliente.' },
+      },
+      {
+        q: { en: 'How will I know what every caller asked for?', fr: 'Comment saurai-je ce que chaque client a demandé ?', es: '¿Cómo sabré qué pidió cada cliente que llamó?' },
+        a: { en: 'You receive a neat, short written summary showing the caller’s name, phone number, request, urgency, and preferred callback window — no messy voicemails to replay.', fr: 'Vous recevez un résumé écrit court et très clair précisant le nom, le téléphone, le besoin, le degré d’urgence et le créneau souhaité — fini les longs répondeurs à réécouter.', es: 'Recibes un resumen escrito breve y claro con nombre, teléfono, consulta, urgencia y horario preferido, sin escuchar buzones largos.' },
+      },
+      {
+        q: { en: 'Can callers speak in English, French, or Spanish?', fr: 'Mes appelants peuvent-ils échanger en français, anglais ou espagnol ?', es: '¿Pueden hablar en español, inglés o francés?' },
+        a: { en: 'Yes. Your greeting adapts naturally to the language of your community so every neighbor feels welcomed politely and understood clearly.', fr: 'Oui. Votre accueil s’adapte naturellement à la langue de votre clientèle afin que chacun soit reçu avec courtoisie et bien compris.', es: 'Sí. Tu recepción se adapta con naturalidad al idioma de tu comunidad para atender a cada vecino con cercanía.' },
+      },
+      {
+        q: { en: 'Can I keep my existing business phone number?', fr: 'Puis-je conserver mon numéro de téléphone habituel ?', es: '¿Puedo conservar mi número de teléfono actual?' },
+        a: { en: 'Yes. Customers keep dialing the exact same number they already know from your van, cards, and Google profile — nothing confusing changes for them.', fr: 'Oui. Vos clients continuent de composer exactement le numéro qu’ils connaissent déjà sur votre véhicule, vos cartes et votre fiche Google.', es: 'Sí. Tus clientes siguen llamando al mismo número de siempre sin ningún cambio molesto.' },
+      },
+      {
+        q: { en: 'Do I need to configure greetings or settings myself?', fr: 'Dois-je configurer moi-même les messages ou les réglages ?', es: '¿Tengo que configurar yo los saludos o ajustes?' },
+        a: { en: 'No. Our team handles all setup, wording, holiday updates, and ongoing adjustments for you. Simply tell us how you care for customers and we take care of the rest.', fr: 'Non. Notre équipe prend en charge l’ensemble de la mise en place, les textes, les horaires de congés et les ajustements. Expliquez-nous simplement vos habitudes et nous gérons tout.', es: 'No. Nuestro equipo se encarga de preparar los saludos, horarios festivos y cualquier ajuste por ti.' },
+      },
+      {
+        q: { en: 'Can visitors talk to us directly from our website as well?', fr: 'Les visiteurs peuvent-ils aussi nous parler depuis notre site web ?', es: '¿Los visitantes también pueden hablarnos desde nuestra web?' },
+        a: { en: 'Yes. A calm, discreet call button styled in your brand colors sits neatly on your website so evening browsers can ask a quick question effortlessly.', fr: 'Oui. Une bulle d’appel discrète aux couleurs de votre entreprise peut être placée sur votre site pour répondre aussi aux visiteurs du soir.', es: 'Sí. Se puede añadir un botón discreto con tus colores para atender fácilmente a quienes navegan por la noche.' },
+      },
+      {
+        q: { en: 'What kinds of local businesses benefit most from this service?', fr: 'Quels types d’entreprises locales profitent le plus de ce service ?', es: '¿A qué negocios locales ayuda más este servicio?' },
+        a: { en: 'Any business where hands are busy or phones ring during appointments — plumbers, electricians, roofers, HVAC teams, mechanics, carpenters, painters, barbers, salons, and clinics.', fr: 'Toutes les activités où les mains sont prises pendant le travail : plombiers, électriciens, menuisiers, peintres, garages, chauffagistes, barbiers, salons et cabinets.', es: 'Cualquier negocio con las manos ocupadas: fontaneros, electricistas, carpinteros, pintores, talleres, barberías, salones y clínicas.' },
       },
     ],
   },
@@ -484,114 +653,282 @@ export const SERVICES_DATA: ServiceData[] = [
       es: 'CRM',
     },
     shortTitle: {
-      en: 'All-in-One Field Service CRM',
-      fr: 'CRM Terrain Tout-en-Un',
-      es: 'CRM Todo en Uno para Servicios',
+      en: 'Simple Customer & Job Management',
+      fr: 'Gestion Clients & Chantiers Simplifiée',
+      es: 'Gestión Simple de Clientes y Trabajos',
     },
     kicker: {
-      en: 'Service 04 · US Field Service & Operations CRM',
-      fr: 'Service 04 · CRM Services à Domicile & Terrain',
-      es: 'Servicio 04 · CRM de Servicios de Campo',
+      en: 'Customers, Schedules, Quotes & Follow-Up',
+      fr: 'Clients, planning, devis & suivi',
+      es: 'Clientes, agenda, presupuestos y seguimiento',
     },
     headline: {
-      en: 'Run customers, leads, jobs, crews, estimates, and invoices in one calm workspace.',
-      fr: 'Gérez clients, prospects, interventions, équipes, devis et factures au même endroit.',
-      es: 'Gestiona clientes, leads, trabajos, equipos, presupuestos y facturas en un solo lugar.',
+      en: 'Keep every customer, schedule, quote, and invoice organized — without evening paperwork.',
+      fr: 'Gardez tous vos clients, chantiers, devis et factures au clair — sans paperasse le soir.',
+      es: 'Mantén clientes, agenda, presupuestos y facturas ordenados — sin papeleo por la tarde.',
     },
     subheadline: {
-      en: 'Built for US home & field service businesses (HVAC, plumbing, electrical, roofing, cleaning, landscaping). Syncs live across phone and desktop, launches with core modules active by default, captures callers mid-phone-call, and pins every customer on Google Maps.',
-      fr: 'Conçu pour les entreprises américaines de services à domicile (climatisation, plomberie, électricité, toiture, nettoyage, aménagement). Synchronisé entre mobile et ordinateur, modules essentiels actifs par défaut, saisie rapide pendant un appel et localisation Google Maps.',
-      es: 'Creado para negocios de servicios a domicilio en EE. UU. (HVAC, fontanería, electricidad, limpieza). Sincronizado entre móvil y escritorio, captura durante llamadas y ubicación en Google Maps.',
+      en: 'Designed for busy tradespeople, home service teams, and local businesses. Stop juggling sticky notes, lost texts, and scattered spreadsheets. We set everything up for you so you can stay focused on your work and your customers.',
+      fr: 'Pensé pour les artisans, équipes de terrain et commerces de proximité. Fini les post-it égarés, les SMS perdus et les tableaux éparpillés. Notre équipe s’occupe de tout préparer pour que vous restiez concentré sur votre métier et vos clients.',
+      es: 'Pensado para profesionales, equipos de campo y negocios locales. Olvida las notas sueltas, los mensajes perdidos y las hojas desordenadas. Nuestro equipo lo deja listo para que te centres en tu oficio y tus clientes.',
     },
-    metrics: [
-      { value: '18', label: { en: 'Live CRM modules', fr: 'Modules CRM actifs', es: 'Módulos CRM activos' } },
-      { value: '6 Roles', label: { en: 'Built-in RBAC permissions', fr: 'Rôles & accès RBAC intégrés', es: 'Roles y permisos RBAC' } },
-      { value: 'Sync', label: { en: 'Phone & desktop Firestore sync', fr: 'Synchro mobile & ordinateur', es: 'Sincronización multi-dispositivo' } },
-      { value: 'USD', label: { en: 'US phones, ZIPs & MM/DD dates', fr: 'Standards US (USD, ZIP, tél.)', es: 'Estándares de EE. UU.' } },
-    ],
+    image: ASSETS.crmHeroOrganizer,
     imageAlt: {
-      en: 'LocalBoost All-in-One Field Service CRM dashboard and pipeline',
-      fr: 'Tableau de bord et pipeline du CRM Terrain Tout-en-Un LocalBoost',
-      es: 'Panel y pipeline del CRM Todo en Uno LocalBoost',
+      en: 'Smiling local business owner calmly reviewing her organized daily schedule on a tablet with a clean service van parked outside',
+      fr: 'Dirigeante d’entreprise locale souriante consultant calmement son planning organisé avec sa camionnette garée dehors',
+      es: 'Propietaria de negocio local sonriendo mientras revisa su agenda organizada junto a su furgoneta en el exterior',
     },
+    bannerHeadline: {
+      en: 'Fewer forgotten callbacks. Calmer mornings. Faster payments.',
+      fr: 'Moins d’oublis. Des matinées plus sereines. Des paiements plus rapides.',
+      es: 'Menos olvidos. Mañanas más tranquilas. Cobros más rápidos.',
+    },
+    bannerSubline: {
+      en: 'Your team works in the field with clarity, your customers always feel remembered, and you see every request, booked visit, and completed job in one simple view — while our team handles every adjustment behind the scenes.',
+      fr: 'Votre équipe sait exactement quoi faire sur le terrain, vos clients se sentent suivis avec attention, et vous visualisez chaque demande, rendez-vous et chantier terminé en un coup d’œil — pendant que notre équipe gère tous les réglages.',
+      es: 'Tu equipo trabaja con claridad en la calle, tus clientes se sienten bien atendidos y ves cada solicitud, cita y trabajo terminado en una sola vista, mientras nuestro equipo se encarga de todos los ajustes.',
+    },
+    metrics: [],
     benefits: [
-      { en: 'Multi-device sync with tenant-isolated cloud storage (Firestore) plus instant Demo Mode', fr: 'Synchronisation multi-appareils sécurisée (Firestore) avec mode Démo immédiat', es: 'Sincronización en la nube multi-dispositivo (Firestore) con modo Demo' },
-      { en: 'Core services enabled by default — customize active modules anytime in Settings', fr: 'Services essentiels activés par défaut — personnalisables dans les Réglages', es: 'Módulos clave activos por defecto y personalizables en Ajustes' },
-      { en: 'Quick Call Intake captures a caller’s name, US phone, address, and job while still on the line', fr: 'Saisie rapide d’appel : créez client + prospect ou intervention en 1 clic pendant l’appel', es: 'Captura rápida durante la llamada para crear cliente y cita en un clic' },
-      { en: 'Google Maps deep links, one-tap GPS coordinates, and client-side ID/business card photo capture', fr: 'Liens Google Maps, coordonnées GPS et capture photo de carte d’identité / carte de visite', es: 'Enlaces de Google Maps, GPS y captura fotográfica de tarjeta o identificación' },
+      {
+        en: 'Every customer history, phone number, address, and past job saved neatly in one place',
+        fr: 'Chaque fiche client, numéro, adresse et intervention passée regroupés au même endroit',
+        es: 'Cada cliente, teléfono, dirección e historial guardado con orden en un solo lugar',
+      },
+      {
+        en: 'Turn inquiries into scheduled visits and clear written quotes without retyping a single detail',
+        fr: 'Transformez chaque demande en rendez-vous et devis clair sans jamais tout ressaisir',
+        es: 'Convierte cada consulta en cita y presupuesto claro sin volver a escribir los datos',
+      },
+      {
+        en: 'Works effortlessly on your phone while out on jobs and on your desk when you return',
+        fr: 'Aussi simple à consulter sur votre téléphone en déplacement qu’au bureau au retour',
+        es: 'Igual de fácil de consultar desde el móvil en la calle que en tu escritorio',
+      },
+      {
+        en: 'Fully prepared and maintained by our team — zero technical settings for you to worry about',
+        fr: 'Entièrement préparé et suivi par notre équipe — aucun réglage technique à gérer pour vous',
+        es: 'Totalmente preparado y cuidado por nuestro equipo, sin ajustes técnicos que gestionar',
+      },
     ],
     features: [
       {
         group: 'core',
-        title: { en: 'Dashboard, Customers & 7-Stage Leads', fr: 'Tableau de bord, Clients & Prospects (7 étapes)', es: 'Panel, Clientes y Leads (7 etapas)' },
+        image: ASSETS.crmCustomersPipeline,
+        imageAlt: {
+          en: 'Friendly local technician shaking hands with a smiling homeowner couple on a sunlit porch',
+          fr: 'Technicien local souriant serrant la main d’un couple de clients satisfaits devant leur maison',
+          es: 'Técnico local sonriendo y saludando a una pareja de clientes satisfechos en la entrada de su casa',
+        },
+        title: {
+          en: 'Clear Customer & Lead Follow-Up',
+          fr: 'Fichier clients & suivi des demandes',
+          es: 'Clientes y seguimiento claro',
+        },
         description: {
-          en: 'Track 8 live KPIs, monthly revenue trend, team workload, and a searchable US customer directory with Google Maps pins, GPS capture, CSV export, and 1-click lead conversion.',
-          fr: 'Suivez 8 indicateurs clés, les revenus mensuels, la charge d’équipe, les fiches clients avec liens Google Maps/GPS, export CSV et conversion prospect en 1 clic.',
-          es: 'Controla 8 KPI, ingresos mensuales, directorio de clientes con Google Maps y conversión de leads en un clic.',
+          en: 'Remember every homeowner, regular client, and new inquiry at a glance. See who just called, who is waiting for a quote, and who is ready to book next — so no promising opportunity ever slips through the cracks.',
+          fr: 'Retrouvez instantanément chaque client habituel et chaque nouvelle demande. Voyez qui vient d’appeler, qui attend un devis et qui est prêt à réserver — aucune opportunité ne passe plus entre les mailles du filet.',
+          es: 'Recuerda al instante a cada cliente habitual y cada nueva consulta. Ve quién llamó, quién espera presupuesto y quién quiere reservar, para que ninguna oportunidad se pierda.',
         },
         highlights: [
-          { en: 'ID & business card photo preview in Add Customer', fr: 'Aperçu photo carte d’identité / visite à l’ajout', es: 'Vista previa de foto de tarjeta/ID' },
-          { en: 'Board (Kanban) + List views with conversion rate', fr: 'Vues Kanban + Liste avec taux de conversion', es: 'Vistas Kanban y lista con conversión' },
+          { en: 'Full history of visits and notes', fr: 'Historique complet des échanges et visites', es: 'Historial completo de visitas y notas' },
+          { en: 'Easy directions straight to the front door', fr: 'Accès rapide à l’adresse et à l’itinéraire', es: 'Acceso rápido a dirección e indicaciones' },
         ],
       },
       {
         group: 'core',
-        title: { en: 'Calendar, Job Dispatch & Team RBAC', fr: 'Agenda, Interventions & Équipe (RBAC)', es: 'Agenda, Trabajos y Equipo (RBAC)' },
+        image: ASSETS.crmTeamSchedule,
+        imageAlt: {
+          en: 'Two smiling technicians coordinating their morning route beside a clean organized service van',
+          fr: 'Deux techniciens souriants préparant leur tournée du matin près de leur camionnette bien rangée',
+          es: 'Dos técnicos sonriendo mientras coordinan su ruta matinal junto a su furgoneta ordenada',
+        },
+        title: {
+          en: 'Calm Scheduling & Crew Coordination',
+          fr: 'Planning clair & coordination d’équipe',
+          es: 'Agenda tranquila y coordinación del equipo',
+        },
         description: {
-          en: 'Schedule appointments across Day, Week, and Month views, assign field technicians, track labor + materials costs, capture customer sign-off names, and manage 6 team roles.',
-          fr: 'Planifiez en vue Jour/Semaine/Mois, affectez les techniciens, suivez main-d’œuvre et matériaux, signature client et matrice de 6 rôles RBAC.',
-          es: 'Agenda Día/Semana/Mes, asignación de técnicos, costes de mano de obra/materiales y 6 roles RBAC.',
+          en: 'Give everyone on your team a peaceful start to the day. Assign appointments by day or week, avoid double bookings, and keep every helper informed of where to go next without endless phone tag.',
+          fr: 'Offrez à toute votre équipe un début de journée serein. Planifiez vos rendez-vous à la journée ou à la semaine, évitez les doublons et informez chacun de sa prochaine mission sans multiplier les appels.',
+          es: 'Da a tu equipo un comienzo de día tranquilo. Organiza citas por día o semana, evita duplicados y mantén a cada compañero informado sin llamadas interminables.',
         },
         highlights: [
-          { en: 'Technician filtering & quick-book date slots', fr: 'Filtre technicien & réservation rapide par jour', es: 'Filtro por técnico y reserva rápida' },
-          { en: 'Owner, Admin, Manager, Dispatcher, Tech & Sales roles', fr: 'Rôles Propriétaire, Admin, Manager, Dispatcher, Tech, Ventes', es: 'Roles de equipo configurados' },
+          { en: 'Clear daily, weekly, and monthly views', fr: 'Vues claires par jour, semaine ou mois', es: 'Vistas claras por día, semana o mes' },
+          { en: 'Right access for owners, office, and crew', fr: 'Accès adapté pour chacun dans l’équipe', es: 'Acceso adecuado para cada miembro' },
         ],
       },
       {
         group: 'core',
-        title: { en: 'Estimates, Invoices & Live Reports', fr: 'Devis, Factures & Rapports en direct', es: 'Presupuestos, Facturas e Informes' },
+        image: ASSETS.crmQuotesInvoices,
+        imageAlt: {
+          en: 'Polite estimator calmly reviewing a clean project folder with a smiling homeowner at a sunlit kitchen table',
+          fr: 'Artisan expliquant calmement un devis clair à une cliente souriante autour d’une table lumineuse',
+          es: 'Profesional revisando con calma un presupuesto claro junto a una clienta sonriente en casa',
+        },
+        title: {
+          en: 'Clean Quotes & Effortless Invoices',
+          fr: 'Devis soignés & factures simplifiées',
+          es: 'Presupuestos claros y facturas rápidas',
+        },
         description: {
-          en: 'Build itemized USD quotes with live discount & tax math, convert approved estimates directly into scheduled jobs or invoices, mark invoices paid, print/save PDF, and export CSV reports.',
-          fr: 'Créez des devis USD avec remises et taxes en direct, convertissez-les en intervention ou facture en 1 clic, marquez les paiements, imprimez/PDF et exportez en CSV.',
-          es: 'Crea presupuestos con descuentos e impuestos, conviértelos en trabajo o factura, imprime PDF y exporta CSV.',
+          en: 'Present trustworthy, easy-to-read quotes that help families say yes with confidence. Once approved, turn the same quote into a scheduled job and a finished invoice in a single smooth step — saving hours every week.',
+          fr: 'Présentez des devis limpides et professionnels qui rassurent vos clients. Une fois acceptés, transformez-les en chantier planifié puis en facture claire sans recopier une seule ligne — un vrai gain de temps chaque semaine.',
+          es: 'Presenta presupuestos claros y profesionales que inspiran confianza. Al aprobarse, pásalos a trabajo agendado y factura final sin repetir datos, ahorrando horas cada semana.',
         },
         highlights: [
-          { en: '1-click Estimate → Invoice & Estimate → Job', fr: 'Conversion Devis → Facture & Devis → Intervention', es: 'Conversión en 1 clic a factura o trabajo' },
-          { en: 'Includes Free QR Codes & vCard Creator links', fr: 'Relié aux Codes QR et vCard 100 % gratuits', es: 'Conectado con QR y vCard gratis' },
+          { en: 'Send tidy quotes and follow up politely', fr: 'Devis clairs et relances courtoises', es: 'Presupuestos claros y seguimiento amable' },
+          { en: 'Instant view of paid and pending bills', fr: 'Suivi simple des factures réglées ou en attente', es: 'Control simple de pagos y pendientes' },
         ],
       },
       {
         group: 'core',
-        title: { en: 'Quick Call Intake & Transparent Rollout', fr: 'Saisie rapide d’appel & Feuille de route transparente', es: 'Captura rápida y hoja de ruta clara' },
+        image: ASSETS.aiVoiceDesk,
+        imageAlt: {
+          en: 'Clean wooden reception counter with a quiet smartphone and wireless earbuds symbolizing organized call handling',
+          fr: 'Comptoir en bois épuré avec téléphone et écouteurs symbolisant une gestion des appels sereine',
+          es: 'Mostrador de madera ordenado con teléfono y auriculares simbolizando atención telefónica organizada',
+        },
+        title: {
+          en: 'Fast Call Notes & Zero Lost Requests',
+          fr: 'Prise d’appel rapide & zéro demande perdue',
+          es: 'Notas rápidas de llamadas sin pérdidas',
+        },
         description: {
-          en: 'Never lose a phone inquiry. Save caller details while talking, and view exact live vs. planned API status (Google Business Profile, Twilio SMS/Voice, Stripe, and server OCR).',
-          fr: 'Ne perdez plus un appel. Enregistrez les coordonnées en direct et consultez le statut transparent des intégrations API externes à connecter.',
-          es: 'Registra llamadas al instante y revisa el estado real de las integraciones API externas.',
+          en: 'Stop scribbling numbers on scrap paper or trying to remember who asked for a callback at lunch. Every incoming call — whether answered by you or greeted warmly by your voice receptionist — lands cleanly in your follow-up list.',
+          fr: 'Fini les numéros griffonnés sur un coin de carton ou les rappels oubliés après le déjeuner. Chaque appel entrant — pris par vous ou accueilli par votre voix naturelle — rejoint proprement votre suivi.',
+          es: 'Olvida apuntar teléfonos en papeles sueltos o recordar quién pidió que le devolvieran la llamada. Cada llamada recibida queda guardada con orden en tu seguimiento diario.',
         },
         highlights: [
-          { en: 'Phase 1 live: CRM, Sync, Maps, QR & vCard', fr: 'Phase 1 active : CRM, Synchro, Maps, QR & vCard', es: 'Fase 1 activa hoy' },
-          { en: 'Phases 2–4: Twilio SMS/AI Voice, Stripe, Reviews, OCR', fr: 'Phases 2–4 : Twilio, Stripe, Avis Google, OCR serveur', es: 'Fases 2–4 planificadas' },
+          { en: 'Ready-to-call summary for every inquiry', fr: 'Résumé clair prêt pour chaque rappel', es: 'Resumen claro listo para devolver llamadas' },
+          { en: 'Works seamlessly with your AI Voice line', fr: 'Relié naturellement à l’IA Vocale & Appels', es: 'Conectado con IA de Voz y Llamadas' },
+        ],
+      },
+      {
+        group: 'core',
+        image: ASSETS.crmJobComplete,
+        imageAlt: {
+          en: 'Happy homeowner thanking a polite tradesman holding a neatly closed toolbox after a finished job',
+          fr: 'Propriétaire souriante remerciant un artisan après une intervention soignée',
+          es: 'Propietaria contenta agradeciendo a un profesional tras terminar una reparación impecable',
+        },
+        title: {
+          en: 'Simple Progress & Clear Results',
+          fr: 'Suivi clair de vos résultats',
+          es: 'Progreso claro y resultados visibles',
+        },
+        description: {
+          en: 'See how your business is truly growing without drowning in charts. Check inquiries received, jobs finished, quotes accepted, and upcoming visits on one calm page — so you always know what is working best.',
+          fr: 'Suivez la santé de votre activité sans vous noyer sous des tableaux complexes. Consultez demandes reçues, chantiers terminés, devis acceptés et prochains rendez-vous en une seule vue rassurante.',
+          es: 'Comprueba cómo crece tu negocio sin perderte en gráficos complejos. Consulta solicitudes recibidas, trabajos completados, presupuestos aceptados y próximas visitas en una vista clara.',
+        },
+        highlights: [
+          { en: 'Dedicated simple view for busy owners', fr: 'Vue épurée pensée pour les dirigeants pressés', es: 'Vista sencilla para propietarios ocupados' },
+          { en: 'Clear monthly summaries of real results', fr: 'Bilans mensuels lisibles de vos résultats', es: 'Resúmenes mensuales claros y reales' },
+        ],
+      },
+      {
+        group: 'core',
+        image: ASSETS.qrStand,
+        imageAlt: {
+          en: 'Clean countertop QR stand helping satisfied local customers save contact details and share 5-star reviews',
+          fr: 'Support QR discret au comptoir permettant aux clients satisfaits de laisser un avis facilement',
+          es: 'Soporte QR elegante en mostrador para que clientes satisfechos guarden el contacto y dejen reseñas',
+        },
+        title: {
+          en: 'Repeat Clients & Easy Reviews',
+          fr: 'Fidélisation & avis après chaque visite',
+          es: 'Clientes fieles y reseñas fáciles',
+        },
+        description: {
+          en: 'Turn every finished job into your next neighborhood recommendation. Remind regular customers kindly when annual upkeep is due, and make it effortless for smiling clients to share a five-star Google review.',
+          fr: 'Transformez chaque intervention réussie en prochaine recommandation locale. Rappelez avec douceur les entretiens annuels à vos clients fidèles et invitez les plus satisfaits à laisser un avis 5 étoiles en quelques secondes.',
+          es: 'Convierte cada trabajo bien hecho en tu próxima recomendación. Recuerda con amabilidad el mantenimiento anual a clientes habituales y facilita que compartan su reseña en segundos.',
+        },
+        highlights: [
+          { en: 'Friendly post-visit thank-you follow-ups', fr: 'Suivis de remerciement chaleureux après visite', es: 'Mensajes amables tras cada servicio' },
+          { en: 'Connected with your free QR & digital cards', fr: 'Relié à vos codes QR et cartes digitales gratuits', es: 'Conectado con tus QR y tarjetas digitales' },
         ],
       },
     ],
     roadmap: [
-      { step: '01', title: { en: 'Phase 1 · Live Today', fr: 'Phase 1 · Active aujourd’hui', es: 'Fase 1 · Activa hoy' }, desc: { en: 'Dashboard, Customers, Google Maps/GPS, ID photo preview, Quick Call Intake, 7-stage Leads, Calendar, Jobs, Team RBAC, Estimates, Invoices, Reports & Settings with Firestore sync.', fr: 'Tableau de bord, Clients, Google Maps/GPS, photo ID, Saisie d’appel, Prospects, Agenda, Interventions, Équipe RBAC, Devis, Factures, Rapports et Réglages synchronisés Firestore.', es: 'Módulos principales activos con sincronización Firestore.' } },
-      { step: '02', title: { en: 'Phase 2 · Comms & Billing', fr: 'Phase 2 · Communications & Paiements', es: 'Fase 2 · Comunicación y pagos' }, desc: { en: 'Requires external API setup: Twilio SMS & call logging, missed-call text-back, and Stripe online invoice payments.', fr: 'Nécessite configuration API : Twilio SMS/appels, rappel SMS d’appel manqué et paiements Stripe en ligne.', es: 'Integración API con Twilio y Stripe.' } },
-      { step: '03', title: { en: 'Phase 3 · AI Voice & Reviews', fr: 'Phase 3 · IA Vocale & Avis Google', es: 'Fase 3 · Voz IA y reseñas' }, desc: { en: '24/7 AI phone receptionist, live Google Business Profile review sync, automated review requests, and route optimization.', fr: 'Réceptionniste IA 24/7, synchronisation avis Google Business Profile, relances automatiques et optimisation de tournées.', es: 'Recepcionista IA y reseñas de Google.' } },
-      { step: '04', title: { en: 'Phase 4 · Server OCR & Automation', fr: 'Phase 4 · OCR Serveur & Automatisation', es: 'Fase 4 · OCR y automatización' }, desc: { en: 'Automated ID/business-card OCR field extraction, customer portal links, and AI business assistant workflows.', fr: 'Extraction OCR automatique des cartes/pièces d’identité, portail client et automatisations IA avancées.', es: 'OCR automático y portal de cliente.' } },
+      {
+        step: 'check',
+        title: { en: 'We listen to your routine', fr: 'Nous comprenons votre rythme', es: 'Escuchamos cómo trabajas' },
+        desc: {
+          en: 'Tell us your services, team schedule, and how you quote jobs — no long forms or homework.',
+          fr: 'Expliquez-nous simplement vos prestations, vos horaires et votre manière de travailler — sans formalités lourdes.',
+          es: 'Cuéntanos tus servicios, horarios y forma de presupuestar, sin formularios largos.',
+        },
+      },
+      {
+        step: 'check',
+        title: { en: 'We set everything up', fr: 'Nous préparons tout pour vous', es: 'Lo dejamos todo listo' },
+        desc: {
+          en: 'Our team organizes your client workspace, quote format, schedules, and reminders behind the scenes.',
+          fr: 'Notre équipe structure votre espace clients, vos modèles de devis, votre planning et vos rappels en coulisses.',
+          es: 'Nuestro equipo organiza tu espacio de clientes, presupuestos, agenda y recordatorios.',
+        },
+      },
+      {
+        step: 'check',
+        title: { en: 'You work with calm clarity', fr: 'Vous travaillez l’esprit léger', es: 'Trabajas con tranquilidad' },
+        desc: {
+          en: 'Check your day on your phone, greet clients with full history handy, and stop losing sticky notes.',
+          fr: 'Consultez votre journée sur votre téléphone, arrivez préparé chez chaque client et dites adieu aux papiers perdus.',
+          es: 'Consulta tu día en el móvil, llega preparado a cada visita y olvida los papeles perdidos.',
+        },
+      },
+      {
+        step: 'check',
+        title: { en: 'Follow your real growth', fr: 'Suivez votre progression', es: 'Sigue tu crecimiento real' },
+        desc: {
+          en: 'Watch incoming requests, finished jobs, and happy reviews grow steadily inside your simple client view.',
+          fr: 'Observez simplement vos demandes reçues, vos chantiers finalisés et vos avis clients progresser mois après mois.',
+          es: 'Observa fácilmente cómo crecen tus solicitudes, trabajos completados y reseñas cada mes.',
+        },
+      },
     ],
     faqs: [
       {
-        q: { en: 'Are QR Codes and vCard tools included free with the CRM?', fr: 'Les outils QR Code et vCard sont-ils gratuits avec le CRM ?', es: '¿QR y vCard son gratis con el CRM?' },
-        a: { en: 'Yes. Both the Dynamic QR Code Studio and the vCard Creator are 100% free and connect directly to your lead generation workflow.', fr: 'Oui. Le studio QR Code dynamique et le créateur vCard sont 100 % gratuits et intégrés à votre acquisition de prospects.', es: 'Sí, ambos servicios son 100 % gratuitos.' },
+        q: { en: 'Do I have to configure anything technical myself?', fr: 'Dois-je configurer moi-même des réglages techniques ?', es: '¿Tengo que configurar ajustes técnicos por mi cuenta?' },
+        a: { en: 'Never. Our team handles all setup, organization, and adjustments for you. You only get a clean, simple client view to track your customers, progress, subscription, and results.', fr: 'Jamais. Notre équipe prend en charge l’ensemble de la mise en place, de l’organisation et des réglages. Vous disposez uniquement d’une vue client simple pour suivre vos résultats, vos services et votre abonnement.', es: 'Nunca. Nuestro equipo se encarga de toda la preparación y ajustes. Tú solo accedes a una vista simple para seguir tu progreso, servicios y suscripción.' },
       },
       {
-        q: { en: 'Do I need external API keys to use Phase 1 CRM?', fr: 'Faut-il des clés API externes pour utiliser la Phase 1 du CRM ?', es: '¿Se necesitan claves API para la Fase 1?' },
-        a: { en: 'No. Customers, leads, calendar, jobs, team roles, estimates, invoices, reports, Google Maps deep links, and multi-device sync work immediately. Only Twilio SMS/Voice, Stripe payments, Google Business Profile API sync, and server-side OCR require later API configuration.', fr: 'Non. Toute la Phase 1 (clients, prospects, agenda, interventions, équipe, devis, factures, rapports, liens Maps et synchro) fonctionne immédiatement. Seuls Twilio, Stripe, Google Business Profile API et l’OCR serveur nécessitent une configuration API ultérieure.', es: 'No, la Fase 1 funciona de inmediato; solo las integraciones externas de Fases 2–4 requieren configuración.' },
+        q: { en: 'Can I check my schedule and customer notes from my phone?', fr: 'Puis-je consulter mon planning et mes clients depuis mon téléphone ?', es: '¿Puedo revisar mi agenda y clientes desde el móvil?' },
+        a: { en: 'Yes. Everything stays calmly updated whether you check it between jobs on your phone or sit down at your desk at the end of the day.', fr: 'Oui. Tout reste parfaitement à jour, que vous consultiez votre téléphone entre deux chantiers ou votre ordinateur en fin de journée.', es: 'Sí. Todo se mantiene actualizado tanto si lo miras en el móvil entre trabajos como en tu ordenador al final del día.' },
       },
       {
-        q: { en: 'Can technicians and dispatchers use it on both phone and computer?', fr: 'Les techniciens et dispatchers peuvent-ils l’utiliser sur mobile et ordinateur ?', es: '¿Funciona en móvil y ordenador?' },
-        a: { en: 'Yes. The interface is responsive across desktop, tablet, and mobile and syncs automatically through Firestore when signed in.', fr: 'Oui. L’interface s’adapte au mobile, à la tablette et à l’ordinateur avec synchronisation Firestore automatique une fois connecté.', es: 'Sí, totalmente adaptable y sincronizado con Firestore.' },
+        q: { en: 'Does it work together with AI Voice & Calls?', fr: 'Est-ce que cela fonctionne avec IA Vocale & Appels ?', es: '¿Funciona junto con IA de Voz y Llamadas?' },
+        a: { en: 'Yes. When you are busy and cannot pick up the phone, incoming requests are warmly greeted and land right inside your follow-up list so nothing gets forgotten.', fr: 'Oui. Lorsque vous avez les mains occupées et ne pouvez pas décrocher, chaque appel accueilli rejoint automatiquement votre suivi afin qu’aucune demande ne soit oubliée.', es: 'Sí. Cuando tienes las manos ocupadas y no puedes contestar, cada solicitud atendida entra directamente en tu lista de seguimiento para no olvidar nada.' },
+      },
+      {
+        q: { en: 'Are QR Codes and digital business cards included?', fr: 'Les Codes QR et cartes digitales sont-ils inclus ?', es: '¿Están incluidos los códigos QR y tarjetas digitales?' },
+        a: { en: 'Yes. Both tools are free to use and help satisfied customers save your number and share five-star reviews effortlessly right after a finished job.', fr: 'Oui. Ces deux outils sont gratuits et permettent à vos clients satisfaits d’enregistrer vos coordonnées et de laisser un avis 5 étoiles juste après votre passage.', es: 'Sí. Ambas herramientas son gratuitas y ayudan a tus clientes a guardar tu contacto y dejar reseñas fácilmente tras cada trabajo.' },
+      },
+      {
+        q: { en: 'Can approved quotes turn smoothly into scheduled jobs and invoices?', fr: 'Un devis accepté se transforme-t-il facilement en rendez-vous et en facture ?', es: '¿Un presupuesto aprobado pasa fácilmente a cita y factura?' },
+        a: { en: 'Yes. You never have to retype the customer’s name, address, or service details — everything flows smoothly from first quote through finished invoice.', fr: 'Oui. Vous ne recopiez plus jamais le nom, l’adresse ou le détail des travaux : tout s’enchaîne naturellement du devis validé jusqu’à la facture finale.', es: 'Sí. No vuelves a escribir el nombre, dirección ni tareas: todo fluye con naturalidad desde el presupuesto hasta la factura final.' },
+      },
+      {
+        q: { en: 'Can I use this if I work alone, or only with a big team?', fr: 'Puis-je l’utiliser si je travaille seul ou faut-il une grande équipe ?', es: '¿Puedo usarlo trabajando solo o solo para equipos grandes?' },
+        a: { en: 'It fits solo tradespeople just as comfortably as growing crews. On your own, it clears evening paperwork; with helpers, it ends morning phone tag and keeps everyone organized.', fr: 'Il convient aussi bien à un artisan indépendant qu’à une équipe en croissance. Seul, il supprime la paperasse du soir ; en équipe, il évite les appels répétitifs du matin.', es: 'Funciona igual de bien para autónomos que para equipos crecientes. Solo te quita papeleo; en equipo ordena las mañanas y evita llamadas repetidas.' },
+      },
+      {
+        q: { en: 'Will my existing customer list be brought over safely?', fr: 'Ma liste de clients actuelle peut-elle être reprise simplement ?', es: '¿Podéis pasar mi lista actual de clientes de forma sencilla?' },
+        a: { en: 'Yes. Simply share your current spreadsheet or contacts list and our team helps organize everything cleanly so you start with your history ready on day one.', fr: 'Oui. Il vous suffit de nous partager votre liste actuelle et notre équipe vous aide à tout ranger proprement dès le premier jour.', es: 'Sí. Solo comparte tu lista actual y nuestro equipo la organiza para que empieces con todo listo desde el primer día.' },
+      },
+      {
+        q: { en: 'How does it prevent double bookings or forgotten visits?', fr: 'Comment évite-t-il les doublons ou les rendez-vous oubliés ?', es: '¿Cómo evita citas duplicadas o visitas olvidadas?' },
+        a: { en: 'Everyone shares the same up-to-date day and week view. Whenever a customer reschedules, one update keeps the whole team informed immediately.', fr: 'Toute l’équipe partage la même vue claire par jour et par semaine. Si un client décale son créneau, chacun voit immédiatement la mise à jour.', es: 'Todos comparten la misma vista diaria y semanal actualizada; si un cliente cambia de hora, el equipo entero lo ve al instante.' },
+      },
+      {
+        q: { en: 'Can I quickly see which invoices are paid and which are still waiting?', fr: 'Puis-je voir d’un coup d’œil quelles factures sont réglées ou en attente ?', es: '¿Puedo ver rápidamente qué facturas están pagadas o pendientes?' },
+        a: { en: 'Yes. A calm billing summary highlights completed payments and pending balances clearly so you stay relaxed about cash flow all month long.', fr: 'Oui. Un suivi simple distingue aussitôt les factures réglées et celles en attente afin de garder une trésorerie sereine tout le mois.', es: 'Sí. Un resumen sencillo distingue claramente pagos recibidos y pendientes para llevar tus cuentas con tranquilidad.' },
+      },
+      {
+        q: { en: 'Is my customer information kept private and secure?', fr: 'Les informations de mes clients restent-elles privées et protégées ?', es: '¿Los datos de mis clientes se mantienen privados y seguros?' },
+        a: { en: 'Yes. Your customer records belong exclusively to your business and are only visible to the authorized people on your team.', fr: 'Oui. Vos fiches clients appartiennent exclusivement à votre entreprise et restent accessibles uniquement aux personnes autorisées de votre équipe.', es: 'Sí. Tus fichas pertenecen exclusivamente a tu negocio y solo las ven las personas autorizadas de tu equipo.' },
       },
     ],
   },
@@ -688,8 +1025,44 @@ export const SERVICES_DATA: ServiceData[] = [
     ],
     faqs: [
       {
-        q: { en: 'Can we try the parser right now?', fr: 'Puis-je tester l’extraction dès maintenant ?', es: '¿Puedo probar el escáner ahora?' },
-        a: { en: 'Yes! On this page you can test the interactive card-to-CRM extraction simulator with sample business cards. Production camera OCR connects to a secure server-side vision API.', fr: 'Oui ! Testez ci-dessous le simulateur d’extraction vers CRM sur des cartes d’exemple. L’OCR photo en production s’appuie sur une API vision côté serveur.', es: 'Sí, prueba el simulador interactivo de esta página.' },
+        q: { en: 'Can I test how the card scanner works right now?', fr: 'Puis-je tester le scanner de cartes dès maintenant ?', es: '¿Puedo probar el escáner de tarjetas ahora mismo?' },
+        a: { en: 'Yes. Use the interactive preview on this page to see how a business card’s contact details are neatly organized and prepared for your customer list in seconds.', fr: 'Oui. Essayez l’aperçu interactif sur cette page pour voir comment les coordonnées d’une carte de visite sont extraites et rangées proprement en quelques secondes.', es: 'Sí. Usa la vista interactiva de esta página para ver cómo se ordenan los datos de una tarjeta en segundos.' },
+      },
+      {
+        q: { en: 'Which details does it read from a paper business card?', fr: 'Quelles informations lit-il sur une carte de visite papier ?', es: '¿Qué datos lee de una tarjeta de visita en papel?' },
+        a: { en: 'It neatly captures full name, role, company, phone numbers, email, website, street address, and optional notes — saving you from typing tiny text on your phone.', fr: 'Il relève proprement le nom complet, le poste, l’entreprise, les téléphones, l’e-mail, le site web et l’adresse — fini la saisie manuelle sur un petit écran.', es: 'Recoge nombre, cargo, empresa, teléfonos, correo, web y dirección para ahorrarte escribir a mano en el móvil.' },
+      },
+      {
+        q: { en: 'Can I verify or edit the information before saving?', fr: 'Puis-je vérifier ou corriger les infos avant d’enregistrer ?', es: '¿Puedo revisar o editar los datos antes de guardar?' },
+        a: { en: 'Always. You see every field clearly before confirming, so you can fix a spelling, add a short reminder of where you met, or pick a category tag.', fr: 'Toujours. Chaque champ apparaît clairement avant validation afin que vous puissiez ajuster un détail ou ajouter le lieu de rencontre.', es: 'Siempre. Ves cada campo antes de confirmar para ajustar un detalle o añadir dónde os conocisteis.' },
+      },
+      {
+        q: { en: 'Does it work straight from my smartphone camera at events?', fr: 'Fonctionne-t-il directement avec la caméra de mon smartphone ?', es: '¿Funciona directamente con la cámara de mi móvil?' },
+        a: { en: 'Yes. Whether you are at a trade show, supplier visit, or client meeting, simply snap a quick photo and save the new contact before stepping away.', fr: 'Oui. Sur un salon, chez un fournisseur ou après un rendez-vous, prenez simplement la carte en photo et enregistrez-la aussitôt.', es: 'Sí. En ferias, visitas o reuniones, haz una foto rápida y guarda el contacto antes de marcharte.' },
+      },
+      {
+        q: { en: 'Can it handle vertical, creative, or double-sided cards?', fr: 'Lit-il aussi les cartes originales, verticales ou recto verso ?', es: '¿Lee también tarjetas verticales, creativas o de doble cara?' },
+        a: { en: 'Yes. Clear reading works across classic horizontal layouts, bold modern typography, and vertical designs — just snap a well-lit photo of the printed side you need.', fr: 'Oui. Il s’adapte aux mises en page classiques, modernes ou verticales : il suffit d’une photo nette et bien éclairée.', es: 'Sí. Funciona con diseños clásicos, modernos o verticales con una foto clara y bien iluminada.' },
+      },
+      {
+        q: { en: 'What happens if I scan the same person’s card twice?', fr: 'Que se passe-t-il si je scanne deux fois la carte de la même personne ?', es: '¿Qué ocurre si escaneo dos veces la misma tarjeta?' },
+        a: { en: 'Clean duplicate reminders keep your contact book tidy so you update the existing record rather than piling up identical entries.', fr: 'Le suivi des doublons garde votre carnet d’adresses propre en vous évitant de créer plusieurs fiches pour le même contact.', es: 'El control de duplicados mantiene ordenada tu agenda para no repetir contactos.' },
+      },
+      {
+        q: { en: 'Can I add notes like "Met at Home Expo" right after scanning?', fr: 'Puis-je ajouter une note du type « Rencontré au salon » juste après ?', es: '¿Puedo añadir una nota como «Visto en la feria» tras escanear?' },
+        a: { en: 'Yes. Short tags and meeting notes make it easy to remember who a partner, supplier, or referral lead is weeks later when following up.', fr: 'Oui. De petites étiquettes ou notes vous rappellent aussitôt qui est ce fournisseur, partenaire ou futur client plusieurs semaines plus tard.', es: 'Sí. Pequeñas etiquetas y notas te ayudan a recordar a cada proveedor o contacto semanas después.' },
+      },
+      {
+        q: { en: 'Can scanned contacts be saved straight into my phone or CRM?', fr: 'Les contacts scannés vont-ils dans mon téléphone ou mon suivi clients ?', es: '¿Los contactos se guardan en mi móvil o en mi CRM?' },
+        a: { en: 'Yes. Export a ready-to-save digital contact card or place the lead directly inside your organized follow-up list without retyping.', fr: 'Oui. Enregistrez une fiche contact sur votre téléphone ou envoyez le prospect directement dans votre suivi clients sans rien ressaisir.', es: 'Sí. Puedes guardar el contacto en el móvil o enviarlo directo a tu lista de seguimiento sin teclear nada.' },
+      },
+      {
+        q: { en: 'Can it read cards written in different languages?', fr: 'Peut-il reconnaître des cartes rédigées dans plusieurs langues ?', es: '¿Reconoce tarjetas escritas en distintos idiomas?' },
+        a: { en: 'Yes. Cards in English, French, Spanish, and other common languages are recognized smoothly with accents and international phone formats kept intact.', fr: 'Oui. Les cartes en français, anglais, espagnol et autres langues courantes sont lues proprement avec leurs accents et numéros internationaux.', es: 'Sí. Lee tarjetas en español, inglés, francés y otros idiomas respetando acentos y teléfonos internacionales.' },
+      },
+      {
+        q: { en: 'Does the scanner help me follow up warmly after networking?', fr: 'Le scanner m’aide-t-il à recontacter rapidement mes nouvelles rencontres ?', es: '¿Ayuda a dar seguimiento rápido tras conocer a alguien?' },
+        a: { en: 'Yes. Instead of tossing a stack of paper cards in a drawer and forgetting them, you keep every new connection organized and ready for a polite hello the very next morning.', fr: 'Oui. Au lieu d’oublier une pile de cartes dans un tiroir, chaque nouvelle rencontre est prête pour un message courtois dès le lendemain matin.', es: 'Sí. En vez de olvidar un montón de tarjetas en un cajón, cada contacto queda listo para un saludo amable al día siguiente.' },
       },
     ],
   },
@@ -827,76 +1200,44 @@ export const SERVICES_DATA: ServiceData[] = [
     ],
     faqs: [
       {
-        q: {
-          en: 'What happens if my website URL changes later?',
-          fr: 'Que se passe-t-il si mon lien change plus tard ?',
-          es: '¿Qué pasa si cambio la URL después?',
-        },
-        a: {
-          en: 'Dynamic QR codes point through a redirect rule you control in your dashboard, so printed counter stands and flyers keep working seamlessly without reprinting.',
-          fr: 'Les codes QR dynamiques redirigent via une règle éditable dans votre tableau de bord : vos supports imprimés et flyers continuent de fonctionner sans réimpression.',
-          es: 'Los QR dinámicos redirigen mediante una regla editable desde tu panel: tus soportes impresos siguen funcionando sin reimprimir.',
-        },
+        q: { en: 'What happens if my website URL changes later?', fr: 'Que se passe-t-il si mon lien change plus tard ?', es: '¿Qué pasa si cambio la URL después?' },
+        a: { en: 'Dynamic QR codes point through a redirect rule you control, so printed counter stands, vans, and flyers keep working seamlessly without reprinting.', fr: 'Les codes QR dynamiques redirigent via une règle modifiable : vos supports imprimés, véhicules et flyers continuent de fonctionner sans réimpression.', es: 'Los QR dinámicos redirigen mediante un enlace editable: tus soportes impresos siguen funcionando sin reimprimir.' },
       },
       {
-        q: {
-          en: 'What is a vCard QR code?',
-          fr: 'Qu’est-ce qu’un code QR pour une vCard ?',
-          es: '¿Qué es un código QR para una vCard?',
-        },
-        a: {
-          en: 'A vCard QR code stores and shares all of your contact details in one scannable code so clients, partners, or guests can access and save your info instantly on their phone.',
-          fr: 'Un code QR vCard regroupe toutes vos coordonnées de contact dans un code scannable pour un accès et un enregistrement instantanés sur mobile.',
-          es: 'Un código QR vCard almacena todos tus datos de contacto en un código escaneable para acceso y guardado instantáneo en el móvil.',
-        },
+        q: { en: 'What is a vCard QR code?', fr: 'Qu’est-ce qu’un code QR pour une vCard ?', es: '¿Qué es un código QR para una vCard?' },
+        a: { en: 'A vCard QR code stores and shares all of your contact details in one scannable code so clients, partners, or guests can access and save your info instantly on their phone.', fr: 'Un code QR vCard regroupe toutes vos coordonnées de contact dans un code scannable pour un accès et un enregistrement instantanés sur mobile.', es: 'Un código QR vCard almacena todos tus datos de contacto en un código escaneable para acceso y guardado instantáneo en el móvil.' },
       },
       {
-        q: {
-          en: 'What is a vCard QR code generator?',
-          fr: 'Qu’est-ce qu’un générateur de code QR vCard ?',
-          es: '¿Qué es un generador de códigos QR vCard?',
-        },
-        a: {
-          en: 'It is an online tool for digital business cards that turns your contact details, photo, logo, and links into a smartphone-ready QR code in just a few seconds.',
-          fr: 'Il s’agit d’une plateforme dédiée aux cartes de visite numériques qui convertit vos coordonnées, votre photo, votre logo et vos liens en un code scannable par smartphone en quelques secondes.',
-          es: 'Es una herramienta en línea que convierte tus datos de contacto, foto, logo y enlaces en un código QR escaneable en segundos.',
-        },
+        q: { en: 'What is a vCard QR code generator?', fr: 'Qu’est-ce qu’un générateur de code QR vCard ?', es: '¿Qué es un generador de códigos QR vCard?' },
+        a: { en: 'It is an online tool for digital business cards that turns your contact details, photo, logo, and links into a smartphone-ready QR code in just a few seconds.', fr: 'Il s’agit d’une plateforme dédiée aux cartes de visite numériques qui convertit vos coordonnées, votre photo, votre logo et vos liens en un code scannable par smartphone en quelques secondes.', es: 'Es una herramienta en línea que convierte tus datos de contacto, foto, logo y enlaces en un código QR escaneable en segundos.' },
       },
       {
-        q: {
-          en: 'Is there a free QR code and vCard generator?',
-          fr: 'Y a-t-il un générateur gratuit de codes QR et vCard ?',
-          es: '¿Existe un generador gratuito de códigos QR y vCard?',
-        },
-        a: {
-          en: 'Yes. LocalBoost lets you build custom-colored QR codes with your own center logo and export print-ready PNG or SVG files right away for personal or business use.',
-          fr: 'Oui. LocalBoost vous permet de créer des codes QR personnalisés avec vos couleurs et votre logo central, et de les télécharger en PNG ou SVG haute qualité pour un usage personnel ou professionnel.',
-          es: 'Sí. LocalBoost te permite crear códigos QR personalizados con tu color y logo central, listos para descargar en PNG o SVG.',
-        },
+        q: { en: 'Is there a free QR code and vCard generator?', fr: 'Y a-t-il un générateur gratuit de codes QR et vCard ?', es: '¿Existe un generador gratuito de códigos QR y vCard?' },
+        a: { en: 'Yes. LocalBoost lets you build custom-colored QR codes with your own center logo and export print-ready PNG or SVG files right away for personal or business use.', fr: 'Oui. LocalBoost vous permet de créer des codes QR personnalisés avec vos couleurs et votre logo central, et de les télécharger en PNG ou SVG haute qualité pour un usage personnel ou professionnel.', es: 'Sí. LocalBoost te permite crear códigos QR personalizados con tu color y logo central, listos para descargar en PNG o SVG.' },
       },
       {
-        q: {
-          en: 'How do visitors scan my QR code?',
-          fr: 'Comment scanner un code QR de carte de visite ou de lien ?',
-          es: '¿Cómo se escanea un código QR?',
-        },
-        a: {
-          en: 'Customers can scan any QR code using their built-in smartphone camera. As long as QR scanning is enabled, they simply point the camera at the code to open the link or save your contact immediately.',
-          fr: 'N’importe quel visiteur peut scanner votre code QR avec l’appareil photo intégré de son smartphone. Dès que la détection de QR est active, il suffit de pointer la caméra vers le code pour ouvrir le lien ou enregistrer les coordonnées.',
-          es: 'Cualquier persona puede escanear el código QR con la cámara de su móvil y acceder al enlace o guardar el contacto al instante.',
-        },
+        q: { en: 'How do visitors scan my QR code?', fr: 'Comment scanner un code QR de carte de visite ou de lien ?', es: '¿Cómo se escanea un código QR?' },
+        a: { en: 'Customers can scan any QR code using their built-in smartphone camera. They simply point the camera at the code to open the link or save your contact immediately — no extra app needed.', fr: 'N’importe quel visiteur peut scanner votre code QR avec l’appareil photo intégré de son smartphone. Il suffit de viser le code pour ouvrir le lien ou enregistrer les coordonnées, sans installer d’application.', es: 'Cualquier persona escanea el QR con la cámara de su móvil y abre el enlace o guarda el contacto al instante, sin instalar nada.' },
       },
       {
-        q: {
-          en: 'Can I edit the information stored in my QR code?',
-          fr: 'Puis-je modifier les informations stockées dans mon code QR ?',
-          es: '¿Puedo modificar la información de mi código QR?',
-        },
-        a: {
-          en: 'Yes. For dynamic QR codes and online vCards, open your LocalBoost dashboard, find the code you want to update, replace the old link or contact details, and save — no new code or reprint needed.',
-          fr: 'Oui. Pour les codes QR dynamiques et les vCards en ligne, ouvrez votre tableau de bord LocalBoost, sélectionnez votre code QR, remplacez les anciennes données par les nouvelles et enregistrez — sans réimprimer vos supports.',
-          es: 'Sí. En los QR dinámicos y vCards en línea, entra a tu panel LocalBoost, reemplaza los datos antiguos por los nuevos y guarda sin reimprimir.',
-        },
+        q: { en: 'Can I edit the information stored in my QR code?', fr: 'Puis-je modifier les informations stockées dans mon code QR ?', es: '¿Puedo modificar la información de mi código QR?' },
+        a: { en: 'Yes. For dynamic QR codes and online vCards, open your LocalBoost space, replace the old link or contact details, and save — no new code or reprint needed.', fr: 'Oui. Pour les codes QR dynamiques et les vCards en ligne, remplacez simplement les anciennes données par les nouvelles et enregistrez — sans réimprimer vos supports.', es: 'Sí. En los QR dinámicos y vCards en línea, actualiza los datos antiguos y guarda sin reimprimir.' },
+      },
+      {
+        q: { en: 'Can I add my own company logo and brand colors to the QR code?', fr: 'Puis-je ajouter mon logo et les couleurs de mon entreprise sur le QR ?', es: '¿Puedo añadir mi logo y colores de marca al código QR?' },
+        a: { en: 'Yes. Upload your logo directly into the center and pick your exact brand color so every printed stand, flyer, or sticker feels unmistakably yours.', fr: 'Oui. Importez votre logo au centre et choisissez votre couleur exacte afin que chaque support imprimé, autocollant ou flyer reste parfaitement à votre image.', es: 'Sí. Sube tu logo en el centro y elige tu color para que cada soporte impreso encaje con tu marca.' },
+      },
+      {
+        q: { en: 'Which file format should I download for printing?', fr: 'Quel format télécharger pour imprimer mes flyers ou vitrines ?', es: '¿Qué formato debo descargar para imprimir?' },
+        a: { en: 'Use PNG for social posts, menus, and small cards, or vector SVG when printing large posters, shop windows, signage, or service van decals so edges stay razor sharp at any size.', fr: 'Choisissez PNG pour les réseaux, menus et petites cartes, ou SVG pour les affiches, vitrines, panneaux et véhicules afin de garder une netteté parfaite à toute taille.', es: 'Usa PNG para redes, menús o tarjetas, y SVG para carteles, escaparates o furgonetas con nitidez perfecta a cualquier tamaño.' },
+      },
+      {
+        q: { en: 'What kinds of links and actions can a QR code open?', fr: 'Vers quels types d’actions puis-je diriger mes clients avec un QR ?', es: '¿Qué tipos de acciones puede abrir un código QR?' },
+        a: { en: 'You can create codes for Google Reviews, bookings, restaurant menus, digital business cards, WhatsApp chats, guest Wi-Fi, map directions, email, SMS, websites, and every major social page.', fr: 'Créez des QR pour les avis Google, prises de rendez-vous, menus, cartes vCard, WhatsApp, Wi-Fi invité, itinéraire, e-mail, SMS, site web et tous vos réseaux sociaux.', es: 'Crea códigos para reseñas de Google, reservas, menús, vCard, WhatsApp, Wi-Fi, ubicación, correo, SMS, web y redes sociales.' },
+      },
+      {
+        q: { en: 'Do generated QR codes ever expire after I print them?', fr: 'Mes codes QR expirent-ils avec le temps après impression ?', es: '¿Caducan mis códigos QR después de imprimirlos?' },
+        a: { en: 'Standard codes keep working permanently without expiring — so magnets, counter plaques, stickers, and brochures remain reliable year after year.', fr: 'Les codes standard restent valables durablement sans date d’expiration — vos plaques comptoir, magnets, autocollants et brochures restent fiables année après année.', es: 'Los códigos estándar no caducan: tus soportes de mostrador, imanes y folletos siguen funcionando año tras año.' },
       },
     ],
   },
@@ -1025,88 +1366,44 @@ export const SERVICES_DATA: ServiceData[] = [
     ],
     faqs: [
       {
-        q: {
-          en: 'What is a digital business card (vCard)?',
-          fr: 'Qu’est-ce qu’une carte de visite électronique (vCard) ?',
-          es: '¿Qué es una tarjeta de visita electrónica (vCard)?',
-        },
-        a: {
-          en: 'A vCard, or virtual business card, is a digital card that lets you share your contact details electronically — including your name, phone numbers, email, website, social links, and more — with maximum convenience.',
-          fr: 'Une vCard, ou carte de visite virtuelle, est une carte électronique qui vous permet de partager facilement vos coordonnées de façon numérique : nom, numéro de téléphone, adresse e-mail, site web, réseaux sociaux et bien plus encore.',
-          es: 'Una vCard o tarjeta virtual te permite compartir tus datos de contacto de forma digital — nombre, teléfono, correo, web, redes sociales y más — con total comodidad.',
-        },
+        q: { en: 'What is a digital business card (vCard)?', fr: 'Qu’est-ce qu’une carte de visite électronique (vCard) ?', es: '¿Qué es una tarjeta de visita electrónica (vCard)?' },
+        a: { en: 'A vCard, or virtual business card, is a digital card that lets you share your contact details electronically — including your name, phone numbers, email, website, social links, and more — with maximum convenience.', fr: 'Une vCard, ou carte de visite virtuelle, est une carte électronique qui vous permet de partager facilement vos coordonnées de façon numérique : nom, numéro de téléphone, adresse e-mail, site web, réseaux sociaux et bien plus encore.', es: 'Una vCard o tarjeta virtual te permite compartir tus datos de contacto de forma digital — nombre, teléfono, correo, web, redes sociales y más — con total comodidad.' },
       },
       {
-        q: {
-          en: 'What is a vCard QR code?',
-          fr: 'Qu’est-ce qu’un code QR pour une vCard ?',
-          es: '¿Qué es un código QR para una vCard?',
-        },
-        a: {
-          en: 'A vCard QR code turns your digital business card into one scannable code so anyone can view your profile and save your details directly into their smartphone contacts in one tap.',
-          fr: 'Un code QR vCard convertit votre carte de visite numérique en un code unique et scannable pour permettre à vos interlocuteurs d’afficher votre profil et d’enregistrer vos coordonnées sur leur smartphone en un seul geste.',
-          es: 'Un código QR vCard convierte tu tarjeta digital en un código escaneable para que cualquiera guarde tus datos en su móvil al instante.',
-        },
+        q: { en: 'What is a vCard QR code?', fr: 'Qu’est-ce qu’un code QR pour une vCard ?', es: '¿Qué es un código QR para una vCard?' },
+        a: { en: 'A vCard QR code turns your digital business card into one scannable code so anyone can view your profile and save your details directly into their smartphone contacts in one tap.', fr: 'Un code QR vCard convertit votre carte de visite numérique en un code unique et scannable pour permettre à vos interlocuteurs d’afficher votre profil et d’enregistrer vos coordonnées sur leur smartphone en un seul geste.', es: 'Un código QR vCard convierte tu tarjeta digital en un código escaneable para que cualquiera guarde tus datos en su móvil al instante.' },
       },
       {
-        q: {
-          en: 'Why do I need a digital business card QR code?',
-          fr: 'Pourquoi ai-je besoin d’un code QR de carte de visite numérique ?',
-          es: '¿Por qué necesito un código QR para mi tarjeta digital?',
-        },
-        a: {
-          en: 'It saves time, money, and paper while helping you connect with valuable contacts in seconds at meetings, trade shows, conferences, or your front desk — and you never have to reprint when your details change.',
-          fr: 'Il vous fait gagner du temps, de l’argent et du papier tout en vous connectant à de nouveaux contacts en quelques secondes lors de conférences, rendez-vous, déplacements ou au comptoir — sans avoir à réimprimer vos cartes lors d’une mise à jour.',
-          es: 'Ahorra tiempo, dinero y papel al compartir tus datos en segundos en reuniones, eventos o en tu mostrador, sin reimprimir al cambiar tus datos.',
-        },
+        q: { en: 'Why do I need a digital business card QR code?', fr: 'Pourquoi ai-je besoin d’un code QR de carte de visite numérique ?', es: '¿Por qué necesito un código QR para mi tarjeta digital?' },
+        a: { en: 'It saves time, money, and paper while helping you connect with valuable contacts in seconds at meetings, trade shows, conferences, or your front desk — and you never have to reprint when your details change.', fr: 'Il vous fait gagner du temps, de l’argent et du papier tout en vous connectant à de nouveaux contacts en quelques secondes lors de conférences, rendez-vous, déplacements ou au comptoir — sans avoir à réimprimer vos cartes lors d’une mise à jour.', es: 'Ahorra tiempo, dinero y papel al compartir tus datos en segundos en reuniones, eventos o en tu mostrador, sin reimprimir al cambiar tus datos.' },
       },
       {
-        q: {
-          en: 'How do I create a QR code for my digital business card?',
-          fr: 'Comment créer un code QR pour une carte de visite numérique ?',
-          es: '¿Cómo creo un código QR para mi tarjeta digital?',
-        },
-        a: {
-          en: 'Right here on LocalBoost: Step 1, choose one of the 5 portrait templates. Step 2, enter your contact details, bio, social links, photo, and company logo. Step 3, generate your custom QR code with your brand color and center logo, then download it as PNG or SVG.',
-          fr: 'Directement sur LocalBoost : Étape 1, choisissez l’un des 5 modèles portrait. Étape 2, renseignez vos coordonnées, votre bio, vos réseaux, votre photo et votre logo. Étape 3, générez votre code QR personnalisé avec vos couleurs et votre logo central, puis téléchargez-le en PNG ou SVG.',
-          es: 'En LocalBoost: Paso 1, elige una plantilla. Paso 2, añade tus datos, foto, logo y redes. Paso 3, genera tu QR personalizado con logo y descárgalo en PNG o SVG.',
-        },
+        q: { en: 'How do I create a QR code for my digital business card?', fr: 'Comment créer un code QR pour une carte de visite numérique ?', es: '¿Cómo creo un código QR para mi tarjeta digital?' },
+        a: { en: 'Right here on LocalBoost: Step 1, choose one of the portrait templates. Step 2, enter your contact details, bio, social links, photo, and company logo. Step 3, generate your custom QR code with your brand color and center logo, then download it as PNG or SVG.', fr: 'Directement sur LocalBoost : choisissez un modèle portrait, renseignez vos coordonnées, votre bio, vos réseaux, votre photo et votre logo, puis générez votre code QR personnalisé prêt à télécharger en PNG ou SVG.', es: 'En LocalBoost: elige una plantilla, añade tus datos, foto, logo y redes, genera tu QR personalizado y descárgalo en PNG o SVG.' },
       },
       {
-        q: {
-          en: 'What information can a single vCard QR code store?',
-          fr: 'Quelles informations un seul code QR vCard peut-il contenir ?',
-          es: '¿Qué información puede almacenar un código QR vCard?',
-        },
-        a: {
-          en: 'A single vCard QR code can hold your full name, job title, company name, street address, mobile and work phone numbers, email, website, social media profiles, a personal bio, your headshot, and your company logo.',
-          fr: 'Un seul code QR vCard peut regrouper votre nom complet, votre poste, votre entreprise, votre adresse, vos numéros de téléphone, votre e-mail, votre site web, vos réseaux sociaux, une description personnelle, votre photo de profil et votre logo.',
-          es: 'Un solo QR vCard puede incluir nombre, cargo, empresa, dirección, teléfonos, correo, web, redes sociales, biografía, foto de perfil y logo.',
-        },
+        q: { en: 'What information can a single vCard QR code store?', fr: 'Quelles informations un seul code QR vCard peut-il contenir ?', es: '¿Qué información puede almacenar un código QR vCard?' },
+        a: { en: 'A single vCard QR code can hold your full name, job title, company name, street address, mobile and work phone numbers, email, website, social media profiles, a personal bio, your headshot, and your company logo.', fr: 'Un seul code QR vCard peut regrouper votre nom complet, votre poste, votre entreprise, votre adresse, vos numéros de téléphone, votre e-mail, votre site web, vos réseaux sociaux, une description personnelle, votre photo de profil et votre logo.', es: 'Un solo QR vCard puede incluir nombre, cargo, empresa, dirección, teléfonos, correo, web, redes sociales, biografía, foto de perfil y logo.' },
       },
       {
-        q: {
-          en: 'Can I update my phone number, title, or info later?',
-          fr: 'Puis-je modifier les informations stockées dans mon code QR vCard ?',
-          es: '¿Puedo modificar la información de mi vCard más tarde?',
-        },
-        a: {
-          en: 'Yes. Open your LocalBoost dashboard, find your published vCard QR code, replace the outdated details with the new ones, and save — every printed QR code updates immediately without reprinting.',
-          fr: 'Oui. Dans votre tableau de bord LocalBoost, retrouvez votre code QR vCard publié, remplacez les anciennes informations par les nouvelles et enregistrez : votre carte (?vcard=...) se met à jour instantanément sans changer le code imprimé.',
-          es: 'Sí. En tu panel LocalBoost edita tu vCard publicada, guarda los cambios y tu QR impreso mostrará los nuevos datos al instante.',
-        },
+        q: { en: 'Can I update my phone number, title, or info later?', fr: 'Puis-je modifier les informations stockées dans mon code QR vCard ?', es: '¿Puedo modificar la información de mi vCard más tarde?' },
+        a: { en: 'Yes. Update your published digital card details and save — every existing printed QR code displays your fresh information right away without reprinting.', fr: 'Oui. Mettez simplement à jour votre carte publiée et enregistrez : chaque code QR déjà imprimé affiche aussitôt vos nouvelles coordonnées sans réimpression.', es: 'Sí. Edita tu vCard publicada, guarda los cambios y tu QR impreso mostrará los nuevos datos al instante.' },
       },
       {
-        q: {
-          en: 'Is there a free vCard QR code generator?',
-          fr: 'Y a-t-il un générateur gratuit de codes QR vCard ?',
-          es: '¿Existe un generador gratuito de códigos QR vCard?',
-        },
-        a: {
-          en: 'Yes. LocalBoost gives you a free online vCard and QR code creator with customizable templates, colors, and logo support for both personal and business use.',
-          fr: 'Oui. LocalBoost met à disposition un générateur gratuit de cartes vCard et de codes QR avec modèles, couleurs et logo personnalisables pour un usage personnel ou professionnel.',
-          es: 'Sí. LocalBoost ofrece un creador gratuito de vCard y códigos QR en línea con plantillas, colores y logo personalizables.',
-        },
+        q: { en: 'Is there a free vCard QR code generator?', fr: 'Y a-t-il un générateur gratuit de codes QR vCard ?', es: '¿Existe un generador gratuito de códigos QR vCard?' },
+        a: { en: 'Yes. LocalBoost gives you a free online vCard and QR code creator with customizable templates, colors, and logo support for both personal and business use.', fr: 'Oui. LocalBoost met à disposition un générateur gratuit de cartes vCard et de codes QR avec modèles, couleurs et logo personnalisables pour un usage personnel ou professionnel.', es: 'Sí. LocalBoost ofrece un creador gratuito de vCard y códigos QR en línea con plantillas, colores y logo personalizables.' },
+      },
+      {
+        q: { en: 'Does the person scanning need to install a special app?', fr: 'La personne qui scanne doit-elle installer une application spéciale ?', es: '¿Quien escanea necesita instalar alguna aplicación?' },
+        a: { en: 'No. Every modern iPhone and Android smartphone opens your digital card directly through the built-in camera, letting visitors call, message, or save your contact in one tap.', fr: 'Non. Tous les smartphones récents ouvrent votre carte directement via l’appareil photo intégré : votre contact peut vous appeler, vous écrire ou vous enregistrer en un seul geste.', es: 'No. Todos los móviles actuales abren tu tarjeta desde la cámara para llamarte, escribirte o guardarte en un toque.' },
+      },
+      {
+        q: { en: 'Can I share my digital card by link, email signature, or text too?', fr: 'Puis-je partager ma carte par lien, SMS ou signature d’e-mail ?', es: '¿Puedo compartir mi tarjeta por enlace, SMS o firma de correo?' },
+        a: { en: 'Yes. You can share your digital card everywhere — as a QR code on printed items, on your phone lock screen, inside your email signature, or sent directly in a friendly text message.', fr: 'Oui. Partagez-la partout : en code QR imprimé, sur l’écran de votre téléphone, dans votre signature d’e-mail ou directement par SMS.', es: 'Sí. Compártela en soportes impresos, en tu móvil, en tu firma de correo o directamente por mensaje.' },
+      },
+      {
+        q: { en: 'Can I create separate digital cards for each member of my team?', fr: 'Puis-je créer une carte digitale différente pour chaque membre de mon équipe ?', es: '¿Puedo crear una tarjeta distinta para cada miembro del equipo?' },
+        a: { en: 'Yes. Give every technician, stylist, salesperson, or manager their own matching portrait card with their direct photo, phone, and role while keeping your company branding consistent.', fr: 'Oui. Chaque collaborateur peut disposer de sa propre carte assortie avec sa photo, son poste et son numéro direct, tout en respectant l’image de votre entreprise.', es: 'Sí. Cada miembro puede tener su propia tarjeta con foto, cargo y teléfono directo manteniendo la imagen unificada de tu marca.' },
       },
     ],
   },

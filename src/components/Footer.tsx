@@ -100,11 +100,6 @@ export function Footer({ lang, onLangChange, onNavigate, onOpenCookiePrefs }: Fo
                   {t(UI_COPY.nav.blog, lang)}
                 </button>
               </li>
-              <li>
-                <button type="button" onClick={() => go({ page: 'demo-app' })} className="hover:text-[#16B8A6] transition-colors">
-                  {t(UI_COPY.nav.demoPreview, lang)}
-                </button>
-              </li>
             </ul>
           </div>
 

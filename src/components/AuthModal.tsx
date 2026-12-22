@@ -149,24 +149,6 @@ export function AuthModal({ lang, open, initialMode, onClose, onEnterDemoApp }: 
             </button>
 
             {error && <p className="text-xs font-medium text-rose-600">{error}</p>}
-
-            <div className="flex items-center gap-3 text-[11px] text-[#64748B]">
-              <span className="h-px flex-1 bg-[#E5EAF1]" />
-              <span>{COPY.orLabel[lang]}</span>
-              <span className="h-px flex-1 bg-[#E5EAF1]" />
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onEnterDemoApp('client');
-              }}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#E5EAF1] bg-white px-4 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F7F9FC] transition-colors"
-            >
-              <span>{COPY.previewBtn[lang]}</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
           </div>
         )}
       </div>

@@ -112,7 +112,7 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
                       }`}
                     >
                       <span className="text-[11px] font-medium text-[#16B8A6] tabular-nums flex items-center gap-2">
-                        <span>{service.order}. {t(service.navLabel, lang)}</span>
+                        <span>{t(service.navLabel, lang)}</span>
                         {(service.id === 'qr-codes' || service.id === 'vcard') && (
                           <span className="text-[10px] font-bold uppercase tracking-wider text-[#0E7A6E]">
                             {lang === 'fr' ? '· Gratuit' : lang === 'es' ? '· Gratis' : '· Free'}
@@ -339,7 +339,7 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
                     className="flex items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-medium text-[#14213D] hover:bg-[#F7F9FC]"
                   >
                     <span>
-                      {service.order}. {t(service.navLabel, lang)}
+                      {t(service.navLabel, lang)}
                     </span>
                     <ArrowRight className="h-4 w-4 text-[#16B8A6]" />
                   </button>
@@ -362,9 +362,6 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
               </button>
               <button type="button" onClick={() => navGo({ page: 'blog' })} className="rounded-lg px-3 py-2 text-left hover:bg-[#F7F9FC]">
                 {t(UI_COPY.nav.blog, lang)}
-              </button>
-              <button type="button" onClick={() => navGo({ page: 'demo-app' })} className="rounded-lg px-3 py-2 text-left hover:bg-[#F7F9FC] text-[#0E7A6E]">
-                {t(UI_COPY.nav.demoPreview, lang)}
               </button>
             </div>
 

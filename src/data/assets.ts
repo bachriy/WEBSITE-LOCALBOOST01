@@ -20,6 +20,18 @@ import qrPopupWhatsapp from '../assets/images/qr_popup_whatsapp_1797768227273.jp
 import qrPopupLocation from '../assets/images/qr_popup_location_1797768227959.jpg';
 import qrPopupSocial from '../assets/images/qr_popup_social_1797768226070.jpg';
 import qrPopupWifi from '../assets/images/qr_popup_wifi_1797768229219.jpg';
+import artisanPlumberBusy from '../assets/images/artisan_plumber_busy_1797944727497.jpg';
+import artisanElectricianBusy from '../assets/images/artisan_electrician_busy_1797944727401.jpg';
+import artisanCarpenterBusy from '../assets/images/artisan_carpenter_busy_1797944726800.jpg';
+import artisanBarberBusy from '../assets/images/artisan_barber_busy_1797944727859.jpg';
+import artisanHvacBusy from '../assets/images/artisan_hvac_busy_1797944729211.jpg';
+import artisanPainterBusy from '../assets/images/artisan_painter_busy_1797944730848.jpg';
+import artisanMechanicBusy from '../assets/images/artisan_mechanic_busy_1797944752941.jpg';
+import crmHeroOrganizer from '../assets/images/crm_hero_organizer_1797945576225.jpg';
+import crmCustomersPipeline from '../assets/images/crm_customers_pipeline_1797945577129.jpg';
+import crmTeamSchedule from '../assets/images/crm_team_schedule_1797945576717.jpg';
+import crmQuotesInvoices from '../assets/images/crm_quotes_invoices_1797945579101.jpg';
+import crmJobComplete from '../assets/images/crm_job_complete_1797945578655.jpg';
 
 export const ASSETS = {
   heroStorefront,
@@ -44,4 +56,16 @@ export const ASSETS = {
   qrPopupLocation,
   qrPopupSocial,
   qrPopupWifi,
+  artisanPlumberBusy,
+  artisanElectricianBusy,
+  artisanCarpenterBusy,
+  artisanBarberBusy,
+  artisanHvacBusy,
+  artisanPainterBusy,
+  artisanMechanicBusy,
+  crmHeroOrganizer,
+  crmCustomersPipeline,
+  crmTeamSchedule,
+  crmQuotesInvoices,
+  crmJobComplete,
 } as const;

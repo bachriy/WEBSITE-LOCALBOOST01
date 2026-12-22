@@ -553,10 +553,10 @@ export function HomePage({ lang, onNavigate, onOpenAuth }: HomePageProps) {
             </button>
             <button
               type="button"
-              onClick={() => go({ page: 'demo-app' })}
+              onClick={() => go({ page: 'pricing' })}
               className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10 transition-colors"
             >
-              <span>{t(UI_COPY.nav.demoPreview, lang)}</span>
+              <span>{t(UI_COPY.nav.pricing, lang)}</span>
             </button>
           </div>
         </div>

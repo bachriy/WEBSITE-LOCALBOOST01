@@ -80,6 +80,7 @@ import { DynamicQrStudio } from '../components/DynamicQrStudio';
 import { FieldServiceCrmApp } from '../components/crm/FieldServiceCrmApp';
 import { CrmAdminModulesPanel } from '../components/crm/CrmAdminModulesPanel';
 import { PWAInstallButton } from '../components/pwa/PWAInstallButton';
+import { ClientPortalView } from '../components/client/ClientPortalView';
 
 interface DemoAppPageProps {
   lang: Lang;
@@ -859,6 +860,53 @@ export function DemoAppPage({
       </div>
     </div>
   );
+
+  if (roleView !== 'admin') {
+    return (
+      <ClientPortalView
+        lang={lang}
+        darkMode={darkMode}
+        onToggleDarkMode={onToggleDarkMode}
+        onLangChange={onLangChange}
+        onNavigate={onNavigate}
+        user={user}
+        displayName={profile?.displayName}
+        onSignIn={async () => {
+          await signInWithGoogle();
+        }}
+        onSignOut={async () => {
+          await logout();
+        }}
+        locations={clients.map((c) => ({
+          id: c.id,
+          name: c.name,
+          address: c.address,
+          city: c.city,
+          score: c.score,
+          reviews: c.reviews,
+          plan: c.plan,
+          status: c.status,
+        }))}
+        activeLoc={{
+          id: activeLoc.id,
+          name: activeLoc.name,
+          address: activeLoc.address,
+          city: activeLoc.city,
+          score: activeLoc.score,
+          reviews: activeLoc.reviews,
+          plan: activeLoc.plan,
+          status: activeLoc.status,
+        }}
+        onSelectLocation={setActiveLocId}
+        updates={updates.map((u) => ({
+          id: u.id,
+          title: u.title,
+          category: u.category,
+          at: u.at,
+        }))}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F7F9FC] text-[#202B3C] flex">
