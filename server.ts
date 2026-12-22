@@ -8,10 +8,90 @@ const PORT = Number(process.env.PORT) || 3000;
 const ALLOWED_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_BASE64_CHARS = 7 * 1024 * 1024; // ~5 MB decoded image max
 
+// Dedicated v1beta client for Gemini 3.8 TTS (per SDK speech & audio guidelines).
+const audioAi = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY,
+  apiVersion: 'v1beta',
+  httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+});
+
+interface VoiceProfile {
+  geminiVoice: 'Puck' | 'Charon' | 'Kore' | 'Fenrir' | 'Zephyr';
+  language: string;
+  style: string;
+}
+
+const VOICE_PROFILES: Record<string, VoiceProfile> = {
+  claire: {
+    geminiVoice: 'Kore',
+    language: 'fr-FR',
+    style: 'Warm, refined, empathetic French receptionist speaking naturally with gentle cadence and crisp diction.',
+  },
+  lucas: {
+    geminiVoice: 'Charon',
+    language: 'fr-FR',
+    style: 'Calm, confident, polished French assistant speaking smoothly and reassuringly.',
+  },
+  amandine: {
+    geminiVoice: 'Zephyr',
+    language: 'fr-CA',
+    style: 'Bright, smiling, friendly French-Canadian receptionist speaking clearly and naturally.',
+  },
+  jessica: {
+    geminiVoice: 'Kore',
+    language: 'en-US',
+    style: 'Friendly, conversational, polished American receptionist with warm natural phrasing.',
+  },
+  christopher: {
+    geminiVoice: 'Fenrir',
+    language: 'en-US',
+    style: 'Approachable, trustworthy, grounded American coordinator speaking warmly.',
+  },
+  phil: {
+    geminiVoice: 'Puck',
+    language: 'en-GB',
+    style: 'Articulate, courteous, composed British receptionist speaking with gentle warmth.',
+  },
+  sofia: {
+    geminiVoice: 'Zephyr',
+    language: 'es-ES',
+    style: 'Warm, upbeat, natural Spanish receptionist speaking smoothly and courteously.',
+  },
+  carlos: {
+    geminiVoice: 'Charon',
+    language: 'es-US',
+    style: 'Clear, calm, trustworthy Spanish receptionist speaking naturally and professionally.',
+  },
+};
+
+const LANG_BCP47: Record<string, string> = {
+  fr: 'fr-FR',
+  en: 'en-US',
+  es: 'es-ES',
+};
+
+const ttsCache = new Map<string, string>();
+const MAX_TTS_CACHE = 60;
+const TTS_RATE_MAX = 40;
+const ttsRateBuckets = new Map<string, number[]>();
+
 // Lightweight in-memory rate limit per IP to prevent abuse (15 scans / 10 min).
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_MAX_REQUESTS = 15;
 const rateBuckets = new Map<string, number[]>();
+
+function isTtsRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const prev = ttsRateBuckets.get(ip) || [];
+  const recent = prev.filter((ts) => now - ts < RATE_WINDOW_MS);
+  if (recent.length >= TTS_RATE_MAX) {
+    ttsRateBuckets.set(ip, recent);
+    return true;
+  }
+  recent.push(now);
+  ttsRateBuckets.set(ip, recent);
+  return false;
+}
 
 function isRateLimited(ip: string): boolean {
   const now = Date.now();
@@ -213,6 +293,94 @@ async function startServer() {
       console.error('Scan card API error:', msg);
       res.status(502).json({
         error: 'Could not read the image automatically right now. Try the free local reader or enter details manually.',
+      });
+    }
+  });
+
+  app.post('/api/voice-preview', async (req: Request, res: Response) => {
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (isTtsRateLimited(clientIp)) {
+      res.status(429).json({ error: 'Too many voice preview requests. Please wait a moment and try again.' });
+      return;
+    }
+
+    const body = req.body as { text?: unknown; voiceId?: unknown; language?: unknown } | undefined;
+    const text = cleanField(body?.text, 400);
+    const voiceId = typeof body?.voiceId === 'string' ? body.voiceId.trim().toLowerCase() : 'claire';
+    const rawLang = typeof body?.language === 'string' ? body.language.trim().toLowerCase() : 'fr';
+
+    if (!text) {
+      res.status(400).json({ error: 'Please provide text to speak.' });
+      return;
+    }
+
+    const profile = VOICE_PROFILES[voiceId] || VOICE_PROFILES.claire;
+    const language = LANG_BCP47[rawLang] || profile.language;
+    const cacheKey = `${voiceId}|${language}|${text}`;
+    const cached = ttsCache.get(cacheKey);
+    if (cached) {
+      res.json({ audioBase64: cached, mimeType: 'audio/wav', cached: true, engine: 'gemini-tts' });
+      return;
+    }
+
+    const apiKey = process.env.GEMINI_API_KEY?.trim();
+    if (!apiKey) {
+      res.status(503).json({
+        error: 'Studio AI voices are not active on this server yet.',
+      });
+      return;
+    }
+
+    try {
+      const interaction = await audioAi.interactions.create({
+        model: 'gemini-3.8-flash-lite-tts',
+        input: [
+          {
+            type: 'text',
+            text,
+            annotations: [
+              {
+                type: 'speech_metadata',
+                style: profile.style,
+              },
+            ],
+          },
+        ],
+        response_format: { type: 'audio' },
+        generation_config: {
+          speech_config: [
+            {
+              language,
+              voice: profile.geminiVoice,
+            },
+          ],
+        },
+        store: false,
+      });
+
+      const audio = interaction.output_audio;
+      if (!audio?.data) {
+        res.status(502).json({ error: 'No audio was returned by the voice engine.' });
+        return;
+      }
+
+      if (ttsCache.size >= MAX_TTS_CACHE) {
+        const oldestKey = ttsCache.keys().next().value;
+        if (oldestKey) ttsCache.delete(oldestKey);
+      }
+      ttsCache.set(cacheKey, audio.data);
+
+      res.json({
+        audioBase64: audio.data,
+        mimeType: audio.mime_type || 'audio/wav',
+        cached: false,
+        engine: 'gemini-tts',
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Voice generation failed.';
+      console.error('Voice preview API error:', msg);
+      res.status(502).json({
+        error: 'Could not generate the natural AI voice right now. Please try again in a moment.',
       });
     }
   });

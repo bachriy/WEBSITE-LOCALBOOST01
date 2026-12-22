@@ -32,6 +32,12 @@ import {
   ChevronDown,
   ChevronRight,
   Headphones,
+  Loader2,
+  Calendar,
+  PhoneForwarded,
+  Zap,
+  Cpu,
+  Info,
 } from 'lucide-react';
 import type { Lang } from '../../types/site';
 import {
@@ -48,6 +54,7 @@ import {
   VOICE_LIBRARY,
   VOICE_LLM_MODELS,
   VOICE_AGENT_TEMPLATES,
+  resolveVoiceLlmModel,
   buildDefaultVoicePrompt,
   formatUsDate,
 } from '../../types/crm';
@@ -124,8 +131,10 @@ const VOICE_STUDIO_COPY = {
     listenPreview: 'Écouter',
     stopPreview: 'Arrêter',
     timezoneLabel: 'Fuseau horaire',
-    modelLabel: 'Mode IA',
-    modelNote: 'Configuration prête — l’exécution temps réel sera activée lors du branchement des API.',
+    modelLabel: 'Modèle LLM',
+    recommendedBadge: 'Recommandé',
+    estimatedChargeLabel: 'Coût total estimé par minute',
+    modelNote: 'Tarifs affichés à titre indicatif — le routage temps réel et la facturation s’activeront lors du branchement des API.',
     initialMsgLabel: 'Message d’accueil initial *',
     insertVarLabel: 'Insérer une variable :',
     voiceModalTitle: 'Bibliothèque de voix',
@@ -137,7 +146,17 @@ const VOICE_STUDIO_COPY = {
     selectedVoice: 'Sélectionnée',
     saveVoice: 'Valider la voix',
     searchVoice: 'Rechercher une voix...',
-    voiceModalHint: 'Aperçu vocal gratuit via votre navigateur. Les voix studio haute définition seront connectées à l’étape API.',
+    voiceModalHint: 'Voix IA studio naturelles haute fidélité (24 kHz) avec mise en cache pour réécoute instantanée.',
+    actionsTitle: 'Actions pendant l’appel',
+    actionsEmpty: 'Aucune action créée pour le moment.',
+    addAction: 'Nouvelle action',
+    actionAppointment: 'Prendre un rendez-vous',
+    actionTransfer: 'Transférer l’appel',
+    actionSms: 'Envoyer un SMS',
+    actionUpdate: 'Mettre à jour la fiche',
+    actionLabelPlaceholder: 'Ex : Réserver un appel découverte',
+    actionDetailPlaceholder: 'Ex : Calendrier principal / +33 6 12 34 56 78',
+    actionAddConfirm: 'Ajouter',
     goalsTitle: 'Objectifs et informations à collecter',
     modeBasic: 'Mode simple',
     modeAdvanced: 'Mode avancé',
@@ -282,8 +301,10 @@ const VOICE_STUDIO_COPY = {
     listenPreview: 'Listen',
     stopPreview: 'Stop',
     timezoneLabel: 'Timezone',
-    modelLabel: 'AI Mode',
-    modelNote: 'Configuration saved now — live model routing activates when APIs are connected.',
+    modelLabel: 'LLM Model',
+    recommendedBadge: 'Recommended',
+    estimatedChargeLabel: 'Total estimated per minute charge',
+    modelNote: 'Rates shown for reference — live routing and usage billing activate when APIs are connected.',
     initialMsgLabel: 'Agent Initial Message *',
     insertVarLabel: 'Insert variable:',
     voiceModalTitle: 'Voice Selection',
@@ -295,7 +316,17 @@ const VOICE_STUDIO_COPY = {
     selectedVoice: 'Selected',
     saveVoice: 'Save Voice',
     searchVoice: 'Search voices by name...',
-    voiceModalHint: 'Free voice preview via your browser. Studio-grade neural voices connect in the API phase.',
+    voiceModalHint: 'Natural studio-grade AI voices (24 kHz) with instant replay caching.',
+    actionsTitle: 'In-call Actions',
+    actionsEmpty: 'No actions created yet.',
+    addAction: 'New Action',
+    actionAppointment: 'Book Appointment',
+    actionTransfer: 'Transfer Call',
+    actionSms: 'Send SMS',
+    actionUpdate: 'Update Contact Field',
+    actionLabelPlaceholder: 'e.g. Book discovery call',
+    actionDetailPlaceholder: 'e.g. Main calendar / +1 555-0142',
+    actionAddConfirm: 'Add',
     goalsTitle: 'Agent goals & caller details',
     modeBasic: 'Basic mode',
     modeAdvanced: 'Advanced mode',
@@ -440,8 +471,10 @@ const VOICE_STUDIO_COPY = {
     listenPreview: 'Escuchar',
     stopPreview: 'Detener',
     timezoneLabel: 'Zona horaria',
-    modelLabel: 'Modo IA',
-    modelNote: 'Configuración guardada — los modelos en vivo se conectarán al activar las API.',
+    modelLabel: 'Modelo LLM',
+    recommendedBadge: 'Recomendado',
+    estimatedChargeLabel: 'Coste total estimado por minuto',
+    modelNote: 'Tarifas mostradas como referencia — el enrutamiento y la facturación se activarán al conectar las API.',
     initialMsgLabel: 'Mensaje inicial *',
     insertVarLabel: 'Insertar variable:',
     voiceModalTitle: 'Biblioteca de voces',
@@ -453,7 +486,17 @@ const VOICE_STUDIO_COPY = {
     selectedVoice: 'Seleccionada',
     saveVoice: 'Guardar voz',
     searchVoice: 'Buscar voz...',
-    voiceModalHint: 'Vista previa gratuita del navegador. Las voces neurales se conectarán en la fase API.',
+    voiceModalHint: 'Voces IA de estudio naturales (24 kHz) con caché para reproducción instantánea.',
+    actionsTitle: 'Acciones durante la llamada',
+    actionsEmpty: 'Aún no hay acciones creadas.',
+    addAction: 'Nueva acción',
+    actionAppointment: 'Agendar cita',
+    actionTransfer: 'Transferir llamada',
+    actionSms: 'Enviar SMS',
+    actionUpdate: 'Actualizar contacto',
+    actionLabelPlaceholder: 'Ej.: Reservar cita de diagnóstico',
+    actionDetailPlaceholder: 'Ej.: Calendario principal / +34 600 123 456',
+    actionAddConfirm: 'Añadir',
     goalsTitle: 'Objetivos y datos a recopilar',
     modeBasic: 'Modo simple',
     modeAdvanced: 'Modo avanzado',
@@ -585,7 +628,7 @@ function makeDraftFromDefaults(
     voiceId: defaultVoice.id,
     voiceName: defaultVoice.name,
     timezone: settings.timezone || 'Europe/Paris',
-    llmModel: 'recommended-fast',
+    llmModel: 'gpt-4o',
     initialMessage: greeting,
     goalsMode: 'basic',
     collectFields: collect,
@@ -622,6 +665,15 @@ function makeEmbedSnippet(agent: CrmVoiceAgent): string {
 interface SimMessage {
   role: 'agent' | 'caller';
   text: string;
+}
+
+type CallActionType = 'appointment' | 'transfer' | 'sms' | 'update';
+
+interface AgentCallAction {
+  id: string;
+  type: CallActionType;
+  label: string;
+  detail: string;
 }
 
 export function VoiceAiStudioView({
@@ -681,7 +733,20 @@ export function VoiceAiStudioView({
   const [voiceLangFilter, setVoiceLangFilter] = useState<'all' | VoiceAgentLang>('all');
   const [voiceGenderFilter, setVoiceGenderFilter] = useState<'all' | 'female' | 'male'>('all');
   const [playingVoiceId, setPlayingVoiceId] = useState<string | null>(null);
+  const [loadingVoiceId, setLoadingVoiceId] = useState<string | null>(null);
+  const [voiceEngineError, setVoiceEngineError] = useState('');
   const [pendingVoiceId, setPendingVoiceId] = useState<string>('claire');
+  const [llmMenuOpen, setLlmMenuOpen] = useState(false);
+  const llmMenuRef = useRef<HTMLDivElement>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioCacheRef = useRef<Map<string, string>>(new Map());
+
+  // Step 2 Call Actions builder (matching GoHighLevel Actions card)
+  const [agentActions, setAgentActions] = useState<AgentCallAction[]>([]);
+  const [actionFormOpen, setActionFormOpen] = useState(false);
+  const [newActionType, setNewActionType] = useState<CallActionType>('appointment');
+  const [newActionLabel, setNewActionLabel] = useState('');
+  const [newActionDetail, setNewActionDetail] = useState('');
 
   // Test simulator state (Step 3)
   const [testTab, setTestTab] = useState<'web' | 'phone'>('web');
@@ -694,6 +759,7 @@ export function VoiceAiStudioView({
   const [simSecs, setSimSecs] = useState(0);
   const [simRating, setSimRating] = useState<'up' | 'down' | null>(null);
   const [simSavedMsg, setSimSavedMsg] = useState('');
+  const [lastSimAudioSrc, setLastSimAudioSrc] = useState('');
   const [listening, setListening] = useState(false);
   const simEndRef = useRef<HTMLDivElement>(null);
 
@@ -742,11 +808,39 @@ export function VoiceAiStudioView({
     simEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [simMessages]);
 
-  // Stop speech synthesis on unmount
+  useEffect(() => {
+    if (!llmMenuOpen) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (llmMenuRef.current && !llmMenuRef.current.contains(e.target as Node)) {
+        setLlmMenuOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLlmMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onDocClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [llmMenuOpen]);
+
+  const stopAudio = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      audioRef.current = null;
+    }
+    setPlayingVoiceId(null);
+  };
+
+  // Stop audio playback on unmount
   useEffect(() => {
     return () => {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
       }
     };
   }, []);
@@ -762,26 +856,84 @@ export function VoiceAiStudioView({
     setTimeout(() => setCopiedKey(null), 1800);
   };
 
-  const speakText = (text: string, voiceId: string, vLang: VoiceAgentLang) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    if (playingVoiceId === voiceId) {
-      setPlayingVoiceId(null);
+  const speakText = async (text: string, voiceId: string, vLang: VoiceAgentLang, isSim = false) => {
+    setVoiceEngineError('');
+    if (!isSim && playingVoiceId === voiceId) {
+      stopAudio();
       return;
     }
-    const meta = VOICE_LIBRARY.find((v) => v.id === voiceId) || VOICE_LIBRARY[0];
-    const clean = text.replace(/\{\{contact\.first_name\}\}/gi, '').replace(/\{\{business\.name\}\}/gi, draft.businessName || settings.companyName);
-    const utt = new SpeechSynthesisUtterance(clean);
-    utt.lang = langToBcp47(vLang);
-    utt.pitch = meta.speechPitch;
-    utt.rate = meta.speechRate;
-    const voices = window.speechSynthesis.getVoices();
-    const matched = voices.find((v) => v.lang.toLowerCase().startsWith(vLang));
-    if (matched) utt.voice = matched;
-    utt.onend = () => setPlayingVoiceId(null);
-    utt.onerror = () => setPlayingVoiceId(null);
+    stopAudio();
+
+    const clean = text
+      .replace(/\{\{contact\.first_name\}\}/gi, '')
+      .replace(/\{\{business\.name\}\}/gi, draft.businessName || settings.companyName)
+      .replace(/\{\{business\.hours\}\}/gi, draft.workingHours || '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 400);
+    if (!clean) return;
+
+    const cacheKey = `${voiceId}|${vLang}|${clean}`;
+    let src = audioCacheRef.current.get(cacheKey);
+
+    if (!src) {
+      setLoadingVoiceId(voiceId);
+      try {
+        const res = await fetch('/api/voice-preview', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: clean, voiceId, language: vLang }),
+        });
+        const data = (await res.json()) as { audioBase64?: string; mimeType?: string; error?: string };
+        if (!res.ok || !data.audioBase64) {
+          setVoiceEngineError(
+            data.error ||
+              (lang === 'fr'
+                ? 'Impossible de générer la voix IA studio pour le moment. Réessayez dans un instant.'
+                : lang === 'es'
+                  ? 'No se pudo generar la voz IA de estudio en este momento.'
+                  : 'Unable to generate the studio AI voice right now. Please try again in a moment.'),
+          );
+          return;
+        }
+        src = `data:${data.mimeType || 'audio/wav'};base64,${data.audioBase64}`;
+        audioCacheRef.current.set(cacheKey, src);
+      } catch {
+        setVoiceEngineError(
+          lang === 'fr'
+            ? 'Connexion interrompue avec le moteur vocal studio. Vérifiez votre réseau et réessayez.'
+            : lang === 'es'
+              ? 'Conexión interrumpida con el motor de voz de estudio.'
+              : 'Connection to the studio voice engine failed. Please try again.',
+        );
+        return;
+      } finally {
+        setLoadingVoiceId((cur) => (cur === voiceId ? null : cur));
+      }
+    }
+
+    if (isSim) setLastSimAudioSrc(src);
+
+    const audio = new Audio(src);
+    audioRef.current = audio;
     setPlayingVoiceId(voiceId);
-    window.speechSynthesis.speak(utt);
+    audio.onended = () => {
+      if (audioRef.current === audio) {
+        audioRef.current = null;
+        setPlayingVoiceId(null);
+      }
+    };
+    audio.onerror = () => {
+      if (audioRef.current === audio) {
+        audioRef.current = null;
+        setPlayingVoiceId(null);
+      }
+    };
+    try {
+      await audio.play();
+    } catch {
+      setPlayingVoiceId(null);
+    }
   };
 
   const openCreateCustom = () => {
@@ -902,7 +1054,7 @@ export function VoiceAiStudioView({
   };
 
   const resetSimulator = () => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    stopAudio();
     setSimStarted(false);
     setSimMessages([]);
     setSimInput('');
@@ -912,6 +1064,8 @@ export function VoiceAiStudioView({
     setSimSecs(0);
     setSimRating(null);
     setSimSavedMsg('');
+    setLastSimAudioSrc('');
+    setVoiceEngineError('');
     setListening(false);
   };
 
@@ -925,7 +1079,7 @@ export function VoiceAiStudioView({
     resetSimulator();
     setSimStarted(true);
     setSimMessages([{ role: 'agent', text: greeting }]);
-    speakText(greeting, draft.voiceId, draft.language);
+    void speakText(greeting, draft.voiceId, draft.language, true);
   };
 
   const submitSimReply = (textRaw?: string) => {
@@ -940,7 +1094,7 @@ export function VoiceAiStudioView({
       nextCollected = { ...nextCollected, initialReason: reply };
       const q = fieldQuestion(fields[0], draft.language);
       nextMessages.push({ role: 'agent', text: q });
-      speakText(q, draft.voiceId, draft.language);
+      void speakText(q, draft.voiceId, draft.language, true);
       nextIdx = 1;
     } else if (simStepIdx <= fields.length) {
       const prevField = fields[simStepIdx - 1];
@@ -954,7 +1108,7 @@ export function VoiceAiStudioView({
               : `Got it: ${reply}. `;
         const q = confirm + fieldQuestion(fields[simStepIdx], draft.language);
         nextMessages.push({ role: 'agent', text: q });
-        speakText(q, draft.voiceId, draft.language);
+        void speakText(q, draft.voiceId, draft.language, true);
         nextIdx = simStepIdx + 1;
       } else {
         const closing =
@@ -964,7 +1118,7 @@ export function VoiceAiStudioView({
               ? `¡Perfecto, gracias! Un miembro del equipo de ${draft.businessName} se pondrá en contacto contigo pronto.`
               : `Perfect! A team member from ${draft.businessName} will reach out shortly. Thanks for calling and have a great day!`;
         nextMessages.push({ role: 'agent', text: closing });
-        speakText(closing, draft.voiceId, draft.language);
+        void speakText(closing, draft.voiceId, draft.language, true);
         setSimDone(true);
         nextIdx = simStepIdx + 1;
       }
@@ -1217,13 +1371,23 @@ export function VoiceAiStudioView({
                   </button>
                   <button
                     type="button"
-                    onClick={() => speakText(draft.initialMessage, draft.voiceId, draft.language)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-3 text-xs font-semibold text-[#14213D] dark:text-slate-200 hover:border-[#16B8A6] shrink-0"
+                    disabled={loadingVoiceId === draft.voiceId}
+                    onClick={() => void speakText(draft.initialMessage, draft.voiceId, draft.language)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-3 text-xs font-semibold text-[#14213D] dark:text-slate-200 hover:border-[#16B8A6] disabled:opacity-60 shrink-0"
                   >
-                    {playingVoiceId === draft.voiceId ? <Square className="h-3.5 w-3.5 text-rose-500" /> : <Volume2 className="h-3.5 w-3.5 text-[#16B8A6]" />}
+                    {loadingVoiceId === draft.voiceId ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#16B8A6]" />
+                    ) : playingVoiceId === draft.voiceId ? (
+                      <Square className="h-3.5 w-3.5 text-rose-500" />
+                    ) : (
+                      <Volume2 className="h-3.5 w-3.5 text-[#16B8A6]" />
+                    )}
                     <span>{playingVoiceId === draft.voiceId ? t.stopPreview : t.listenPreview}</span>
                   </button>
                 </div>
+                {voiceEngineError && (
+                  <p className="mt-1.5 text-[11px] font-medium text-rose-600 dark:text-rose-400">{voiceEngineError}</p>
+                )}
               </div>
               <div>
                 <label className={crmLabelClass}>{t.timezoneLabel}</label>
@@ -1237,20 +1401,78 @@ export function VoiceAiStudioView({
                   ))}
                 </select>
               </div>
-              <div>
+              <div ref={llmMenuRef} className="relative">
                 <label className={crmLabelClass}>{t.modelLabel}</label>
-                <select
-                  value={draft.llmModel}
-                  onChange={(e) => setDraft({ ...draft, llmModel: e.target.value })}
-                  className={crmInputClass}
-                >
-                  {VOICE_LLM_MODELS.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.label}
-                    </option>
-                  ))}
-                </select>
-                <p className="mt-1 text-[11px] text-[#64748B] dark:text-slate-400">{t.modelNote}</p>
+                {(() => {
+                  const activeModel = resolveVoiceLlmModel(draft.llmModel);
+                  return (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setLlmMenuOpen((v) => !v)}
+                        aria-expanded={llmMenuOpen}
+                        className={`${crmInputClass} flex items-center justify-between gap-2 text-left hover:border-[#16B8A6]`}
+                      >
+                        <span className="inline-flex items-center gap-2 min-w-0">
+                          <Cpu className="h-4 w-4 text-[#64748B] shrink-0" />
+                          <span className="font-semibold text-[#14213D] dark:text-white truncate">{activeModel.label}</span>
+                          <span className="text-xs text-[#64748B] tabular-nums shrink-0">{activeModel.pricePerMin}</span>
+                        </span>
+                        <ChevronDown className={`h-4 w-4 text-[#64748B] shrink-0 transition-transform ${llmMenuOpen ? 'rotate-180' : ''}`} />
+                      </button>
+
+                      {llmMenuOpen && (
+                        <div className="absolute left-0 right-0 z-30 mt-1.5 max-h-64 overflow-y-auto rounded-xl border border-[#D8E1EC] dark:border-slate-700 bg-white dark:bg-[#0D1117] shadow-xl py-1.5">
+                          {VOICE_LLM_MODELS.map((m) => {
+                            const selected = activeModel.id === m.id;
+                            return (
+                              <button
+                                key={m.id}
+                                type="button"
+                                onClick={() => {
+                                  setDraft({ ...draft, llmModel: m.id });
+                                  setLlmMenuOpen(false);
+                                }}
+                                className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs sm:text-sm transition-colors ${
+                                  selected
+                                    ? 'bg-[#16B8A6]/8 text-[#14213D] dark:text-white'
+                                    : 'text-[#334155] dark:text-slate-200 hover:bg-[#F7F9FC] dark:hover:bg-slate-800'
+                                }`}
+                              >
+                                <span className="inline-flex items-center gap-2.5 min-w-0 flex-wrap">
+                                  <Cpu className="h-4 w-4 text-[#64748B] shrink-0" />
+                                  <span className="font-semibold whitespace-nowrap">{m.label}</span>
+                                  <span className="text-xs text-[#64748B] tabular-nums whitespace-nowrap">{m.pricePerMin}</span>
+                                  {m.recommended && (
+                                    <span className="inline-flex items-center rounded border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
+                                      {t.recommendedBadge}
+                                    </span>
+                                  )}
+                                </span>
+                                {selected && <Check className="h-4 w-4 text-[#0E7A6E] dark:text-[#16B8A6] shrink-0" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
+                        {activeModel.strikethroughPrice && (
+                          <span className="text-[#94A3B8] line-through">{activeModel.strikethroughPrice}</span>
+                        )}
+                        <span className="font-semibold text-[#0E7A6E] dark:text-[#16B8A6]">{activeModel.pricePerMin}</span>
+                        <span
+                          title={t.modelNote}
+                          className="inline-flex items-center gap-1 text-[#64748B] dark:text-slate-400"
+                        >
+                          <Info className="h-3 w-3 shrink-0" />
+                          <span>{t.estimatedChargeLabel}</span>
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-[10.5px] text-[#64748B] dark:text-slate-400">{t.modelNote}</p>
+                    </>
+                  );
+                })()}
               </div>
             </div>
 
@@ -1379,6 +1601,125 @@ export function VoiceAiStudioView({
                 <p className="text-[11px] text-[#64748B] dark:text-slate-400">{t.promptHelp}</p>
               </div>
             )}
+
+            {/* Actions card matching screenshot 23 */}
+            <div className="border-t border-[#E5EAF1] dark:border-slate-800 pt-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-bold text-[#14213D] dark:text-white flex items-center gap-1.5">
+                  <Zap className="h-3.5 w-3.5 text-[#16B8A6]" />
+                  <span>{t.actionsTitle}</span>
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setActionFormOpen((v) => !v)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-[#0E7A6E] dark:text-[#16B8A6] hover:border-[#16B8A6]"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>{t.addAction}</span>
+                </button>
+              </div>
+
+              {actionFormOpen && (
+                <div className="rounded-xl border border-[#16B8A6]/40 bg-[#F7F9FC] dark:bg-slate-900 p-3.5 space-y-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <select
+                      value={newActionType}
+                      onChange={(e) => setNewActionType(e.target.value as CallActionType)}
+                      className={crmInputClass}
+                    >
+                      <option value="appointment">{t.actionAppointment}</option>
+                      <option value="transfer">{t.actionTransfer}</option>
+                      <option value="sms">{t.actionSms}</option>
+                      <option value="update">{t.actionUpdate}</option>
+                    </select>
+                    <input
+                      value={newActionLabel}
+                      onChange={(e) => setNewActionLabel(e.target.value)}
+                      placeholder={t.actionLabelPlaceholder}
+                      className={crmInputClass}
+                    />
+                    <input
+                      value={newActionDetail}
+                      onChange={(e) => setNewActionDetail(e.target.value)}
+                      placeholder={t.actionDetailPlaceholder}
+                      className={crmInputClass}
+                    />
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setActionFormOpen(false)}
+                      className="rounded-lg border border-[#D8E1EC] dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-[#64748B]"
+                    >
+                      {t.cancel}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const typeLabel =
+                          newActionType === 'appointment'
+                            ? t.actionAppointment
+                            : newActionType === 'transfer'
+                              ? t.actionTransfer
+                              : newActionType === 'sms'
+                                ? t.actionSms
+                                : t.actionUpdate;
+                        const item: AgentCallAction = {
+                          id: `${Date.now()}`,
+                          type: newActionType,
+                          label: newActionLabel.trim() || typeLabel,
+                          detail: newActionDetail.trim(),
+                        };
+                        setAgentActions((prev) => [...prev, item]);
+                        setNewActionLabel('');
+                        setNewActionDetail('');
+                        setActionFormOpen(false);
+                      }}
+                      className="rounded-lg bg-[#16B8A6] px-3 py-1.5 text-xs font-semibold text-[#0B1426]"
+                    >
+                      {t.actionAddConfirm}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {agentActions.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-[#D8E1EC] dark:border-slate-700 py-4 text-center text-xs text-[#64748B]">
+                  {t.actionsEmpty}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {agentActions.map((act) => (
+                    <div
+                      key={act.id}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-[#E5EAF1] dark:border-slate-800 bg-[#F7F9FC] dark:bg-slate-900 px-3 py-2.5"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        {act.type === 'appointment' ? (
+                          <Calendar className="h-4 w-4 text-[#16B8A6] shrink-0" />
+                        ) : act.type === 'transfer' ? (
+                          <PhoneForwarded className="h-4 w-4 text-[#16B8A6] shrink-0" />
+                        ) : (
+                          <Zap className="h-4 w-4 text-[#16B8A6] shrink-0" />
+                        )}
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-[#14213D] dark:text-white truncate">{act.label}</p>
+                          {act.detail && <p className="text-[11px] text-[#64748B] truncate">{act.detail}</p>}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setAgentActions((prev) => prev.filter((x) => x.id !== act.id))}
+                        className="text-[#94A3B8] hover:text-rose-500 p-1 shrink-0"
+                        aria-label={t.cancel}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
 
             <div className="border-t border-[#E5EAF1] dark:border-slate-800 pt-4 space-y-2.5">
               <p className="text-xs font-bold text-[#14213D] dark:text-white">{t.postCallLabel}</p>
@@ -1622,6 +1963,15 @@ export function VoiceAiStudioView({
                           </div>
                         </div>
                       ))}
+                      {loadingVoiceId && (
+                        <div className="flex items-center gap-1.5 text-[11px] text-[#0E7A6E] dark:text-[#16B8A6]">
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                          <span>{lang === 'fr' ? 'Préparation de la voix studio…' : lang === 'es' ? 'Preparando voz de estudio…' : 'Preparing studio voice…'}</span>
+                        </div>
+                      )}
+                      {voiceEngineError && (
+                        <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400">{voiceEngineError}</p>
+                      )}
                       <div ref={simEndRef} />
                     </div>
 
@@ -1704,12 +2054,23 @@ export function VoiceAiStudioView({
                             {openAccordion === 'recording' ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
                           </button>
                           {openAccordion === 'recording' && (
-                            <div className="rounded-lg bg-white dark:bg-[#0D1117] px-3 py-2 text-[11px] text-[#64748B]">
-                              {lang === 'fr'
-                                ? 'L’enregistrement MP3 réel sera disponible une fois la téléphonie (Twilio / SIP) connectée.'
-                                : lang === 'es'
-                                  ? 'La grabación real se activará al conectar la telefonía.'
-                                  : 'Live audio recording will activate once telephony (Twilio / SIP) is connected.'}
+                            <div className="rounded-lg bg-white dark:bg-[#0D1117] px-3 py-2.5 text-[11px] text-[#64748B] space-y-2">
+                              {lastSimAudioSrc ? (
+                                <audio controls src={lastSimAudioSrc} className="w-full h-9" />
+                              ) : null}
+                              <p>
+                                {lang === 'fr'
+                                  ? lastSimAudioSrc
+                                    ? 'Dernière réplique de votre agent IA prête à réécouter. L’enregistrement double piste des vrais appels téléphoniques s’activera avec Twilio / SIP.'
+                                    : 'L’enregistrement MP3 double piste des vrais appels sera disponible une fois la téléphonie (Twilio / SIP) connectée.'
+                                  : lang === 'es'
+                                    ? lastSimAudioSrc
+                                      ? 'Última respuesta de tu agente lista para reproducir. La grabación telefónica completa se activará con Twilio / SIP.'
+                                      : 'La grabación telefónica real se activará al conectar la telefonía.'
+                                    : lastSimAudioSrc
+                                      ? 'Latest AI agent reply ready to replay. Full dual-channel phone call recordings activate with Twilio / SIP.'
+                                      : 'Live dual-channel phone recordings will activate once telephony (Twilio / SIP) is connected.'}
+                              </p>
                             </div>
                           )}
 
@@ -1752,6 +2113,9 @@ export function VoiceAiStudioView({
         <CrmModal open={voiceModalOpen} title={t.voiceModalTitle} onClose={() => setVoiceModalOpen(false)}>
           <div className="space-y-4">
             <p className="text-[11px] text-[#64748B] dark:text-slate-400">{t.voiceModalHint}</p>
+            {voiceEngineError && (
+              <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400">{voiceEngineError}</p>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <input
                 value={voiceSearch}
@@ -1789,20 +2153,27 @@ export function VoiceAiStudioView({
                       </div>
                       <button
                         type="button"
+                        disabled={loadingVoiceId === v.id}
                         onClick={(e) => {
                           e.stopPropagation();
                           const sample =
                             v.language === 'fr'
-                              ? `Bonjour, je suis ${v.name}, l'assistant vocal de ${draft.businessName}.`
+                              ? `Bonjour, je suis ${v.name}, votre réceptionniste vocal chez ${draft.businessName}. Comment puis-je vous aider aujourd'hui ?`
                               : v.language === 'es'
-                                ? `Hola, soy ${v.name}, el asistente de voz de ${draft.businessName}.`
-                                : `Hi, I am ${v.name}, your AI receptionist at ${draft.businessName}.`;
-                          speakText(sample, v.id, v.language);
+                                ? `Hola, soy ${v.name}, tu recepcionista de voz en ${draft.businessName}. ¿Cómo puedo ayudarte hoy?`
+                                : `Hi, I am ${v.name}, your AI receptionist at ${draft.businessName}. How can I help you today?`;
+                          void speakText(sample, v.id, v.language);
                         }}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#D8E1EC] dark:border-slate-700 bg-white dark:bg-[#0D1117]"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#D8E1EC] dark:border-slate-700 bg-white dark:bg-[#0D1117] disabled:opacity-60"
                         aria-label={t.listenPreview}
                       >
-                        {playingVoiceId === v.id ? <Square className="h-3.5 w-3.5 text-rose-500" /> : <Play className="h-3.5 w-3.5 text-[#16B8A6]" />}
+                        {loadingVoiceId === v.id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin text-[#16B8A6]" />
+                        ) : playingVoiceId === v.id ? (
+                          <Square className="h-3.5 w-3.5 text-rose-500" />
+                        ) : (
+                          <Play className="h-3.5 w-3.5 text-[#16B8A6]" />
+                        )}
                       </button>
                     </div>
                     <p className="text-[11px] text-[#475569] dark:text-slate-300">{v.tone[lang]}</p>

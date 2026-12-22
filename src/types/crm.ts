@@ -431,24 +431,70 @@ export const VOICE_LIBRARY: VoiceCatalogEntry[] = [
 export const VOICE_LLM_MODELS: Array<{
   id: string;
   label: string;
+  pricePerMin: string;
+  strikethroughPrice?: string;
+  recommended?: boolean;
   badge: { fr: string; en: string; es: string };
 }> = [
   {
-    id: 'recommended-fast',
-    label: 'Mode Rapide (Recommandé)',
-    badge: { fr: 'Recommandé', en: 'Recommended', es: 'Recomendado' },
+    id: 'gpt-5',
+    label: 'GPT 5',
+    pricePerMin: '$0.010/min',
+    badge: { fr: 'Dernière génération', en: 'Latest', es: 'Última generación' },
   },
   {
-    id: 'balanced-pro',
-    label: 'Mode Pro (Conversations complexes)',
+    id: 'gpt-5-mini',
+    label: 'GPT 5 mini',
+    pricePerMin: '$0.002/min',
+    badge: { fr: 'Rapide', en: 'Fast', es: 'Rápido' },
+  },
+  {
+    id: 'gpt-5-nano',
+    label: 'GPT 5 nano',
+    pricePerMin: '$0.000/min',
+    badge: { fr: 'Ultra-éco', en: 'Ultra-lite', es: 'Ultra ligero' },
+  },
+  {
+    id: 'gpt-4.1',
+    label: 'GPT 4.1',
+    pricePerMin: '$0.016/min',
     badge: { fr: 'Précision', en: 'High Accuracy', es: 'Alta precisión' },
   },
   {
-    id: 'economy-lite',
-    label: 'Mode Éco (Accueil simple & FAQ)',
+    id: 'gpt-4.1-mini',
+    label: 'GPT 4.1 mini',
+    pricePerMin: '$0.003/min',
+    badge: { fr: 'Équilibré', en: 'Balanced', es: 'Equilibrado' },
+  },
+  {
+    id: 'gpt-4.1-nano',
+    label: 'GPT 4.1 nano',
+    pricePerMin: '$0.001/min',
+    badge: { fr: 'Économique', en: 'Lightweight', es: 'Ligero' },
+  },
+  {
+    id: 'gpt-4o',
+    label: 'GPT 4o',
+    pricePerMin: '$0.020/min',
+    strikethroughPrice: '$0.080/min',
+    recommended: true,
+    badge: { fr: 'Recommandé', en: 'Recommended', es: 'Recomendado' },
+  },
+  {
+    id: 'gpt-4o-mini',
+    label: 'GPT 4o mini',
+    pricePerMin: '$0.001/min',
     badge: { fr: 'Économique', en: 'Lightweight', es: 'Ligero' },
   },
 ];
+
+export function resolveVoiceLlmModel(id?: string) {
+  const direct = VOICE_LLM_MODELS.find((m) => m.id === id);
+  if (direct) return direct;
+  if (id === 'balanced-pro') return VOICE_LLM_MODELS.find((m) => m.id === 'gpt-5') || VOICE_LLM_MODELS[6];
+  if (id === 'economy-lite') return VOICE_LLM_MODELS.find((m) => m.id === 'gpt-4o-mini') || VOICE_LLM_MODELS[6];
+  return VOICE_LLM_MODELS.find((m) => m.recommended) || VOICE_LLM_MODELS[6];
+}
 
 export function buildDefaultVoicePrompt(
   agentName: string,
@@ -585,7 +631,7 @@ export function createDemoVoiceAgents(
       voiceId: 'claire',
       voiceName: 'Claire',
       timezone: 'Europe/Paris',
-      llmModel: 'recommended-fast',
+      llmModel: 'gpt-4o',
       initialMessage: `Bonjour {{contact.first_name}}, vous avez joint ${businessName}. Comment puis-je vous aider aujourd’hui ?`,
       goalsMode: 'basic',
       collectFields: ['name', 'email', 'address', 'issue'],
