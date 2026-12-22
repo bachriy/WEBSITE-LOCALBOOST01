@@ -163,10 +163,49 @@ function cleanCoord(value: unknown, min: number, max: number): string {
   return '';
 }
 
+const wbRateBuckets = new Map<string, number[]>();
+const WB_RATE_MAX = 20;
+
+function isWbRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const prev = wbRateBuckets.get(ip) || [];
+  const recent = prev.filter((ts) => now - ts < RATE_WINDOW_MS);
+  if (recent.length >= WB_RATE_MAX) {
+    wbRateBuckets.set(ip, recent);
+    return true;
+  }
+  recent.push(now);
+  wbRateBuckets.set(ip, recent);
+  return false;
+}
+
+function cleanHex(value: unknown, fallback: string): string {
+  if (typeof value !== 'string') return fallback;
+  const trimmed = value.trim();
+  return /^#[0-9a-fA-F]{6}$/.test(trimmed) ? trimmed : fallback;
+}
+
+function cleanStringArray(value: unknown, maxItems: number, maxLen: number): string[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+    .map((item) => item.trim().slice(0, maxLen))
+    .slice(0, maxItems);
+}
+
+function getWebsiteAiClient(): GoogleGenAI | null {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) return null;
+  return new GoogleGenAI({
+    apiKey,
+    httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+  });
+}
+
 async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
-  app.use(express.json({ limit: '8mb' }));
+  app.use(express.json({ limit: '16mb' }));
 
   app.post('/api/scan-card', async (req: Request, res: Response) => {
     const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
@@ -382,6 +421,496 @@ async function startServer() {
       res.status(502).json({
         error: 'Could not generate the natural AI voice right now. Please try again in a moment.',
       });
+    }
+  });
+
+  // ── AI Website Builder Endpoints (Server-side Gemini only) ──────────
+  app.post('/api/website-builder/generate-palette', async (req: Request, res: Response) => {
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (isWbRateLimited(clientIp)) {
+      res.status(429).json({ error: 'Too many AI design requests. Please wait a few minutes.' });
+      return;
+    }
+
+    const body = req.body as { category?: unknown; style?: unknown; mood?: unknown; businessName?: unknown } | undefined;
+    const category = cleanField(body?.category, 80) || 'Local Business';
+    const style = cleanField(body?.style, 60) || 'Modern and Minimalist';
+    const mood = cleanField(body?.mood, 200);
+    const businessName = cleanField(body?.businessName, 120);
+
+    const ai = getWebsiteAiClient();
+    if (!ai) {
+      res.status(503).json({
+        error: 'GEMINI_API_KEY is not configured on the server. Choose a predefined palette or customize colors manually.',
+      });
+      return;
+    }
+
+    try {
+      const interaction = await ai.interactions.create({
+        model: 'gemini-helium',
+        store: false,
+        system_instruction:
+          'You are a senior brand identity designer. Return only valid JSON matching the schema with WCAG AA accessible hex colors (#RRGGBB). Ensure strong contrast between background and text.',
+        input: `Create a harmonious 5-color web palette for a business named "${businessName || 'Local Client'}" in category "${category}", design style "${style}". Additional mood notes: "${mood || 'trustworthy, conversion-focused, refined'}". Include a short palette name and rationale.`,
+        generation_config: { thinking_level: 'low' },
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: {
+            type: 'object',
+            properties: {
+              name: { type: 'string' },
+              primary: { type: 'string' },
+              secondary: { type: 'string' },
+              accent: { type: 'string' },
+              background: { type: 'string' },
+              text: { type: 'string' },
+              rationale: { type: 'string' },
+            },
+            required: ['name', 'primary', 'secondary', 'accent', 'background', 'text', 'rationale'],
+          },
+        },
+      });
+
+      const parsed = JSON.parse(interaction.output_text?.trim() || '{}') as Record<string, unknown>;
+      res.json({
+        name: cleanField(parsed.name, 60) || 'AI Custom Palette',
+        primary: cleanHex(parsed.primary, '#14213D'),
+        secondary: cleanHex(parsed.secondary, '#0B1426'),
+        accent: cleanHex(parsed.accent, '#16B8A6'),
+        background: cleanHex(parsed.background, '#F7F9FC'),
+        text: cleanHex(parsed.text, '#202B3C'),
+        rationale: cleanField(parsed.rationale, 240),
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Palette generation failed.';
+      console.error('WB generate-palette error:', msg);
+      res.status(502).json({ error: 'Could not generate a color palette right now. Please try again.' });
+    }
+  });
+
+  app.post('/api/website-builder/analyze-references', async (req: Request, res: Response) => {
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (isWbRateLimited(clientIp)) {
+      res.status(429).json({ error: 'Too many reference analysis requests. Please wait a few minutes.' });
+      return;
+    }
+
+    const body = req.body as {
+      referenceUrls?: unknown;
+      reproduce?: unknown;
+      avoid?: unknown;
+      category?: unknown;
+      images?: unknown;
+    } | undefined;
+
+    const rawUrls = cleanStringArray(body?.referenceUrls, 5, 300)
+      .map((u) => cleanSafeUrl(u, 300))
+      .filter(Boolean);
+    const reproduce = cleanField(body?.reproduce, 800);
+    const avoid = cleanField(body?.avoid, 800);
+    const category = cleanField(body?.category, 80) || 'Local Business';
+
+    // Validate uploaded screenshots strictly (MIME whitelist, max 3 images, base64 sanity).
+    // Note: we deliberately DO NOT fetch user-supplied referenceUrls server-side to prevent SSRF.
+    const safeImages: Array<{ mimeType: string; data: string }> = [];
+    if (Array.isArray(body?.images)) {
+      for (const item of body.images.slice(0, 3)) {
+        if (!item || typeof item !== 'object') continue;
+        const img = item as { mimeType?: unknown; data?: unknown };
+        const mimeType = typeof img.mimeType === 'string' ? img.mimeType.trim().toLowerCase() : '';
+        const rawData = typeof img.data === 'string' ? img.data.replace(/^data:[^;]+;base64,/, '').replace(/\s+/g, '') : '';
+        if (!ALLOWED_MIMES.has(mimeType)) {
+          res.status(400).json({ error: 'Only JPEG, PNG, and WebP screenshots are accepted.' });
+          return;
+        }
+        if (!rawData || rawData.length > 4 * 1024 * 1024 || !/^[A-Za-z0-9+/=]+$/.test(rawData)) {
+          res.status(400).json({ error: 'A screenshot is empty, invalid, or exceeds the 3 MB per-image limit.' });
+          return;
+        }
+        safeImages.push({ mimeType, data: rawData });
+      }
+    }
+
+    if (safeImages.length === 0 && rawUrls.length === 0 && !reproduce) {
+      res.status(400).json({ error: 'Provide at least one screenshot, reference URL note, or style description.' });
+      return;
+    }
+
+    const ai = getWebsiteAiClient();
+    if (!ai) {
+      res.status(503).json({
+        error: 'GEMINI_API_KEY is not configured on the server. Add your design notes manually or configure the server key.',
+      });
+      return;
+    }
+
+    try {
+      const inputs: Array<
+        | { type: 'image'; mime_type: string; data: string }
+        | { type: 'text'; text: string }
+      > = safeImages.map((img) => ({
+        type: 'image' as const,
+        mime_type: img.mimeType,
+        data: img.data,
+      }));
+
+      inputs.push({
+        type: 'text',
+        text: [
+          `Analyze the provided visual references (${safeImages.length} attached screenshot(s)) for an original website in the "${category}" sector.`,
+          rawUrls.length > 0
+            ? `User-noted inspiration URLs (not fetched server-side for security — treat as domain/brand context only): ${rawUrls.join(', ')}.`
+            : '',
+          reproduce ? `Elements to preserve/draw inspiration from: ${reproduce}` : '',
+          avoid ? `Elements to avoid: ${avoid}` : '',
+          'Return original design guidance only. Never copy copyrighted text, logos, brand names, or protected assets. Recommend valid Google Fonts (Inter, Plus Jakarta Sans, Manrope, DM Sans, Playfair Display, Merriweather, Oswald, Sora, Lora, Poppins, Montserrat, Source Serif 4).',
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      });
+
+      const interaction = await ai.interactions.create({
+        model: 'gemini-helium',
+        store: false,
+        system_instruction:
+          'You are a lead web art director extracting reusable layout and visual principles from design references to inspire an original client website. Never copy proprietary copy or branding. Output strictly JSON matching the schema.',
+        input: inputs,
+        generation_config: { thinking_level: 'low' },
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: {
+            type: 'object',
+            properties: {
+              designDirection: { type: 'string' },
+              suggestedStyle: { type: 'string' },
+              palette: {
+                type: 'object',
+                properties: {
+                  primary: { type: 'string' },
+                  secondary: { type: 'string' },
+                  accent: { type: 'string' },
+                  background: { type: 'string' },
+                  text: { type: 'string' },
+                },
+                required: ['primary', 'secondary', 'accent', 'background', 'text'],
+              },
+              headingFont: { type: 'string' },
+              bodyFont: { type: 'string' },
+              headerStructure: { type: 'string' },
+              heroLayout: { type: 'string' },
+              sectionRhythm: { type: 'string' },
+              imageryStyle: { type: 'string' },
+              buttonStyle: { type: 'string' },
+              elementsToKeep: { type: 'array', items: { type: 'string' } },
+              elementsToAvoid: { type: 'array', items: { type: 'string' } },
+            },
+            required: [
+              'designDirection',
+              'suggestedStyle',
+              'palette',
+              'headingFont',
+              'bodyFont',
+              'headerStructure',
+              'heroLayout',
+              'sectionRhythm',
+              'imageryStyle',
+              'buttonStyle',
+              'elementsToKeep',
+              'elementsToAvoid',
+            ],
+          },
+        },
+      });
+
+      const parsed = JSON.parse(interaction.output_text?.trim() || '{}') as Record<string, unknown>;
+      const pal = (parsed.palette && typeof parsed.palette === 'object'
+        ? parsed.palette
+        : {}) as Record<string, unknown>;
+
+      res.json({
+        designDirection: cleanField(parsed.designDirection, 500),
+        suggestedStyle: cleanField(parsed.suggestedStyle, 80),
+        palette: {
+          primary: cleanHex(pal.primary, '#14213D'),
+          secondary: cleanHex(pal.secondary, '#0B1426'),
+          accent: cleanHex(pal.accent, '#16B8A6'),
+          background: cleanHex(pal.background, '#F7F9FC'),
+          text: cleanHex(pal.text, '#202B3C'),
+        },
+        headingFont: cleanField(parsed.headingFont, 60) || 'Plus Jakarta Sans',
+        bodyFont: cleanField(parsed.bodyFont, 60) || 'Inter',
+        headerStructure: cleanField(parsed.headerStructure, 260),
+        heroLayout: cleanField(parsed.heroLayout, 260),
+        sectionRhythm: cleanField(parsed.sectionRhythm, 320),
+        imageryStyle: cleanField(parsed.imageryStyle, 240),
+        buttonStyle: cleanField(parsed.buttonStyle, 200),
+        elementsToKeep: cleanStringArray(parsed.elementsToKeep, 8, 120),
+        elementsToAvoid: cleanStringArray(parsed.elementsToAvoid, 8, 120),
+        note:
+          rawUrls.length > 0 && safeImages.length === 0
+            ? 'Reference URLs were analyzed as brand context only (not fetched server-side for security). Upload screenshots for pixel-level layout analysis.'
+            : '',
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Reference analysis failed.';
+      console.error('WB analyze-references error:', msg);
+      res.status(502).json({ error: 'Could not analyze the design references right now. Please try again.' });
+    }
+  });
+
+  app.post('/api/website-builder/generate-website', async (req: Request, res: Response) => {
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (isWbRateLimited(clientIp)) {
+      res.status(429).json({ error: 'Too many generation requests. Please wait a few minutes.' });
+      return;
+    }
+
+    const body = req.body as {
+      business?: Record<string, unknown>;
+      design?: Record<string, unknown>;
+      references?: Record<string, unknown>;
+      pages?: Array<Record<string, unknown>>;
+      features?: Record<string, unknown>;
+    } | undefined;
+
+    const business = body?.business || {};
+    const businessName = cleanField(business.businessName, 120);
+    const category = cleanField(business.category, 80);
+    if (!businessName || !category) {
+      res.status(400).json({ error: 'Business name and category are required to generate a website.' });
+      return;
+    }
+
+    const ai = getWebsiteAiClient();
+    if (!ai) {
+      res.status(503).json({
+        error: 'GEMINI_API_KEY is not configured on the server. Use "Start from Template Draft" or configure the server key to run full AI generation.',
+      });
+      return;
+    }
+
+    const language = cleanField(business.preferredLanguage, 20) || 'fr';
+    const city = cleanField(business.city, 80);
+    const country = cleanField(business.country, 80);
+    const description = cleanField(business.description, 1000);
+    const mainServices = cleanField(business.mainServices, 600);
+    const secondaryServices = cleanField(business.secondaryServices, 600);
+    const targetAudience = cleanField(business.targetAudience, 400);
+    const objectives = cleanField(business.objectives, 400);
+    const domain = cleanField(business.domain, 160);
+
+    const requestedPages = Array.isArray(body?.pages)
+      ? body.pages.slice(0, 14).map((p) => ({
+          id: cleanField(p.id, 48) || 'page',
+          slug: cleanField(p.slug, 64) || 'page',
+          title: cleanField(p.title, 80) || 'Page',
+          seoTitle: cleanField(p.seoTitle, 100),
+          metaDescription: cleanField(p.metaDescription, 200),
+          conversionGoal: cleanField(p.conversionGoal, 160),
+        }))
+      : [];
+
+    const designSummary = body?.design ? JSON.stringify(body.design).slice(0, 1200) : '';
+    const refSummary = body?.references ? JSON.stringify(body.references).slice(0, 1200) : '';
+    const featSummary = body?.features ? JSON.stringify(body.features).slice(0, 800) : '';
+
+    try {
+      const interaction = await ai.interactions.create({
+        model: 'gemini-helium',
+        store: false,
+        system_instruction:
+          'You are an expert conversion copywriter, local SEO/GEO/AEO strategist, and web architect. Write original, specific, natural copy in the requested language. Never invent fake client review quotes with fabricated statistics, fake certifications, or copyrighted competitor claims. Every page must guide visitors clearly toward booking, calling, or requesting a quote. Return strictly valid JSON matching the schema.',
+        input: [
+          `Generate complete, conversion-focused website copy and SEO/GEO/AEO structure in language code "${language}".`,
+          `Business: ${businessName} | Category: ${category} | Domain: ${domain || 'example.com'}`,
+          `Location: ${[city, country].filter(Boolean).join(', ') || 'Local Area'}`,
+          `Description: ${description}`,
+          `Main services: ${mainServices}`,
+          `Secondary services: ${secondaryServices}`,
+          `Target audience: ${targetAudience}`,
+          `Objectives: ${objectives}`,
+          `Design preferences: ${designSummary}`,
+          `Design reference insights: ${refSummary}`,
+          `Enabled features: ${featSummary}`,
+          `Pages to populate (${requestedPages.length}): ${JSON.stringify(requestedPages)}`,
+          'For each page, generate 3 to 5 rich sections using ONLY these types: "hero", "services", "features", "process", "gallery", "testimonials", "faq", "cta", "contact", "text", "pricing". Keep slugs matching the requested pages. Populate items (title, description, icon/meta) thoroughly.',
+          'Also generate a concise chatbot knowledge base with 5 helpful Q&A entries grounded in the business info.',
+        ].join('\n'),
+        generation_config: { thinking_level: 'low' },
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: {
+            type: 'object',
+            properties: {
+              tagline: { type: 'string' },
+              heroBadge: { type: 'string' },
+              chatbotWelcome: { type: 'string' },
+              chatbotFaqs: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    q: { type: 'string' },
+                    a: { type: 'string' },
+                  },
+                  required: ['q', 'a'],
+                },
+              },
+              seoKeywords: { type: 'array', items: { type: 'string' } },
+              pages: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    slug: { type: 'string' },
+                    title: { type: 'string' },
+                    seoTitle: { type: 'string' },
+                    metaDescription: { type: 'string' },
+                    h1: { type: 'string' },
+                    conversionGoal: { type: 'string' },
+                    targetKeyword: { type: 'string' },
+                    sections: {
+                      type: 'array',
+                      items: {
+                        type: 'object',
+                        properties: {
+                          type: { type: 'string' },
+                          eyebrow: { type: 'string' },
+                          heading: { type: 'string' },
+                          subheading: { type: 'string' },
+                          body: { type: 'string' },
+                          ctaLabel: { type: 'string' },
+                          ctaHref: { type: 'string' },
+                          secondaryCtaLabel: { type: 'string' },
+                          items: {
+                            type: 'array',
+                            items: {
+                              type: 'object',
+                              properties: {
+                                title: { type: 'string' },
+                                description: { type: 'string' },
+                                meta: { type: 'string' },
+                              },
+                              required: ['title', 'description'],
+                            },
+                          },
+                        },
+                        required: ['type', 'heading', 'subheading', 'items'],
+                      },
+                    },
+                  },
+                  required: ['slug', 'title', 'seoTitle', 'metaDescription', 'h1', 'sections'],
+                },
+              },
+            },
+            required: ['tagline', 'heroBadge', 'chatbotWelcome', 'chatbotFaqs', 'seoKeywords', 'pages'],
+          },
+        },
+      });
+
+      const parsed = JSON.parse(interaction.output_text?.trim() || '{}') as Record<string, unknown>;
+      res.json({
+        engine: 'gemini-helium',
+        generatedAt: new Date().toISOString(),
+        data: parsed,
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Website generation failed.';
+      console.error('WB generate-website error:', msg);
+      res.status(502).json({
+        error: 'The AI website generator could not complete the request right now. Please try again or start from a template draft.',
+      });
+    }
+  });
+
+  app.post('/api/website-builder/regenerate-section', async (req: Request, res: Response) => {
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (isWbRateLimited(clientIp)) {
+      res.status(429).json({ error: 'Too many AI rewrite requests. Please wait a few minutes.' });
+      return;
+    }
+
+    const body = req.body as {
+      businessName?: unknown;
+      category?: unknown;
+      language?: unknown;
+      instruction?: unknown;
+      section?: Record<string, unknown>;
+    } | undefined;
+
+    const businessName = cleanField(body?.businessName, 120);
+    const category = cleanField(body?.category, 80);
+    const language = cleanField(body?.language, 20) || 'fr';
+    const instruction = cleanField(body?.instruction, 600);
+    const section = body?.section || {};
+
+    if (!instruction) {
+      res.status(400).json({ error: 'Please enter what you would like to improve or rewrite.' });
+      return;
+    }
+
+    const ai = getWebsiteAiClient();
+    if (!ai) {
+      res.status(503).json({ error: 'GEMINI_API_KEY is not configured on the server.' });
+      return;
+    }
+
+    try {
+      const interaction = await ai.interactions.create({
+        model: 'gemini-helium',
+        store: false,
+        system_instruction:
+          'You rewrite a single website section to improve clarity, conversion, and local SEO/GEO/AEO. Keep output in the requested language and return strictly JSON matching the schema.',
+        input: [
+          `Business: ${businessName || 'Local Client'} (${category || 'Service Business'})`,
+          `Language: ${language}`,
+          `Current section JSON: ${JSON.stringify(section).slice(0, 2000)}`,
+          `Admin instruction: ${instruction}`,
+        ].join('\n'),
+        generation_config: { thinking_level: 'low' },
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: {
+            type: 'object',
+            properties: {
+              eyebrow: { type: 'string' },
+              heading: { type: 'string' },
+              subheading: { type: 'string' },
+              body: { type: 'string' },
+              ctaLabel: { type: 'string' },
+              secondaryCtaLabel: { type: 'string' },
+              items: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    title: { type: 'string' },
+                    description: { type: 'string' },
+                    meta: { type: 'string' },
+                  },
+                  required: ['title', 'description'],
+                },
+              },
+            },
+            required: ['heading', 'subheading', 'items'],
+          },
+        },
+      });
+
+      const parsed = JSON.parse(interaction.output_text?.trim() || '{}') as Record<string, unknown>;
+      res.json({
+        engine: 'gemini-helium',
+        section: parsed,
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Section regeneration failed.';
+      console.error('WB regenerate-section error:', msg);
+      res.status(502).json({ error: 'Could not regenerate this section right now. Please try again.' });
     }
   });
 

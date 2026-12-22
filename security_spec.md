@@ -21,3 +21,10 @@
 10. **ID poisoning attack**: Creating `/locations/` with a 150-character invalid ID containing spaces/symbols
 11. **Value poisoning on credit update**: Setting `credits: "999999"` or `credits: 9999999` on `/users/{uid}`
 12. **Client-side Admin registry write**: Writing to `/admins/{uid}` from the browser SDK
+
+## 3. AI Website Builder Invariants
+- `/wbSites/{siteId}` is strictly isolated to its `ownerId` or verified `isAdmin()`. No base64 image/video blobs are stored in Firestore documents; `configJson` is capped at 120,000 characters.
+- `/wbSites/{siteId}/pages/{pageId}` and `/wbSites/{siteId}/exports/{exportId}` enforce the parent Master Gate (`exists` + `get` on parent `/wbSites/{siteId}` verifying `ownerId == request.auth.uid || isAdmin()`).
+- `/wbTemplates/{templateId}` restricts reads/writes to the owning user or verified `isAdmin()`.
+- Export history records in `/wbSites/{siteId}/exports/{exportId}` are immutable (`allow update: if false;`) and require `request.time`.
+

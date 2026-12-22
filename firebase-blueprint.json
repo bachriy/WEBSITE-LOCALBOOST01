@@ -503,6 +503,70 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["ownerId", "callerPhone", "direction", "sourceChannel", "durationSec", "consentRecorded", "sentiment", "reviewed", "createdAt", "updatedAt"]
+    },
+    "WbSite": {
+      "title": "WbSite",
+      "description": "Multi-client AI Website Builder project metadata and compact JSON configuration (no embedded base64 media blobs).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "domain": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["draft", "generated", "ready", "archived"] },
+        "templateName": { "type": "string", "maxLength": 100 },
+        "seoReady": { "type": "boolean" },
+        "pageCount": { "type": "number" },
+        "exportCount": { "type": "number" },
+        "featureFlags": { "type": "array" },
+        "configJson": { "type": "string", "maxLength": 120000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "clientName", "category", "status", "seoReady", "pageCount", "exportCount", "configJson", "createdAt", "updatedAt"]
+    },
+    "WbPage": {
+      "title": "WbPage",
+      "description": "Individual generated website page under /wbSites/{siteId}/pages/{pageId}.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "siteId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "order": { "type": "number" },
+        "pageJson": { "type": "string", "maxLength": 120000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "siteId", "slug", "title", "order", "pageJson", "updatedAt"]
+    },
+    "WbExport": {
+      "title": "WbExport",
+      "description": "Website export history record under /wbSites/{siteId}/exports/{exportId}.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "siteId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "format": { "type": "string", "enum": ["static-zip", "wordpress-zip", "elementor-zip", "source-zip", "single-html", "assets-zip"] },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "siteId", "format", "fileName", "createdAt"]
+    },
+    "WbTemplate": {
+      "title": "WbTemplate",
+      "description": "Reusable industry website template stored by an administrator.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "industry": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "style": { "type": "string", "maxLength": 60 },
+        "templateJson": { "type": "string", "maxLength": 120000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "industry", "templateJson", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -605,6 +669,22 @@
     "/crmCallRecordings/{recordingId}": {
       "schema": { "$ref": "#/entities/CrmCallRecording" },
       "description": "Tenant-scoped call recording metadata, consent flags, summaries, transcripts, and action items."
+    },
+    "/wbSites/{siteId}": {
+      "schema": { "$ref": "#/entities/WbSite" },
+      "description": "AI Website Builder client website projects; strictly restricted to owner or verified admin."
+    },
+    "/wbSites/{siteId}/pages/{pageId}": {
+      "schema": { "$ref": "#/entities/WbPage" },
+      "description": "Generated website pages belonging to a parent wbSite document (Master Gate enforced)."
+    },
+    "/wbSites/{siteId}/exports/{exportId}": {
+      "schema": { "$ref": "#/entities/WbExport" },
+      "description": "Website export history log belonging to a parent wbSite document (Master Gate enforced)."
+    },
+    "/wbTemplates/{templateId}": {
+      "schema": { "$ref": "#/entities/WbTemplate" },
+      "description": "Reusable custom website builder templates scoped to owner or verified admin."
     }
   }
 }

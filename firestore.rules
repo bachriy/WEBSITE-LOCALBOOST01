@@ -662,6 +662,85 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    // ── AI Website Builder Validation Blueprints ─────────────────────────
+    function isValidWbSite(data) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.clientName is string
+        && data.clientName.size() >= 1
+        && data.clientName.size() <= 120
+        && data.category is string
+        && data.category.size() >= 1
+        && data.category.size() <= 80
+        && isValidOptionalStr(data, 'domain', 160)
+        && data.status is string
+        && data.status in ['draft', 'generated', 'ready', 'archived']
+        && isValidOptionalStr(data, 'templateName', 100)
+        && data.seoReady is bool
+        && data.pageCount is number
+        && data.pageCount >= 0
+        && data.pageCount <= 50
+        && data.exportCount is number
+        && data.exportCount >= 0
+        && data.exportCount <= 10000
+        && isValidBoundedStringList(data, 'featureFlags', 12)
+        && data.configJson is string
+        && data.configJson.size() >= 2
+        && data.configJson.size() <= 120000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWbPage(data) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.siteId is string
+        && isValidId(data.siteId)
+        && data.slug is string
+        && data.slug.size() >= 1
+        && data.slug.size() <= 64
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 100
+        && data.order is number
+        && data.order >= 0
+        && data.order <= 100
+        && data.pageJson is string
+        && data.pageJson.size() >= 2
+        && data.pageJson.size() <= 120000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWbExport(data) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.siteId is string
+        && isValidId(data.siteId)
+        && data.format is string
+        && data.format in ['static-zip', 'wordpress-zip', 'elementor-zip', 'source-zip', 'single-html', 'assets-zip']
+        && data.fileName is string
+        && data.fileName.size() >= 1
+        && data.fileName.size() <= 160
+        && data.createdAt is timestamp;
+    }
+
+    function isValidWbTemplate(data) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 100
+        && data.industry is string
+        && data.industry.size() >= 1
+        && data.industry.size() <= 80
+        && isValidOptionalStr(data, 'style', 60)
+        && data.templateJson is string
+        && data.templateJson.size() >= 2
+        && data.templateJson.size() <= 120000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // ── Existing Collections ─────────────────────────────────────────────
     match /admins/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
@@ -1361,6 +1440,130 @@ service cloud.firestore {
         && incoming().diff(existing()).affectedKeys().hasOnly(['callerName', 'callerPhone', 'direction', 'sourceChannel', 'durationSec', 'consentRecorded', 'sentiment', 'summary', 'transcript', 'actionItems', 'tags', 'reviewed', 'customerId', 'recordedAtIso', 'updatedAt']);
 
       allow delete: if isVerified() && isValidId(recordingId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // ── AI Website Builder Collections (Strict Owner / Admin Isolation) ──
+    match /wbSites/{siteId} {
+      allow get: if isValidId(siteId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isVerified()
+        && isValidId(siteId)
+        && isValidWbSite(incoming())
+        && incoming().keys().hasAll(['ownerId', 'clientName', 'category', 'status', 'seoReady', 'pageCount', 'exportCount', 'configJson', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'clientName', 'category', 'domain', 'status', 'templateName', 'seoReady', 'pageCount', 'exportCount', 'featureFlags', 'configJson', 'createdAt', 'updatedAt'])
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(siteId)
+        && isValidWbSite(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['clientName', 'category', 'domain', 'status', 'templateName', 'seoReady', 'pageCount', 'exportCount', 'featureFlags', 'configJson', 'updatedAt']);
+
+      allow delete: if isVerified() && isValidId(siteId) && (existing().ownerId == request.auth.uid || isAdmin());
+
+      match /pages/{pageId} {
+        allow get: if isValidId(siteId)
+          && isValidId(pageId)
+          && isSignedIn()
+          && exists(/databases/$(database)/documents/wbSites/$(siteId))
+          && (get(/databases/$(database)/documents/wbSites/$(siteId)).data.ownerId == request.auth.uid || isAdmin());
+        allow list: if isValidId(siteId)
+          && isSignedIn()
+          && exists(/databases/$(database)/documents/wbSites/$(siteId))
+          && (get(/databases/$(database)/documents/wbSites/$(siteId)).data.ownerId == request.auth.uid || isAdmin());
+
+        allow create: if isVerified()
+          && isValidId(siteId)
+          && isValidId(pageId)
+          && isValidWbPage(incoming())
+          && incoming().keys().hasAll(['ownerId', 'siteId', 'slug', 'title', 'order', 'pageJson', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'siteId', 'slug', 'title', 'order', 'pageJson', 'updatedAt'])
+          && incoming().siteId == siteId
+          && incoming().ownerId == request.auth.uid
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/wbSites/$(siteId))
+          && (get(/databases/$(database)/documents/wbSites/$(siteId)).data.ownerId == request.auth.uid || isAdmin());
+
+        allow update: if isVerified()
+          && isValidId(siteId)
+          && isValidId(pageId)
+          && isValidWbPage(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().siteId == existing().siteId
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/wbSites/$(siteId))
+          && (get(/databases/$(database)/documents/wbSites/$(siteId)).data.ownerId == request.auth.uid || isAdmin())
+          && incoming().diff(existing()).affectedKeys().hasOnly(['slug', 'title', 'order', 'pageJson', 'updatedAt']);
+
+        allow delete: if isVerified()
+          && isValidId(siteId)
+          && isValidId(pageId)
+          && exists(/databases/$(database)/documents/wbSites/$(siteId))
+          && (get(/databases/$(database)/documents/wbSites/$(siteId)).data.ownerId == request.auth.uid || isAdmin());
+      }
+
+      match /exports/{exportId} {
+        allow get: if isValidId(siteId)
+          && isValidId(exportId)
+          && isSignedIn()
+          && exists(/databases/$(database)/documents/wbSites/$(siteId))
+          && (get(/databases/$(database)/documents/wbSites/$(siteId)).data.ownerId == request.auth.uid || isAdmin());
+        allow list: if isValidId(siteId)
+          && isSignedIn()
+          && exists(/databases/$(database)/documents/wbSites/$(siteId))
+          && (get(/databases/$(database)/documents/wbSites/$(siteId)).data.ownerId == request.auth.uid || isAdmin());
+
+        allow create: if isVerified()
+          && isValidId(siteId)
+          && isValidId(exportId)
+          && isValidWbExport(incoming())
+          && incoming().keys().hasAll(['ownerId', 'siteId', 'format', 'fileName', 'createdAt'])
+          && incoming().keys().hasOnly(['ownerId', 'siteId', 'format', 'fileName', 'createdAt'])
+          && incoming().siteId == siteId
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/wbSites/$(siteId))
+          && (get(/databases/$(database)/documents/wbSites/$(siteId)).data.ownerId == request.auth.uid || isAdmin());
+
+        allow update: if false;
+
+        allow delete: if isVerified()
+          && isValidId(siteId)
+          && isValidId(exportId)
+          && exists(/databases/$(database)/documents/wbSites/$(siteId))
+          && (get(/databases/$(database)/documents/wbSites/$(siteId)).data.ownerId == request.auth.uid || isAdmin());
+      }
+    }
+
+    match /wbTemplates/{templateId} {
+      allow get: if isValidId(templateId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isVerified()
+        && isValidId(templateId)
+        && isValidWbTemplate(incoming())
+        && incoming().keys().hasAll(['ownerId', 'name', 'industry', 'templateJson', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'name', 'industry', 'style', 'templateJson', 'createdAt', 'updatedAt'])
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(templateId)
+        && isValidWbTemplate(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'industry', 'style', 'templateJson', 'updatedAt']);
+
+      allow delete: if isVerified() && isValidId(templateId) && (existing().ownerId == request.auth.uid || isAdmin());
     }
   }
 }

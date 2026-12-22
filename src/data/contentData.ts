@@ -261,44 +261,79 @@ export const PRICING_TIERS: PricingTier[] = [
   },
 ];
 
-export const WEBSITE_PLANS = [
+export interface WebsitePlanItem {
+  id: string;
+  name: LocalizedText;
+  tagline: LocalizedText;
+  pages: LocalizedText;
+  monthly: number;
+  buyout: number;
+  savings: number;
+  highlight?: boolean;
+  cta: LocalizedText;
+  features: LocalizedText[];
+}
+
+export const WEBSITE_PLANS: WebsitePlanItem[] = [
   {
     id: 'web-starter',
-    name: { en: 'Starter Site', fr: 'Site Starter', es: 'Web Starter' },
-    pages: { en: '15 SEO-structured pages', fr: '15 pages structurées SEO', es: '15 páginas SEO' },
+    name: { en: 'Starter', fr: 'Starter', es: 'Starter' },
+    tagline: {
+      en: 'A $2,995 website, paid monthly with no setup fee.',
+      fr: 'Un site à 2 995 $, payable au mois sans frais de mise en place.',
+      es: 'Una web de $2,995, pagada al mes sin coste de inicio.',
+    },
+    pages: { en: '15 conversion-ready pages', fr: '15 pages conçues pour convertir', es: '15 páginas orientadas a conversión' },
     monthly: 149,
     buyout: 2995,
+    savings: 581,
+    cta: { en: 'Choose Starter', fr: 'Choisir Starter', es: 'Elegir Starter' },
     features: [
-      { en: 'Instant quote, click-to-call & lead form', fr: 'Devis instantané, appel direct et formulaire', es: 'Presupuesto, llamada directa y formulario' },
-      { en: 'Day-1 local SEO & city pages', fr: 'Socle SEO local dès le premier jour', es: 'SEO local desde el primer día' },
-      { en: 'Unlimited revisions within 48 business hours', fr: 'Révisions illimitées en 48h ouvrables', es: 'Revisiones ilimitadas en 48h' },
+      { en: '15-page site built to book jobs: instant quote button, click-to-call & contact form above the fold', fr: 'Site de 15 pages conçu pour convertir : devis instantané, clic-pour-appeler et formulaire visibles dès le haut de page', es: 'Web de 15 páginas: presupuesto instantáneo, clic para llamar y formulario visible al entrar' },
+      { en: 'Built for SEO, GEO & AEO from day 1 — structured for Google, ChatGPT & AI answers', fr: 'Conçu pour le SEO, le GEO et l’AEO dès le départ — prêt pour Google, ChatGPT et les réponses IA', es: 'Preparada para SEO, GEO y AEO desde el día 1 — Google, ChatGPT y asistentes IA' },
+      { en: 'Custom polished identity that looks like the established leader in your city', fr: 'Image haut de gamme et sur mesure qui positionne votre entreprise comme la référence locale', es: 'Identidad premium que te posiciona como la empresa de referencia en tu ciudad' },
+      { en: 'Unlimited revisions completed within 2 business days', fr: 'Révisions illimitées effectuées sous deux jours ouvrables', es: 'Revisiones ilimitadas completadas en 2 días laborables' },
     ],
   },
   {
     id: 'web-standard',
-    name: { en: 'Standard Site', fr: 'Site Standard', es: 'Web Standard' },
-    pages: { en: '20 SEO-structured pages', fr: '20 pages structurées SEO', es: '20 páginas SEO' },
+    name: { en: 'Standard', fr: 'Standard', es: 'Standard' },
+    tagline: {
+      en: 'A $3,500 website, paid monthly. Most popular.',
+      fr: 'Un site à 3 500 $, payable au mois. Le plus populaire.',
+      es: 'Una web de $3,500, pagada al mes. La más elegida.',
+    },
+    pages: { en: '20 service & city pages', fr: '20 pages services & villes', es: '20 páginas de servicios y ciudades' },
     monthly: 179,
     buyout: 3500,
+    savings: 796,
     highlight: true,
+    cta: { en: 'Choose Standard', fr: 'Choisir Standard', es: 'Elegir Standard' },
     features: [
-      { en: 'Everything in Starter Site', fr: 'Tout ce qui est dans Starter', es: 'Todo lo de Starter' },
-      { en: 'Direct CRM form & lead routing', fr: 'Connexion directe au CRM', es: 'Integración directa CRM' },
-      { en: 'Automated SMS new-lead alerts', fr: 'Alertes SMS automatiques par prospect', es: 'Alertas SMS de nuevos leads' },
-      { en: 'Live 5-star review widgets', fr: 'Widgets d’avis 5 étoiles intégrés', es: 'Widgets de reseñas en vivo' },
+      { en: 'Everything in Starter, plus:', fr: 'Tout le contenu Starter, plus :', es: 'Todo lo incluido en Starter, más:' },
+      { en: '20-page architecture covering more local services and surrounding cities', fr: 'Architecture de 20 pages pour couvrir davantage de services et de villes voisines', es: 'Arquitectura de 20 páginas para cubrir más servicios y ciudades cercanas' },
+      { en: 'Embed your CRM / quotation software forms or sync leads automatically', fr: 'Intégrez les formulaires de devis de votre CRM ou envoyez automatiquement chaque prospect', es: 'Integra formularios de presupuesto de tu CRM o sincroniza cada lead automáticamente' },
+      { en: 'Automated SMS new-lead alerts so you reach prospects while they are still browsing', fr: 'Alertes SMS automatisées pour contacter vos nouveaux prospects dès leur demande', es: 'Alertas SMS automáticas para responder a los prospectos al instante' },
     ],
   },
   {
     id: 'web-scale',
-    name: { en: 'Scale / 3D Site', fr: 'Site Scale / 3D', es: 'Web Scale / 3D' },
-    pages: { en: '40 SEO-structured pages', fr: '40 pages structurées SEO', es: '40 páginas SEO' },
+    name: { en: 'Scale / 3D', fr: 'Scale / 3D', es: 'Scale / 3D' },
+    tagline: {
+      en: 'A $4,995 multi-city powerhouse with optional 3D.',
+      fr: 'Un site à 4 995 $ conçu pour dominer votre zone (option 3D).',
+      es: 'Una web de $4,995 pensada para liderar tu zona (opción 3D).',
+    },
+    pages: { en: '40 SEO, GEO & AEO pages', fr: '40 pages SEO, GEO & AEO', es: '40 páginas SEO, GEO y AEO' },
     monthly: 299,
     buyout: 4995,
+    savings: 2181,
+    cta: { en: 'Choose Scale / 3D', fr: 'Choisir Scale / 3D', es: 'Elegir Scale / 3D' },
     features: [
-      { en: 'Everything in Standard Site', fr: 'Tout ce qui est dans Standard', es: 'Todo lo de Standard' },
-      { en: 'Optional interactive 3D showcase sections', fr: 'Modules visuels 3D interactifs optionnels', es: 'Secciones 3D interactivas opcionales' },
-      { en: 'Full multi-city keyword content plan', fr: 'Couverture multi-villes & mots-clés', es: 'Contenido multi-ciudad SEO' },
-      { en: 'Priority support & analytics dashboard', fr: 'Support prioritaire & tableau analytique', es: 'Soporte prioritario y analítica' },
+      { en: 'Everything in Standard, plus:', fr: 'Tout le contenu Standard, plus :', es: 'Todo lo incluido en Standard, más:' },
+      { en: '40 dedicated pages to own every core service and target city in your region', fr: '40 pages dédiées pour couvrir chaque service clé et chaque ville de votre marché', es: '40 páginas dedicadas para cubrir cada servicio y ciudad clave de tu región' },
+      { en: 'Optional interactive 3D hero & showcase elements optimized for fast mobile loading', fr: 'Expériences visuelles 3D interactives optionnelles sans ralentir le mobile', es: 'Elementos 3D interactivos opcionales optimizados para carga móvil rápida' },
+      { en: 'Keyword-targeted copywriting & priority dedicated support', fr: 'Contenu ciblé par mots-clés et assistance prioritaire dédiée', es: 'Contenido redactado para palabras clave y soporte prioritario' },
     ],
   },
 ];

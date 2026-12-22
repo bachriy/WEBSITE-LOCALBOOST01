@@ -61,10 +61,10 @@ import {
   CompetitorsView,
 } from '../components/platform/GrowthModules';
 import {
-  WebsitesServiceView,
   CardScannerServiceView,
   AiAssistantChatView,
 } from '../components/platform/CoreServicesModules';
+import { AiWebsiteBuilderApp } from '../components/website-builder/AiWebsiteBuilderApp';
 import { ConnectedVoiceAiStudio } from '../components/crm/VoiceAiStudioView';
 import {
   EarnCreditsView,
@@ -1327,7 +1327,7 @@ export function DemoAppPage({
           {section === 'competitors' && <CompetitorsView lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
 
           {/* CORE LOCALBOOST SERVICES */}
-          {section === 'websites' && <WebsitesServiceView lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
+          {section === 'websites' && <AiWebsiteBuilderApp lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
           {section === 'ai-voice' && <ConnectedVoiceAiStudio lang={lang} onLog={pushUpdate} />}
           {section === 'card-scanner' && <CardScannerServiceView lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
           {section === 'vcard-creator' && (
