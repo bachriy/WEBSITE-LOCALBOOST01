@@ -20,6 +20,8 @@ import {
   BarChart3,
   Settings,
   PhoneCall,
+  PhoneMissed,
+  Headphones,
   RefreshCw,
   Database,
   CheckCircle2,
@@ -69,6 +71,9 @@ import {
   CoreSocialSuiteView,
 } from './CrmCoreServicesViews';
 import { VoiceAiStudioView } from './VoiceAiStudioView';
+import { CallTrackingView } from './CallTrackingView';
+import { MissedCallSmsView } from './MissedCallSmsView';
+import { CallRecordingsView } from './CallRecordingsView';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
 
 interface FieldServiceCrmAppProps {
@@ -112,6 +117,12 @@ const COPY = {
     businessEmpty: 'No extra business modules enabled. You only see the simple tools you need.',
     voiceTitle: 'Voice Receptionist',
     voiceDesc: 'Create AI voice agents, test calls, and prepare your website voice widget.',
+    callTrackTitle: 'Call Tracking',
+    callTrackDesc: 'See which channel brings every call, recover missed calls by SMS, and track conversions.',
+    missedSmsTitle: 'Missed-Call SMS',
+    missedSmsDesc: 'Send an automatic friendly SMS seconds after any missed call to capture the booking.',
+    recordingsTitle: 'Call Recordings',
+    recordingsDesc: 'Read summaries, action items, and full transcripts of every call with consent tracking.',
     settingsTitle: 'Settings',
     settingsDesc: 'Company name, phone number, address, currency, and integrations.',
     reviewsStat: (n: number, avg: string) => `${n} review requests · ${avg}`,
@@ -195,6 +206,12 @@ const COPY = {
     businessEmpty: 'Aucun module avancé activé. Votre écran reste simple et épuré.',
     voiceTitle: 'Réceptionniste vocal',
     voiceDesc: 'Créez vos agents vocaux IA, testez les appels et préparez le widget pour votre site web.',
+    callTrackTitle: 'Suivi des appels',
+    callTrackDesc: 'Identifiez quel canal génère chaque appel (Google, site, QR, pubs) et rattrapez les appels manqués.',
+    missedSmsTitle: 'Rappel SMS auto',
+    missedSmsDesc: 'Envoyez automatiquement un SMS chaleureux quelques secondes après un appel manqué.',
+    recordingsTitle: 'Transcriptions d’appels',
+    recordingsDesc: 'Retrouvez le résumé, les points d’action et le texte complet de chaque appel.',
     settingsTitle: 'Réglages',
     settingsDesc: 'Nom de l’entreprise, téléphone, adresse, devise et connexions.',
     reviewsStat: (n: number, avg: string) => `${n} demandes · ${avg}`,
@@ -278,6 +295,12 @@ const COPY = {
     businessEmpty: 'No hay módulos extra activados. Tu vista se mantiene limpia.',
     voiceTitle: 'Recepcionista de voz',
     voiceDesc: 'Crea agentes de voz IA, prueba llamadas y prepara el widget para tu web.',
+    callTrackTitle: 'Seguimiento de llamadas',
+    callTrackDesc: 'Descubre qué canal genera cada llamada, recupera perdidas por SMS y mide conversiones.',
+    missedSmsTitle: 'SMS llamada perdida',
+    missedSmsDesc: 'Envía un SMS amable automáticamente segundos después de cualquier llamada perdida.',
+    recordingsTitle: 'Transcripciones',
+    recordingsDesc: 'Consulta el resumen, las tareas y el texto completo de cada llamada con permiso.',
     settingsTitle: 'Ajustes',
     settingsDesc: 'Datos de empresa, moneda, impuestos y conexiones.',
     reviewsStat: (n: number, avg: string) => `${n} solicitudes · ${avg}`,
@@ -511,6 +534,9 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
     activeView === 'customers' ||
     activeView === 'comms' ||
     activeView === 'ai-reception' ||
+    activeView === 'call-tracking' ||
+    activeView === 'missed-call-sms' ||
+    activeView === 'call-recordings' ||
     activeView === 'marketing' ||
     activeView === 'settings';
 
@@ -843,6 +869,9 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
       return (
         currentView === 'more' ||
         currentView === 'settings' ||
+        currentView === 'call-tracking' ||
+        currentView === 'missed-call-sms' ||
+        currentView === 'call-recordings' ||
         enabledSuiteItems.some((item) => item.id === currentView)
       );
     }
@@ -984,6 +1013,27 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
                 stat: `${store.voiceAgents.length} ${lang === 'fr' ? 'agents' : lang === 'es' ? 'agentes' : 'agents'}`,
               },
               {
+                id: 'call-tracking' as CrmViewId,
+                icon: PhoneCall,
+                title: c.callTrackTitle,
+                desc: c.callTrackDesc,
+                stat: `${store.trackedCalls.length} ${lang === 'fr' ? 'appels suivis' : lang === 'es' ? 'llamadas' : 'tracked calls'}`,
+              },
+              {
+                id: 'missed-call-sms' as CrmViewId,
+                icon: PhoneMissed,
+                title: c.missedSmsTitle,
+                desc: c.missedSmsDesc,
+                stat: `${store.missedSmsLogs.length} ${lang === 'fr' ? 'SMS envoyés' : lang === 'es' ? 'SMS' : 'SMS sent'}`,
+              },
+              {
+                id: 'call-recordings' as CrmViewId,
+                icon: Headphones,
+                title: c.recordingsTitle,
+                desc: c.recordingsDesc,
+                stat: `${store.callRecordings.length} ${lang === 'fr' ? 'transcriptions' : lang === 'es' ? 'transcripciones' : 'transcripts'}`,
+              },
+              {
                 id: 'reviews' as CrmViewId,
                 icon: Star,
                 title: c.cardReviewsTitle,
@@ -1019,8 +1069,8 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
                   type="button"
                   onClick={() => setActiveView(card.id)}
                   className={`group text-left rounded-2xl border bg-white dark:bg-[#0D1117] p-7 hover:border-[#16B8A6] transition-colors flex flex-col justify-between gap-5 ${
-                    card.id === 'ai-reception'
-                      ? 'md:col-span-2 border-[#16B8A6]/40 bg-[#16B8A6]/[0.03]'
+                    card.id === 'ai-reception' || card.id === 'call-tracking'
+                      ? 'border-[#16B8A6]/40 bg-[#16B8A6]/[0.03]'
                       : 'border-[#E5EAF1] dark:border-slate-800'
                   }`}
                 >
@@ -1097,7 +1147,7 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
             <h3 className="text-sm font-bold text-[#14213D] dark:text-slate-200">
               {c.essentialsTitle}
             </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <button
                 type="button"
                 onClick={() => setActiveView('ai-reception')}
@@ -1108,6 +1158,39 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
                   {c.voiceTitle}
                 </p>
                 <p className="text-sm text-[#475569] dark:text-slate-300">{c.voiceDesc}</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveView('call-tracking')}
+                className="text-left rounded-2xl border border-[#E5EAF1] dark:border-slate-800 bg-white dark:bg-[#0D1117] p-6 hover:border-[#16B8A6] transition-colors space-y-2"
+              >
+                <PhoneCall className="h-6 w-6 text-[#16B8A6]" />
+                <p className="font-display text-lg font-bold text-[#14213D] dark:text-white">
+                  {c.callTrackTitle}
+                </p>
+                <p className="text-sm text-[#475569] dark:text-slate-300">{c.callTrackDesc}</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveView('missed-call-sms')}
+                className="text-left rounded-2xl border border-[#E5EAF1] dark:border-slate-800 bg-white dark:bg-[#0D1117] p-6 hover:border-[#16B8A6] transition-colors space-y-2"
+              >
+                <PhoneMissed className="h-6 w-6 text-[#16B8A6]" />
+                <p className="font-display text-lg font-bold text-[#14213D] dark:text-white">
+                  {c.missedSmsTitle}
+                </p>
+                <p className="text-sm text-[#475569] dark:text-slate-300">{c.missedSmsDesc}</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveView('call-recordings')}
+                className="text-left rounded-2xl border border-[#E5EAF1] dark:border-slate-800 bg-white dark:bg-[#0D1117] p-6 hover:border-[#16B8A6] transition-colors space-y-2"
+              >
+                <Headphones className="h-6 w-6 text-[#16B8A6]" />
+                <p className="font-display text-lg font-bold text-[#14213D] dark:text-white">
+                  {c.recordingsTitle}
+                </p>
+                <p className="text-sm text-[#475569] dark:text-slate-300">{c.recordingsDesc}</p>
               </button>
               <button
                 type="button"
@@ -1307,6 +1390,142 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
             onDeleteAgent={store.deleteVoiceAgent}
             onSaveConfig={store.saveConfig}
             onSaveComm={store.saveComm}
+          />
+        )}
+
+        {currentView === 'call-tracking' && (
+          <CallTrackingView
+            lang={lang}
+            trackingNumbers={store.trackingNumbers}
+            trackedCalls={store.trackedCalls}
+            customers={store.customers}
+            onSaveNumber={store.saveTrackingNumber}
+            onDeleteNumber={store.deleteTrackingNumber}
+            onSaveCall={store.saveTrackedCall}
+            onDeleteCall={store.deleteTrackedCall}
+            onConvertCallerToCustomer={async (call) => {
+              const customer = await store.saveCustomer({
+                name: call.callerName || call.callerPhone,
+                phone: call.callerPhone,
+                email: '',
+                street: '',
+                city: store.settings.city || '',
+                state: store.settings.state || '',
+                postalCode: store.settings.postalCode || '',
+                status: 'lead',
+                source: call.trackingNumberLabel || call.sourceChannel,
+                tags: ['Call Tracking'],
+                notes: call.summary,
+              });
+              await store.saveTrackedCall(
+                {
+                  trackingNumberId: call.trackingNumberId,
+                  trackingNumberLabel: call.trackingNumberLabel,
+                  sourceChannel: call.sourceChannel,
+                  callerName: call.callerName || customer.name,
+                  callerPhone: call.callerPhone,
+                  direction: call.direction,
+                  outcome: 'converted',
+                  durationSec: call.durationSec,
+                  smsTextBackSent: call.smsTextBackSent,
+                  needsFollowUp: false,
+                  summary: call.summary,
+                  customerId: customer.id,
+                  calledAtIso: call.calledAtIso,
+                },
+                call.id,
+              );
+            }}
+          />
+        )}
+
+        {currentView === 'missed-call-sms' && (
+          <MissedCallSmsView
+            lang={lang}
+            rules={store.missedSmsRules}
+            logs={store.missedSmsLogs}
+            customers={store.customers}
+            settings={store.settings}
+            config={store.config}
+            onSaveRule={store.saveMissedSmsRule}
+            onDeleteRule={store.deleteMissedSmsRule}
+            onSaveLog={store.saveMissedSmsLog}
+            onDeleteLog={store.deleteMissedSmsLog}
+            onConvertCallerToCustomer={async (log) => {
+              const customer = await store.saveCustomer({
+                name: log.callerName || log.callerPhone,
+                phone: log.callerPhone,
+                email: '',
+                street: '',
+                city: store.settings.city || '',
+                state: store.settings.state || '',
+                postalCode: store.settings.postalCode || '',
+                status: 'lead',
+                source: log.ruleName || 'Missed-Call SMS',
+                tags: ['Missed-Call SMS'],
+                notes: log.replyText || log.messageSent,
+              });
+              await store.saveMissedSmsLog(
+                {
+                  ruleId: log.ruleId,
+                  ruleName: log.ruleName,
+                  trigger: log.trigger,
+                  callerName: log.callerName || customer.name,
+                  callerPhone: log.callerPhone,
+                  messageSent: log.messageSent,
+                  replyText: log.replyText,
+                  status: 'booked',
+                  delaySeconds: log.delaySeconds,
+                  customerId: customer.id,
+                  sentAtIso: log.sentAtIso,
+                },
+                log.id,
+              );
+            }}
+          />
+        )}
+
+        {currentView === 'call-recordings' && (
+          <CallRecordingsView
+            lang={lang}
+            recordings={store.callRecordings}
+            customers={store.customers}
+            onSaveRecording={store.saveCallRecording}
+            onDeleteRecording={store.deleteCallRecording}
+            onConvertCallerToCustomer={async (rec) => {
+              const customer = await store.saveCustomer({
+                name: rec.callerName || rec.callerPhone,
+                phone: rec.callerPhone,
+                email: '',
+                street: '',
+                city: store.settings.city || '',
+                state: store.settings.state || '',
+                postalCode: store.settings.postalCode || '',
+                status: 'lead',
+                source: rec.sourceChannel || 'Call Recording',
+                tags: rec.tags.slice(0, 6),
+                notes: rec.summary || rec.transcript.slice(0, 300),
+              });
+              await store.saveCallRecording(
+                {
+                  callerName: rec.callerName || customer.name,
+                  callerPhone: rec.callerPhone,
+                  direction: rec.direction,
+                  sourceChannel: rec.sourceChannel,
+                  durationSec: rec.durationSec,
+                  consentRecorded: rec.consentRecorded,
+                  sentiment: rec.sentiment,
+                  summary: rec.summary,
+                  transcript: rec.transcript,
+                  actionItems: rec.actionItems,
+                  tags: rec.tags,
+                  reviewed: true,
+                  customerId: customer.id,
+                  recordedAtIso: rec.recordedAtIso,
+                },
+                rec.id,
+              );
+            }}
           />
         )}
 

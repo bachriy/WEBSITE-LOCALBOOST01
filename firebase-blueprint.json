@@ -394,6 +394,115 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["ownerId", "name", "businessName", "language", "voiceId", "voiceName", "goalsMode", "status", "widgetColor", "widgetPosition", "widgetMode", "createdAt", "updatedAt"]
+    },
+    "CrmTrackingNumber": {
+      "title": "CrmTrackingNumber",
+      "description": "Tenant-isolated Call Tracking phone line attributed to a marketing source channel.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "phoneNumber": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "forwardTo": { "type": "string", "maxLength": 40 },
+        "sourceChannel": { "type": "string", "enum": ["google-profile", "website", "qr-flyers", "paid-ads", "social", "direct"] },
+        "active": { "type": "boolean" },
+        "whisperText": { "type": "string", "maxLength": 160 },
+        "recordCalls": { "type": "boolean" },
+        "smsAutoReply": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "label", "phoneNumber", "sourceChannel", "active", "createdAt", "updatedAt"]
+    },
+    "CrmTrackedCall": {
+      "title": "CrmTrackedCall",
+      "description": "Tenant-isolated tracked phone call log with source attribution, outcome, duration, and SMS text-back status.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "trackingNumberId": { "type": "string", "maxLength": 128 },
+        "trackingNumberLabel": { "type": "string", "maxLength": 80 },
+        "sourceChannel": { "type": "string", "enum": ["google-profile", "website", "qr-flyers", "paid-ads", "social", "direct"] },
+        "callerName": { "type": "string", "maxLength": 120 },
+        "callerPhone": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "direction": { "type": "string", "enum": ["inbound", "outbound"] },
+        "outcome": { "type": "string", "enum": ["answered", "missed", "voicemail", "converted"] },
+        "durationSec": { "type": "number" },
+        "smsTextBackSent": { "type": "boolean" },
+        "needsFollowUp": { "type": "boolean" },
+        "summary": { "type": "string", "maxLength": 600 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "calledAtIso": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "sourceChannel", "callerPhone", "direction", "outcome", "durationSec", "smsTextBackSent", "needsFollowUp", "createdAt", "updatedAt"]
+    },
+    "CrmMissedSmsRule": {
+      "title": "CrmMissedSmsRule",
+      "description": "Tenant-isolated automated missed-call SMS text-back rule with trigger window, delay, template, and booking link.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "trigger": { "type": "string", "enum": ["during-hours", "after-hours", "weekend", "no-reply-followup"] },
+        "delaySeconds": { "type": "number" },
+        "messageTemplate": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "includeBookingLink": { "type": "boolean" },
+        "bookingUrl": { "type": "string", "maxLength": 300, "pattern": "^$|^https?://.*" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "trigger", "delaySeconds", "messageTemplate", "includeBookingLink", "active", "createdAt", "updatedAt"]
+    },
+    "CrmMissedSmsLog": {
+      "title": "CrmMissedSmsLog",
+      "description": "Tenant-isolated missed-call SMS recovery log entry tracking caller reply, conversion status, and opt-out.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ruleId": { "type": "string", "maxLength": 128 },
+        "ruleName": { "type": "string", "maxLength": 80 },
+        "trigger": { "type": "string", "enum": ["during-hours", "after-hours", "weekend", "no-reply-followup"] },
+        "callerName": { "type": "string", "maxLength": 120 },
+        "callerPhone": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "messageSent": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "replyText": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["sent", "replied", "booked", "opted-out"] },
+        "delaySeconds": { "type": "number" },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "sentAtIso": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "trigger", "callerPhone", "messageSent", "status", "delaySeconds", "createdAt", "updatedAt"]
+    },
+    "CrmCallRecording": {
+      "title": "CrmCallRecording",
+      "description": "Tenant-isolated call recording metadata, consent flag, summary, speaker-tagged transcript, and action items.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "callerName": { "type": "string", "maxLength": 120 },
+        "callerPhone": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "direction": { "type": "string", "enum": ["inbound", "outbound"] },
+        "sourceChannel": { "type": "string", "enum": ["google-profile", "website", "qr-flyers", "paid-ads", "social", "direct"] },
+        "durationSec": { "type": "number" },
+        "consentRecorded": { "type": "boolean" },
+        "sentiment": { "type": "string", "enum": ["positive", "neutral", "urgent", "issue"] },
+        "summary": { "type": "string", "maxLength": 800 },
+        "transcript": { "type": "string", "maxLength": 4000 },
+        "actionItems": { "type": "array" },
+        "tags": { "type": "array" },
+        "reviewed": { "type": "boolean" },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "recordedAtIso": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "callerPhone", "direction", "sourceChannel", "durationSec", "consentRecorded", "sentiment", "reviewed", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -476,6 +585,26 @@
     "/crmVoiceAgents/{agentId}": {
       "schema": { "$ref": "#/entities/CrmVoiceAgent" },
       "description": "Tenant-scoped AI Voice Receptionist agents and embeddable website voice widget settings."
+    },
+    "/crmTrackingNumbers/{numberId}": {
+      "schema": { "$ref": "#/entities/CrmTrackingNumber" },
+      "description": "Tenant-scoped Call Tracking phone numbers mapped to attribution channels."
+    },
+    "/crmTrackedCalls/{callId}": {
+      "schema": { "$ref": "#/entities/CrmTrackedCall" },
+      "description": "Tenant-scoped tracked call logs with source attribution, duration, outcome, and SMS text-back flags."
+    },
+    "/crmMissedSmsRules/{ruleId}": {
+      "schema": { "$ref": "#/entities/CrmMissedSmsRule" },
+      "description": "Tenant-scoped missed-call automatic SMS text-back rules and templates."
+    },
+    "/crmMissedSmsLogs/{logId}": {
+      "schema": { "$ref": "#/entities/CrmMissedSmsLog" },
+      "description": "Tenant-scoped missed-call SMS recovery history, replies, bookings, and opt-outs."
+    },
+    "/crmCallRecordings/{recordingId}": {
+      "schema": { "$ref": "#/entities/CrmCallRecording" },
+      "description": "Tenant-scoped call recording metadata, consent flags, summaries, transcripts, and action items."
     }
   }
 }

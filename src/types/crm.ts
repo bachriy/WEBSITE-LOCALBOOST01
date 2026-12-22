@@ -11,6 +11,9 @@ export type CrmSection =
   | 'portal'
   | 'comms'
   | 'ai-reception'
+  | 'call-tracking'
+  | 'missed-call-sms'
+  | 'call-recordings'
   | 'reviews'
   | 'marketing'
   | 'automations'
@@ -1381,3 +1384,726 @@ export function buildDemoSeedData(ownerId = 'demo-tenant'): {
 
   return { customers, leads, jobs, team, estimates, invoices, comms, reviews, campaigns };
 }
+
+// ── SERVICE N° 10 : SUIVI DES APPELS & ATTRIBUTION (CALL TRACKING) ───────────
+export type TrackingSourceChannel =
+  | 'google-profile'
+  | 'website'
+  | 'qr-flyers'
+  | 'paid-ads'
+  | 'social'
+  | 'direct';
+
+export const TRACKING_SOURCE_CHANNELS: TrackingSourceChannel[] = [
+  'google-profile',
+  'website',
+  'qr-flyers',
+  'paid-ads',
+  'social',
+  'direct',
+];
+
+export type TrackedCallDirection = 'inbound' | 'outbound';
+
+export type TrackedCallOutcome = 'answered' | 'missed' | 'voicemail' | 'converted';
+
+export const TRACKED_CALL_OUTCOMES: TrackedCallOutcome[] = [
+  'answered',
+  'missed',
+  'voicemail',
+  'converted',
+];
+
+export interface CrmTrackingNumber {
+  id: string;
+  ownerId: string;
+  label: string;
+  phoneNumber: string;
+  forwardTo: string;
+  sourceChannel: TrackingSourceChannel;
+  active: boolean;
+  whisperText: string;
+  recordCalls: boolean;
+  smsAutoReply: boolean;
+  notes: string;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export interface CrmTrackedCall {
+  id: string;
+  ownerId: string;
+  trackingNumberId: string;
+  trackingNumberLabel: string;
+  sourceChannel: TrackingSourceChannel;
+  callerName: string;
+  callerPhone: string;
+  direction: TrackedCallDirection;
+  outcome: TrackedCallOutcome;
+  durationSec: number;
+  smsTextBackSent: boolean;
+  needsFollowUp: boolean;
+  summary: string;
+  customerId?: string;
+  calledAtIso: string;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export const CALL_TRACKING_LIMITS = {
+  label: 80,
+  phone: 40,
+  whisperText: 160,
+  notes: 500,
+  callerName: 120,
+  summary: 600,
+  maxDurationSec: 14400,
+};
+
+export function createDemoTrackingNumbers(ownerId = 'demo-tenant'): CrmTrackingNumber[] {
+  const now = new Date().toISOString();
+  return [
+    {
+      id: 'trk-gbp-1',
+      ownerId,
+      label: 'Fiche Google (Maps)',
+      phoneNumber: '+33 1 84 60 12 01',
+      forwardTo: '+33 6 42 18 90 11',
+      sourceChannel: 'google-profile',
+      active: true,
+      whisperText: 'Appel provenant de votre fiche Google.',
+      recordCalls: true,
+      smsAutoReply: true,
+      notes: 'Numéro principal affiché sur Google Business Profile.',
+      createdAtIso: now,
+      updatedAtIso: now,
+    },
+    {
+      id: 'trk-web-1',
+      ownerId,
+      label: 'Site web principal',
+      phoneNumber: '+33 1 84 60 12 02',
+      forwardTo: '+33 6 42 18 90 11',
+      sourceChannel: 'website',
+      active: true,
+      whisperText: 'Appel depuis le site web.',
+      recordCalls: true,
+      smsAutoReply: true,
+      notes: 'Bouton d’appel en haut du site et page contact.',
+      createdAtIso: now,
+      updatedAtIso: now,
+    },
+    {
+      id: 'trk-qr-1',
+      ownerId,
+      label: 'Flyers & Chevalets QR',
+      phoneNumber: '+33 1 84 60 12 03',
+      forwardTo: '+33 6 42 18 90 11',
+      sourceChannel: 'qr-flyers',
+      active: true,
+      whisperText: 'Appel depuis un flyer ou chevalet QR.',
+      recordCalls: false,
+      smsAutoReply: true,
+      notes: 'Supports imprimés et véhicules de chantier.',
+      createdAtIso: now,
+      updatedAtIso: now,
+    },
+    {
+      id: 'trk-ads-1',
+      ownerId,
+      label: 'Publicités locales',
+      phoneNumber: '+33 1 84 60 12 04',
+      forwardTo: '+33 6 42 18 90 11',
+      sourceChannel: 'paid-ads',
+      active: true,
+      whisperText: 'Appel depuis campagne publicitaire.',
+      recordCalls: true,
+      smsAutoReply: true,
+      notes: 'Campagnes saisonnières d’urgence et devis rapides.',
+      createdAtIso: now,
+      updatedAtIso: now,
+    },
+    {
+      id: 'trk-social-1',
+      ownerId,
+      label: 'Facebook & Instagram',
+      phoneNumber: '+33 1 84 60 12 05',
+      forwardTo: '+33 6 42 18 90 11',
+      sourceChannel: 'social',
+      active: false,
+      whisperText: 'Appel depuis les réseaux sociaux.',
+      recordCalls: false,
+      smsAutoReply: false,
+      notes: 'Ligne dédiée aux posts promotionnels.',
+      createdAtIso: now,
+      updatedAtIso: now,
+    },
+  ];
+}
+
+function isoHoursAgo(hoursAgo: number): string {
+  return new Date(Date.now() - hoursAgo * 3600 * 1000).toISOString();
+}
+
+export function createDemoTrackedCalls(ownerId = 'demo-tenant'): CrmTrackedCall[] {
+  return [
+    {
+      id: 'call-101',
+      ownerId,
+      trackingNumberId: 'trk-gbp-1',
+      trackingNumberLabel: 'Fiche Google (Maps)',
+      sourceChannel: 'google-profile',
+      callerName: 'Claire Moreau',
+      callerPhone: '+33 6 71 23 45 67',
+      direction: 'inbound',
+      outcome: 'converted',
+      durationSec: 215,
+      smsTextBackSent: false,
+      needsFollowUp: false,
+      summary: 'Demande de dépannage chaudière mardi matin. Rendez-vous confirmé et fiche client créée.',
+      calledAtIso: isoHoursAgo(2),
+      createdAtIso: isoHoursAgo(2),
+      updatedAtIso: isoHoursAgo(2),
+    },
+    {
+      id: 'call-102',
+      ownerId,
+      trackingNumberId: 'trk-web-1',
+      trackingNumberLabel: 'Site web principal',
+      sourceChannel: 'website',
+      callerName: 'Thomas Lefèvre',
+      callerPhone: '+33 6 19 88 32 10',
+      direction: 'inbound',
+      outcome: 'missed',
+      durationSec: 0,
+      smsTextBackSent: true,
+      needsFollowUp: true,
+      summary: 'Appel manqué pendant un chantier. SMS automatique envoyé avec lien de demande de devis.',
+      calledAtIso: isoHoursAgo(5),
+      createdAtIso: isoHoursAgo(5),
+      updatedAtIso: isoHoursAgo(5),
+    },
+    {
+      id: 'call-103',
+      ownerId,
+      trackingNumberId: 'trk-ads-1',
+      trackingNumberLabel: 'Publicités locales',
+      sourceChannel: 'paid-ads',
+      callerName: 'Nadia Benali',
+      callerPhone: '+33 6 52 44 19 03',
+      direction: 'inbound',
+      outcome: 'converted',
+      durationSec: 304,
+      smsTextBackSent: false,
+      needsFollowUp: false,
+      summary: 'Entretien climatisation annuel suite à l’annonce locale. Créneau validé pour jeudi 14h.',
+      calledAtIso: isoHoursAgo(19),
+      createdAtIso: isoHoursAgo(19),
+      updatedAtIso: isoHoursAgo(19),
+    },
+    {
+      id: 'call-104',
+      ownerId,
+      trackingNumberId: 'trk-gbp-1',
+      trackingNumberLabel: 'Fiche Google (Maps)',
+      sourceChannel: 'google-profile',
+      callerName: 'Marc Dubois',
+      callerPhone: '+33 6 84 11 09 42',
+      direction: 'inbound',
+      outcome: 'answered',
+      durationSec: 128,
+      smsTextBackSent: false,
+      needsFollowUp: true,
+      summary: 'Demande de tarif indicatif pour recherche de fuite. Envoyer un devis par e-mail.',
+      calledAtIso: isoHoursAgo(26),
+      createdAtIso: isoHoursAgo(26),
+      updatedAtIso: isoHoursAgo(26),
+    },
+    {
+      id: 'call-105',
+      ownerId,
+      trackingNumberId: 'trk-qr-1',
+      trackingNumberLabel: 'Flyers & Chevalets QR',
+      sourceChannel: 'qr-flyers',
+      callerName: 'Sophie Garnier',
+      callerPhone: '+33 6 33 70 55 18',
+      direction: 'inbound',
+      outcome: 'voicemail',
+      durationSec: 46,
+      smsTextBackSent: true,
+      needsFollowUp: true,
+      summary: 'Message vocal laissé après avoir vu le véhicule de l’entreprise. Rappeler entre 17h et 19h.',
+      calledAtIso: isoHoursAgo(48),
+      createdAtIso: isoHoursAgo(48),
+      updatedAtIso: isoHoursAgo(48),
+    },
+    {
+      id: 'call-106',
+      ownerId,
+      trackingNumberId: 'trk-gbp-1',
+      trackingNumberLabel: 'Fiche Google (Maps)',
+      sourceChannel: 'google-profile',
+      callerName: 'Antoine Mercier',
+      callerPhone: '+33 6 60 22 87 91',
+      direction: 'outbound',
+      outcome: 'converted',
+      durationSec: 162,
+      smsTextBackSent: false,
+      needsFollowUp: false,
+      summary: 'Rappel de suivi suite à un appel manqué. Devis accepté par téléphone.',
+      calledAtIso: isoHoursAgo(74),
+      createdAtIso: isoHoursAgo(74),
+      updatedAtIso: isoHoursAgo(74),
+    },
+    {
+      id: 'call-107',
+      ownerId,
+      trackingNumberId: 'trk-web-1',
+      trackingNumberLabel: 'Site web principal',
+      sourceChannel: 'website',
+      callerName: 'Julie Bernard',
+      callerPhone: '+33 6 95 41 26 30',
+      direction: 'inbound',
+      outcome: 'answered',
+      durationSec: 185,
+      smsTextBackSent: false,
+      needsFollowUp: false,
+      summary: 'Renseignement sur les horaires d’ouverture et la zone d’intervention.',
+      calledAtIso: isoHoursAgo(118),
+      createdAtIso: isoHoursAgo(118),
+      updatedAtIso: isoHoursAgo(118),
+    },
+    {
+      id: 'call-108',
+      ownerId,
+      trackingNumberId: 'trk-ads-1',
+      trackingNumberLabel: 'Publicités locales',
+      sourceChannel: 'paid-ads',
+      callerName: 'David Laurent',
+      callerPhone: '+33 6 28 63 74 05',
+      direction: 'inbound',
+      outcome: 'missed',
+      durationSec: 0,
+      smsTextBackSent: true,
+      needsFollowUp: false,
+      summary: 'Rattrapé par SMS automatique — client recontacté et intervention planifiée.',
+      calledAtIso: isoHoursAgo(142),
+      createdAtIso: isoHoursAgo(142),
+      updatedAtIso: isoHoursAgo(142),
+    },
+  ];
+}
+
+// ── SERVICE N° 11 : RAPPEL SMS AUTOMATIQUE APRÈS APPEL MANQUÉ ────────────────
+export type MissedSmsTrigger =
+  | 'during-hours'
+  | 'after-hours'
+  | 'weekend'
+  | 'no-reply-followup';
+
+export const MISSED_SMS_TRIGGERS: MissedSmsTrigger[] = [
+  'during-hours',
+  'after-hours',
+  'weekend',
+  'no-reply-followup',
+];
+
+export type MissedSmsLogStatus = 'sent' | 'replied' | 'booked' | 'opted-out';
+
+export const MISSED_SMS_LOG_STATUSES: MissedSmsLogStatus[] = [
+  'sent',
+  'replied',
+  'booked',
+  'opted-out',
+];
+
+export interface CrmMissedSmsRule {
+  id: string;
+  ownerId: string;
+  name: string;
+  trigger: MissedSmsTrigger;
+  delaySeconds: number;
+  messageTemplate: string;
+  includeBookingLink: boolean;
+  bookingUrl: string;
+  active: boolean;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export interface CrmMissedSmsLog {
+  id: string;
+  ownerId: string;
+  ruleId: string;
+  ruleName: string;
+  trigger: MissedSmsTrigger;
+  callerName: string;
+  callerPhone: string;
+  messageSent: string;
+  replyText: string;
+  status: MissedSmsLogStatus;
+  delaySeconds: number;
+  customerId?: string;
+  sentAtIso: string;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export const MISSED_SMS_LIMITS = {
+  name: 80,
+  phone: 40,
+  callerName: 120,
+  template: 600,
+  bookingUrl: 300,
+  replyText: 500,
+  maxDelaySeconds: 172800,
+};
+
+export function renderMissedSmsTemplate(
+  template: string,
+  vars: { companyName?: string; callerName?: string; hours?: string; bookingUrl?: string },
+): string {
+  const company = vars.companyName?.trim() || 'votre entreprise';
+  const name = vars.callerName?.trim() || '';
+  const hours = vars.hours?.trim() || 'lun–ven 8h30–18h30';
+  const booking = vars.bookingUrl?.trim() || '';
+  return template
+    .replace(/\{entreprise\}|\{company\}/gi, company)
+    .replace(/\{nom\}|\{name\}/gi, name || 'Bonjour')
+    .replace(/\{horaires\}|\{hours\}/gi, hours)
+    .replace(/\{lien_rdv\}|\{booking_link\}/gi, booking)
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+export function createDemoMissedSmsRules(ownerId = 'demo-tenant'): CrmMissedSmsRule[] {
+  const now = new Date().toISOString();
+  return [
+    {
+      id: 'sms-rule-day',
+      ownerId,
+      name: 'Appel manqué en journée',
+      trigger: 'during-hours',
+      delaySeconds: 15,
+      messageTemplate:
+        'Bonjour, désolé d’avoir manqué votre appel chez {entreprise} — nous sommes actuellement en intervention. Dites-nous ce dont vous avez besoin par SMS ou choisissez un créneau : {lien_rdv}',
+      includeBookingLink: true,
+      bookingUrl: 'https://localboost.app/rdv',
+      active: true,
+      createdAtIso: now,
+      updatedAtIso: now,
+    },
+    {
+      id: 'sms-rule-night',
+      ownerId,
+      name: 'Soir & hors horaires',
+      trigger: 'after-hours',
+      delaySeconds: 10,
+      messageTemplate:
+        'Bonjour ! {entreprise} est actuellement fermé ({horaires}). Répondez à ce SMS avec votre demande et nous vous rappellerons dès notre ouverture. Réservation : {lien_rdv}',
+      includeBookingLink: true,
+      bookingUrl: 'https://localboost.app/rdv',
+      active: true,
+      createdAtIso: now,
+      updatedAtIso: now,
+    },
+    {
+      id: 'sms-rule-weekend',
+      ownerId,
+      name: 'Week-end & urgence',
+      trigger: 'weekend',
+      delaySeconds: 10,
+      messageTemplate:
+        'Bonjour ! Merci d’avoir appelé {entreprise}. Répondez « URGENT » suivi de votre ville pour une astreinte, ou laissez votre demande : nous vous recontactons en priorité lundi.',
+      includeBookingLink: false,
+      bookingUrl: '',
+      active: true,
+      createdAtIso: now,
+      updatedAtIso: now,
+    },
+    {
+      id: 'sms-rule-followup',
+      ownerId,
+      name: 'Relance douce après 24h',
+      trigger: 'no-reply-followup',
+      delaySeconds: 86400,
+      messageTemplate:
+        'Bonjour, suite à votre appel d’hier chez {entreprise}, avez-vous encore besoin d’un renseignement ou d’un devis rapide ? Répondez simplement ici. STOP pour ne plus recevoir de SMS.',
+      includeBookingLink: false,
+      bookingUrl: '',
+      active: false,
+      createdAtIso: now,
+      updatedAtIso: now,
+    },
+  ];
+}
+
+export function createDemoMissedSmsLogs(ownerId = 'demo-tenant'): CrmMissedSmsLog[] {
+  return [
+    {
+      id: 'sms-log-1',
+      ownerId,
+      ruleId: 'sms-rule-day',
+      ruleName: 'Appel manqué en journée',
+      trigger: 'during-hours',
+      callerName: 'Thomas Lefèvre',
+      callerPhone: '+33 6 19 88 32 10',
+      messageSent:
+        'Bonjour, désolé d’avoir manqué votre appel chez Northside Home Services — nous sommes actuellement en intervention. Dites-nous ce dont vous avez besoin par SMS ou choisissez un créneau : https://localboost.app/rdv',
+      replyText: 'Bonjour, c’est pour un dépannage fuite sous évier demain matin si possible.',
+      status: 'booked',
+      delaySeconds: 14,
+      sentAtIso: isoHoursAgo(3),
+      createdAtIso: isoHoursAgo(3),
+      updatedAtIso: isoHoursAgo(2),
+    },
+    {
+      id: 'sms-log-2',
+      ownerId,
+      ruleId: 'sms-rule-night',
+      ruleName: 'Soir & hors horaires',
+      trigger: 'after-hours',
+      callerName: 'Camille Laurent',
+      callerPhone: '+33 6 44 12 89 50',
+      messageSent:
+        'Bonjour ! Northside Home Services est actuellement fermé (lun–ven 8h30–18h30). Répondez à ce SMS avec votre demande et nous vous rappellerons dès notre ouverture.',
+      replyText: 'Merci ! Je cherche un devis pour entretien annuel climatisation.',
+      status: 'replied',
+      delaySeconds: 9,
+      sentAtIso: isoHoursAgo(15),
+      createdAtIso: isoHoursAgo(15),
+      updatedAtIso: isoHoursAgo(14),
+    },
+    {
+      id: 'sms-log-3',
+      ownerId,
+      ruleId: 'sms-rule-day',
+      ruleName: 'Appel manqué en journée',
+      trigger: 'during-hours',
+      callerName: 'Karim Haddad',
+      callerPhone: '+33 6 77 30 21 09',
+      messageSent:
+        'Bonjour, désolé d’avoir manqué votre appel chez Northside Home Services — nous sommes actuellement en intervention. Dites-nous ce dont vous avez besoin par SMS.',
+      replyText: '',
+      status: 'sent',
+      delaySeconds: 16,
+      sentAtIso: isoHoursAgo(22),
+      createdAtIso: isoHoursAgo(22),
+      updatedAtIso: isoHoursAgo(22),
+    },
+    {
+      id: 'sms-log-4',
+      ownerId,
+      ruleId: 'sms-rule-weekend',
+      ruleName: 'Week-end & urgence',
+      trigger: 'weekend',
+      callerName: 'Sophie Garnier',
+      callerPhone: '+33 6 33 70 55 18',
+      messageSent:
+        'Bonjour ! Merci d’avoir appelé Northside Home Services. Répondez « URGENT » suivi de votre ville pour une astreinte, ou laissez votre demande.',
+      replyText: 'Pas urgent, merci de me rappeler lundi vers 10h pour un devis.',
+      status: 'booked',
+      delaySeconds: 11,
+      sentAtIso: isoHoursAgo(46),
+      createdAtIso: isoHoursAgo(46),
+      updatedAtIso: isoHoursAgo(45),
+    },
+    {
+      id: 'sms-log-5',
+      ownerId,
+      ruleId: 'sms-rule-day',
+      ruleName: 'Appel manqué en journée',
+      trigger: 'during-hours',
+      callerName: 'David Laurent',
+      callerPhone: '+33 6 28 63 74 05',
+      messageSent:
+        'Bonjour, désolé d’avoir manqué votre appel chez Northside Home Services — nous sommes actuellement en intervention. Répondez ici pour être rappelé.',
+      replyText: 'STOP',
+      status: 'opted-out',
+      delaySeconds: 15,
+      sentAtIso: isoHoursAgo(90),
+      createdAtIso: isoHoursAgo(90),
+      updatedAtIso: isoHoursAgo(89),
+    },
+  ];
+}
+
+// ── SERVICE N° 12 : ENREGISTREMENT & TRANSCRIPTION DES APPELS ────────────────
+export type CallRecordingSentiment = 'positive' | 'neutral' | 'urgent' | 'issue';
+
+export const CALL_RECORDING_SENTIMENTS: CallRecordingSentiment[] = [
+  'positive',
+  'neutral',
+  'urgent',
+  'issue',
+];
+
+export interface CrmCallRecording {
+  id: string;
+  ownerId: string;
+  callerName: string;
+  callerPhone: string;
+  direction: TrackedCallDirection;
+  sourceChannel: TrackingSourceChannel;
+  durationSec: number;
+  consentRecorded: boolean;
+  sentiment: CallRecordingSentiment;
+  summary: string;
+  transcript: string;
+  actionItems: string[];
+  tags: string[];
+  reviewed: boolean;
+  customerId?: string;
+  recordedAtIso: string;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export const CALL_RECORDING_LIMITS = {
+  callerName: 120,
+  phone: 40,
+  summary: 800,
+  transcript: 4000,
+  maxDurationSec: 14400,
+  maxActionItems: 8,
+  maxTags: 6,
+};
+
+export function createDemoCallRecordings(ownerId = 'demo-tenant'): CrmCallRecording[] {
+  return [
+    {
+      id: 'rec-201',
+      ownerId,
+      callerName: 'Claire Moreau',
+      callerPhone: '+33 6 71 23 45 67',
+      direction: 'inbound',
+      sourceChannel: 'google-profile',
+      durationSec: 215,
+      consentRecorded: true,
+      sentiment: 'urgent',
+      summary: 'Panne de chaudière sans eau chaude depuis ce matin. Rendez-vous de dépannage demandé mardi entre 8h30 et 10h30. Code portail fourni.',
+      transcript: `Équipe : Bonjour, merci d'avoir appelé. Pour le suivi de votre demande, cet appel peut être enregistré et transcrit. Cela vous convient ?
+Client : Oui, sans problème. Bonjour, ma chaudière ne s'allume plus depuis ce matin et nous n'avons plus d'eau chaude.
+Équipe : Je comprends, on va regarder ça rapidement. Pouvez-vous me donner votre ville et la marque de la chaudière ?
+Client : Je suis au centre-ville, c'est une chaudière murale à condensation installée il y a cinq ans.
+Équipe : Très bien. Nous avons un créneau prioritaire demain matin entre 8h30 et 10h30. Est-ce que cela vous convient ?
+Client : Parfait, je serai sur place. Le code du portail est 4821A.
+Équipe : C'est noté, vous recevrez un SMS de confirmation dans quelques minutes.`,
+      actionItems: [
+        'Confirmer l’intervention mardi 8h30–10h30 par SMS',
+        'Vérifier les pièces de rechange courantes avant départ',
+        'Transmettre le code portail 4821A au technicien',
+      ],
+      tags: ['Urgence', 'Chaudière', 'RDV confirmé'],
+      reviewed: false,
+      recordedAtIso: isoHoursAgo(2),
+      createdAtIso: isoHoursAgo(2),
+      updatedAtIso: isoHoursAgo(2),
+    },
+    {
+      id: 'rec-202',
+      ownerId,
+      callerName: 'Nadia Benali',
+      callerPhone: '+33 6 52 44 19 03',
+      direction: 'inbound',
+      sourceChannel: 'paid-ads',
+      durationSec: 304,
+      consentRecorded: true,
+      sentiment: 'positive',
+      summary: 'Appel très positif suite à une annonce locale pour l’entretien annuel de climatisation (2 unités intérieures). Devis validé oralement, envoi écrit demandé.',
+      transcript: `Équipe : Bonjour, cet appel est enregistré avec votre accord afin de préparer votre devis. Comment puis-je vous aider ?
+Client : Oui merci, j'ai vu votre offre pour l'entretien annuel de climatisation. J'ai deux unités intérieures à vérifier avant l'été.
+Équipe : Avec plaisir. Notre forfait couvre le nettoyage des filtres, la désinfection et le contrôle du circuit. Souhaitez-vous un créneau en fin de semaine ?
+Client : Jeudi après 14h serait idéal. Pouvez-vous aussi m'envoyer un récapitulatif écrit par e-mail ?
+Équipe : Bien sûr, je vous envoie ça tout de suite et je bloque jeudi 14h sur le planning.
+Client : Merci pour votre réactivité !`,
+      actionItems: [
+        'Envoyer le devis récapitulatif (2 unités)',
+        'Bloquer jeudi 14h dans le planning équipe',
+      ],
+      tags: ['Devis', 'Climatisation'],
+      reviewed: true,
+      recordedAtIso: isoHoursAgo(18),
+      createdAtIso: isoHoursAgo(18),
+      updatedAtIso: isoHoursAgo(17),
+    },
+    {
+      id: 'rec-203',
+      ownerId,
+      callerName: 'Marc Dubois',
+      callerPhone: '+33 6 84 11 09 42',
+      direction: 'inbound',
+      sourceChannel: 'google-profile',
+      durationSec: 128,
+      consentRecorded: true,
+      sentiment: 'neutral',
+      summary: 'Demande de tarif indicatif pour une recherche de fuite discrète sous la terrasse. Le client souhaite comparer avant de confirmer la visite.',
+      transcript: `Équipe : Bonjour, merci pour votre appel. L'échange peut être transcrit pour ne manquer aucun détail.
+Client : Oui d'accord. J'aimerais connaître le tarif d'une recherche de fuite non destructive sous une terrasse en carrelage.
+Équipe : Le diagnostic complet démarre sur un forfait fixe avec rapport photo inclus. Je peux vous envoyer le détail précis selon la surface.
+Client : Oui merci, envoyez-moi ça par SMS et je vous rappellerai vendredi.`,
+      actionItems: [
+        'Envoyer la grille tarifaire diagnostic fuite',
+        'Relancer vendredi si pas de retour',
+      ],
+      tags: ['Tarif', 'À relancer'],
+      reviewed: false,
+      recordedAtIso: isoHoursAgo(26),
+      createdAtIso: isoHoursAgo(26),
+      updatedAtIso: isoHoursAgo(26),
+    },
+    {
+      id: 'rec-204',
+      ownerId,
+      callerName: 'Antoine Mercier',
+      callerPhone: '+33 6 60 22 87 91',
+      direction: 'outbound',
+      sourceChannel: 'website',
+      durationSec: 162,
+      consentRecorded: true,
+      sentiment: 'positive',
+      summary: 'Rappel de suivi suite à l’envoi du devis de rénovation partielle. Le client valide la date de début de chantier et demande les modalités d’acompte.',
+      transcript: `Équipe : Bonjour monsieur Mercier, je vous rappelle au sujet du devis envoyé lundi. L'appel est noté dans votre dossier avec votre accord.
+Client : Oui parfait. Nous avons relu le devis avec mon épouse et tout est clair, nous souhaitons démarrer la semaine prochaine.
+Équipe : Excellente nouvelle. Je vous envoie le lien de validation et les modalités d'acompte dès que nous raccrochons.
+Client : Merci beaucoup, à la semaine prochaine.`,
+      actionItems: [
+        'Envoyer la facture d’acompte',
+        'Commander les fournitures chantier',
+      ],
+      tags: ['Signé', 'Suivi devis'],
+      reviewed: true,
+      recordedAtIso: isoHoursAgo(54),
+      createdAtIso: isoHoursAgo(54),
+      updatedAtIso: isoHoursAgo(52),
+    },
+    {
+      id: 'rec-205',
+      ownerId,
+      callerName: 'Julie Bernard',
+      callerPhone: '+33 6 95 41 26 30',
+      direction: 'inbound',
+      sourceChannel: 'qr-flyers',
+      durationSec: 194,
+      consentRecorded: true,
+      sentiment: 'issue',
+      summary: 'Léger retard signalé sur la visite prévue ce matin. Client rassurée après nouveau créneau garanti à 15h00 avec geste commercial sur le déplacement.',
+      transcript: `Équipe : Bonjour madame Bernard, je prends votre appel avec enregistrement qualité pour traiter votre demande en priorité.
+Client : Bonjour, le technicien était prévu à 10h et je n'ai toujours pas de nouvelles.
+Équipe : Je suis sincèrement désolé pour ce contretemps. Notre intervention précédente a pris plus de temps que prévu. Je peux vous garantir un passage à 15h00 précises aujourd'hui et nous vous offrons les frais de déplacement.
+Client : D'accord, merci d'avoir réagi vite. Je m'organise pour 15h.`,
+      actionItems: [
+        'Prévenir le technicien pour passage garanti 15h00',
+        'Appliquer la remise déplacement sur la facture finale',
+      ],
+      tags: ['SAV', 'Prioritaire'],
+      reviewed: false,
+      recordedAtIso: isoHoursAgo(76),
+      createdAtIso: isoHoursAgo(76),
+      updatedAtIso: isoHoursAgo(75),
+    },
+  ];
+}
+
+
+

@@ -533,6 +533,135 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidCrmTrackingNumber(data) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.label is string
+        && data.label.size() >= 1
+        && data.label.size() <= 80
+        && data.phoneNumber is string
+        && data.phoneNumber.size() >= 3
+        && data.phoneNumber.size() <= 40
+        && isValidOptionalStr(data, 'forwardTo', 40)
+        && data.sourceChannel is string
+        && data.sourceChannel in ['google-profile', 'website', 'qr-flyers', 'paid-ads', 'social', 'direct']
+        && data.active is bool
+        && isValidOptionalStr(data, 'whisperText', 160)
+        && (!('recordCalls' in data) || data.recordCalls is bool)
+        && (!('smsAutoReply' in data) || data.smsAutoReply is bool)
+        && isValidOptionalStr(data, 'notes', 500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCrmTrackedCall(data) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && isValidOptionalStr(data, 'trackingNumberId', 128)
+        && isValidOptionalStr(data, 'trackingNumberLabel', 80)
+        && data.sourceChannel is string
+        && data.sourceChannel in ['google-profile', 'website', 'qr-flyers', 'paid-ads', 'social', 'direct']
+        && isValidOptionalStr(data, 'callerName', 120)
+        && data.callerPhone is string
+        && data.callerPhone.size() >= 3
+        && data.callerPhone.size() <= 40
+        && data.direction is string
+        && data.direction in ['inbound', 'outbound']
+        && data.outcome is string
+        && data.outcome in ['answered', 'missed', 'voicemail', 'converted']
+        && data.durationSec is number
+        && data.durationSec >= 0
+        && data.durationSec <= 14400
+        && data.smsTextBackSent is bool
+        && data.needsFollowUp is bool
+        && isValidOptionalStr(data, 'summary', 600)
+        && (!('customerId' in data) || (data.customerId is string && data.customerId.size() <= 128))
+        && isValidOptionalStr(data, 'calledAtIso', 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCrmMissedSmsRule(data) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 80
+        && data.trigger is string
+        && data.trigger in ['during-hours', 'after-hours', 'weekend', 'no-reply-followup']
+        && data.delaySeconds is number
+        && data.delaySeconds >= 0
+        && data.delaySeconds <= 172800
+        && data.messageTemplate is string
+        && data.messageTemplate.size() >= 1
+        && data.messageTemplate.size() <= 600
+        && data.includeBookingLink is bool
+        && (!('bookingUrl' in data) || (data.bookingUrl is string && data.bookingUrl.size() <= 300 && (data.bookingUrl == '' || data.bookingUrl.matches('^https?://.*'))))
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCrmMissedSmsLog(data) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && isValidOptionalStr(data, 'ruleId', 128)
+        && isValidOptionalStr(data, 'ruleName', 80)
+        && data.trigger is string
+        && data.trigger in ['during-hours', 'after-hours', 'weekend', 'no-reply-followup']
+        && isValidOptionalStr(data, 'callerName', 120)
+        && data.callerPhone is string
+        && data.callerPhone.size() >= 3
+        && data.callerPhone.size() <= 40
+        && data.messageSent is string
+        && data.messageSent.size() >= 1
+        && data.messageSent.size() <= 600
+        && isValidOptionalStr(data, 'replyText', 500)
+        && data.status is string
+        && data.status in ['sent', 'replied', 'booked', 'opted-out']
+        && data.delaySeconds is number
+        && data.delaySeconds >= 0
+        && data.delaySeconds <= 172800
+        && (!('customerId' in data) || (data.customerId is string && data.customerId.size() <= 128))
+        && isValidOptionalStr(data, 'sentAtIso', 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCrmCallRecording(data) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && isValidOptionalStr(data, 'callerName', 120)
+        && data.callerPhone is string
+        && data.callerPhone.size() >= 3
+        && data.callerPhone.size() <= 40
+        && data.direction is string
+        && data.direction in ['inbound', 'outbound']
+        && data.sourceChannel is string
+        && data.sourceChannel in ['google-profile', 'website', 'qr-flyers', 'paid-ads', 'social', 'direct']
+        && data.durationSec is number
+        && data.durationSec >= 0
+        && data.durationSec <= 14400
+        && data.consentRecorded is bool
+        && data.sentiment is string
+        && data.sentiment in ['positive', 'neutral', 'urgent', 'issue']
+        && isValidOptionalStr(data, 'summary', 800)
+        && isValidOptionalStr(data, 'transcript', 4000)
+        && (
+          !('actionItems' in data) || (
+            data.actionItems is list &&
+            data.actionItems.size() <= 8 &&
+            (data.actionItems.size() == 0 || (data.actionItems[0] is string && data.actionItems[0].size() <= 160))
+          )
+        )
+        && isValidBoundedStringList(data, 'tags', 6)
+        && data.reviewed is bool
+        && (!('customerId' in data) || (data.customerId is string && data.customerId.size() <= 128))
+        && isValidOptionalStr(data, 'recordedAtIso', 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // ── Existing Collections ─────────────────────────────────────────────
     match /admins/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
@@ -1104,6 +1233,134 @@ service cloud.firestore {
         && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'businessName', 'language', 'voiceId', 'voiceName', 'timezone', 'llmModel', 'initialMessage', 'goalsMode', 'collectFields', 'knowledgeBase', 'customPrompt', 'addSummaryNote', 'notifyEmail', 'triggerWorkflow', 'phoneNumber', 'backupEnabled', 'workingHoursEnabled', 'workingHours', 'status', 'widgetEnabled', 'widgetTitle', 'widgetGreeting', 'widgetPosition', 'widgetColor', 'widgetMode', 'updatedAt']);
 
       allow delete: if isVerified() && isValidId(agentId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // ── Call Tracking Numbers & Attributed Call Logs (Strict Tenant Isolation) ─
+    match /crmTrackingNumbers/{numberId} {
+      allow get: if isValidId(numberId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isVerified()
+        && isValidId(numberId)
+        && isValidCrmTrackingNumber(incoming())
+        && incoming().keys().hasAll(['ownerId', 'label', 'phoneNumber', 'sourceChannel', 'active', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'label', 'phoneNumber', 'forwardTo', 'sourceChannel', 'active', 'whisperText', 'recordCalls', 'smsAutoReply', 'notes', 'createdAt', 'updatedAt'])
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(numberId)
+        && isValidCrmTrackingNumber(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['label', 'phoneNumber', 'forwardTo', 'sourceChannel', 'active', 'whisperText', 'recordCalls', 'smsAutoReply', 'notes', 'updatedAt']);
+
+      allow delete: if isVerified() && isValidId(numberId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    match /crmTrackedCalls/{callId} {
+      allow get: if isValidId(callId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isVerified()
+        && isValidId(callId)
+        && isValidCrmTrackedCall(incoming())
+        && incoming().keys().hasAll(['ownerId', 'sourceChannel', 'callerPhone', 'direction', 'outcome', 'durationSec', 'smsTextBackSent', 'needsFollowUp', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'trackingNumberId', 'trackingNumberLabel', 'sourceChannel', 'callerName', 'callerPhone', 'direction', 'outcome', 'durationSec', 'smsTextBackSent', 'needsFollowUp', 'summary', 'customerId', 'calledAtIso', 'createdAt', 'updatedAt'])
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(callId)
+        && isValidCrmTrackedCall(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['trackingNumberId', 'trackingNumberLabel', 'sourceChannel', 'callerName', 'callerPhone', 'direction', 'outcome', 'durationSec', 'smsTextBackSent', 'needsFollowUp', 'summary', 'customerId', 'calledAtIso', 'updatedAt']);
+
+      allow delete: if isVerified() && isValidId(callId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // ── Missed-Call Auto SMS Rules & Recovery Logs (Strict Tenant Isolation) ─
+    match /crmMissedSmsRules/{ruleId} {
+      allow get: if isValidId(ruleId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isVerified()
+        && isValidId(ruleId)
+        && isValidCrmMissedSmsRule(incoming())
+        && incoming().keys().hasAll(['ownerId', 'name', 'trigger', 'delaySeconds', 'messageTemplate', 'includeBookingLink', 'active', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'name', 'trigger', 'delaySeconds', 'messageTemplate', 'includeBookingLink', 'bookingUrl', 'active', 'createdAt', 'updatedAt'])
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(ruleId)
+        && isValidCrmMissedSmsRule(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'trigger', 'delaySeconds', 'messageTemplate', 'includeBookingLink', 'bookingUrl', 'active', 'updatedAt']);
+
+      allow delete: if isVerified() && isValidId(ruleId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    match /crmMissedSmsLogs/{logId} {
+      allow get: if isValidId(logId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isVerified()
+        && isValidId(logId)
+        && isValidCrmMissedSmsLog(incoming())
+        && incoming().keys().hasAll(['ownerId', 'trigger', 'callerPhone', 'messageSent', 'status', 'delaySeconds', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'ruleId', 'ruleName', 'trigger', 'callerName', 'callerPhone', 'messageSent', 'replyText', 'status', 'delaySeconds', 'customerId', 'sentAtIso', 'createdAt', 'updatedAt'])
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(logId)
+        && isValidCrmMissedSmsLog(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['ruleId', 'ruleName', 'trigger', 'callerName', 'callerPhone', 'messageSent', 'replyText', 'status', 'delaySeconds', 'customerId', 'sentAtIso', 'updatedAt']);
+
+      allow delete: if isVerified() && isValidId(logId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // ── Call Recordings & Transcripts (Strict Tenant Isolation) ────────────
+    match /crmCallRecordings/{recordingId} {
+      allow get: if isValidId(recordingId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isVerified()
+        && isValidId(recordingId)
+        && isValidCrmCallRecording(incoming())
+        && incoming().keys().hasAll(['ownerId', 'callerPhone', 'direction', 'sourceChannel', 'durationSec', 'consentRecorded', 'sentiment', 'reviewed', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'callerName', 'callerPhone', 'direction', 'sourceChannel', 'durationSec', 'consentRecorded', 'sentiment', 'summary', 'transcript', 'actionItems', 'tags', 'reviewed', 'customerId', 'recordedAtIso', 'createdAt', 'updatedAt'])
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(recordingId)
+        && isValidCrmCallRecording(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['callerName', 'callerPhone', 'direction', 'sourceChannel', 'durationSec', 'consentRecorded', 'sentiment', 'summary', 'transcript', 'actionItems', 'tags', 'reviewed', 'customerId', 'recordedAtIso', 'updatedAt']);
+
+      allow delete: if isVerified() && isValidId(recordingId) && (existing().ownerId == request.auth.uid || isAdmin());
     }
   }
 }

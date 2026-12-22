@@ -31,9 +31,28 @@ import {
   type CrmConfig,
   type CrmEntitlements,
   type CrmVoiceAgent,
+  type CrmTrackingNumber,
+  type CrmTrackedCall,
+  type CrmMissedSmsRule,
+  type CrmMissedSmsLog,
+  type CrmCallRecording,
+  type CallRecordingSentiment,
+  type TrackingSourceChannel,
+  type TrackedCallDirection,
+  type TrackedCallOutcome,
+  type MissedSmsTrigger,
+  type MissedSmsLogStatus,
   type VoiceAgentLang,
   type VoiceCollectField,
   CRM_LIMITS,
+  CALL_TRACKING_LIMITS,
+  MISSED_SMS_LIMITS,
+  CALL_RECORDING_LIMITS,
+  TRACKING_SOURCE_CHANNELS,
+  TRACKED_CALL_OUTCOMES,
+  MISSED_SMS_TRIGGERS,
+  MISSED_SMS_LOG_STATUSES,
+  CALL_RECORDING_SENTIMENTS,
   DEFAULT_ENABLED_MODULES,
   SECTION_2_SUITE_MODULES,
   VOICE_COLLECT_FIELDS,
@@ -41,6 +60,11 @@ import {
   createDefaultSettings,
   createDefaultConfig,
   createDemoVoiceAgents,
+  createDemoTrackingNumbers,
+  createDemoTrackedCalls,
+  createDemoMissedSmsRules,
+  createDemoMissedSmsLogs,
+  createDemoCallRecordings,
   calcDocumentTotal,
   sanitizeSafeHttpUrl,
 } from '../../types/crm';
@@ -75,6 +99,11 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
   const [settings, setSettings] = useState<CrmSettings>(() => createDefaultSettings());
   const [config, setConfig] = useState<CrmConfig>(() => createDefaultConfig());
   const [voiceAgents, setVoiceAgents] = useState<CrmVoiceAgent[]>(() => createDemoVoiceAgents());
+  const [trackingNumbers, setTrackingNumbers] = useState<CrmTrackingNumber[]>(() => createDemoTrackingNumbers());
+  const [trackedCalls, setTrackedCalls] = useState<CrmTrackedCall[]>(() => createDemoTrackedCalls());
+  const [missedSmsRules, setMissedSmsRules] = useState<CrmMissedSmsRule[]>(() => createDemoMissedSmsRules());
+  const [missedSmsLogs, setMissedSmsLogs] = useState<CrmMissedSmsLog[]>(() => createDemoMissedSmsLogs());
+  const [callRecordings, setCallRecordings] = useState<CrmCallRecording[]>(() => createDemoCallRecordings());
   const [entitlements, setEntitlements] = useState<CrmEntitlements>(() => ({
     ownerId: 'demo-tenant',
     suiteEnabled: true,
@@ -97,6 +126,11 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
       setSettings(createDefaultSettings('demo-tenant'));
       setConfig(createDefaultConfig('demo-tenant'));
       setVoiceAgents(createDemoVoiceAgents('demo-tenant'));
+      setTrackingNumbers(createDemoTrackingNumbers('demo-tenant'));
+      setTrackedCalls(createDemoTrackedCalls('demo-tenant'));
+      setMissedSmsRules(createDemoMissedSmsRules('demo-tenant'));
+      setMissedSmsLogs(createDemoMissedSmsLogs('demo-tenant'));
+      setCallRecordings(createDemoCallRecordings('demo-tenant'));
       setEntitlements({
         ownerId: 'demo-tenant',
         suiteEnabled: true,
@@ -115,7 +149,7 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
           ? query(collection(db, colName), limit(100))
           : query(collection(db, colName), where('ownerId', '==', user.uid), limit(100));
 
-      const [cSnap, lSnap, jSnap, tSnap, eSnap, iSnap, cmSnap, rSnap, cpSnap, vaSnap, sSnap, cfgSnap, entSnap] = await Promise.all([
+      const [cSnap, lSnap, jSnap, tSnap, eSnap, iSnap, cmSnap, rSnap, cpSnap, vaSnap, tnSnap, tcSnap, srSnap, slSnap, crSnap, sSnap, cfgSnap, entSnap] = await Promise.all([
         getDocs(mkQ('crmCustomers')),
         getDocs(mkQ('crmLeads')),
         getDocs(mkQ('crmJobs')),
@@ -126,6 +160,11 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
         getDocs(mkQ('crmReviews')),
         getDocs(mkQ('crmCampaigns')),
         getDocs(mkQ('crmVoiceAgents')),
+        getDocs(mkQ('crmTrackingNumbers')),
+        getDocs(mkQ('crmTrackedCalls')),
+        getDocs(mkQ('crmMissedSmsRules')),
+        getDocs(mkQ('crmMissedSmsLogs')),
+        getDocs(mkQ('crmCallRecordings')),
         getDoc(doc(db, 'crmSettings', user.uid)),
         getDoc(doc(db, 'crmConfig', user.uid)),
         getDoc(doc(db, 'crmEntitlements', user.uid)),
@@ -378,6 +417,164 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
             updatedAtIso: toIso(x.updatedAt),
           };
         }),
+      );
+
+      setTrackingNumbers(
+        tnSnap.docs.map((d) => {
+          const x = d.data();
+          const rawChannel = String(x.sourceChannel || 'direct');
+          const sourceChannel: TrackingSourceChannel = (TRACKING_SOURCE_CHANNELS as string[]).includes(rawChannel)
+            ? (rawChannel as TrackingSourceChannel)
+            : 'direct';
+          return {
+            id: d.id,
+            ownerId: String(x.ownerId || user.uid),
+            label: String(x.label || ''),
+            phoneNumber: String(x.phoneNumber || ''),
+            forwardTo: String(x.forwardTo || ''),
+            sourceChannel,
+            active: Boolean(x.active ?? true),
+            whisperText: String(x.whisperText || ''),
+            recordCalls: Boolean(x.recordCalls ?? false),
+            smsAutoReply: Boolean(x.smsAutoReply ?? true),
+            notes: String(x.notes || ''),
+            createdAtIso: toIso(x.createdAt),
+            updatedAtIso: toIso(x.updatedAt),
+          };
+        }),
+      );
+
+      setTrackedCalls(
+        tcSnap.docs
+          .map((d) => {
+            const x = d.data();
+            const rawChannel = String(x.sourceChannel || 'direct');
+            const sourceChannel: TrackingSourceChannel = (TRACKING_SOURCE_CHANNELS as string[]).includes(rawChannel)
+              ? (rawChannel as TrackingSourceChannel)
+              : 'direct';
+            const rawOutcome = String(x.outcome || 'answered');
+            const outcome: TrackedCallOutcome = (TRACKED_CALL_OUTCOMES as string[]).includes(rawOutcome)
+              ? (rawOutcome as TrackedCallOutcome)
+              : 'answered';
+            return {
+              id: d.id,
+              ownerId: String(x.ownerId || user.uid),
+              trackingNumberId: String(x.trackingNumberId || ''),
+              trackingNumberLabel: String(x.trackingNumberLabel || ''),
+              sourceChannel,
+              callerName: String(x.callerName || ''),
+              callerPhone: String(x.callerPhone || ''),
+              direction: x.direction === 'outbound' ? ('outbound' as const) : ('inbound' as const),
+              outcome,
+              durationSec: Math.max(0, Number(x.durationSec) || 0),
+              smsTextBackSent: Boolean(x.smsTextBackSent),
+              needsFollowUp: Boolean(x.needsFollowUp),
+              summary: String(x.summary || ''),
+              ...(x.customerId ? { customerId: String(x.customerId) } : {}),
+              calledAtIso: typeof x.calledAtIso === 'string' && x.calledAtIso ? x.calledAtIso : toIso(x.createdAt),
+              createdAtIso: toIso(x.createdAt),
+              updatedAtIso: toIso(x.updatedAt),
+            };
+          })
+          .sort((a, b) => b.calledAtIso.localeCompare(a.calledAtIso)),
+      );
+
+      setMissedSmsRules(
+        srSnap.docs.map((d) => {
+          const x = d.data();
+          const rawTrigger = String(x.trigger || 'during-hours');
+          const trigger: MissedSmsTrigger = (MISSED_SMS_TRIGGERS as string[]).includes(rawTrigger)
+            ? (rawTrigger as MissedSmsTrigger)
+            : 'during-hours';
+          return {
+            id: d.id,
+            ownerId: String(x.ownerId || user.uid),
+            name: String(x.name || ''),
+            trigger,
+            delaySeconds: Math.max(0, Number(x.delaySeconds) || 0),
+            messageTemplate: String(x.messageTemplate || ''),
+            includeBookingLink: Boolean(x.includeBookingLink ?? false),
+            bookingUrl: typeof x.bookingUrl === 'string' ? x.bookingUrl : '',
+            active: Boolean(x.active ?? true),
+            createdAtIso: toIso(x.createdAt),
+            updatedAtIso: toIso(x.updatedAt),
+          };
+        }),
+      );
+
+      setMissedSmsLogs(
+        slSnap.docs
+          .map((d) => {
+            const x = d.data();
+            const rawTrigger = String(x.trigger || 'during-hours');
+            const trigger: MissedSmsTrigger = (MISSED_SMS_TRIGGERS as string[]).includes(rawTrigger)
+              ? (rawTrigger as MissedSmsTrigger)
+              : 'during-hours';
+            const rawStatus = String(x.status || 'sent');
+            const status: MissedSmsLogStatus = (MISSED_SMS_LOG_STATUSES as string[]).includes(rawStatus)
+              ? (rawStatus as MissedSmsLogStatus)
+              : 'sent';
+            return {
+              id: d.id,
+              ownerId: String(x.ownerId || user.uid),
+              ruleId: String(x.ruleId || ''),
+              ruleName: String(x.ruleName || ''),
+              trigger,
+              callerName: String(x.callerName || ''),
+              callerPhone: String(x.callerPhone || ''),
+              messageSent: String(x.messageSent || ''),
+              replyText: String(x.replyText || ''),
+              status,
+              delaySeconds: Math.max(0, Number(x.delaySeconds) || 0),
+              ...(x.customerId ? { customerId: String(x.customerId) } : {}),
+              sentAtIso: typeof x.sentAtIso === 'string' && x.sentAtIso ? x.sentAtIso : toIso(x.createdAt),
+              createdAtIso: toIso(x.createdAt),
+              updatedAtIso: toIso(x.updatedAt),
+            };
+          })
+          .sort((a, b) => b.sentAtIso.localeCompare(a.sentAtIso)),
+      );
+
+      setCallRecordings(
+        crSnap.docs
+          .map((d) => {
+            const x = d.data();
+            const rawDir = String(x.direction || 'inbound');
+            const direction: TrackedCallDirection = rawDir === 'outbound' ? 'outbound' : 'inbound';
+            const rawChannel = String(x.sourceChannel || 'direct');
+            const sourceChannel: TrackingSourceChannel = (TRACKING_SOURCE_CHANNELS as string[]).includes(rawChannel)
+              ? (rawChannel as TrackingSourceChannel)
+              : 'direct';
+            const rawSentiment = String(x.sentiment || 'neutral');
+            const sentiment: CallRecordingSentiment = (CALL_RECORDING_SENTIMENTS as string[]).includes(rawSentiment)
+              ? (rawSentiment as CallRecordingSentiment)
+              : 'neutral';
+            return {
+              id: d.id,
+              ownerId: String(x.ownerId || user.uid),
+              callerName: String(x.callerName || ''),
+              callerPhone: String(x.callerPhone || ''),
+              direction,
+              sourceChannel,
+              durationSec: Math.max(0, Math.min(CALL_RECORDING_LIMITS.maxDurationSec, Number(x.durationSec) || 0)),
+              consentRecorded: Boolean(x.consentRecorded ?? false),
+              sentiment,
+              summary: String(x.summary || ''),
+              transcript: String(x.transcript || ''),
+              actionItems: Array.isArray(x.actionItems)
+                ? x.actionItems.map((s) => clampText(String(s || ''), 160)).filter(Boolean).slice(0, CALL_RECORDING_LIMITS.maxActionItems)
+                : [],
+              tags: Array.isArray(x.tags)
+                ? x.tags.map((s) => clampText(String(s || ''), 40)).filter(Boolean).slice(0, CALL_RECORDING_LIMITS.maxTags)
+                : [],
+              reviewed: Boolean(x.reviewed ?? false),
+              ...(x.customerId ? { customerId: String(x.customerId) } : {}),
+              recordedAtIso: typeof x.recordedAtIso === 'string' && x.recordedAtIso ? x.recordedAtIso : toIso(x.createdAt),
+              createdAtIso: toIso(x.createdAt),
+              updatedAtIso: toIso(x.updatedAt),
+            };
+          })
+          .sort((a, b) => b.recordedAtIso.localeCompare(a.recordedAtIso)),
       );
 
       if (sSnap.exists()) {
@@ -802,6 +999,204 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
           );
         },
         onErr('crmVoiceAgents'),
+      ),
+    );
+
+    unsubs.push(
+      onSnapshot(
+        mkQ('crmTrackingNumbers'),
+        (snap) => {
+          setTrackingNumbers(
+            snap.docs.map((d) => {
+              const x = d.data();
+              const rawChannel = String(x.sourceChannel || 'direct');
+              const sourceChannel: TrackingSourceChannel = (TRACKING_SOURCE_CHANNELS as string[]).includes(rawChannel)
+                ? (rawChannel as TrackingSourceChannel)
+                : 'direct';
+              return {
+                id: d.id,
+                ownerId: String(x.ownerId || uid),
+                label: String(x.label || ''),
+                phoneNumber: String(x.phoneNumber || ''),
+                forwardTo: String(x.forwardTo || ''),
+                sourceChannel,
+                active: Boolean(x.active ?? true),
+                whisperText: String(x.whisperText || ''),
+                recordCalls: Boolean(x.recordCalls ?? false),
+                smsAutoReply: Boolean(x.smsAutoReply ?? true),
+                notes: String(x.notes || ''),
+                createdAtIso: toIso(x.createdAt),
+                updatedAtIso: toIso(x.updatedAt),
+              };
+            }),
+          );
+        },
+        onErr('crmTrackingNumbers'),
+      ),
+    );
+
+    unsubs.push(
+      onSnapshot(
+        mkQ('crmTrackedCalls'),
+        (snap) => {
+          setTrackedCalls(
+            snap.docs
+              .map((d) => {
+                const x = d.data();
+                const rawChannel = String(x.sourceChannel || 'direct');
+                const sourceChannel: TrackingSourceChannel = (TRACKING_SOURCE_CHANNELS as string[]).includes(rawChannel)
+                  ? (rawChannel as TrackingSourceChannel)
+                  : 'direct';
+                const rawOutcome = String(x.outcome || 'answered');
+                const outcome: TrackedCallOutcome = (TRACKED_CALL_OUTCOMES as string[]).includes(rawOutcome)
+                  ? (rawOutcome as TrackedCallOutcome)
+                  : 'answered';
+                return {
+                  id: d.id,
+                  ownerId: String(x.ownerId || uid),
+                  trackingNumberId: String(x.trackingNumberId || ''),
+                  trackingNumberLabel: String(x.trackingNumberLabel || ''),
+                  sourceChannel,
+                  callerName: String(x.callerName || ''),
+                  callerPhone: String(x.callerPhone || ''),
+                  direction: x.direction === 'outbound' ? ('outbound' as const) : ('inbound' as const),
+                  outcome,
+                  durationSec: Math.max(0, Number(x.durationSec) || 0),
+                  smsTextBackSent: Boolean(x.smsTextBackSent),
+                  needsFollowUp: Boolean(x.needsFollowUp),
+                  summary: String(x.summary || ''),
+                  ...(x.customerId ? { customerId: String(x.customerId) } : {}),
+                  calledAtIso: typeof x.calledAtIso === 'string' && x.calledAtIso ? x.calledAtIso : toIso(x.createdAt),
+                  createdAtIso: toIso(x.createdAt),
+                  updatedAtIso: toIso(x.updatedAt),
+                };
+              })
+              .sort((a, b) => b.calledAtIso.localeCompare(a.calledAtIso)),
+          );
+        },
+        onErr('crmTrackedCalls'),
+      ),
+    );
+
+    unsubs.push(
+      onSnapshot(
+        mkQ('crmMissedSmsRules'),
+        (snap) => {
+          setMissedSmsRules(
+            snap.docs.map((d) => {
+              const x = d.data();
+              const rawTrigger = String(x.trigger || 'during-hours');
+              const trigger: MissedSmsTrigger = (MISSED_SMS_TRIGGERS as string[]).includes(rawTrigger)
+                ? (rawTrigger as MissedSmsTrigger)
+                : 'during-hours';
+              return {
+                id: d.id,
+                ownerId: String(x.ownerId || uid),
+                name: String(x.name || ''),
+                trigger,
+                delaySeconds: Math.max(0, Number(x.delaySeconds) || 0),
+                messageTemplate: String(x.messageTemplate || ''),
+                includeBookingLink: Boolean(x.includeBookingLink ?? false),
+                bookingUrl: typeof x.bookingUrl === 'string' ? x.bookingUrl : '',
+                active: Boolean(x.active ?? true),
+                createdAtIso: toIso(x.createdAt),
+                updatedAtIso: toIso(x.updatedAt),
+              };
+            }),
+          );
+        },
+        onErr('crmMissedSmsRules'),
+      ),
+    );
+
+    unsubs.push(
+      onSnapshot(
+        mkQ('crmMissedSmsLogs'),
+        (snap) => {
+          setMissedSmsLogs(
+            snap.docs
+              .map((d) => {
+                const x = d.data();
+                const rawTrigger = String(x.trigger || 'during-hours');
+                const trigger: MissedSmsTrigger = (MISSED_SMS_TRIGGERS as string[]).includes(rawTrigger)
+                  ? (rawTrigger as MissedSmsTrigger)
+                  : 'during-hours';
+                const rawStatus = String(x.status || 'sent');
+                const status: MissedSmsLogStatus = (MISSED_SMS_LOG_STATUSES as string[]).includes(rawStatus)
+                  ? (rawStatus as MissedSmsLogStatus)
+                  : 'sent';
+                return {
+                  id: d.id,
+                  ownerId: String(x.ownerId || uid),
+                  ruleId: String(x.ruleId || ''),
+                  ruleName: String(x.ruleName || ''),
+                  trigger,
+                  callerName: String(x.callerName || ''),
+                  callerPhone: String(x.callerPhone || ''),
+                  messageSent: String(x.messageSent || ''),
+                  replyText: String(x.replyText || ''),
+                  status,
+                  delaySeconds: Math.max(0, Number(x.delaySeconds) || 0),
+                  ...(x.customerId ? { customerId: String(x.customerId) } : {}),
+                  sentAtIso: typeof x.sentAtIso === 'string' && x.sentAtIso ? x.sentAtIso : toIso(x.createdAt),
+                  createdAtIso: toIso(x.createdAt),
+                  updatedAtIso: toIso(x.updatedAt),
+                };
+              })
+              .sort((a, b) => b.sentAtIso.localeCompare(a.sentAtIso)),
+          );
+        },
+        onErr('crmMissedSmsLogs'),
+      ),
+    );
+
+    unsubs.push(
+      onSnapshot(
+        mkQ('crmCallRecordings'),
+        (snap) => {
+          setCallRecordings(
+            snap.docs
+              .map((d) => {
+                const x = d.data();
+                const rawDir = String(x.direction || 'inbound');
+                const direction: TrackedCallDirection = rawDir === 'outbound' ? 'outbound' : 'inbound';
+                const rawChannel = String(x.sourceChannel || 'direct');
+                const sourceChannel: TrackingSourceChannel = (TRACKING_SOURCE_CHANNELS as string[]).includes(rawChannel)
+                  ? (rawChannel as TrackingSourceChannel)
+                  : 'direct';
+                const rawSentiment = String(x.sentiment || 'neutral');
+                const sentiment: CallRecordingSentiment = (CALL_RECORDING_SENTIMENTS as string[]).includes(rawSentiment)
+                  ? (rawSentiment as CallRecordingSentiment)
+                  : 'neutral';
+                return {
+                  id: d.id,
+                  ownerId: String(x.ownerId || uid),
+                  callerName: String(x.callerName || ''),
+                  callerPhone: String(x.callerPhone || ''),
+                  direction,
+                  sourceChannel,
+                  durationSec: Math.max(0, Math.min(CALL_RECORDING_LIMITS.maxDurationSec, Number(x.durationSec) || 0)),
+                  consentRecorded: Boolean(x.consentRecorded ?? false),
+                  sentiment,
+                  summary: String(x.summary || ''),
+                  transcript: String(x.transcript || ''),
+                  actionItems: Array.isArray(x.actionItems)
+                    ? x.actionItems.map((s) => clampText(String(s || ''), 160)).filter(Boolean).slice(0, CALL_RECORDING_LIMITS.maxActionItems)
+                    : [],
+                  tags: Array.isArray(x.tags)
+                    ? x.tags.map((s) => clampText(String(s || ''), 40)).filter(Boolean).slice(0, CALL_RECORDING_LIMITS.maxTags)
+                    : [],
+                  reviewed: Boolean(x.reviewed ?? false),
+                  ...(x.customerId ? { customerId: String(x.customerId) } : {}),
+                  recordedAtIso: typeof x.recordedAtIso === 'string' && x.recordedAtIso ? x.recordedAtIso : toIso(x.createdAt),
+                  createdAtIso: toIso(x.createdAt),
+                  updatedAtIso: toIso(x.updatedAt),
+                };
+              })
+              .sort((a, b) => b.recordedAtIso.localeCompare(a.recordedAtIso)),
+          );
+        },
+        onErr('crmCallRecordings'),
       ),
     );
 
@@ -1789,6 +2184,407 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
     onLog?.('Voice AI agent deleted', 'Plateforme');
   };
 
+  // ── CALL TRACKING NUMBERS ────────────────────────────────────────────────
+  const saveTrackingNumber = async (
+    input: Omit<CrmTrackingNumber, 'id' | 'ownerId' | 'createdAtIso' | 'updatedAtIso'>,
+    existingId?: string,
+  ): Promise<CrmTrackingNumber> => {
+    const cleanLabel = clampText(input.label, CALL_TRACKING_LIMITS.label);
+    const cleanPhone = clampText(input.phoneNumber, CALL_TRACKING_LIMITS.phone);
+    if (!cleanLabel) throw new Error('Tracking number label is required.');
+    if (cleanPhone.length < 3) throw new Error('Phone number is required.');
+    const id = existingId || makeDocId('trk');
+    const now = new Date().toISOString();
+    const record: CrmTrackingNumber = {
+      id,
+      ownerId: existingId ? (trackingNumbers.find((n) => n.id === existingId)?.ownerId || ownerId) : ownerId,
+      label: cleanLabel,
+      phoneNumber: cleanPhone,
+      forwardTo: clampText(input.forwardTo, CALL_TRACKING_LIMITS.phone),
+      sourceChannel: (TRACKING_SOURCE_CHANNELS as string[]).includes(input.sourceChannel)
+        ? input.sourceChannel
+        : 'direct',
+      active: Boolean(input.active),
+      whisperText: clampText(input.whisperText, CALL_TRACKING_LIMITS.whisperText),
+      recordCalls: Boolean(input.recordCalls),
+      smsAutoReply: Boolean(input.smsAutoReply),
+      notes: clampText(input.notes, CALL_TRACKING_LIMITS.notes),
+      createdAtIso: existingId ? (trackingNumbers.find((n) => n.id === existingId)?.createdAtIso || now) : now,
+      updatedAtIso: now,
+    };
+
+    if (user) {
+      try {
+        const baseFields = {
+          label: record.label,
+          phoneNumber: record.phoneNumber,
+          forwardTo: record.forwardTo,
+          sourceChannel: record.sourceChannel,
+          active: record.active,
+          whisperText: record.whisperText,
+          recordCalls: record.recordCalls,
+          smsAutoReply: record.smsAutoReply,
+          notes: record.notes,
+          updatedAt: serverTimestamp(),
+        };
+        if (existingId) {
+          await updateDoc(doc(db, 'crmTrackingNumbers', id), baseFields);
+        } else {
+          await setDoc(doc(db, 'crmTrackingNumbers', id), {
+            ...baseFields,
+            ownerId: user.uid,
+            createdAt: serverTimestamp(),
+          });
+        }
+      } catch (err) {
+        handleFirestoreError(err, existingId ? OperationType.UPDATE : OperationType.CREATE, `crmTrackingNumbers/${id}`);
+      }
+    }
+
+    setTrackingNumbers((prev) =>
+      existingId ? prev.map((n) => (n.id === id ? record : n)) : [record, ...prev],
+    );
+    onLog?.(`Tracking number ${existingId ? 'updated' : 'created'}: ${record.label}`, 'Plateforme');
+    return record;
+  };
+
+  const deleteTrackingNumber = async (id: string) => {
+    if (user) {
+      try {
+        await deleteDoc(doc(db, 'crmTrackingNumbers', id));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `crmTrackingNumbers/${id}`);
+      }
+    }
+    setTrackingNumbers((prev) => prev.filter((n) => n.id !== id));
+    onLog?.('Tracking number deleted', 'Plateforme');
+  };
+
+  // ── TRACKED CALL LOGS ────────────────────────────────────────────────────
+  const saveTrackedCall = async (
+    input: Omit<CrmTrackedCall, 'id' | 'ownerId' | 'createdAtIso' | 'updatedAtIso'>,
+    existingId?: string,
+  ): Promise<CrmTrackedCall> => {
+    const cleanPhone = clampText(input.callerPhone, CALL_TRACKING_LIMITS.phone);
+    if (cleanPhone.length < 3) throw new Error('Caller phone number is required.');
+    const id = existingId || makeDocId('tcall');
+    const now = new Date().toISOString();
+    const record: CrmTrackedCall = {
+      id,
+      ownerId: existingId ? (trackedCalls.find((c) => c.id === existingId)?.ownerId || ownerId) : ownerId,
+      trackingNumberId: clampText(input.trackingNumberId, 128),
+      trackingNumberLabel: clampText(input.trackingNumberLabel, CALL_TRACKING_LIMITS.label),
+      sourceChannel: (TRACKING_SOURCE_CHANNELS as string[]).includes(input.sourceChannel)
+        ? input.sourceChannel
+        : 'direct',
+      callerName: clampText(input.callerName, CALL_TRACKING_LIMITS.callerName),
+      callerPhone: cleanPhone,
+      direction: input.direction === 'outbound' ? 'outbound' : 'inbound',
+      outcome: (TRACKED_CALL_OUTCOMES as string[]).includes(input.outcome) ? input.outcome : 'answered',
+      durationSec: Math.max(0, Math.min(CALL_TRACKING_LIMITS.maxDurationSec, Math.round(Number(input.durationSec) || 0))),
+      smsTextBackSent: Boolean(input.smsTextBackSent),
+      needsFollowUp: Boolean(input.needsFollowUp),
+      summary: clampText(input.summary, CALL_TRACKING_LIMITS.summary),
+      ...(input.customerId ? { customerId: clampText(input.customerId, 128) } : {}),
+      calledAtIso: clampText(input.calledAtIso || now, 40),
+      createdAtIso: existingId ? (trackedCalls.find((c) => c.id === existingId)?.createdAtIso || now) : now,
+      updatedAtIso: now,
+    };
+
+    if (user) {
+      try {
+        const baseFields = {
+          trackingNumberId: record.trackingNumberId,
+          trackingNumberLabel: record.trackingNumberLabel,
+          sourceChannel: record.sourceChannel,
+          callerName: record.callerName,
+          callerPhone: record.callerPhone,
+          direction: record.direction,
+          outcome: record.outcome,
+          durationSec: record.durationSec,
+          smsTextBackSent: record.smsTextBackSent,
+          needsFollowUp: record.needsFollowUp,
+          summary: record.summary,
+          ...(record.customerId ? { customerId: record.customerId } : {}),
+          calledAtIso: record.calledAtIso,
+          updatedAt: serverTimestamp(),
+        };
+        if (existingId) {
+          await updateDoc(doc(db, 'crmTrackedCalls', id), baseFields);
+        } else {
+          await setDoc(doc(db, 'crmTrackedCalls', id), {
+            ...baseFields,
+            ownerId: user.uid,
+            createdAt: serverTimestamp(),
+          });
+        }
+      } catch (err) {
+        handleFirestoreError(err, existingId ? OperationType.UPDATE : OperationType.CREATE, `crmTrackedCalls/${id}`);
+      }
+    }
+
+    setTrackedCalls((prev) =>
+      (existingId ? prev.map((c) => (c.id === id ? record : c)) : [record, ...prev]).sort((a, b) =>
+        b.calledAtIso.localeCompare(a.calledAtIso),
+      ),
+    );
+    onLog?.(`Tracked call ${existingId ? 'updated' : 'logged'}: ${record.callerName || record.callerPhone}`, 'Plateforme');
+    return record;
+  };
+
+  const deleteTrackedCall = async (id: string) => {
+    if (user) {
+      try {
+        await deleteDoc(doc(db, 'crmTrackedCalls', id));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `crmTrackedCalls/${id}`);
+      }
+    }
+    setTrackedCalls((prev) => prev.filter((c) => c.id !== id));
+    onLog?.('Tracked call deleted', 'Plateforme');
+  };
+
+  // ── MISSED-CALL SMS RULES ────────────────────────────────────────────────
+  const saveMissedSmsRule = async (
+    input: Omit<CrmMissedSmsRule, 'id' | 'ownerId' | 'createdAtIso' | 'updatedAtIso'>,
+    existingId?: string,
+  ): Promise<CrmMissedSmsRule> => {
+    const cleanName = clampText(input.name, MISSED_SMS_LIMITS.name);
+    const cleanTemplate = clampText(input.messageTemplate, MISSED_SMS_LIMITS.template);
+    if (!cleanName) throw new Error('Rule name is required.');
+    if (!cleanTemplate) throw new Error('SMS message template is required.');
+    const id = existingId || makeDocId('smsr');
+    const now = new Date().toISOString();
+    const record: CrmMissedSmsRule = {
+      id,
+      ownerId: existingId ? (missedSmsRules.find((r) => r.id === existingId)?.ownerId || ownerId) : ownerId,
+      name: cleanName,
+      trigger: (MISSED_SMS_TRIGGERS as string[]).includes(input.trigger) ? input.trigger : 'during-hours',
+      delaySeconds: Math.max(0, Math.min(MISSED_SMS_LIMITS.maxDelaySeconds, Math.round(Number(input.delaySeconds) || 0))),
+      messageTemplate: cleanTemplate,
+      includeBookingLink: Boolean(input.includeBookingLink),
+      bookingUrl: sanitizeSafeHttpUrl(input.bookingUrl, MISSED_SMS_LIMITS.bookingUrl),
+      active: Boolean(input.active),
+      createdAtIso: existingId ? (missedSmsRules.find((r) => r.id === existingId)?.createdAtIso || now) : now,
+      updatedAtIso: now,
+    };
+
+    if (user) {
+      try {
+        const baseFields = {
+          name: record.name,
+          trigger: record.trigger,
+          delaySeconds: record.delaySeconds,
+          messageTemplate: record.messageTemplate,
+          includeBookingLink: record.includeBookingLink,
+          bookingUrl: record.bookingUrl,
+          active: record.active,
+          updatedAt: serverTimestamp(),
+        };
+        if (existingId) {
+          await updateDoc(doc(db, 'crmMissedSmsRules', id), baseFields);
+        } else {
+          await setDoc(doc(db, 'crmMissedSmsRules', id), {
+            ...baseFields,
+            ownerId: user.uid,
+            createdAt: serverTimestamp(),
+          });
+        }
+      } catch (err) {
+        handleFirestoreError(err, existingId ? OperationType.UPDATE : OperationType.CREATE, `crmMissedSmsRules/${id}`);
+      }
+    }
+
+    setMissedSmsRules((prev) =>
+      existingId ? prev.map((r) => (r.id === id ? record : r)) : [record, ...prev],
+    );
+    onLog?.(`Missed-call SMS rule ${existingId ? 'updated' : 'created'}: ${record.name}`, 'Plateforme');
+    return record;
+  };
+
+  const deleteMissedSmsRule = async (id: string) => {
+    if (user) {
+      try {
+        await deleteDoc(doc(db, 'crmMissedSmsRules', id));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `crmMissedSmsRules/${id}`);
+      }
+    }
+    setMissedSmsRules((prev) => prev.filter((r) => r.id !== id));
+    onLog?.('Missed-call SMS rule deleted', 'Plateforme');
+  };
+
+  // ── MISSED-CALL SMS LOGS ─────────────────────────────────────────────────
+  const saveMissedSmsLog = async (
+    input: Omit<CrmMissedSmsLog, 'id' | 'ownerId' | 'createdAtIso' | 'updatedAtIso'>,
+    existingId?: string,
+  ): Promise<CrmMissedSmsLog> => {
+    const cleanPhone = clampText(input.callerPhone, MISSED_SMS_LIMITS.phone);
+    const cleanMessage = clampText(input.messageSent, MISSED_SMS_LIMITS.template);
+    if (cleanPhone.length < 3) throw new Error('Caller phone number is required.');
+    if (!cleanMessage) throw new Error('SMS message content is required.');
+    const id = existingId || makeDocId('smsl');
+    const now = new Date().toISOString();
+    const record: CrmMissedSmsLog = {
+      id,
+      ownerId: existingId ? (missedSmsLogs.find((l) => l.id === existingId)?.ownerId || ownerId) : ownerId,
+      ruleId: clampText(input.ruleId, 128),
+      ruleName: clampText(input.ruleName, MISSED_SMS_LIMITS.name),
+      trigger: (MISSED_SMS_TRIGGERS as string[]).includes(input.trigger) ? input.trigger : 'during-hours',
+      callerName: clampText(input.callerName, MISSED_SMS_LIMITS.callerName),
+      callerPhone: cleanPhone,
+      messageSent: cleanMessage,
+      replyText: clampText(input.replyText, MISSED_SMS_LIMITS.replyText),
+      status: (MISSED_SMS_LOG_STATUSES as string[]).includes(input.status) ? input.status : 'sent',
+      delaySeconds: Math.max(0, Math.min(MISSED_SMS_LIMITS.maxDelaySeconds, Math.round(Number(input.delaySeconds) || 0))),
+      ...(input.customerId ? { customerId: clampText(input.customerId, 128) } : {}),
+      sentAtIso: clampText(input.sentAtIso || now, 40),
+      createdAtIso: existingId ? (missedSmsLogs.find((l) => l.id === existingId)?.createdAtIso || now) : now,
+      updatedAtIso: now,
+    };
+
+    if (user) {
+      try {
+        const baseFields = {
+          ruleId: record.ruleId,
+          ruleName: record.ruleName,
+          trigger: record.trigger,
+          callerName: record.callerName,
+          callerPhone: record.callerPhone,
+          messageSent: record.messageSent,
+          replyText: record.replyText,
+          status: record.status,
+          delaySeconds: record.delaySeconds,
+          ...(record.customerId ? { customerId: record.customerId } : {}),
+          sentAtIso: record.sentAtIso,
+          updatedAt: serverTimestamp(),
+        };
+        if (existingId) {
+          await updateDoc(doc(db, 'crmMissedSmsLogs', id), baseFields);
+        } else {
+          await setDoc(doc(db, 'crmMissedSmsLogs', id), {
+            ...baseFields,
+            ownerId: user.uid,
+            createdAt: serverTimestamp(),
+          });
+        }
+      } catch (err) {
+        handleFirestoreError(err, existingId ? OperationType.UPDATE : OperationType.CREATE, `crmMissedSmsLogs/${id}`);
+      }
+    }
+
+    setMissedSmsLogs((prev) =>
+      (existingId ? prev.map((l) => (l.id === id ? record : l)) : [record, ...prev]).sort((a, b) =>
+        b.sentAtIso.localeCompare(a.sentAtIso),
+      ),
+    );
+    onLog?.(`Missed-call SMS ${existingId ? 'updated' : 'logged'}: ${record.callerName || record.callerPhone}`, 'Plateforme');
+    return record;
+  };
+
+  const deleteMissedSmsLog = async (id: string) => {
+    if (user) {
+      try {
+        await deleteDoc(doc(db, 'crmMissedSmsLogs', id));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `crmMissedSmsLogs/${id}`);
+      }
+    }
+    setMissedSmsLogs((prev) => prev.filter((l) => l.id !== id));
+    onLog?.('Missed-call SMS log deleted', 'Plateforme');
+  };
+
+  // ── CALL RECORDINGS & TRANSCRIPTS ────────────────────────────────────────
+  const saveCallRecording = async (
+    input: Omit<CrmCallRecording, 'id' | 'ownerId' | 'createdAtIso' | 'updatedAtIso'>,
+    existingId?: string,
+  ): Promise<CrmCallRecording> => {
+    const cleanPhone = clampText(input.callerPhone, CALL_RECORDING_LIMITS.phone);
+    if (cleanPhone.length < 3) throw new Error('Caller phone number is required.');
+    const id = existingId || makeDocId('rec');
+    const now = new Date().toISOString();
+    const actionItems = Array.isArray(input.actionItems)
+      ? input.actionItems.map((s) => clampText(String(s || ''), 160)).filter(Boolean).slice(0, CALL_RECORDING_LIMITS.maxActionItems)
+      : [];
+    const tags = Array.isArray(input.tags)
+      ? input.tags.map((s) => clampText(String(s || ''), 40)).filter(Boolean).slice(0, CALL_RECORDING_LIMITS.maxTags)
+      : [];
+    const existingRec = existingId ? callRecordings.find((r) => r.id === existingId) : undefined;
+    const record: CrmCallRecording = {
+      id,
+      ownerId: existingRec?.ownerId || ownerId,
+      callerName: clampText(input.callerName, CALL_RECORDING_LIMITS.callerName),
+      callerPhone: cleanPhone,
+      direction: input.direction === 'outbound' ? 'outbound' : 'inbound',
+      sourceChannel: (TRACKING_SOURCE_CHANNELS as string[]).includes(input.sourceChannel) ? input.sourceChannel : 'direct',
+      durationSec: Math.max(0, Math.min(CALL_RECORDING_LIMITS.maxDurationSec, Math.round(Number(input.durationSec) || 0))),
+      consentRecorded: Boolean(input.consentRecorded),
+      sentiment: (CALL_RECORDING_SENTIMENTS as string[]).includes(input.sentiment) ? input.sentiment : 'neutral',
+      summary: clampText(input.summary, CALL_RECORDING_LIMITS.summary),
+      transcript: clampText(input.transcript, CALL_RECORDING_LIMITS.transcript),
+      actionItems,
+      tags,
+      reviewed: Boolean(input.reviewed),
+      ...(input.customerId ? { customerId: clampText(input.customerId, 128) } : {}),
+      recordedAtIso: clampText(input.recordedAtIso || now, 40),
+      createdAtIso: existingRec?.createdAtIso || now,
+      updatedAtIso: now,
+    };
+
+    if (user) {
+      try {
+        const baseFields = {
+          callerName: record.callerName,
+          callerPhone: record.callerPhone,
+          direction: record.direction,
+          sourceChannel: record.sourceChannel,
+          durationSec: record.durationSec,
+          consentRecorded: record.consentRecorded,
+          sentiment: record.sentiment,
+          summary: record.summary,
+          transcript: record.transcript,
+          actionItems: record.actionItems,
+          tags: record.tags,
+          reviewed: record.reviewed,
+          ...(record.customerId ? { customerId: record.customerId } : {}),
+          recordedAtIso: record.recordedAtIso,
+          updatedAt: serverTimestamp(),
+        };
+        if (existingId) {
+          await updateDoc(doc(db, 'crmCallRecordings', id), baseFields);
+        } else {
+          await setDoc(doc(db, 'crmCallRecordings', id), {
+            ...baseFields,
+            ownerId: user.uid,
+            createdAt: serverTimestamp(),
+          });
+        }
+      } catch (err) {
+        handleFirestoreError(err, existingId ? OperationType.UPDATE : OperationType.CREATE, `crmCallRecordings/${id}`);
+      }
+    }
+
+    setCallRecordings((prev) =>
+      (existingId ? prev.map((r) => (r.id === id ? record : r)) : [record, ...prev]).sort((a, b) =>
+        b.recordedAtIso.localeCompare(a.recordedAtIso),
+      ),
+    );
+    onLog?.(`Call recording ${existingId ? 'updated' : 'saved'}: ${record.callerName || record.callerPhone}`, 'Plateforme');
+    return record;
+  };
+
+  const deleteCallRecording = async (id: string) => {
+    if (user) {
+      try {
+        await deleteDoc(doc(db, 'crmCallRecordings', id));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `crmCallRecordings/${id}`);
+      }
+    }
+    setCallRecordings((prev) => prev.filter((r) => r.id !== id));
+    onLog?.('Call recording deleted', 'Plateforme');
+  };
+
   return {
     isLive,
     realtimeActive,
@@ -1804,6 +2600,11 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
     reviews,
     campaigns,
     voiceAgents,
+    trackingNumbers,
+    trackedCalls,
+    missedSmsRules,
+    missedSmsLogs,
+    callRecordings,
     settings,
     config,
     entitlements,
@@ -1828,6 +2629,16 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
     deleteCampaign,
     saveVoiceAgent,
     deleteVoiceAgent,
+    saveTrackingNumber,
+    deleteTrackingNumber,
+    saveTrackedCall,
+    deleteTrackedCall,
+    saveMissedSmsRule,
+    deleteMissedSmsRule,
+    saveMissedSmsLog,
+    deleteMissedSmsLog,
+    saveCallRecording,
+    deleteCallRecording,
     saveSettings,
     saveConfig,
     seedDemoDataToFirestore,
