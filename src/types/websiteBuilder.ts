@@ -107,11 +107,22 @@ export interface WbReferenceAnalysis {
   palette: Omit<WbColorPalette, 'name'>;
   headingFont: string;
   bodyFont: string;
+  layoutStructure: string;
   headerStructure: string;
+  menuDesign: string;
   heroLayout: string;
+  servicesPresentation: string;
   sectionRhythm: string;
+  pageOrganization: string;
   imageryStyle: string;
+  animationStyle: string;
   buttonStyle: string;
+  suggestedNavStyle?: WbDesignIdentity['navStyle'];
+  suggestedHeroLayout?: WbDesignIdentity['heroLayout'];
+  suggestedButtonStyle?: WbDesignIdentity['buttonStyle'];
+  suggestedAnimations?: WbDesignIdentity['animations'];
+  suggestedHeaderStyle?: WbDesignIdentity['headerStyle'];
+  suggestedCardStyle?: WbDesignIdentity['cardStyle'];
   elementsToKeep: string[];
   elementsToAvoid: string[];
   note?: string;
@@ -246,6 +257,29 @@ export interface WebsiteProject {
   galleryAssets?: WbAsset[];
 }
 
+export type Wb3dPreset =
+  | 'masterplan'
+  | 'saas-glass'
+  | 'luxury-product'
+  | 'automotive-studio'
+  | 'hospitality'
+  | 'creative-kinetic';
+
+export type StructurePreviewId =
+  | 'kinetik-01'
+  | 'folio-02'
+  | 'voltride-03'
+  | 'clearsmile-04'
+  | 'solenne-05'
+  | 'craftline-06'
+  | 'chene-07'
+  | 'lame-08'
+  | 'clarte-09'
+  | 'patte-10'
+  | 'moreau-11'
+  | 'serenite-12'
+  | 'celeste-13';
+
 export interface WbTemplateItem {
   id: string;
   name: string;
@@ -262,4 +296,13 @@ export interface WbTemplateItem {
   secondaryServices: string;
   isCustom?: boolean;
   customProjectJson?: string;
+  is3dFeatured?: boolean;
+  scene3dPreset?: Wb3dPreset;
+  flagshipPreviewId?: 'threadlab' | 'autopilot' | 'editorial';
+  structurePreviewId?: StructurePreviewId;
+  modelCode?: string;
+  activityMode?: 'preserved' | 'adapted';
+  benchmarkStyle?: string;
+  bestFor?: string;
+  features3d?: string[];
 }

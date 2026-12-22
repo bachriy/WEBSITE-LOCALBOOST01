@@ -32,6 +32,28 @@ import crmCustomersPipeline from '../assets/images/crm_customers_pipeline_179794
 import crmTeamSchedule from '../assets/images/crm_team_schedule_1797945576717.jpg';
 import crmQuotesInvoices from '../assets/images/crm_quotes_invoices_1797945579101.jpg';
 import crmJobComplete from '../assets/images/crm_job_complete_1797945578655.jpg';
+import flagshipThreadlabHero from '../assets/images/flagship_threadlab_hero_1797973477703.jpg';
+import flagshipThreadlabFabric from '../assets/images/flagship_threadlab_fabric_1797973477838.jpg';
+import flagshipAutopilotHero from '../assets/images/flagship_autopilot_hero_1797973476806.jpg';
+import flagshipEditorialHero from '../assets/images/flagship_editorial_hero_1797973480313.jpg';
+import flagshipEditorialStory from '../assets/images/flagship_editorial_story_1797973478477.jpg';
+import flagshipEditorialFounder from '../assets/images/flagship_editorial_founder_1797973480040.jpg';
+import structTech01 from '../assets/images/struct_tech_01_1797979387390.jpg';
+import structEbike03 from '../assets/images/struct_ebike_03_1797979299651.jpg';
+import structDentist04 from '../assets/images/struct_dentist_04_1797979299333.jpg';
+import structClinicRoom04 from '../assets/images/struct_clinic_room_04_1797979299272.jpg';
+import structSkincare05 from '../assets/images/struct_skincare_05_1797979352117.jpg';
+import structRenovationTeam06 from '../assets/images/struct_renovation_team_06_1797979353381.jpg';
+import structRenovInterior06 from '../assets/images/struct_renov_interior_06_1797979386846.jpg';
+import structWoodwork07 from '../assets/images/struct_woodwork_07_1797979353116.jpg';
+import structCleaning09 from '../assets/images/struct_cleaning_09_1797979298891.jpg';
+import structPetDog10 from '../assets/images/struct_pet_dog_10_1797979300524.jpg';
+import structPetShop10 from '../assets/images/struct_pet_shop_10_1797979387592.jpg';
+import structLawyer11 from '../assets/images/struct_lawyer_11_1797979300664.jpg';
+import structYoga12 from '../assets/images/struct_yoga_12_1797979351436.jpg';
+import structYogaClass12 from '../assets/images/struct_yoga_class_12_1797979387148.jpg';
+import structWedding13 from '../assets/images/struct_wedding_13_1797979351428.jpg';
+import structWeddingCouple13 from '../assets/images/struct_wedding_couple_13_1797979352909.jpg';
 
 export const ASSETS = {
   heroStorefront,
@@ -68,4 +90,26 @@ export const ASSETS = {
   crmTeamSchedule,
   crmQuotesInvoices,
   crmJobComplete,
+  flagshipThreadlabHero,
+  flagshipThreadlabFabric,
+  flagshipAutopilotHero,
+  flagshipEditorialHero,
+  flagshipEditorialStory,
+  flagshipEditorialFounder,
+  structTech01,
+  structEbike03,
+  structDentist04,
+  structClinicRoom04,
+  structSkincare05,
+  structRenovationTeam06,
+  structRenovInterior06,
+  structWoodwork07,
+  structCleaning09,
+  structPetDog10,
+  structPetShop10,
+  structLawyer11,
+  structYoga12,
+  structYogaClass12,
+  structWedding13,
+  structWeddingCouple13,
 } as const;

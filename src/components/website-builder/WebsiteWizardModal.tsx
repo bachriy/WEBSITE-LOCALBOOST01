@@ -44,6 +44,7 @@ interface WebsiteWizardModalProps {
   ownerId: string;
   initialTemplate?: WbTemplateItem | null;
   editingProject?: WebsiteProject | null;
+  initialStep?: number;
   onClose: () => void;
   onComplete: (project: WebsiteProject) => void;
 }
@@ -82,10 +83,11 @@ export function WebsiteWizardModal({
   ownerId,
   initialTemplate,
   editingProject,
+  initialStep,
   onClose,
   onComplete,
 }: WebsiteWizardModalProps) {
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(initialStep && initialStep >= 1 && initialStep <= 5 ? initialStep : 1);
   const tpl = initialTemplate || WB_INDUSTRY_TEMPLATES[0];
 
   const [business, setBusiness] = useState<WbBusinessInfo>(
@@ -161,7 +163,11 @@ export function WebsiteWizardModal({
 
   const [features, setFeatures] = useState<WbFeaturesConfig>(
     editingProject?.features || {
-      experience3d: { enabled: false, mode: 'css-tilt', reducedMotionSafe: true },
+      experience3d: {
+        enabled: Boolean(tpl.is3dFeatured),
+        mode: tpl.is3dFeatured ? 'canvas-mesh' : 'css-tilt',
+        reducedMotionSafe: true,
+      },
       membership: { enabled: false, allowSignup: false, portalLabel: lang === 'fr' ? 'Espace client' : 'Client Portal' },
       chatbot: {
         enabled: true,
@@ -210,7 +216,7 @@ export function WebsiteWizardModal({
   const stepsMeta = [
     { id: 1, icon: Globe, label: lang === 'fr' ? 'Entreprise' : lang === 'es' ? 'Empresa' : 'Business Info' },
     { id: 2, icon: Palette, label: lang === 'fr' ? 'Design' : lang === 'es' ? 'Diseño' : 'Brand & Design' },
-    { id: 3, icon: ImageIcon, label: lang === 'fr' ? 'Références IA' : lang === 'es' ? 'Referencias IA' : 'AI References' },
+    { id: 3, icon: ImageIcon, label: 'AI Style Transfer' },
     { id: 4, icon: Layers, label: lang === 'fr' ? 'Pages' : lang === 'es' ? 'Páginas' : 'Structure' },
     { id: 5, icon: Sliders, label: lang === 'fr' ? 'Modules' : lang === 'es' ? 'Funciones' : 'Features' },
   ];
@@ -344,11 +350,23 @@ export function WebsiteWizardModal({
       setRefAnalysis(json);
       setDesign((prev) => ({
         ...prev,
-        palette: { ...prev.palette, ...json.palette, name: 'Reference-Inspired Palette' },
+        palette: { ...prev.palette, ...json.palette, name: 'AI Style Transfer Palette' },
         headingFont: WB_GOOGLE_FONTS.includes(json.headingFont) ? json.headingFont : prev.headingFont,
         bodyFont: WB_GOOGLE_FONTS.includes(json.bodyFont) ? json.bodyFont : prev.bodyFont,
+        navStyle: json.suggestedNavStyle || prev.navStyle,
+        heroLayout: json.suggestedHeroLayout || prev.heroLayout,
+        buttonStyle: json.suggestedButtonStyle || prev.buttonStyle,
+        animations: json.suggestedAnimations || prev.animations,
+        headerStyle: json.suggestedHeaderStyle || prev.headerStyle,
+        cardStyle: json.suggestedCardStyle || prev.cardStyle,
+        style: 'Custom AI-generated style',
       }));
-      setInfoMsg(json.note || 'Design direction extracted and applied to your brand palette and fonts.');
+      setInfoMsg(
+        json.note ||
+          (lang === 'fr'
+            ? 'AI Design Style Transfer appliqué : palette, polices, menus, boutons, disposition et animations transférés tout en conservant votre marque.'
+            : 'AI Design Style Transfer applied across palette, fonts, menus, buttons, layout, and motion while preserving your brand identity.')
+      );
     } catch {
       setErrorMsg('Network error while analyzing references.');
     } finally {
@@ -992,13 +1010,25 @@ export function WebsiteWizardModal({
 
           {step === 3 && (
             <div className="space-y-5">
-              <div className="rounded-xl bg-[#F0FDFA] border border-[#16B8A6]/40 p-4 text-xs text-[#0E7A6E]">
-                Upload screenshots or describe inspiration websites. Our server-side AI extracts visual direction, palette, fonts, and layout rhythm to generate an <strong>original</strong> website — without copying copyrighted text or branding. For security, URLs are treated as brand context only (not fetched server-side).
+              <div className="rounded-xl bg-[#0B1426] text-white p-5 space-y-2">
+                <p className="text-xs font-semibold text-[#16B8A6]">AI Design Style Transfer · 9 dimensions</p>
+                <h3 className="font-display text-lg font-bold">
+                  {lang === 'fr'
+                    ? 'Transférez le style de n’importe quel site vers votre client'
+                    : 'Transfer style from any inspiration site to your client brand'}
+                </h3>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  {lang === 'fr'
+                    ? 'Saisissez une URL ou importez des captures d’écran. L’IA analyse les 9 caractéristiques (couleurs, polices, disposition, visuels, présentation des services, menus, animations, boutons, organisation des pages) et les applique au site tout en conservant l’identité de marque du client. Par sécurité, les URL servent uniquement de contexte (importez des captures pour l’analyse visuelle pixel par pixel).'
+                    : 'Enter a reference URL or upload screenshots. AI extracts all 9 characteristics (colors, fonts, layout, visuals, services presentation, menu design, animations, buttons, and page organization) and applies them while preserving your client’s brand identity. For security, URLs are treated as brand context only (upload screenshots for pixel-level vision analysis).'}
+                </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#14213D] mb-1">Reference website URLs (one per line)</label>
+                  <label className="block text-xs font-semibold text-[#14213D] mb-1">
+                    {lang === 'fr' ? 'URLs de sites de référence (une par ligne)' : 'Reference website URLs (one per line)'}
+                  </label>
                   <textarea
                     className="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm font-mono-data"
                     rows={3}
@@ -1009,7 +1039,9 @@ export function WebsiteWizardModal({
                 </div>
                 <label className="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F7F9FC] p-4 flex flex-col items-center justify-center text-center gap-2 cursor-pointer hover:border-[#16B8A6]">
                   <Upload className="h-5 w-5 text-[#0E7A6E]" />
-                  <p className="text-xs font-semibold text-[#14213D]">Upload screenshots or moodboard images (max 3)</p>
+                  <p className="text-xs font-semibold text-[#14213D]">
+                    {lang === 'fr' ? 'Importer des captures d’écran / moodboard (max 3)' : 'Upload screenshots or moodboard images (max 3)'}
+                  </p>
                   <p className="text-[11px] text-[#64748B]">JPEG, PNG, or WebP · under 3 MB each</p>
                   <input type="file" multiple accept="image/png,image/jpeg,image/webp" className="hidden" onChange={handleRefScreenshotUpload} />
                 </label>
@@ -1034,12 +1066,16 @@ export function WebsiteWizardModal({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#14213D] mb-1">Elements to draw inspiration from</label>
-                  <textarea className="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm" rows={2} value={reproduceNotes} onChange={(e) => setReproduceNotes(e.target.value)} placeholder="Clean header, bold serif headlines, split hero with quote form..." />
+                  <label className="block text-xs font-semibold text-[#14213D] mb-1">
+                    {lang === 'fr' ? 'Éléments à reproduire / adapter' : 'Elements to draw inspiration from'}
+                  </label>
+                  <textarea className="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm" rows={2} value={reproduceNotes} onChange={(e) => setReproduceNotes(e.target.value)} placeholder="Bento emerald cards, bold stats, clear menus, rounded CTAs..." />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#14213D] mb-1">Elements to avoid</label>
-                  <textarea className="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm" rows={2} value={avoidNotes} onChange={(e) => setAvoidNotes(e.target.value)} placeholder="Cluttered popups, neon gradients, heavy autoplay video..." />
+                  <label className="block text-xs font-semibold text-[#14213D] mb-1">
+                    {lang === 'fr' ? 'Éléments à éviter' : 'Elements to avoid'}
+                  </label>
+                  <textarea className="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm" rows={2} value={avoidNotes} onChange={(e) => setAvoidNotes(e.target.value)} placeholder="Cluttered popups, hard-to-read contrast, heavy autoplay video..." />
                 </div>
               </div>
 
@@ -1047,21 +1083,64 @@ export function WebsiteWizardModal({
                 type="button"
                 disabled={analyzingRefs}
                 onClick={handleAnalyzeReferences}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#14213D] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#1E3158] disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#16B8A6] px-5 py-2.5 text-xs font-bold text-[#0B1426] hover:bg-[#19ccb8] disabled:opacity-60"
               >
-                {analyzingRefs ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-[#16B8A6]" />}
-                <span>Analyze References with AI</span>
+                {analyzingRefs ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                <span>
+                  {lang === 'fr' ? 'Analyser & appliquer le Style Transfer' : 'Analyze & Apply Style Transfer'}
+                </span>
               </button>
 
               {refAnalysis && (
-                <div className="rounded-xl border border-[#E5EAF1] bg-[#F7F9FC] p-5 space-y-2 text-xs">
-                  <p className="font-display text-sm font-bold text-[#14213D]">Extracted Original Direction</p>
+                <div className="rounded-xl border border-[#16B8A6]/40 bg-[#F7F9FC] p-5 space-y-4 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-display text-sm font-bold text-[#14213D]">
+                      {lang === 'fr' ? 'Style Transfer extrait et appliqué (9 caractéristiques)' : 'Extracted & Applied Style Transfer (9 Dimensions)'}
+                    </p>
+                    <div className="flex items-center gap-1.5">
+                      {[refAnalysis.palette.primary, refAnalysis.palette.secondary, refAnalysis.palette.accent, refAnalysis.palette.background, refAnalysis.palette.text].map((hex) => (
+                        <span key={hex} className="h-4 w-6 rounded border border-black/10" style={{ backgroundColor: hex }} title={hex} />
+                      ))}
+                    </div>
+                  </div>
                   <p className="text-[#334155] leading-relaxed">{refAnalysis.designDirection}</p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 text-[#475569]">
-                    <p><strong>Header:</strong> {refAnalysis.headerStructure}</p>
-                    <p><strong>Hero:</strong> {refAnalysis.heroLayout}</p>
-                    <p><strong>Fonts:</strong> {refAnalysis.headingFont} + {refAnalysis.bodyFont}</p>
-                    <p><strong>Imagery:</strong> {refAnalysis.imageryStyle}</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[#475569]">
+                    <div className="rounded-lg bg-white border border-[#E5EAF1] p-3">
+                      <p className="font-semibold text-[#14213D] mb-0.5">1. {lang === 'fr' ? 'Couleurs' : 'Colors'}</p>
+                      <p className="font-mono text-[11px]">{refAnalysis.palette.primary} · {refAnalysis.palette.accent}</p>
+                    </div>
+                    <div className="rounded-lg bg-white border border-[#E5EAF1] p-3">
+                      <p className="font-semibold text-[#14213D] mb-0.5">2. {lang === 'fr' ? 'Polices' : 'Fonts'}</p>
+                      <p>{refAnalysis.headingFont} + {refAnalysis.bodyFont}</p>
+                    </div>
+                    <div className="rounded-lg bg-white border border-[#E5EAF1] p-3">
+                      <p className="font-semibold text-[#14213D] mb-0.5">3. {lang === 'fr' ? 'Disposition' : 'Layout'}</p>
+                      <p>{refAnalysis.layoutStructure || refAnalysis.heroLayout}</p>
+                    </div>
+                    <div className="rounded-lg bg-white border border-[#E5EAF1] p-3">
+                      <p className="font-semibold text-[#14213D] mb-0.5">4. {lang === 'fr' ? 'Visuels' : 'Visual Style'}</p>
+                      <p>{refAnalysis.imageryStyle}</p>
+                    </div>
+                    <div className="rounded-lg bg-white border border-[#E5EAF1] p-3">
+                      <p className="font-semibold text-[#14213D] mb-0.5">5. {lang === 'fr' ? 'Services' : 'Services'}</p>
+                      <p>{refAnalysis.servicesPresentation || refAnalysis.sectionRhythm}</p>
+                    </div>
+                    <div className="rounded-lg bg-white border border-[#E5EAF1] p-3">
+                      <p className="font-semibold text-[#14213D] mb-0.5">6. {lang === 'fr' ? 'Menus' : 'Menus'}</p>
+                      <p>{refAnalysis.menuDesign || refAnalysis.headerStructure}</p>
+                    </div>
+                    <div className="rounded-lg bg-white border border-[#E5EAF1] p-3">
+                      <p className="font-semibold text-[#14213D] mb-0.5">7. {lang === 'fr' ? 'Animations' : 'Animations'}</p>
+                      <p>{refAnalysis.animationStyle || design.animations}</p>
+                    </div>
+                    <div className="rounded-lg bg-white border border-[#E5EAF1] p-3">
+                      <p className="font-semibold text-[#14213D] mb-0.5">8. {lang === 'fr' ? 'Boutons' : 'Buttons'}</p>
+                      <p>{refAnalysis.buttonStyle}</p>
+                    </div>
+                    <div className="rounded-lg bg-white border border-[#E5EAF1] p-3">
+                      <p className="font-semibold text-[#14213D] mb-0.5">9. {lang === 'fr' ? 'Organisation des pages' : 'Page Organization'}</p>
+                      <p>{refAnalysis.pageOrganization || refAnalysis.sectionRhythm}</p>
+                    </div>
                   </div>
                 </div>
               )}

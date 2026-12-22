@@ -559,13 +559,15 @@ async function startServer() {
       inputs.push({
         type: 'text',
         text: [
-          `Analyze the provided visual references (${safeImages.length} attached screenshot(s)) for an original website in the "${category}" sector.`,
+          `Perform an AI Design Style Transfer analysis on the provided references (${safeImages.length} attached screenshot(s)) to design an ORIGINAL website for the "${category}" sector while strictly preserving the client's own brand identity.`,
           rawUrls.length > 0
             ? `User-noted inspiration URLs (not fetched server-side for security — treat as domain/brand context only): ${rawUrls.join(', ')}.`
             : '',
           reproduce ? `Elements to preserve/draw inspiration from: ${reproduce}` : '',
           avoid ? `Elements to avoid: ${avoid}` : '',
-          'Return original design guidance only. Never copy copyrighted text, logos, brand names, or protected assets. Recommend valid Google Fonts (Inter, Plus Jakarta Sans, Manrope, DM Sans, Playfair Display, Merriweather, Oswald, Sora, Lora, Poppins, Montserrat, Source Serif 4).',
+          'Extract ALL 9 reusable style transfer dimensions: (1) colors/palette, (2) fonts/typography, (3) layout structure & element arrangement, (4) visual/imagery style, (5) services presentation, (6) menu/navigation design, (7) animation style, (8) button design, (9) page organization & section rhythm.',
+          'Also map the extracted characteristics to these safe builder enum hints: suggestedNavStyle ("inline"|"sticky-blur"|"split-cta"), suggestedHeroLayout ("split"|"centered"|"fullbleed"|"conversion-form"), suggestedButtonStyle ("rounded"|"sharp"|"outline"), suggestedAnimations ("none"|"subtle"|"dynamic"), suggestedHeaderStyle ("classic"|"centered"|"minimal"), suggestedCardStyle ("bordered"|"elevated"|"soft").',
+          'Return original design guidance only. Never copy copyrighted text, logos, brand names, or protected assets. Recommend valid Google Fonts (Plus Jakarta Sans, Inter, Manrope, DM Sans, Poppins, Montserrat, Sora, Playfair Display, Merriweather, Lora, Source Serif 4, Oswald).',
         ]
           .filter(Boolean)
           .join('\n'),
@@ -575,7 +577,7 @@ async function startServer() {
         model: 'gemini-helium',
         store: false,
         system_instruction:
-          'You are a lead web art director extracting reusable layout and visual principles from design references to inspire an original client website. Never copy proprietary copy or branding. Output strictly JSON matching the schema.',
+          'You are a lead web art director executing AI Design Style Transfer: extracting reusable color, typographic, layout, imagery, service-grid, menu, animation, button, and page-organization principles from reference sites to craft a fresh, original website preserving the client brand identity. Never copy proprietary copy or branding. Output strictly JSON matching the schema.',
         input: inputs,
         generation_config: { thinking_level: 'low' },
         response_format: {
@@ -599,11 +601,22 @@ async function startServer() {
               },
               headingFont: { type: 'string' },
               bodyFont: { type: 'string' },
+              layoutStructure: { type: 'string' },
               headerStructure: { type: 'string' },
+              menuDesign: { type: 'string' },
               heroLayout: { type: 'string' },
+              servicesPresentation: { type: 'string' },
               sectionRhythm: { type: 'string' },
+              pageOrganization: { type: 'string' },
               imageryStyle: { type: 'string' },
+              animationStyle: { type: 'string' },
               buttonStyle: { type: 'string' },
+              suggestedNavStyle: { type: 'string' },
+              suggestedHeroLayout: { type: 'string' },
+              suggestedButtonStyle: { type: 'string' },
+              suggestedAnimations: { type: 'string' },
+              suggestedHeaderStyle: { type: 'string' },
+              suggestedCardStyle: { type: 'string' },
               elementsToKeep: { type: 'array', items: { type: 'string' } },
               elementsToAvoid: { type: 'array', items: { type: 'string' } },
             },
@@ -613,10 +626,15 @@ async function startServer() {
               'palette',
               'headingFont',
               'bodyFont',
+              'layoutStructure',
               'headerStructure',
+              'menuDesign',
               'heroLayout',
+              'servicesPresentation',
               'sectionRhythm',
+              'pageOrganization',
               'imageryStyle',
+              'animationStyle',
               'buttonStyle',
               'elementsToKeep',
               'elementsToAvoid',
@@ -629,6 +647,10 @@ async function startServer() {
       const pal = (parsed.palette && typeof parsed.palette === 'object'
         ? parsed.palette
         : {}) as Record<string, unknown>;
+      const pickEnum = <T extends string>(val: unknown, allowed: readonly T[], fallback: T): T =>
+        typeof val === 'string' && (allowed as readonly string[]).includes(val.trim())
+          ? (val.trim() as T)
+          : fallback;
 
       res.json({
         designDirection: cleanField(parsed.designDirection, 500),
@@ -641,17 +663,28 @@ async function startServer() {
           text: cleanHex(pal.text, '#202B3C'),
         },
         headingFont: cleanField(parsed.headingFont, 60) || 'Plus Jakarta Sans',
-        bodyFont: cleanField(parsed.bodyFont, 60) || 'Inter',
+        bodyFont: cleanField(parsed.bodyFont, 60) || 'DM Sans',
+        layoutStructure: cleanField(parsed.layoutStructure, 280),
         headerStructure: cleanField(parsed.headerStructure, 260),
+        menuDesign: cleanField(parsed.menuDesign, 240),
         heroLayout: cleanField(parsed.heroLayout, 260),
+        servicesPresentation: cleanField(parsed.servicesPresentation, 260),
         sectionRhythm: cleanField(parsed.sectionRhythm, 320),
+        pageOrganization: cleanField(parsed.pageOrganization, 300),
         imageryStyle: cleanField(parsed.imageryStyle, 240),
-        buttonStyle: cleanField(parsed.buttonStyle, 200),
+        animationStyle: cleanField(parsed.animationStyle, 240),
+        buttonStyle: cleanField(parsed.buttonStyle, 220),
+        suggestedNavStyle: pickEnum(parsed.suggestedNavStyle, ['inline', 'sticky-blur', 'split-cta'] as const, 'sticky-blur'),
+        suggestedHeroLayout: pickEnum(parsed.suggestedHeroLayout, ['split', 'centered', 'fullbleed', 'conversion-form'] as const, 'split'),
+        suggestedButtonStyle: pickEnum(parsed.suggestedButtonStyle, ['rounded', 'sharp', 'outline'] as const, 'rounded'),
+        suggestedAnimations: pickEnum(parsed.suggestedAnimations, ['none', 'subtle', 'dynamic'] as const, 'dynamic'),
+        suggestedHeaderStyle: pickEnum(parsed.suggestedHeaderStyle, ['classic', 'centered', 'minimal'] as const, 'classic'),
+        suggestedCardStyle: pickEnum(parsed.suggestedCardStyle, ['bordered', 'elevated', 'soft'] as const, 'elevated'),
         elementsToKeep: cleanStringArray(parsed.elementsToKeep, 8, 120),
         elementsToAvoid: cleanStringArray(parsed.elementsToAvoid, 8, 120),
         note:
           rawUrls.length > 0 && safeImages.length === 0
-            ? 'Reference URLs were analyzed as brand context only (not fetched server-side for security). Upload screenshots for pixel-level layout analysis.'
+            ? 'Reference URLs were analyzed as brand context only (not fetched server-side for security). Upload screenshots for pixel-level AI Design Style Transfer.'
             : '',
       });
     } catch (err) {
@@ -713,8 +746,8 @@ async function startServer() {
         }))
       : [];
 
-    const designSummary = body?.design ? JSON.stringify(body.design).slice(0, 1200) : '';
-    const refSummary = body?.references ? JSON.stringify(body.references).slice(0, 1200) : '';
+    const designSummary = body?.design ? JSON.stringify(body.design).slice(0, 1400) : '';
+    const refSummary = body?.references ? JSON.stringify(body.references).slice(0, 2200) : '';
     const featSummary = body?.features ? JSON.stringify(body.features).slice(0, 800) : '';
 
     try {
@@ -722,7 +755,7 @@ async function startServer() {
         model: 'gemini-helium',
         store: false,
         system_instruction:
-          'You are an expert conversion copywriter, local SEO/GEO/AEO strategist, and web architect. Write original, specific, natural copy in the requested language. Never invent fake client review quotes with fabricated statistics, fake certifications, or copyrighted competitor claims. Every page must guide visitors clearly toward booking, calling, or requesting a quote. Return strictly valid JSON matching the schema.',
+          'You are an expert conversion copywriter, local SEO/GEO/AEO strategist, and web architect. Write original, specific, natural copy in the requested language. When AI Design Style Transfer insights are provided, organize section rhythm, services presentation, menu labels, and CTA phrasing to reflect those principles while preserving the client brand identity exclusively. Never invent fake client review quotes with fabricated statistics, fake certifications, or copyrighted competitor claims. Every page must guide visitors clearly toward booking, calling, or requesting a quote. Return strictly valid JSON matching the schema.',
         input: [
           `Generate complete, conversion-focused website copy and SEO/GEO/AEO structure in language code "${language}".`,
           `Business: ${businessName} | Category: ${category} | Domain: ${domain || 'example.com'}`,
@@ -733,7 +766,7 @@ async function startServer() {
           `Target audience: ${targetAudience}`,
           `Objectives: ${objectives}`,
           `Design preferences: ${designSummary}`,
-          `Design reference insights: ${refSummary}`,
+          `AI Design Style Transfer insights (apply layout/services/menu/page-organization principles while keeping the client brand): ${refSummary}`,
           `Enabled features: ${featSummary}`,
           `Pages to populate (${requestedPages.length}): ${JSON.stringify(requestedPages)}`,
           'For each page, generate 3 to 5 rich sections using ONLY these types: "hero", "services", "features", "process", "gallery", "testimonials", "faq", "cta", "contact", "text", "pricing". Keep slugs matching the requested pages. Populate items (title, description, icon/meta) thoroughly.',

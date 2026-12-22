@@ -106,6 +106,7 @@ export function AiWebsiteBuilderApp({ lang, businessName, onAction }: AiWebsiteB
   const [notice, setNotice] = useState('');
 
   const [wizardOpen, setWizardOpen] = useState(false);
+  const [wizardInitialStep, setWizardInitialStep] = useState<number>(1);
   const [wizardTemplate, setWizardTemplate] = useState<WbTemplateItem | null>(null);
   const [wizardEditing, setWizardEditing] = useState<WebsiteProject | null>(null);
   const [activeEditorSite, setActiveEditorSite] = useState<WebsiteProject | null>(null);
@@ -371,18 +372,34 @@ export function AiWebsiteBuilderApp({ lang, businessName, onAction }: AiWebsiteB
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setWizardTemplate(null);
-            setWizardEditing(null);
-            setWizardOpen(true);
-          }}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#16B8A6] px-5 py-2.5 text-sm font-bold text-[#0B1426] hover:bg-[#19ccb8] transition-colors shrink-0 self-start md:self-auto"
-        >
-          <Plus className="h-4 w-4" />
-          <span>{lang === 'fr' ? 'Create New Website' : 'Create New Website'}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0 self-start md:self-auto">
+          <button
+            type="button"
+            onClick={() => {
+              setWizardTemplate(null);
+              setWizardEditing(null);
+              setWizardInitialStep(3);
+              setWizardOpen(true);
+            }}
+            className="inline-flex items-center gap-2 rounded-lg bg-[#14213D] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1E3158] transition-colors whitespace-nowrap"
+          >
+            <Sparkles className="h-4 w-4 text-[#16B8A6]" />
+            <span>AI Design Style Transfer</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setWizardTemplate(null);
+              setWizardEditing(null);
+              setWizardInitialStep(1);
+              setWizardOpen(true);
+            }}
+            className="inline-flex items-center gap-2 rounded-lg bg-[#16B8A6] px-5 py-2.5 text-sm font-bold text-[#0B1426] hover:bg-[#19ccb8] transition-colors whitespace-nowrap"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Create New Website</span>
+          </button>
+        </div>
       </div>
 
       {/* Real KPI Summary Strip */}
@@ -441,6 +458,7 @@ export function AiWebsiteBuilderApp({ lang, businessName, onAction }: AiWebsiteB
           onUseTemplate={(tpl) => {
             setWizardTemplate(tpl);
             setWizardEditing(null);
+            setWizardInitialStep(1);
             setWizardOpen(true);
           }}
           onDuplicateTemplate={handleDuplicateTemplate}
@@ -477,7 +495,7 @@ export function AiWebsiteBuilderApp({ lang, businessName, onAction }: AiWebsiteB
               <div className="space-y-1">
                 <h3 className="font-display text-lg font-bold text-[#14213D]">No client websites yet</h3>
                 <p className="text-xs text-[#64748B] max-w-md mx-auto">
-                  Launch the 5-step AI Website Creation Wizard or pick one of the 19 industry templates to generate a complete, exportable client site.
+                  Launch the 5-step AI Website Creation Wizard or pick from {allTemplates.length} templates (6 Flagship 3D WebGL + 19 local business trades) to generate a complete, exportable client site.
                 </p>
               </div>
               <div className="flex flex-wrap justify-center gap-2">
@@ -497,7 +515,7 @@ export function AiWebsiteBuilderApp({ lang, businessName, onAction }: AiWebsiteB
                   onClick={() => setView('templates')}
                   className="rounded-lg border border-[#CBD5E1] px-4 py-2 text-xs font-semibold text-[#14213D]"
                 >
-                  Browse 19 Templates
+                  Browse {allTemplates.length} Templates
                 </button>
               </div>
             </div>
@@ -577,10 +595,12 @@ export function AiWebsiteBuilderApp({ lang, businessName, onAction }: AiWebsiteB
           ownerId={ownerId}
           initialTemplate={wizardTemplate}
           editingProject={wizardEditing}
+          initialStep={wizardInitialStep}
           onClose={() => {
             setWizardOpen(false);
             setWizardTemplate(null);
             setWizardEditing(null);
+            setWizardInitialStep(1);
           }}
           onComplete={handleWizardComplete}
         />
