@@ -12,7 +12,7 @@ import {
   IdCard,
   Check,
 } from 'lucide-react';
-import type { Lang, RouteState, ServiceId } from '../types/site';
+import type { CheckoutSelection, Lang, RouteState, ServiceId } from '../types/site';
 import { ASSETS } from '../data/assets';
 import { SERVICES_DATA } from '../data/servicesData';
 import { PRICING_TIERS } from '../data/contentData';
@@ -30,7 +30,7 @@ import { HeroShowcasePhone } from '../components/HeroShowcasePhone';
 interface HomePageProps {
   lang: Lang;
   onNavigate: (r: RouteState) => void;
-  onOpenAuth: (mode: 'login' | 'signup') => void;
+  onOpenAuth: (mode: 'login' | 'signup', selection?: CheckoutSelection) => void;
 }
 
 const SERVICE_ICONS: Record<ServiceId, typeof MapPin> = {
@@ -455,7 +455,13 @@ export function HomePage({ lang, onNavigate, onOpenAuth }: HomePageProps) {
 
                 <button
                   type="button"
-                  onClick={() => onOpenAuth('signup')}
+                  onClick={() =>
+                    onOpenAuth('signup', {
+                      source: 'saas-plan',
+                      planId: tier.id,
+                      billing,
+                    })
+                  }
                   className={`mt-6 w-full rounded-lg px-4 py-2.5 text-xs font-semibold transition-colors ${
                     tier.highlight
                       ? 'bg-[#16B8A6] text-[#0B1426] hover:bg-[#19ccb8]'

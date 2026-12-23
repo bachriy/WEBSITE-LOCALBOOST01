@@ -1,11 +1,11 @@
 import { ArrowRight, Check } from 'lucide-react';
-import type { Lang, RouteState } from '../types/site';
+import type { CheckoutSelection, Lang, RouteState } from '../types/site';
 import { t } from '../data/translations';
 
 interface FeaturesPageProps {
   lang: Lang;
   onNavigate: (r: RouteState) => void;
-  onOpenAuth: (mode: 'login' | 'signup') => void;
+  onOpenAuth: (mode: 'login' | 'signup', selection?: CheckoutSelection) => void;
 }
 
 const CATEGORIES = [

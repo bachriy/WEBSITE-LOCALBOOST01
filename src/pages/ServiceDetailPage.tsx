@@ -10,7 +10,7 @@ import {
   ScanLine,
   ArrowLeft,
 } from 'lucide-react';
-import type { Lang, RouteState, ServiceId } from '../types/site';
+import type { CheckoutSelection, Lang, RouteState, ServiceId } from '../types/site';
 import { getServiceById, SERVICES_DATA } from '../data/servicesData';
 import { t } from '../data/translations';
 import {
@@ -28,7 +28,7 @@ interface ServiceDetailPageProps {
   lang: Lang;
   serviceId: ServiceId;
   onNavigate: (r: RouteState) => void;
-  onOpenAuth: (mode: 'login' | 'signup') => void;
+  onOpenAuth: (mode: 'login' | 'signup', selection?: CheckoutSelection) => void;
 }
 
 export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: ServiceDetailPageProps) {
@@ -94,6 +94,16 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
     window.setTimeout(() => {
       step3Ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 60);
+  };
+
+  const handleScrollToPricing = () => {
+    const inlinePricing = document.getElementById('service-pricing');
+    if (inlinePricing) {
+      inlinePricing.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    onNavigate({ page: 'pricing' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const stages = [
@@ -231,7 +241,7 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
                     </button>
                     <button
                       type="button"
-                      onClick={() => onOpenAuth('signup')}
+                      onClick={() => onOpenAuth('signup', { source: 'service', serviceId })}
                       className="rounded-lg border border-white/20 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10"
                     >
                       {lang === 'fr'
@@ -245,7 +255,7 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
                   <>
                     <button
                       type="button"
-                      onClick={() => onOpenAuth('signup')}
+                      onClick={() => onOpenAuth('signup', { source: 'service', serviceId })}
                       className="inline-flex items-center gap-2 rounded-lg bg-[#16B8A6] px-5 py-3 text-sm font-semibold text-[#0B1426] hover:bg-[#19ccb8] transition-colors"
                     >
                       <span>{lang === 'fr' ? 'Commencer avec ce service' : lang === 'es' ? 'Empezar con este servicio' : 'Start Free Preview'}</span>
@@ -253,10 +263,7 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        onNavigate({ page: 'pricing' });
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
+                      onClick={handleScrollToPricing}
                       className="rounded-lg border border-white/20 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10"
                     >
                       {lang === 'fr' ? 'Voir les tarifs' : lang === 'es' ? 'Ver precios' : 'See Pricing'}
@@ -298,15 +305,17 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
           </div>
 
           {service.bannerHeadline ? (
-            <div className="mt-12 pt-8 border-t border-white/10 max-w-3xl space-y-2.5">
-              <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug text-white">
-                {t(service.bannerHeadline, lang)}
-              </h2>
-              {service.bannerSubline && (
-                <p className="text-sm sm:text-base leading-relaxed text-slate-300">
-                  {t(service.bannerSubline, lang)}
-                </p>
-              )}
+            <div className="mt-12 pt-8 border-t border-white/10">
+              <div className="max-w-3xl mx-auto text-center space-y-2.5">
+                <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug text-white text-balance">
+                  {t(service.bannerHeadline, lang)}
+                </h2>
+                {service.bannerSubline && (
+                  <p className="text-sm sm:text-base leading-relaxed text-slate-300">
+                    {t(service.bannerSubline, lang)}
+                  </p>
+                )}
+              </div>
             </div>
           ) : (
             <div
@@ -397,10 +406,7 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
                 </p>
                 <button
                   type="button"
-                  onClick={() => {
-                    onNavigate({ page: 'pricing' });
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
+                  onClick={handleScrollToPricing}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#16B8A6] px-4 py-2.5 text-xs font-bold text-[#0B1426] hover:bg-[#19ccb8] transition-colors"
                 >
                   <span>
@@ -434,10 +440,7 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
               </div>
               <button
                 type="button"
-                onClick={() => {
-                  onNavigate({ page: 'pricing' });
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
+                onClick={handleScrollToPricing}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[#14213D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E3158] transition-colors shrink-0"
               >
                 <span>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import type { Lang, RouteState } from './types/site';
+import type { CheckoutSelection, Lang, RouteState } from './types/site';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { CookiePreferencesModal } from './components/CookieBanner';
@@ -37,7 +37,11 @@ export default function App() {
   });
   const [route, setRoute] = useState<RouteState>({ page: 'home' });
   const [cookieOpen, setCookieOpen] = useState(false);
-  const [authModal, setAuthModal] = useState<{ open: boolean; mode: 'login' | 'signup' }>({
+  const [authModal, setAuthModal] = useState<{
+    open: boolean;
+    mode: 'login' | 'signup';
+    selection?: CheckoutSelection;
+  }>({
     open: false,
     mode: 'signup',
   });
@@ -67,7 +71,8 @@ export default function App() {
   }, [darkMode]);
 
   const toggleDarkMode = () => setDarkMode((v) => !v);
-  const openAuth = (mode: 'login' | 'signup') => setAuthModal({ open: true, mode });
+  const openAuth = (mode: 'login' | 'signup', selection?: CheckoutSelection) =>
+    setAuthModal({ open: true, mode, selection });
 
   if (qrRedirectCode) {
     return (
@@ -187,6 +192,7 @@ export default function App() {
         lang={lang}
         open={authModal.open}
         initialMode={authModal.mode}
+        selection={authModal.selection}
         onClose={() => setAuthModal((prev) => ({ ...prev, open: false }))}
         onEnterDemoApp={(view) => {
           setRoute({ page: 'demo-app', view });

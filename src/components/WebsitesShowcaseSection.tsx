@@ -1,286 +1,32 @@
 import { useState } from 'react';
 import {
   ArrowRight,
-  Box,
   Check,
   Eye,
-  Phone,
   ShieldCheck,
-  Clock,
   Lock,
   RefreshCw,
-  X,
   Sparkles,
   CheckCircle2,
-  Cpu,
-  Layers,
-  Gauge,
 } from 'lucide-react';
-import type { Lang, RouteState } from '../types/site';
-import type { StructurePreviewId, Wb3dPreset } from '../types/websiteBuilder';
+import type { CheckoutSelection, Lang, RouteState } from '../types/site';
+import type { StructurePreviewId } from '../types/websiteBuilder';
 import { WEBSITE_PLANS } from '../data/contentData';
 import { ASSETS } from '../data/assets';
 import { t } from '../data/translations';
-import { Showcase3DCanvas } from './website-builder/Showcase3DCanvas';
-import {
-  FlagshipFullPagePreview,
-  FLAGSHIP_IMAGES,
-  type FlagshipPreviewId,
-} from './website-builder/FlagshipFullPagePreview';
 import { StructureTemplatesPreview } from './website-builder/StructureTemplatesPreview';
+import {
+  ShowcaseFanSection,
+  ColorCustomizerSection,
+  CompatibleEditorsSection,
+  ModernWebTechSection,
+} from './WebsitesCraftShowcase';
 
 interface WebsitesShowcaseSectionProps {
   lang: Lang;
-  onOpenAuth: (mode: 'login' | 'signup') => void;
+  onOpenAuth: (mode: 'login' | 'signup', selection?: CheckoutSelection) => void;
   onNavigate: (r: RouteState) => void;
 }
-
-interface ShowcaseTrade {
-  id: string;
-  businessName: string;
-  trade: { en: string; fr: string; es: string };
-  city: string;
-  headline: { en: string; fr: string; es: string };
-  cta: { en: string; fr: string; es: string };
-  accent: string;
-  image: string;
-  summary: { en: string; fr: string; es: string };
-  is3d?: boolean;
-  preset3d?: Wb3dPreset;
-  benchmark?: { en: string; fr: string; es: string };
-  highlights?: Array<{ en: string; fr: string; es: string }>;
-}
-
-const FLAGSHIP_3D_SHOWCASES: ShowcaseTrade[] = [
-  {
-    id: 'masterplan-3d',
-    businessName: 'Horizon Tower 3D',
-    trade: { en: 'Real Estate & Architecture', fr: 'Immobilier & architecture 3D', es: 'Inmobiliaria y arquitectura 3D' },
-    city: 'WebGL · Masterplan',
-    headline: {
-      en: 'Interactive 3D building massing that books private tours.',
-      fr: 'Maquette architecturale 3D interactive pour réserver des visites privées.',
-      es: 'Maqueta arquitectónica 3D interactiva para reservar visitas privadas.',
-    },
-    cta: { en: 'Book Private Tour', fr: 'Réserver une visite privée', es: 'Reservar visita privada' },
-    accent: '#16B8A6',
-    image: ASSETS.heroStorefront,
-    is3d: true,
-    preset3d: 'masterplan',
-    benchmark: {
-      en: 'Interactive 3D Masterplan + Day/Night Lighting',
-      fr: 'Standard marché : Masterplan 3D + mode Jour/Nuit',
-      es: 'Estándar: Masterplan 3D + modo Día/Noche',
-    },
-    summary: {
-      en: 'Stepped architectural tower with lit atrium core, reflective courtyard pool, instanced trees, and instant viewing booking.',
-      fr: 'Tour étagée avec atrium lumineux, bassin miroir, arbres instanciés et prise de rendez-vous directement intégrée.',
-      es: 'Torre escalonada con atrio iluminado, estanque reflectante, arbolado instanciado y reserva de visita.',
-    },
-    highlights: [
-      { en: 'Day / Night ambient lighting toggle', fr: 'Bascule d’éclairage Jour / Nuit', es: 'Cambio de iluminación Día / Noche' },
-      { en: '3 architectural finishes (Glass, Bronze, Slate)', fr: '3 finitions (Verre, Bronze, Ardoise)', es: '3 acabados (Cristal, Bronce, Pizarra)' },
-      { en: 'Progressive HTML-first SEO + instant lead form', fr: 'HTML SEO immédiat + formulaire de visite', es: 'HTML SEO inmediato + formulario de visita' },
-    ],
-  },
-  {
-    id: 'saas-glass-3d',
-    businessName: 'Aether Core SaaS',
-    trade: { en: 'SaaS, AI & Tech Platforms', fr: 'SaaS, IA & plateformes tech', es: 'SaaS, IA y tecnología' },
-    city: 'WebGL · Spatial Glass',
-    headline: {
-      en: 'Spatial glass & orbital nodes instead of flat screenshots.',
-      fr: 'Prisme de verre spatial et nœuds orbitaux plutôt que de simples captures.',
-      es: 'Cristal espacial y nodos orbitales en lugar de capturas planas.',
-    },
-    cta: { en: 'Request Live Demo', fr: 'Demander une démo', es: 'Solicitar demo' },
-    accent: '#16B8A6',
-    image: ASSETS.blogStreetfront,
-    is3d: true,
-    preset3d: 'saas-glass',
-    benchmark: {
-      en: 'Spatial Crystal + Bento Feature Grid',
-      fr: 'Standard marché : Cristal spatial + grille Bento',
-      es: 'Estándar: Cristal espacial + cuadrícula Bento',
-    },
-    summary: {
-      en: 'Faceted metallic glass core with interlocking orbital gimbals and instanced particle constellation inspired by top Webflow & Framer tech launches.',
-      fr: 'Cœur cristallin facetté, anneaux orbitaux métalliques et constellation de particules inspirés des lancements Webflow/Framer de référence.',
-      es: 'Núcleo facetado con anillos orbitales metálicos y constelación de partículas inspirados en lanzamientos líderes.',
-    },
-    highlights: [
-      { en: 'Zero external .glb download (instant boot)', fr: 'Zéro téléchargement .glb lourd (affichage instantané)', es: 'Sin descargas .glb pesadas (carga rápida)' },
-      { en: '3 color ecosystems (Teal, Cobalt, Amber)', fr: '3 univers chromatiques (Teal, Cobalt, Ambre)', es: '3 ecosistemas de color (Teal, Cobalto, Ámbar)' },
-      { en: 'Single focal CTA + Bento value matrix', fr: 'CTA unique fort + matrice Bento claire', es: 'CTA único + matriz de valor Bento' },
-    ],
-  },
-  {
-    id: 'luxury-product-3d',
-    businessName: 'Chronos Atelier 3D',
-    trade: { en: 'Luxury Retail & Configurator', fr: 'Luxe & configurateur produit 3D', es: 'Lujo y configurador 3D' },
-    city: 'WebGL · PBR Studio',
-    headline: {
-      en: '360° studio product configurator with real metallic finishes.',
-      fr: 'Configurateur produit 360° en éclairage studio avec finitions métalliques PBR.',
-      es: 'Configurador de producto 360° con iluminación de estudio y acabados PBR.',
-    },
-    cta: { en: 'Reserve Edition', fr: 'Réserver en showroom', es: 'Reservar en boutique' },
-    accent: '#C8A252',
-    image: ASSETS.artisanBarberBusy,
-    is3d: true,
-    preset3d: 'luxury-product',
-    benchmark: {
-      en: 'Studio-Lit PBR Hardware Configurator',
-      fr: 'Standard marché : Configurateur PBR studio',
-      es: 'Estándar: Configurador PBR de estudio',
-    },
-    summary: {
-      en: 'Precision multi-part chronometer with procedural CanvasTexture dial, sweeping seconds hand, brushed lugs, and live material switching.',
-      fr: 'Chronographe multi-pièces avec cadran procédural haute définition, trotteuse animée, cornes brossées et changement de finition en direct.',
-      es: 'Cronógrafo multipieza con esfera procedural, segundero animado y cambio de materiales en tiempo real.',
-    },
-    highlights: [
-      { en: 'RoomEnvironment reflections for real metal', fr: 'Reflets studio RoomEnvironment réalistes', es: 'Reflejos de estudio RoomEnvironment' },
-      { en: 'Brass, Titanium & Emerald dial options', fr: 'Finitions Laiton, Titane et Émeraude', es: 'Acabados Latón, Titanio y Esmeralda' },
-      { en: '360° touch & mouse inspection', fr: 'Inspection fluide à 360° souris et tactile', es: 'Inspección 360° en ratón y móvil' },
-    ],
-  },
-  {
-    id: 'automotive-studio-3d',
-    businessName: 'Veloce Aero Studio',
-    trade: { en: 'Automotive & Precision Trades', fr: 'Auto, HVAC & industrie 3D', es: 'Automoción e industria 3D' },
-    city: 'WebGL · Clearcoat',
-    headline: {
-      en: 'Showroom turntable showcasing engineering and clearcoat finishes.',
-      fr: 'Plateau tournant showroom avec peinture vernie clearcoat et rotor animé.',
-      es: 'Plataforma giratoria con acabado lacado clearcoat y turbina animada.',
-    },
-    cta: { en: 'Request Instant Quote', fr: 'Demander un devis technique', es: 'Pedir presupuesto técnico' },
-    accent: '#16B8A6',
-    image: ASSETS.artisanMechanicBusy,
-    is3d: true,
-    preset3d: 'automotive-studio',
-    benchmark: {
-      en: 'Showroom Turntable & Clearcoat Paint Swatches',
-      fr: 'Standard marché : Turntable showroom & vernis clearcoat',
-      es: 'Estándar: Showroom giratorio y lacado clearcoat',
-    },
-    summary: {
-      en: 'Lathe-turned aerodynamic shroud, rotating 14-blade turbine rotor, chrome intake lip, and high-contrast glowing turntable rim.',
-      fr: 'Carénage aérodynamique tourné, rotor 14 pales en rotation, entrée chromée et plateau lumineux haute précision.',
-      es: 'Carenado aerodinámico, rotor giratorio de 14 álabes y plataforma iluminada.',
-    },
-    highlights: [
-      { en: 'Clearcoat lacquer & anodized metal shaders', fr: 'Vernis clearcoat & métaux anodisés', es: 'Lacado clearcoat y metal anodizado' },
-      { en: 'Ideal for auto, HVAC, solar & engineering', fr: 'Idéal auto, clim/PAC, solaire et industrie', es: 'Ideal para motor, clima, solar e industria' },
-      { en: 'Direct quote & click-to-call drawer', fr: 'Devis technique et appel direct intégrés', es: 'Presupuesto y llamada directa integrados' },
-    ],
-  },
-  {
-    id: 'hospitality-3d',
-    businessName: 'Solstice Pavilion',
-    trade: { en: 'Hospitality & Boutique Spaces', fr: 'Hôtellerie, spa & lieux d’exception', es: 'Hotelería y espacios boutique' },
-    city: 'WebGL · Architectural',
-    headline: {
-      en: 'Atmospheric spatial pavilion crafted to increase direct bookings.',
-      fr: 'Pavillon architectural immersif conçu pour multiplier les réservations directes.',
-      es: 'Pabellón arquitectónico inmersivo pensado para reservas directas.',
-    },
-    cta: { en: 'Check Availability', fr: 'Vérifier les disponibilités', es: 'Ver disponibilidad' },
-    accent: '#16B8A6',
-    image: ASSETS.heroStorefront,
-    is3d: true,
-    preset3d: 'hospitality',
-    benchmark: {
-      en: 'Warm Spatial Courtyard + Direct Booking Flow',
-      fr: 'Standard marché : Cour spatiale chaleureuse & réservation',
-      es: 'Estándar: Patio espacial cálido y reserva directa',
-    },
-    summary: {
-      en: 'Travertine plinth, shallow infinity pool, cedar pergola lattice, and warm lantern bollards switching seamlessly between sunlit day and dusk.',
-      fr: 'Socle en travertin, piscine miroir, pergola en cèdre et bornes lumineuses passant en douceur du jour ensoleillé au crépuscule.',
-      es: 'Base de travertino, piscina reflectante, pérgola de cedro y transición día/atardecer.',
-    },
-    highlights: [
-      { en: 'Warm timber, limestone & olive palettes', fr: 'Palettes Cèdre, Pierre et Méditerranée', es: 'Paletas Cedro, Piedra y Oliva' },
-      { en: 'Dusk lantern glow for boutique ambiance', fr: 'Ambiance crépuscule à lanternes chaudes', es: 'Ambiente nocturno con iluminación cálida' },
-      { en: 'Commission-free direct booking funnel', fr: 'Parcours de réservation directe sans commission', es: 'Reserva directa sin comisiones' },
-    ],
-  },
-  {
-    id: 'creative-kinetic-3d',
-    businessName: 'Monolith Kinetic Lab',
-    trade: { en: 'Creative Agencies & Studios', fr: 'Agences créatives & studios', es: 'Agencias creativas y estudios' },
-    city: 'WebGL · Kinetic Art',
-    headline: {
-      en: 'Sculptural kinetic centerpiece paired with bold editorial typography.',
-      fr: 'Sculpture cinétique temps réel associée à une typographie éditoriale forte.',
-      es: 'Escultura cinética en tiempo real junto a tipografía editorial de impacto.',
-    },
-    cta: { en: 'Start a Project', fr: 'Lancer un projet', es: 'Iniciar un proyecto' },
-    accent: '#16B8A6',
-    image: ASSETS.artisanPainterBusy,
-    is3d: true,
-    preset3d: 'creative-kinetic',
-    benchmark: {
-      en: 'Kinetic WebGL Monolith (Spline / Awwwards Trend)',
-      fr: 'Standard marché : Monolithe cinétique (tendance Awwwards / Spline)',
-      es: 'Estándar: Monolito cinético (tendencia Awwwards / Spline)',
-    },
-    summary: {
-      en: 'Twisted clearcoat torus-knot floating inside an obsidian gallery portal frame with counter-rotating gyroscopic metallic rings.',
-      fr: 'Nœud sculptural en finition vernie suspendu dans un cadre galerie en obsidienne avec anneaux gyroscopiques contra-rotatifs.',
-      es: 'Escultura torus-knot lacada flotando dentro de un marco galería con anillos giroscópicos.',
-    },
-    highlights: [
-      { en: 'Smooth pause/resume & reduced-motion ready', fr: 'Pause/lecture fluide & respect de reduced-motion', es: 'Pausa/reanudar y soporte reduced-motion' },
-      { en: 'Obsidian, Brass & Cobalt gallery themes', fr: 'Thèmes galerie Obsidienne, Laiton & Cobalt', es: 'Temas galería Obsidiana, Latón y Cobalto' },
-      { en: 'Editorial case-study layout structure', fr: 'Structure éditoriale prête pour vos études de cas', es: 'Estructura editorial lista para casos de éxito' },
-    ],
-  },
-];
-
-const MARKET_PILLARS = [
-  {
-    icon: Cpu,
-    title: {
-      en: 'Procedural WebGL over heavy files',
-      fr: '3D WebGL procédurale légère',
-      es: 'WebGL procedural ligera',
-    },
-    desc: {
-      en: 'Leading 3D sites avoid multi-megabyte .glb bottlenecks. Scenes render instantly using PBR shaders and Studio RoomEnvironment reflections.',
-      fr: 'Les meilleurs sites 3D évitent les fichiers .glb trop lourds : les scènes s’affichent instantanément grâce aux matériaux PBR et reflets studio intégrés.',
-      es: 'Las mejores webs 3D evitan archivos .glb pesados: se renderizan al instante con materiales PBR y reflejos de estudio.',
-    },
-  },
-  {
-    icon: Gauge,
-    title: {
-      en: 'HTML-first for SEO, GEO & AEO',
-      fr: 'Performance & SEO / GEO / AEO intacts',
-      es: 'SEO, GEO y AEO intactos',
-    },
-    desc: {
-      en: 'Headlines, navigation, structured data, and CTAs stay semantic HTML so Google and AI assistants read 100% of your offer before 3D hydrates.',
-      fr: 'Titres, menus, données structurées et boutons restent en vrai HTML sémantique : Google et les IA lisent 100 % de votre offre sans attendre la 3D.',
-      es: 'Titulares, navegación y CTAs permanecen en HTML semántico para que Google e IA indexen toda tu oferta.',
-    },
-  },
-  {
-    icon: Layers,
-    title: {
-      en: 'Interactive storytelling that converts',
-      fr: 'Interactivité 3D orientée conversion',
-      es: 'Interactividad 3D orientada a ventas',
-    },
-    desc: {
-      en: 'Inspired by top Spline, Webflow, and Framer launches: orbit inspection, live finish swatches, day/night toggles, paired with clear quote CTAs.',
-      fr: 'Inspiré des références Spline, Webflow et Framer : rotation 360°, choix de finitions, mode jour/nuit et demande de devis toujours accessible.',
-      es: 'Inspirado en referencias Spline, Webflow y Framer: rotación 360°, acabados, modo día/noche y CTA de presupuesto siempre visible.',
-    },
-  },
-];
 
 const FRUSTRATIONS = [
   {
@@ -312,6 +58,16 @@ const FRUSTRATIONS = [
     en: 'Visitors browse, hesitate, and leave without calling or booking.',
     fr: 'Les visiteurs consultent vos pages mais repartent sans demander de devis.',
     es: 'Los visitantes miran la web pero se marchan sin llamar ni reservar.',
+  },
+  {
+    en: 'You lose ready-to-book customers whenever you are busy on a job, on a call, or closed.',
+    fr: 'Vous perdez des clients dès que vous êtes en intervention, occupé ou fermé.',
+    es: 'Pierdes clientes listos para reservar cuando estás ocupado, atendiendo o fuera de horario.',
+  },
+  {
+    en: 'You want a distinctive design inspired by brands you admire — not a generic template every competitor uses.',
+    fr: 'Vous voulez un design unique inspiré de vos références, pas un modèle identique à vos concurrents.',
+    es: 'Quieres un diseño único inspirado en tus referencias, no una plantilla genérica igual a la competencia.',
   },
 ];
 
@@ -418,6 +174,40 @@ const COMPLAINT_TO_FEATURE = [
       es: 'Tipografía y fotografía a medida, más elementos 3D interactivos opcionales que no ralentizan la carga en móvil.',
     },
   },
+  {
+    complaint: {
+      en: '"I miss calls and web inquiries while I am out on a job."',
+      fr: '« Je rate des appels et des messages quand je travaille sur le terrain. »',
+      es: '«Pierdo llamadas y mensajes mientras estoy atendiendo clientes.»',
+    },
+    title: {
+      en: '24/7 AI Chatbot & Voice Receptionist synced to CRM',
+      fr: 'Chatbot IA 24/7 & Accueil Vocal IA reliés au CRM',
+      es: 'Chatbot IA 24/7 y Recepción de Voz IA conectados al CRM',
+    },
+    detail: {
+      en: 'A custom chatbot replies instantly on your website while AI Voice answers inbound calls, schedules appointments, and logs every client record straight into your CRM.',
+      fr: 'Un chatbot personnalisé répond instantanément sur votre site tandis que l’IA vocale décroche vos appels entrants, réserve les rendez-vous et enregistre chaque fiche client dans votre CRM.',
+      es: 'Un chatbot personalizado responde al instante en tu web mientras la IA de voz atiende llamadas, agenda citas y guarda cada cliente en tu CRM.',
+    },
+  },
+  {
+    complaint: {
+      en: '"Every competitor website looks identical and forgettable."',
+      fr: '« Tous les sites de mon secteur se ressemblent et manquent d’identité. »',
+      es: '«Todas las webs de mi sector parecen iguales y genéricas.»',
+    },
+    title: {
+      en: 'AI Design Style Transfer from any reference',
+      fr: 'AI Design Style Transfer à partir de vos références',
+      es: 'AI Design Style Transfer desde cualquier referencia',
+    },
+    detail: {
+      en: 'Share a reference URL or screenshots you love: AI extracts its palette, typography, layout rhythm, menus, and animations and applies them while preserving your own brand identity.',
+      fr: 'Partagez l’URL ou des captures d’un site qui vous inspire : l’IA extrait ses couleurs, typographies, rythmes, menus et animations pour les adapter à votre marque tout en préservant votre identité.',
+      es: 'Comparte una URL o capturas que te inspiren: la IA extrae colores, tipografías, menús y animaciones adaptándolos a tu propia identidad de marca.',
+    },
+  },
 ];
 
 const SHARED_INCLUSIONS = [
@@ -499,110 +289,6 @@ const ZERO_RISK_PILLARS = [
       fr: 'Votre tarif mensuel reste inchangé au 12e comme au 24e mois.',
       es: 'Tu tarifa mensual no sube ni en el mes 12 ni en el mes 24.',
     },
-  },
-];
-
-const SIGNATURE_SHOWCASES: Array<{
-  id: FlagshipPreviewId;
-  name: string;
-  discipline: { en: string; fr: string; es: string };
-  referenceNote: { en: string; fr: string; es: string };
-  headline: { en: string; fr: string; es: string };
-  summary: { en: string; fr: string; es: string };
-  highlights: Array<{ en: string; fr: string; es: string }>;
-  image: string;
-  imageScaleClass?: string;
-}> = [
-  {
-    id: 'threadlab',
-    name: 'Atelier Loom 3D',
-    discipline: {
-      en: '3D Fashion & Product Configurator',
-      fr: 'Mode 3D & configurateur produit',
-      es: 'Moda 3D y configurador de producto',
-    },
-    referenceNote: {
-      en: 'Inspired by ThreadLab studio workflows',
-      fr: 'Inspiré de la direction produit ThreadLab',
-      es: 'Inspirado en el flujo de estudio ThreadLab',
-    },
-    headline: {
-      en: 'From sketch to photoreal 3D garment and live factory costing.',
-      fr: 'Du croquis au vêtement 3D réaliste avec estimation usine en direct.',
-      es: 'Del boceto a la prenda 3D realista con coste de producción en vivo.',
-    },
-    summary: {
-      en: 'Switch wool, emerald silk, and stone linen swatches, toggle between studio render, macro weave, and interactive WebGL 3D, and estimate batch pricing live.',
-      fr: 'Testez laine vierge, satin émeraude et lin sergé, basculez entre rendu studio, macro matière et scène WebGL 3D, et simulez vos tarifs par paliers.',
-      es: 'Cambia entre lana, seda esmeralda y lino, alterna vista estudio/macro/WebGL y calcula costes por lote en tiempo real.',
-    },
-    highlights: [
-      { en: 'Live textile & color switcher', fr: 'Sélecteur de matières & couleurs', es: 'Selector de tejidos y colores' },
-      { en: 'Batch cost & lead-time calculator', fr: 'Simulateur de coûts & délais', es: 'Calculadora de costes y plazos' },
-      { en: '4-stage sketch-to-production flow', fr: 'Parcours croquis → production en 4 étapes', es: 'Flujo boceto → producción en 4 pasos' },
-    ],
-    image: FLAGSHIP_IMAGES.threadlabHero,
-  },
-  {
-    id: 'autopilot',
-    name: 'StrataPilot',
-    discipline: {
-      en: 'Dark Fintech & SaaS Launch (10 Sections)',
-      fr: 'SaaS & fintech dark mode (10 sections)',
-      es: 'SaaS y fintech dark mode (10 secciones)',
-    },
-    referenceNote: {
-      en: 'Inspired by Autopilot launch architecture',
-      fr: 'Inspiré de l’architecture de lancement Autopilot',
-      es: 'Inspirado en la arquitectura de Autopilot',
-    },
-    headline: {
-      en: 'Complete 10-section dark editorial site ready for Hostinger ZIP export.',
-      fr: 'Site éditorial sombre complet en 10 sections, exportable en ZIP Hostinger.',
-      es: 'Sitio editorial oscuro de 10 secciones listo para exportar en ZIP Hostinger.',
-    },
-    summary: {
-      en: 'Includes header, monumental hero, interactive 3-step onboarding, value storytelling, stories, animated counters, feature tabs, FAQ accordion, CTA, and legal footer.',
-      fr: 'Inclut menu, hero monumental, 3 étapes interactives, proposition de valeur, études de cas, compteurs animés, fonctionnalités, FAQ accordéon, CTA et pied de page légal.',
-      es: 'Incluye menú, hero impactante, 3 pasos interactivos, historias, contadores animados, funciones, FAQ, CTA final y pie legal.',
-    },
-    highlights: [
-      { en: 'Live [MY BRAND NAME] placeholder mode', fr: 'Aperçu temps réel avec [MY BRAND NAME]', es: 'Vista previa con [MY BRAND NAME]' },
-      { en: 'Animated counters & FAQ accordion', fr: 'Compteurs animés & FAQ accordéon', es: 'Contadores animados y FAQ acordeón' },
-      { en: 'ZIP export + Hostinger .htaccess', fr: 'Export ZIP + .htaccess Hostinger', es: 'Exportación ZIP + .htaccess Hostinger' },
-    ],
-    image: FLAGSHIP_IMAGES.autopilotHero,
-  },
-  {
-    id: 'editorial',
-    name: 'Noir & Field',
-    discipline: {
-      en: 'Creative Agency & Cultural Intelligence',
-      fr: 'Agence créative & studio culturel',
-      es: 'Agencia creativa y estudio cultural',
-    },
-    referenceNote: {
-      en: 'Inspired by The Future in Black art direction',
-      fr: 'Inspiré de la direction artistique The Future in Black',
-      es: 'Inspirado en la dirección de The Future in Black',
-    },
-    headline: {
-      en: 'Obsidian contrast, warm travertine chapters, and surrealist storytelling.',
-      fr: 'Contraste obsidienne, chapitres en travertin chaud et récit surréaliste.',
-      es: 'Contraste obsidiana, travertino cálido y narrativa visual surrealista.',
-    },
-    summary: {
-      en: 'Asymmetrical editorial showcase featuring Creative Practices, Visual Storytelling, filterable Selected Work, audience tracks, awards ledger, founder portrait, and inquiry form.',
-      fr: 'Vitrine éditoriale asymétrique : disciplines créatives, storytelling visuel, portfolio filtrable, publics cibles, distinctions, portrait fondateur et formulaire de collaboration.',
-      es: 'Vitrina editorial asimétrica con disciplinas creativas, storytelling, portfolio filtrable, audiencias, reconocimientos, retrato fundador y contacto.',
-    },
-    highlights: [
-      { en: 'Filterable Selected Work portfolio', fr: 'Portfolio filtrable par discipline', es: 'Portfolio filtrable por categoría' },
-      { en: 'Obsidian / travertine / emerald rhythm', fr: 'Rythme obsidienne / travertin / émeraude', es: 'Ritmo obsidiana / travertino / esmeralda' },
-      { en: 'Asymmetric founder portrait & inquiry', fr: 'Portrait fondateur & brief projet', es: 'Retrato fundador y formulario' },
-    ],
-    image: FLAGSHIP_IMAGES.editorialHero,
-    imageScaleClass: 'scale-[1.28] group-hover:scale-[1.33]',
   },
 ];
 
@@ -938,262 +624,20 @@ const STYLE_TRANSFER_DIMENSIONS = [
 
 export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: WebsitesShowcaseSectionProps) {
   const [webBilling, setWebBilling] = useState<'monthly' | 'buyout'>('monthly');
-  const [previewTrade, setPreviewTrade] = useState<ShowcaseTrade | null>(null);
-  const [activeFlagshipModal, setActiveFlagshipModal] = useState<FlagshipPreviewId | null>(null);
   const [activeStructureModal, setActiveStructureModal] = useState<StructurePreviewId | null>(null);
-  const [active3dId, setActive3dId] = useState<string>(FLAGSHIP_3D_SHOWCASES[0].id);
   const [structureFilter, setStructureFilter] = useState<'all' | 'preserved' | 'adapted'>('all');
 
-  const active3d = FLAGSHIP_3D_SHOWCASES.find((s) => s.id === active3dId) || FLAGSHIP_3D_SHOWCASES[0];
   const visibleStructures = STRUCTURE_MODELS_01_06.filter((s) =>
     structureFilter === 'all' ? true : s.mode === structureFilter
   );
 
   return (
     <div className="space-y-20">
-      {/* -1. SIGNATURE FULL-PAGE FLAGSHIP MODELS (USER-CURATED BENCHMARKS) */}
-      <div className="space-y-8">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div className="max-w-3xl">
-            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0E7A6E]">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>
-                {lang === 'fr'
-                  ? 'Modèles Signatures · Sites complets interactifs'
-                  : lang === 'es'
-                  ? 'Modelos Signature · Webs completas interactivas'
-                  : 'Signature Collection · Full-Page Interactive Websites'}
-              </span>
-            </p>
-            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D] text-balance">
-              {lang === 'fr'
-                ? 'Trois références d’élite, prêtes à ouvrir page complète et à personnaliser.'
-                : lang === 'es'
-                ? 'Tres referencias de élite, listas para explorar a pantalla completa.'
-                : 'Three signature flagship sites ready to explore full-page.'}
-            </h2>
-            <p className="mt-3 text-sm sm:text-base text-[#475569] leading-relaxed">
-              {lang === 'fr'
-                ? 'Ouvrez chaque site complet en un clic pour tester ses interactions réelles (matières 3D, simulateur de coûts, compteurs animés, portfolio filtrable, FAQ et export ZIP). Identités 100 % originales inspirées de vos références.'
-                : lang === 'es'
-                ? 'Abre cada web completa para probar sus interacciones reales (tejidos 3D, costes en vivo, contadores animados, portfolio filtrable y exportación ZIP). Identidades 100 % originales.'
-                : 'Open any showcase to scroll and interact with the real full-page experience — fabric switching, live costing, animated counters, filterable portfolios, and Hostinger-ready ZIP export. 100% original branding.'}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => onOpenAuth('signup')}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#14213D] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#1E3158] transition-colors whitespace-nowrap shrink-0 self-start lg:self-auto"
-          >
-            <span>
-              {lang === 'fr' ? 'Ouvrir l’AI Website Builder' : lang === 'es' ? 'Abrir generador IA' : 'Open AI Website Builder'}
-            </span>
-            <ArrowRight className="h-3.5 w-3.5 text-[#16B8A6]" />
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
-          {SIGNATURE_SHOWCASES.map((item, idx) => (
-            <div
-              key={item.id}
-              className="group rounded-2xl border border-[#E5EAF1] bg-[#0B1426] text-white overflow-hidden flex flex-col justify-between hover:border-[#16B8A6] transition-colors"
-            >
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setActiveFlagshipModal(item.id)}
-                  className="block relative w-full aspect-[16/10] overflow-hidden bg-[#050806] text-left"
-                >
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    referrerPolicy="no-referrer"
-                    className={`w-full h-full object-cover transition-transform duration-500 ${
-                      item.imageScaleClass || 'group-hover:scale-[1.04]'
-                    }`}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B1426] via-[#0B1426]/30 to-transparent p-4 flex flex-col justify-between">
-                    <div className="flex items-center justify-between text-[11px] font-medium text-slate-200">
-                      <span>0{idx + 1}. {t(item.discipline, lang)}</span>
-                    </div>
-                    <h3 className="font-display text-2xl font-extrabold text-white tracking-tight">
-                      {item.name}
-                    </h3>
-                  </div>
-                </button>
-
-                <div className="p-6 space-y-4">
-                  <div className="space-y-1.5">
-                    <p className="text-[11px] font-medium text-[#16B8A6]">
-                      {t(item.referenceNote, lang)}
-                    </p>
-                    <p className="font-display text-base font-bold text-white leading-snug">
-                      {t(item.headline, lang)}
-                    </p>
-                    <p className="text-xs text-slate-300 leading-relaxed">
-                      {t(item.summary, lang)}
-                    </p>
-                  </div>
-                  <ul className="space-y-1.5 text-xs text-slate-200">
-                    {item.highlights.map((h) => (
-                      <li key={h.en} className="flex items-start gap-2">
-                        <Check className="h-3.5 w-3.5 text-[#16B8A6] shrink-0 mt-0.5" />
-                        <span>{t(h, lang)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-
-              <div className="px-6 pb-6 pt-2 flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setActiveFlagshipModal(item.id)}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#16B8A6] px-4 py-2.5 text-xs font-bold text-[#0B1426] hover:bg-[#19ccb8] transition-colors whitespace-nowrap"
-                >
-                  <Eye className="h-3.5 w-3.5" />
-                  <span>
-                    {lang === 'fr' ? 'Explorer le site complet' : lang === 'es' ? 'Explorar sitio completo' : 'Explore Full Site'}
-                  </span>
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* 0. FLAGSHIP INTERACTIVE 3D STAGE */}
-      <div className="space-y-8">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div className="max-w-3xl">
-            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0E7A6E]">
-              <Box className="h-3.5 w-3.5" />
-              <span>
-                {lang === 'fr'
-                  ? 'Sélection Flagship 3D · Inspirée des standards mondiaux du web'
-                  : lang === 'es'
-                  ? 'Selección Flagship 3D · Estándares líderes de la web'
-                  : 'Flagship 3D Showcase · Inspired by Market-Leading Web Benchmarks'}
-              </span>
-            </p>
-            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D]">
-              {lang === 'fr'
-                ? 'Explorez nos 6 architectures de sites 3D interactifs en temps réel.'
-                : lang === 'es'
-                ? 'Explora nuestras 6 arquitecturas web 3D interactivas en tiempo real.'
-                : 'Test 6 real-time interactive 3D website archetypes right here.'}
-            </h2>
-            <p className="mt-3 text-sm sm:text-base text-[#475569] leading-relaxed">
-              {lang === 'fr'
-                ? 'Faites pivoter chaque scène 3D WebGL ci-dessous, changez les finitions matériaux et basculez entre Jour et Nuit. Chaque modèle associe esthétique haut de gamme (tendances Awwwards, Spline, Webflow & Framer) et structure HTML optimisée pour convertir.'
-                : lang === 'es'
-                ? 'Rota cada escena 3D WebGL en vivo, cambia los acabados de materiales y alterna entre Día y Noche. Cada modelo combina diseño de vanguardia con estructura HTML optimizada para convertir.'
-                : 'Drag to orbit each live WebGL scene, switch material finishes, and toggle Day/Night lighting. Every archetype pairs flagship aesthetics with SEO-first HTML conversion structure.'}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => onOpenAuth('signup')}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#16B8A6] px-5 py-2.5 text-xs font-bold text-[#0B1426] hover:bg-[#19ccb8] transition-colors whitespace-nowrap shrink-0 self-start lg:self-auto"
-          >
-            <span>
-              {lang === 'fr'
-                ? 'Créer mon site 3D avec l’IA'
-                : lang === 'es'
-                ? 'Crear mi web 3D con IA'
-                : 'Build a 3D Site with AI'}
-            </span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
-
-        {/* Live 3D Stage + Selector */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <div className="lg:col-span-7 flex flex-col gap-3">
-            <Showcase3DCanvas
-              preset={active3d.preset3d || 'saas-glass'}
-              accentHex={active3d.accent}
-              label={active3d.businessName}
-              heightClass="h-[340px] sm:h-[430px]"
-            />
-            <div className="rounded-xl border border-[#E5EAF1] bg-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <p className="text-[11px] font-semibold text-[#0E7A6E]">
-                  {active3d.benchmark ? t(active3d.benchmark, lang) : t(active3d.trade, lang)}
-                </p>
-                <h3 className="font-display text-lg font-bold text-[#14213D]">
-                  {active3d.businessName} — {t(active3d.headline, lang)}
-                </h3>
-                <p className="text-xs text-[#475569] leading-relaxed">
-                  {t(active3d.summary, lang)}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPreviewTrade(active3d)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#14213D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E3158] transition-colors shrink-0 self-start sm:self-center whitespace-nowrap"
-              >
-                <Eye className="h-3.5 w-3.5 text-[#16B8A6]" />
-                <span>{lang === 'fr' ? 'Plein écran' : lang === 'es' ? 'Ampliar' : 'Full preview'}</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="lg:col-span-5 flex flex-col gap-2.5">
-            {FLAGSHIP_3D_SHOWCASES.map((item, idx) => {
-              const selected = item.id === active3d.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActive3dId(item.id)}
-                  className={`rounded-xl border p-4 text-left transition-colors flex items-start justify-between gap-3 ${
-                    selected
-                      ? 'bg-[#0B1426] text-white border-[#0B1426]'
-                      : 'bg-white text-[#14213D] border-[#E5EAF1] hover:border-[#16B8A6]'
-                  }`}
-                >
-                  <div className="space-y-1 min-w-0">
-                    <div className="flex items-center gap-2 text-[11px] font-semibold">
-                      <span className={selected ? 'text-[#16B8A6]' : 'text-[#0E7A6E]'}>
-                        0{idx + 1} · {t(item.trade, lang)}
-                      </span>
-                    </div>
-                    <p className={`font-display text-sm font-bold truncate ${selected ? 'text-white' : 'text-[#14213D]'}`}>
-                      {item.businessName}
-                    </p>
-                    <p className={`text-xs leading-snug line-clamp-2 ${selected ? 'text-slate-300' : 'text-[#64748B]'}`}>
-                      {t(item.headline, lang)}
-                    </p>
-                  </div>
-                  <Box className={`h-4 w-4 shrink-0 mt-0.5 ${selected ? 'text-[#16B8A6]' : 'text-[#64748B]'}`} />
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* 3 Market-Benchmark Pillars */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {MARKET_PILLARS.map((pillar) => {
-            const Icon = pillar.icon;
-            return (
-              <div
-                key={pillar.title.en}
-                className="rounded-xl border border-[#E5EAF1] bg-[#F0FDFA] p-5 space-y-2"
-              >
-                <Icon className="h-5 w-5 text-[#0E7A6E]" />
-                <h3 className="font-display text-sm font-bold text-[#14213D]">
-                  {t(pillar.title, lang)}
-                </h3>
-                <p className="text-xs text-[#475569] leading-relaxed">
-                  {t(pillar.desc, lang)}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      {/* 0. FANNED MULTI-SITE SHOWCASE BANNER */}
+      <ShowcaseFanSection
+        lang={lang}
+        onOpenStructure={(id) => setActiveStructureModal(id)}
+      />
 
       {/* 1. COMMON FRUSTRATIONS */}
       <div className="space-y-8">
@@ -1207,10 +651,10 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
           </p>
           <h2 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D]">
             {lang === 'fr'
-              ? 'Les 6 problèmes les plus fréquents des sites d’entreprises locales.'
+              ? 'Les 8 problèmes les plus fréquents des sites d’entreprises locales.'
               : lang === 'es'
-              ? 'Los 6 problemas más habituales en webs de negocios locales.'
-              : 'The 6 frustrations we hear most from local business owners.'}
+              ? 'Los 8 problemas más habituales en webs de negocios locales.'
+              : 'The 8 frustrations we hear most from local business owners.'}
           </h2>
           <p className="mt-3 text-sm sm:text-base text-[#475569] leading-relaxed">
             {lang === 'fr'
@@ -1221,7 +665,7 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {FRUSTRATIONS.map((item) => (
             <div
               key={item.en}
@@ -1278,31 +722,27 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
         </div>
       </div>
 
+      {/* 2B. INTERACTIVE COLORS & BACKGROUNDS CUSTOMIZER */}
+      <ColorCustomizerSection lang={lang} />
+
       {/* 3. COMPLETE CATALOG: NEW ANIMATED STRUCTURE MODELS (01–13) + LOCAL TRADES */}
       <div className="space-y-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="max-w-3xl">
             <p className="text-xs font-semibold text-[#0E7A6E]">
               {lang === 'fr'
-                ? 'Collection complète · 13 structures animées (9 conservées + 4 adaptées)'
+                ? 'Aperçu de la bibliothèque · 13 structures animées'
                 : lang === 'es'
-                ? 'Colección completa · 13 estructuras animadas'
-                : 'Complete Collection · 13 Animated Website Structures'}
+                ? 'Vista previa · 13 estructuras animadas'
+                : 'Library preview · 13 animated structures'}
             </p>
             <h2 className="mt-1 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D] text-balance">
               {lang === 'fr'
-                ? '13 structures vivantes et colorées inspirées de vos références.'
+                ? 'Quelques modèles de notre bibliothèque de structures vivantes et colorées.'
                 : lang === 'es'
-                ? '13 estructuras vibrantes y animadas inspiradas en tus referencias.'
-                : '13 vivid, animated website structures inspired by your benchmarks.'}
+                ? 'Algunos modelos de nuestra biblioteca de estructuras vivas y coloridas.'
+                : 'A selection from our library of vivid, animated website structures.'}
             </h2>
-            <p className="mt-2 text-sm text-[#475569] leading-relaxed">
-              {lang === 'fr'
-                ? 'Modèles 04, 06, 07, 08, 09, 10, 11, 12 et 13 : structure d’activité conservée avec identité différenciée. Modèles 01, 02, 03 et 05 : adaptés aux services directs. Chaque aperçu intègre compteurs animés, couleurs vives et contrôles interactifs.'
-                : lang === 'es'
-                ? 'Modelos 04, 06 y 07–13: estructura conservada con identidad propia. Modelos 01, 02, 03 y 05: adaptados a servicios directos.'
-                : 'Models 04, 06, and 07–13 preserve their activity structure with original branding; models 01, 02, 03, and 05 are adapted for direct-service businesses. Every preview includes animated counters, vivid colors, and live controls.'}
-            </p>
           </div>
           <div className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-white border border-[#E5EAF1] p-1 self-start shrink-0">
             {[
@@ -1439,7 +879,7 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
             </p>
             <button
               type="button"
-              onClick={() => onOpenAuth('signup')}
+              onClick={() => onOpenAuth('signup', { source: 'service', serviceId: 'websites' })}
               className="inline-flex items-center gap-2 rounded-lg bg-[#16B8A6] px-5 py-2.5 text-xs font-bold text-[#0B1426] hover:bg-[#19ccb8] transition-colors whitespace-nowrap"
             >
               <Sparkles className="h-3.5 w-3.5" />
@@ -1472,8 +912,11 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
         </div>
       </div>
 
+      {/* 3B. COMPATIBLE PAGE BUILDERS & EDITORS */}
+      <CompatibleEditorsSection lang={lang} />
+
       {/* 4. PRICING */}
-      <div className="space-y-8">
+      <div id="service-pricing" className="space-y-8 scroll-mt-24">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold text-[#0E7A6E]">
@@ -1481,17 +924,17 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
             </p>
             <h2 className="mt-1 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D]">
               {lang === 'fr'
-                ? 'Des sites à plus de 3 000 $, accessibles en paiement mensuel.'
+                ? 'Des sites à plus de 3 500 $, accessibles en paiement mensuel.'
                 : lang === 'es'
-                ? 'Webs de más de $3,000, disponibles en pago mensual.'
-                : 'A $3,000+ website. Paid monthly with zero setup fee.'}
+                ? 'Webs de más de $3,500, disponibles en pago mensual.'
+                : 'A $3,500+ website. Paid monthly with zero setup fee.'}
             </h2>
             <p className="mt-2.5 text-sm text-[#475569] leading-relaxed">
               {lang === 'fr'
-                ? 'Nous concevons d’abord votre site de A à Z, sans frais d’installation. Vous pouvez aussi l’acheter directement pour économiser jusqu’à 2 181 $.'
+                ? 'Nous concevons d’abord votre site de A à Z, sans frais d’installation. Vous pouvez aussi l’acheter directement pour économiser jusqu’à 1 557 $.'
                 : lang === 'es'
-                ? 'Creamos tu web completa primero, sin cuota de alta. También puedes comprarla directamente y ahorrar hasta $2,181.'
-                : 'We build your site first with no upfront shock — or buy it outright and save up to $2,181.'}
+                ? 'Creamos tu web completa primero, sin cuota de alta. También puedes comprarla directamente y ahorrar hasta $1,557.'
+                : 'We build your site first with no upfront shock — or buy it outright and save up to $1,557.'}
             </p>
           </div>
           <div className="inline-flex rounded-xl bg-white border border-[#E5EAF1] p-1 self-start shrink-0">
@@ -1512,10 +955,10 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
               }`}
             >
               {lang === 'fr'
-                ? 'Achat unique · −2 181 $'
+                ? 'Achat unique · −1 557 $'
                 : lang === 'es'
-                ? 'Compra · Ahorra $2,181'
-                : 'Buy Outright · Save $2,181'}
+                ? 'Compra · Ahorra $1,557'
+                : 'Buy Outright · Save $1,557'}
             </button>
           </div>
         </div>
@@ -1581,7 +1024,14 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
 
               <button
                 type="button"
-                onClick={() => onOpenAuth('signup')}
+                onClick={() =>
+                  onOpenAuth('signup', {
+                    source: 'website-plan',
+                    serviceId: 'websites',
+                    planId: plan.id,
+                    billing: webBilling,
+                  })
+                }
                 className={`mt-8 w-full rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors ${
                   plan.highlight
                     ? 'bg-[#16B8A6] text-[#0B1426] hover:bg-[#19ccb8]'
@@ -1596,45 +1046,11 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
 
         <p className="text-center text-xs text-[#64748B] max-w-2xl mx-auto leading-relaxed">
           {lang === 'fr'
-            ? 'Le tarif mensuel est valable 24 mois et inclut l’hébergement et la sécurité sans supplément. Après 24 mois, le site est intégralement payé et vous appartient, puis bascule sur l’option hébergement seul à 99 $/mois.'
+            ? 'Le tarif mensuel est valable pour une durée de 24 mois et inclut les services d’hébergement et de sécurité, sans aucun frais supplémentaire. À l’issue de cette période, le site est intégralement payé et devient votre propriété ; le forfait passe alors à l’option « Hébergement seul », au tarif de 95 $ par mois. (Optionnel)'
             : lang === 'es'
-            ? 'La cuota mensual cubre 24 meses con alojamiento y seguridad incluidos. Al finalizar, la web es totalmente tuya y pasa opcionalmente a solo alojamiento por $99/mes.'
-            : 'Monthly plans run 24 months with hosting and security included. After 24 months your site is paid off and yours to keep, moving to $99/mo hosting-only if you stay with us.'}
+            ? 'La cuota mensual es válida durante 24 meses e incluye alojamiento y seguridad sin costes adicionales. Al finalizar este periodo, la web queda totalmente pagada y pasa a ser tuya; el plan pasa entonces a la opción «Solo alojamiento» por $95 al mes. (Opcional)'
+            : 'Monthly plans run for 24 months and include hosting and security at no extra cost. After this period, your website is paid in full and becomes yours; the plan then moves to the “Hosting Only” option at $95 per month. (Optional)'}
         </p>
-
-        {/* SITE BOOSTER ADD-ON */}
-        <div className="rounded-2xl border border-[#16B8A6]/40 bg-[#F0FDFA] p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div className="space-y-1.5 max-w-2xl">
-            <p className="text-xs font-semibold text-[#0E7A6E]">
-              {lang === 'fr'
-                ? 'Module complémentaire · Site Booster · 199 $/mois'
-                : lang === 'es'
-                ? 'Complemento · Site Booster · $199/mes'
-                : 'Optional Add-On · Site Booster · $199/mo'}
-            </p>
-            <h3 className="font-display text-lg sm:text-xl font-bold text-[#14213D]">
-              {lang === 'fr'
-                ? 'Deux nouvelles pages optimisées SEO chaque mois (valeur 300 $)'
-                : lang === 'es'
-                ? 'Dos nuevas páginas optimizadas para SEO cada mes (valor $300)'
-                : 'Two new SEO-optimized service or city pages every month ($300 value)'}
-            </h3>
-            <p className="text-sm text-[#475569]">
-              {lang === 'fr'
-                ? 'Articles originaux et pages dédiées à votre zone de chalandise pour élargir votre présence locale mois après mois (au lieu de 150 $ par page).'
-                : lang === 'es'
-                ? 'Contenido inédito y páginas locales por zona para ampliar tu presencia mes a mes (normalmente $150 por página).'
-                : 'Fresh localized content and service-area pages added continuously so your organic coverage keeps growing.'}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => onOpenAuth('signup')}
-            className="rounded-lg bg-[#14213D] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#1E3158] transition-colors shrink-0 self-start lg:self-auto whitespace-nowrap"
-          >
-            {lang === 'fr' ? 'Ajouter Site Booster' : lang === 'es' ? 'Añadir Site Booster' : 'Add Site Booster'}
-          </button>
-        </div>
 
         {/* 8 SHARED INCLUSIONS */}
         <div className="rounded-2xl border border-[#E5EAF1] bg-white p-6 sm:p-8 space-y-5">
@@ -1686,6 +1102,9 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
         </div>
       </div>
 
+      {/* 4B. MODERN WEB TECHNOLOGIES */}
+      <ModernWebTechSection lang={lang} />
+
       {/* 5. ZERO-RISK PILLARS */}
       <div className="space-y-8">
         <div className="max-w-2xl">
@@ -1729,22 +1148,22 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
       <div className="rounded-2xl bg-[#14213D] text-white px-6 py-12 sm:p-14 text-center space-y-5">
         <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight max-w-2xl mx-auto leading-tight">
           {lang === 'fr'
-            ? 'Un seul nouveau client suffit à rentabiliser l’investissement.'
+            ? 'Un petit budget ne devrait jamais limiter vos grandes ambitions !'
             : lang === 'es'
-            ? 'Un solo cliente nuevo puede amortizar tu inversión.'
-            : 'One new customer can cover the investment. Everything else is upside.'}
+            ? '¡Un presupuesto pequeño nunca debería limitar tus grandes ambiciones!'
+            : 'A small budget should never limit your big ambitions!'}
         </h2>
         <p className="text-sm sm:text-base text-slate-300 max-w-xl mx-auto leading-relaxed">
           {lang === 'fr'
-            ? 'Confiez la création de votre site à l’équipe qui pilote déjà votre visibilité locale et vos avis Google.'
+            ? 'Profitez de notre expertise en visibilité locale et en gestion des avis Google pour donner à votre entreprise un site web à la hauteur de son image.'
             : lang === 'es'
-            ? 'Confía tu web al equipo que ya impulsa tu posicionamiento local y tus reseñas en Google.'
-            : 'Get a conversion-first website built by the same team powering your local visibility and reviews.'}
+            ? 'Aprovecha nuestra experiencia en visibilidad local y gestión de reseñas de Google para darle a tu empresa un sitio web a la altura de su imagen.'
+            : 'Take advantage of our expertise in local visibility and Google review management to give your business a website that matches its image.'}
         </p>
         <div className="flex flex-wrap justify-center gap-3 pt-2">
           <button
             type="button"
-            onClick={() => onOpenAuth('signup')}
+            onClick={() => onOpenAuth('signup', { source: 'service', serviceId: 'websites' })}
             className="inline-flex items-center gap-2 rounded-lg bg-[#16B8A6] px-6 py-3 text-sm font-bold text-[#0B1426] hover:bg-[#19ccb8] transition-colors"
           >
             <span>{lang === 'fr' ? 'Commencer dès aujourd’hui' : lang === 'es' ? 'Empezar hoy' : 'Get Started Today'}</span>
@@ -1770,184 +1189,6 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
         </p>
       </div>
 
-      {/* INTERACTIVE SHOWCASE PREVIEW MODAL (LIVE 3D FOR FLAGSHIP MODELS) */}
-      {previewTrade && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1426]/85 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label={previewTrade.businessName}
-          onClick={() => setPreviewTrade(null)}
-        >
-          <div
-            className="w-full max-w-4xl rounded-2xl bg-white text-[#202B3C] border border-[#E5EAF1] overflow-hidden shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Browser chrome */}
-            <div className="flex items-center justify-between px-4 py-3 bg-[#0B1426] text-white border-b border-white/10">
-              <div className="text-xs font-mono-data text-slate-300 truncate">
-                https://{previewTrade.id}.localboost-preview.example{previewTrade.is3d ? ' · WebGL 3D Interactive' : ''}
-              </div>
-              <button
-                type="button"
-                onClick={() => setPreviewTrade(null)}
-                className="rounded-lg p-1 text-slate-300 hover:bg-white/10 hover:text-white"
-                aria-label="Close preview"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            {previewTrade.is3d && previewTrade.preset3d ? (
-              <div className="grid grid-cols-1 lg:grid-cols-12">
-                <div className="lg:col-span-8 bg-[#0B1426] p-3">
-                  <Showcase3DCanvas
-                    preset={previewTrade.preset3d}
-                    accentHex={previewTrade.accent}
-                    label={previewTrade.businessName}
-                    heightClass="h-[340px] sm:h-[420px]"
-                  />
-                </div>
-                <div className="lg:col-span-4 p-6 bg-[#F7F9FC] flex flex-col justify-between space-y-5">
-                  <div className="space-y-3">
-                    <p className="text-[11px] font-semibold text-[#0E7A6E]">
-                      {previewTrade.benchmark ? t(previewTrade.benchmark, lang) : t(previewTrade.trade, lang)}
-                    </p>
-                    <h4 className="font-display text-xl font-extrabold text-[#14213D] leading-tight">
-                      {previewTrade.businessName}
-                    </h4>
-                    <p className="text-xs text-[#475569] leading-relaxed">
-                      {t(previewTrade.summary, lang)}
-                    </p>
-                    {previewTrade.highlights && (
-                      <ul className="space-y-2 pt-2 text-xs text-[#334155]">
-                        {previewTrade.highlights.map((h) => (
-                          <li key={h.en} className="flex items-start gap-2">
-                            <Check className="h-3.5 w-3.5 text-[#16B8A6] shrink-0 mt-0.5" />
-                            <span>{t(h, lang)}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                  <div className="space-y-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPreviewTrade(null);
-                        onOpenAuth('signup');
-                      }}
-                      className="w-full rounded-lg bg-[#16B8A6] px-4 py-2.5 text-xs font-bold text-[#0B1426] hover:bg-[#19ccb8] transition-colors"
-                    >
-                      {lang === 'fr'
-                        ? 'Personnaliser ce modèle 3D avec l’IA'
-                        : lang === 'es'
-                        ? 'Personalizar este modelo 3D con IA'
-                        : 'Customize This 3D Template with AI'}
-                    </button>
-                    <p className="text-[11px] text-[#64748B] text-center">
-                      {lang === 'fr' ? 'HTML sémantique SEO/GEO/AEO inclus' : 'SEO/GEO/AEO semantic HTML included'}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              /* Simulated above-the-fold conversion layout for local trades */
-              <div className="grid grid-cols-1 md:grid-cols-12">
-                <div className="md:col-span-7 relative min-h-[280px] bg-[#0B1426]">
-                  <img
-                    src={previewTrade.image}
-                    alt={t(previewTrade.trade, lang)}
-                    referrerPolicy="no-referrer"
-                    className="absolute inset-0 h-full w-full object-cover opacity-55"
-                  />
-                  <div className="relative p-6 sm:p-8 flex flex-col justify-between h-full text-white space-y-5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-display font-bold">{previewTrade.businessName}</span>
-                      <span className="inline-flex items-center gap-1.5 text-[#16B8A6] font-semibold">
-                        <Phone className="h-3.5 w-3.5" />
-                        (555) 014-8290
-                      </span>
-                    </div>
-                    <div className="space-y-2.5">
-                      <p className="text-[11px] font-semibold text-[#16B8A6]">
-                        {t(previewTrade.trade, lang)} · {previewTrade.city}
-                      </p>
-                      <h4 className="font-display text-2xl font-extrabold leading-tight">
-                        {t(previewTrade.headline, lang)}
-                      </h4>
-                      <p className="text-xs text-slate-200 leading-relaxed">
-                        {t(previewTrade.summary, lang)}
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap gap-2 text-[11px] text-slate-200">
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="h-3.5 w-3.5 text-[#16B8A6]" />
-                        {lang === 'fr' ? 'Réponse rapide' : lang === 'es' ? 'Respuesta rápida' : 'Fast response'}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>
-                        {lang === 'fr' ? 'SEO / GEO / AEO prêt' : lang === 'es' ? 'SEO / GEO / AEO listo' : 'SEO / GEO / AEO ready'}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="md:col-span-5 p-6 bg-[#F7F9FC] flex flex-col justify-between space-y-4">
-                  <div className="space-y-3">
-                    <p className="font-display text-base font-bold text-[#14213D]">
-                      {t(previewTrade.cta, lang)}
-                    </p>
-                    <div className="space-y-2 text-xs">
-                      <div className="rounded-lg bg-white border border-[#E5EAF1] px-3 py-2 text-[#64748B]">
-                        {lang === 'fr' ? 'Nom complet' : lang === 'es' ? 'Nombre completo' : 'Full name'}
-                      </div>
-                      <div className="rounded-lg bg-white border border-[#E5EAF1] px-3 py-2 text-[#64748B]">
-                        {lang === 'fr' ? 'Téléphone ou WhatsApp' : lang === 'es' ? 'Teléfono o WhatsApp' : 'Phone or WhatsApp'}
-                      </div>
-                      <div className="rounded-lg bg-white border border-[#E5EAF1] px-3 py-2 text-[#64748B]">
-                        {lang === 'fr' ? 'Service souhaité' : lang === 'es' ? 'Servicio necesario' : 'Service needed'}
-                      </div>
-                    </div>
-                    <p className="text-[11px] text-[#64748B] leading-relaxed">
-                      {lang === 'fr'
-                        ? 'Maquette conceptuelle illustrant la structure de conversion haut de page.'
-                        : lang === 'es'
-                        ? 'Maqueta conceptual que ilustra la estructura de conversión.'
-                        : 'Conceptual preview illustrating the above-the-fold conversion layout.'}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPreviewTrade(null);
-                      onOpenAuth('signup');
-                    }}
-                    className="w-full rounded-lg bg-[#14213D] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1E3158] transition-colors"
-                  >
-                    {lang === 'fr'
-                      ? 'Créer un site similaire avec l’IA'
-                      : lang === 'es'
-                      ? 'Crear una web similar con IA'
-                      : 'Build a similar site with AI'}
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-      {activeFlagshipModal && (
-        <FlagshipFullPagePreview
-          templateId={activeFlagshipModal}
-          lang={lang}
-          onClose={() => setActiveFlagshipModal(null)}
-          onUseTemplate={() => {
-            setActiveFlagshipModal(null);
-            onOpenAuth('signup');
-          }}
-        />
-      )}
       {activeStructureModal && (
         <StructureTemplatesPreview
           templateId={activeStructureModal}
@@ -1955,7 +1196,7 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
           onClose={() => setActiveStructureModal(null)}
           onUseTemplate={() => {
             setActiveStructureModal(null);
-            onOpenAuth('signup');
+            onOpenAuth('signup', { source: 'service', serviceId: 'websites' });
           }}
         />
       )}

@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Check, ArrowRight } from 'lucide-react';
-import type { Lang, RouteState } from '../types/site';
+import type { CheckoutSelection, Lang, RouteState } from '../types/site';
 import { PRICING_TIERS, WEBSITE_PLANS } from '../data/contentData';
 import { t } from '../data/translations';
 
 interface PricingPageProps {
   lang: Lang;
   onNavigate: (r: RouteState) => void;
-  onOpenAuth: (mode: 'login' | 'signup') => void;
+  onOpenAuth: (mode: 'login' | 'signup', selection?: CheckoutSelection) => void;
 }
 
 export function PricingPage({ lang, onNavigate, onOpenAuth }: PricingPageProps) {
@@ -132,7 +132,13 @@ export function PricingPage({ lang, onNavigate, onOpenAuth }: PricingPageProps) 
 
                 <button
                   type="button"
-                  onClick={() => onOpenAuth('signup')}
+                  onClick={() =>
+                    onOpenAuth('signup', {
+                      source: 'saas-plan',
+                      planId: tier.id,
+                      billing,
+                    })
+                  }
                   className={`mt-7 w-full rounded-lg px-4 py-2.5 text-xs font-semibold ${
                     tier.highlight ? 'bg-[#16B8A6] text-[#0B1426] hover:bg-[#19ccb8]' : 'bg-[#14213D] text-white hover:bg-[#1c2d52]'
                   }`}

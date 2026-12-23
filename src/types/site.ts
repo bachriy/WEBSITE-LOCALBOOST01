@@ -24,6 +24,14 @@ export type LegalPageId =
   | 'disclaimer'
   | 'contact';
 
+export interface CheckoutSelection {
+  source: 'service' | 'website-plan' | 'saas-plan' | 'addon' | 'general';
+  serviceId?: ServiceId;
+  planId?: string;
+  billing?: 'monthly' | 'quarterly' | 'annual' | 'buyout';
+  label?: string;
+}
+
 export type RouteState =
   | { page: 'home' }
   | { page: 'service'; serviceId: ServiceId }

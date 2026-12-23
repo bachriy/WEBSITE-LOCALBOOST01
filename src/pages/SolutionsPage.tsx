@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
-import type { Lang, RouteState, ServiceId } from '../types/site';
+import type { CheckoutSelection, Lang, RouteState, ServiceId } from '../types/site';
 import { SOLUTIONS_DATA } from '../data/contentData';
 import { getServiceById } from '../data/servicesData';
 import { t } from '../data/translations';
@@ -9,7 +9,7 @@ interface SolutionsPageProps {
   lang: Lang;
   initialSolutionId?: string;
   onNavigate: (r: RouteState) => void;
-  onOpenAuth: (mode: 'login' | 'signup') => void;
+  onOpenAuth: (mode: 'login' | 'signup', selection?: CheckoutSelection) => void;
 }
 
 export function SolutionsPage({ lang, initialSolutionId, onNavigate, onOpenAuth }: SolutionsPageProps) {

@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { ChevronDown, Globe, Menu, X, ArrowRight, Moon, Sun } from 'lucide-react';
-import type { Lang, RouteState } from '../types/site';
+import type { CheckoutSelection, Lang, RouteState } from '../types/site';
 import { SERVICES_DATA } from '../data/servicesData';
 import { UI_COPY, t } from '../data/translations';
 import { BrandLogo } from './BrandLogo';
@@ -12,7 +12,7 @@ interface NavbarProps {
   onToggleDarkMode: () => void;
   onLangChange: (l: Lang) => void;
   onNavigate: (r: RouteState) => void;
-  onOpenAuth: (mode: 'login' | 'signup') => void;
+  onOpenAuth: (mode: 'login' | 'signup', selection?: CheckoutSelection) => void;
 }
 
 const LANG_OPTIONS: Array<{ code: Lang; label: string }> = [
