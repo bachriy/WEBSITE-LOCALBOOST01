@@ -238,12 +238,17 @@ export function AuthModal({
 
     const tier = paidSaasTiers.find((p) => p.id === selectedSaasPlanId) ?? paidSaasTiers[1];
     const cycle: 'monthly' | 'quarterly' | 'annual' =
-      billing === 'quarterly' || billing === 'annual' ? billing : 'annual';
+      billing === 'quarterly' || billing === 'annual' ? billing : 'monthly';
     return {
       title: `LocalBoost ${t(tier.name, lang)}`,
       subtitle: t(tier.audience, lang),
-      priceDisplay: `$${tier[cycle]}`,
-      cycleSuffix: lang === 'fr' ? '/fiche/mois' : lang === 'es' ? '/local/mes' : '/loc/mo',
+      priceDisplay: `$${tier[cycle].toLocaleString()}`,
+      cycleSuffix:
+        cycle === 'quarterly'
+          ? lang === 'fr' ? '/fiche/trim.' : lang === 'es' ? '/local/trim.' : '/loc/qtr'
+          : cycle === 'annual'
+          ? lang === 'fr' ? '/fiche/an' : lang === 'es' ? '/local/año' : '/loc/yr'
+          : lang === 'fr' ? '/fiche/mois' : lang === 'es' ? '/local/mes' : '/loc/mo',
     };
   }, [family, selectedWebPlanId, selectedSaasPlanId, billing, lang, paidSaasTiers]);
 
@@ -423,7 +428,13 @@ export function AuthModal({
                 : paidSaasTiers.map((tier) => {
                     const active = selectedSaasPlanId === tier.id;
                     const cycle: 'monthly' | 'quarterly' | 'annual' =
-                      billing === 'quarterly' || billing === 'annual' ? billing : 'annual';
+                      billing === 'quarterly' || billing === 'annual' ? billing : 'monthly';
+                    const shortSuffix =
+                      cycle === 'quarterly'
+                        ? lang === 'fr' ? '/trim.' : lang === 'es' ? '/trim.' : '/qtr'
+                        : cycle === 'annual'
+                        ? lang === 'fr' ? '/an' : lang === 'es' ? '/año' : '/yr'
+                        : lang === 'fr' ? '/mois' : lang === 'es' ? '/mes' : '/mo';
                     return (
                       <button
                         key={tier.id}
@@ -442,9 +453,9 @@ export function AuthModal({
                           {active && <Check className="h-4 w-4 text-[#0E7A6E] shrink-0" />}
                         </div>
                         <p className="mt-1 font-display text-xl font-extrabold text-[#14213D] tabular-nums">
-                          ${tier[cycle]}
+                          ${tier[cycle].toLocaleString()}
                           <span className="text-[11px] font-normal text-[#64748B]">
-                            {lang === 'fr' ? '/mois' : lang === 'es' ? '/mes' : '/mo'}
+                            {shortSuffix}
                           </span>
                         </p>
                         <p className="mt-1 text-[11px] text-[#64748B] leading-snug">

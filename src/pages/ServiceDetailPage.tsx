@@ -24,6 +24,7 @@ import { DynamicQrStudio } from '../components/DynamicQrStudio';
 import { VCardCreatorStudio, type VCardToQrPayload } from '../components/vcard/VCardCreatorStudio';
 import { WebsitesShowcaseSection } from '../components/WebsitesShowcaseSection';
 import { FreeLocalSeoTools } from '../components/FreeLocalSeoTools';
+import { PricingSection } from '../components/PricingSection';
 
 interface ServiceDetailPageProps {
   lang: Lang;
@@ -702,13 +703,16 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
 
       {/* OPTIONAL ROI BLOCK ON LOCAL SEO */}
       {serviceId === 'local-seo-gmb' && (
-        <section className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 pb-16">
-          <RoiCalculator lang={lang} />
-        </section>
+        <>
+          <section className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 pb-16">
+            <RoiCalculator lang={lang} />
+          </section>
+          <PricingSection lang={lang} onNavigate={onNavigate} onOpenAuth={onOpenAuth} />
+        </>
       )}
 
       {/* FAQ */}
-      <section className="mx-auto max-w-3xl px-5 sm:px-6 pb-20">
+      <section className={`mx-auto max-w-3xl px-5 sm:px-6 pb-20 ${serviceId === 'local-seo-gmb' ? 'pt-8' : ''}`}>
         <h2 className="font-display text-2xl font-bold text-[#14213D] mb-6">FAQ</h2>
         <div className="divide-y divide-[#E5EAF1] border-y border-[#E5EAF1]">
           {service.faqs.map((faq, idx) => (

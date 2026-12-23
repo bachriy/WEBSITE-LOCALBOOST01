@@ -1,7 +1,24 @@
 import { useState } from 'react';
-import { Check, ArrowRight } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowRight,
+  Check,
+  Minus,
+  Plus,
+  ShieldCheck,
+  Cpu,
+  Globe,
+  BarChart3,
+} from 'lucide-react';
 import type { CheckoutSelection, Lang, RouteState } from '../types/site';
-import { PRICING_TIERS, WEBSITE_PLANS } from '../data/contentData';
+import {
+  BUSINESS_SCENARIOS,
+  COMPARISON_MATRIX,
+  OVERVIEW_PACKAGES,
+  PACKAGE_BREAKDOWNS,
+  PLATFORM_HIGHLIGHTS,
+  PRICING_FAQS,
+} from '../data/pricingOverviewData';
 import { t } from '../data/translations';
 
 interface PricingPageProps {
@@ -10,206 +27,580 @@ interface PricingPageProps {
   onOpenAuth: (mode: 'login' | 'signup', selection?: CheckoutSelection) => void;
 }
 
-export function PricingPage({ lang, onNavigate, onOpenAuth }: PricingPageProps) {
-  const [billing, setBilling] = useState<'monthly' | 'quarterly' | 'annual'>('annual');
-  const [locations, setLocations] = useState(1);
+const HIGHLIGHT_ICONS = [BarChart3, Cpu, ShieldCheck, Globe];
 
-  const discountFactor = locations >= 11 ? 0.65 : locations >= 6 ? 0.72 : locations >= 2 ? 0.85 : 1;
-  const discountLabel =
-    locations >= 11 ? '-35%' : locations >= 6 ? '-28%' : locations >= 2 ? '-15%' : '';
+function renderMatrixCell(value: string | boolean) {
+  if (value === true) {
+    return (
+      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#16B8A6]/15 text-[#0E7A6E] dark:text-[#2dd4bf]">
+        <Check className="h-3.5 w-3.5" aria-label="Included" />
+      </span>
+    );
+  }
+  if (value === false) {
+    return <span className="text-[#94A3B8]" aria-label="Not included">—</span>;
+  }
+  return <span className="text-xs font-medium text-[#334155] dark:text-slate-300 tabular-nums">{value}</span>;
+}
+
+export function PricingPage({ lang, onNavigate, onOpenAuth }: PricingPageProps) {
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  const scrollToSection = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   return (
-    <div className="bg-[#F7F9FC] text-[#202B3C]">
-      <section className="bg-[#0B1426] text-white py-20">
-        <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 text-center">
-          <p className="text-xs font-semibold text-[#16B8A6]">
-            {lang === 'fr' ? 'Tarification transparente' : lang === 'es' ? 'Precios transparentes' : 'Transparent SaaS Pricing'}
-          </p>
-          <h1 className="mt-3 font-display text-4xl sm:text-5xl font-extrabold tracking-tight max-w-2xl mx-auto">
-            {lang === 'fr'
-              ? 'Des forfaits simples qui évoluent avec vos établissements.'
-              : lang === 'es'
-              ? 'Planes simples que crecen con tus ubicaciones.'
-              : 'Simple plans that scale with every location.'}
-          </h1>
-          <p className="mt-4 text-sm text-slate-300 max-w-xl mx-auto">
-            {lang === 'fr'
-              ? 'Aucun paiement réel n’est activé dans cet aperçu. Architecture prête pour Stripe et WooCommerce.'
-              : lang === 'es'
-              ? 'No se procesan pagos reales en esta vista previa. Preparado para Stripe.'
-              : 'No live billing is active in this preview. Ready for Stripe or WooCommerce checkout once keys are connected.'}
-          </p>
+    <div className="bg-[#F7F9FC] dark:bg-black text-[#202B3C] dark:text-slate-100">
+      {/* 1. HERO & 4 PACKAGES OVERVIEW */}
+      <section className="bg-white dark:bg-[#050608] border-b border-[#E5EAF1] dark:border-[#1d232d]">
+        <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 pt-16 pb-14 lg:pt-20 lg:pb-16">
+          <div className="max-w-3xl">
+            <p className="text-xs font-semibold text-[#0E7A6E] dark:text-[#16B8A6]">
+              {lang === 'fr' ? 'Forfaits & Tarifs' : lang === 'es' ? 'Planes y precios' : 'Packages and pricing'}
+            </p>
+            <h1
+              className="mt-3 font-display font-extrabold tracking-tight leading-[1.08] text-[#0B1426] dark:text-white text-balance"
+              style={{ fontSize: 'clamp(2.2rem, 4.4vw, 3.65rem)' }}
+            >
+              {lang === 'fr' ? (
+                <>
+                  Quatre façons de travailler ensemble.{' '}
+                  <span className="text-[#0E7A6E] dark:text-[#16B8A6]">Un seul objectif : plus de clients.</span>
+                </>
+              ) : lang === 'es' ? (
+                <>
+                  Cuatro formas de trabajar juntos.{' '}
+                  <span className="text-[#0E7A6E] dark:text-[#16B8A6]">Un objetivo: más clientes.</span>
+                </>
+              ) : (
+                <>
+                  Four ways to work with us.{' '}
+                  <span className="text-[#0E7A6E] dark:text-[#16B8A6]">One goal: more booked jobs.</span>
+                </>
+              )}
+            </h1>
+            <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#475569] dark:text-slate-300 max-w-2xl">
+              {lang === 'fr'
+                ? 'Ce que comprend chaque formule, son tarif exact et le déroulement des premières semaines. Aucun paiement réel n’est activé dans cet aperçu.'
+                : lang === 'es'
+                ? 'Qué incluye cada plan, su precio exacto y cómo arrancan las primeras semanas. No se procesan pagos reales en esta vista previa.'
+                : 'Everything each package includes, what it costs, and how the first weeks unfold. Pick the one that fits, or start free and upgrade anytime. No live billing is active in this preview.'}
+            </p>
+          </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <div className="inline-flex rounded-xl bg-white/10 border border-white/15 p-1">
-              {(['monthly', 'quarterly', 'annual'] as const).map((cycle) => (
-                <button
-                  key={cycle}
-                  type="button"
-                  onClick={() => setBilling(cycle)}
-                  className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
-                    billing === cycle ? 'bg-[#16B8A6] text-[#0B1426]' : 'text-slate-200 hover:text-white'
+          {/* 4 Package Cards */}
+          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
+            {OVERVIEW_PACKAGES.map((pkg) => {
+              const isHighlight = Boolean(pkg.highlight);
+              return (
+                <article
+                  key={pkg.id}
+                  className={`relative rounded-2xl flex flex-col justify-between overflow-hidden transition-transform duration-200 ${
+                    isHighlight
+                      ? 'bg-[#0B1426] dark:bg-[#0c1d21] text-white border-2 border-[#16B8A6] shadow-xl lg:-my-2'
+                      : 'bg-[#F0F4F8] dark:bg-[#0c1017] text-[#14213D] dark:text-slate-100 border border-[#DCE4EE] dark:border-[#1f2735]'
                   }`}
                 >
-                  {cycle === 'monthly'
-                    ? lang === 'fr' ? 'Mensuel' : lang === 'es' ? 'Mensual' : 'Monthly'
-                    : cycle === 'quarterly'
-                    ? lang === 'fr' ? 'Trimestriel' : lang === 'es' ? 'Trimestral' : 'Quarterly'
-                    : lang === 'fr' ? 'Annuel' : lang === 'es' ? 'Anual' : 'Annual'}
-                </button>
-              ))}
-            </div>
+                  <div>
+                    {isHighlight && pkg.popularTag && (
+                      <div className="bg-[#F4B942] px-4 py-1.5 text-center text-[11px] font-bold tracking-wide text-[#0B1426]">
+                        {t(pkg.popularTag, lang)}
+                      </div>
+                    )}
+                    <div className="p-6">
+                      <p
+                        className={`text-xs italic leading-snug ${
+                          isHighlight ? 'text-[#7BE4D7]' : 'text-[#475569] dark:text-slate-400'
+                        }`}
+                      >
+                        {t(pkg.quote, lang)}
+                      </p>
+                      <h2
+                        className={`mt-2.5 font-display text-2xl font-extrabold tracking-tight ${
+                          isHighlight ? 'text-white' : 'text-[#0B1426] dark:text-white'
+                        }`}
+                      >
+                        {t(pkg.title, lang)}
+                      </h2>
+                      <p
+                        className={`mt-2 font-display text-3xl font-extrabold tabular-nums tracking-tight ${
+                          isHighlight ? 'text-white' : 'text-[#0B1426] dark:text-white'
+                        }`}
+                      >
+                        {t(pkg.priceDisplay, lang)}
+                      </p>
+                      <p
+                        className={`mt-2 text-xs leading-relaxed ${
+                          isHighlight ? 'text-slate-300' : 'text-[#64748B] dark:text-slate-400'
+                        }`}
+                      >
+                        {t(pkg.priceNote, lang)}
+                      </p>
 
-            <div className="inline-flex items-center gap-2 rounded-xl bg-white/10 border border-white/15 px-3.5 py-2 text-xs">
-              <span className="text-slate-300">
-                {lang === 'fr' ? 'Fiches :' : lang === 'es' ? 'Locales:' : 'Locations:'}
-              </span>
-              <button
-                type="button"
-                onClick={() => setLocations((v) => Math.max(1, v - 1))}
-                className="h-6 w-6 rounded bg-white/10 hover:bg-white/20 font-bold"
-              >
-                -
-              </button>
-              <span className="font-mono-data font-bold w-5 text-center">{locations}</span>
-              <button
-                type="button"
-                onClick={() => setLocations((v) => Math.min(30, v + 1))}
-                className="h-6 w-6 rounded bg-white/10 hover:bg-white/20 font-bold"
-              >
-                +
-              </button>
-              {discountLabel && (
-                <span className="text-[#F4B942] font-semibold ml-1">{discountLabel}</span>
-              )}
-            </div>
+                      <div
+                        className={`my-5 h-px ${
+                          isHighlight ? 'bg-white/15' : 'bg-[#DCE4EE] dark:bg-[#1f2735]'
+                        }`}
+                      />
+
+                      <ul
+                        className={`space-y-2.5 text-xs leading-relaxed ${
+                          isHighlight ? 'text-slate-200' : 'text-[#334155] dark:text-slate-300'
+                        }`}
+                      >
+                        {pkg.features.map((feat) => (
+                          <li key={feat.en} className="flex items-start gap-2.5">
+                            <span
+                              className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
+                                isHighlight
+                                  ? 'bg-[#16B8A6] text-[#0B1426]'
+                                  : 'bg-[#0E7A6E] text-white dark:bg-[#16B8A6] dark:text-[#0B1426]'
+                              }`}
+                            >
+                              <Check className="h-2.5 w-2.5 stroke-[3]" />
+                            </span>
+                            <span>{t(feat, lang)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="px-6 pb-6 pt-2 space-y-3">
+                    <button
+                      type="button"
+                      onClick={() => onOpenAuth('signup', pkg.selection)}
+                      className={`w-full rounded-full px-4 py-3 text-xs font-bold whitespace-nowrap transition-colors ${
+                        isHighlight
+                          ? 'bg-[#16B8A6] text-[#0B1426] hover:bg-[#19ccb8]'
+                          : 'bg-[#0B1426] text-white hover:bg-[#1c2d52] dark:bg-[#1c2533] dark:hover:bg-[#253143]'
+                      }`}
+                    >
+                      {t(pkg.cta, lang)}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollToSection(pkg.anchorId)}
+                      className={`w-full inline-flex items-center justify-center gap-1 text-xs font-semibold transition-colors ${
+                        isHighlight
+                          ? 'text-slate-200 hover:text-white'
+                          : 'text-[#334155] dark:text-slate-300 hover:text-[#0E7A6E] dark:hover:text-[#16B8A6]'
+                      }`}
+                    >
+                      <span className="underline underline-offset-4">{t(pkg.detailLabel, lang)}</span>
+                      <ArrowDown className="h-3 w-3 shrink-0" />
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          {/* 4-Column Platform Highlights Strip */}
+          <div className="mt-12 pt-8 border-t border-[#E5EAF1] dark:border-[#1d232d] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {PLATFORM_HIGHLIGHTS.map((item, idx) => {
+              const Icon = HIGHLIGHT_ICONS[idx % HIGHLIGHT_ICONS.length];
+              return (
+                <div key={item.value.en} className="flex items-start gap-3">
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E6F7F5] dark:bg-[#072220] text-[#0E7A6E] dark:text-[#16B8A6]">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-display text-sm font-extrabold text-[#0B1426] dark:text-white tabular-nums">
+                      {t(item.value, lang)}
+                    </p>
+                    <p className="text-xs font-medium text-[#334155] dark:text-slate-300">
+                      {t(item.label, lang)}
+                    </p>
+                    <p className="text-[11px] text-[#64748B] dark:text-slate-400">
+                      {t(item.detail, lang)}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-          {PRICING_TIERS.map((tier) => {
-            const perUnit = Math.round(tier[billing] * discountFactor);
-            const total = perUnit * (tier.id === 'free' ? 1 : locations);
-            return (
-              <div
-                key={tier.id}
-                className={`rounded-2xl p-6 flex flex-col justify-between border ${
-                  tier.highlight
-                    ? 'bg-[#14213D] text-white border-[#14213D] shadow-xl'
-                    : 'bg-white text-[#202B3C] border-[#E5EAF1]'
-                }`}
-              >
-                <div>
-                  <h2 className={`font-display text-xl font-bold ${tier.highlight ? 'text-white' : 'text-[#14213D]'}`}>
-                    {t(tier.name, lang)}
-                  </h2>
-                  <p className={`mt-1 text-xs ${tier.highlight ? 'text-slate-300' : 'text-[#64748B]'}`}>
-                    {t(tier.audience, lang)}
-                  </p>
-                  <div className="mt-5 tabular-nums">
-                    <span className="font-display text-4xl font-extrabold">${perUnit}</span>
-                    <span className={`text-xs ml-1 ${tier.highlight ? 'text-slate-300' : 'text-[#64748B]'}`}>
-                      {lang === 'fr' ? '/fiche/mois' : lang === 'es' ? '/local/mes' : '/loc/mo'}
-                    </span>
-                    {tier.id !== 'free' && locations > 1 && (
-                      <p className={`text-[11px] mt-1 ${tier.highlight ? 'text-[#16B8A6]' : 'text-[#0E7A6E]'}`}>
-                        Total: ${total}/{lang === 'fr' ? 'mois' : lang === 'es' ? 'mes' : 'mo'} ({locations}×)
-                      </p>
-                    )}
+      {/* 2. FOUR DETAILED BREAKDOWN SECTIONS */}
+      {PACKAGE_BREAKDOWNS.map((section) => {
+        const isTinted = section.bandTone === 'tinted';
+        return (
+          <section
+            key={section.id}
+            id={section.id}
+            className={`scroll-mt-20 border-b border-[#E5EAF1] dark:border-[#1d232d] ${
+              isTinted ? 'bg-[#EEF4F6] dark:bg-[#070b10]' : 'bg-white dark:bg-[#000000]'
+            }`}
+          >
+            <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16 lg:py-20">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+                {/* Left sticky summary column */}
+                <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
+                  <div>
+                    <p className="text-xs font-semibold text-[#0E7A6E] dark:text-[#16B8A6]">
+                      {t(section.kicker, lang)}
+                    </p>
+                    <h2 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1426] dark:text-white">
+                      {t(section.title, lang)}
+                    </h2>
                   </div>
 
-                  <ul className={`mt-6 space-y-2.5 text-xs ${tier.highlight ? 'text-slate-200' : 'text-[#334155]'}`}>
-                    {tier.features.map((f) => (
-                      <li key={f.en} className="flex items-start gap-2">
-                        <Check className="h-3.5 w-3.5 text-[#16B8A6] shrink-0 mt-0.5" />
-                        <span>{t(f, lang)}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <div
+                    className={`rounded-2xl p-6 border ${
+                      isTinted
+                        ? 'bg-white dark:bg-[#0d121a] border-[#DCE4EE] dark:border-[#1f2735]'
+                        : 'bg-[#F3F6FA] dark:bg-[#0d121a] border-[#E5EAF1] dark:border-[#1f2735]'
+                    }`}
+                  >
+                    <p className="font-display text-2xl sm:text-3xl font-extrabold text-[#0B1426] dark:text-white tabular-nums">
+                      {t(section.priceHeadline, lang)}
+                    </p>
+                    <ul className="mt-4 space-y-2 text-xs sm:text-sm text-[#475569] dark:text-slate-300">
+                      {section.priceBullets.map((b) => (
+                        <li key={b.en} className="flex items-start gap-2">
+                          <span className="mt-2 h-1 w-1 rounded-full bg-[#0E7A6E] dark:bg-[#16B8A6] shrink-0" />
+                          <span>{t(b, lang)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <p className="text-sm leading-relaxed text-[#475569] dark:text-slate-300">
+                    <strong className="text-[#0B1426] dark:text-white">
+                      {lang === 'fr' ? 'Idéal pour : ' : lang === 'es' ? 'Ideal para: ' : 'Best for: '}
+                    </strong>
+                    {t(section.bestFor, lang)}
+                  </p>
+
+                  <div className="flex flex-wrap gap-3 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => onOpenAuth('signup', section.selection)}
+                      className="rounded-full bg-[#0E7A6E] dark:bg-[#16B8A6] px-5 py-2.5 text-xs sm:text-sm font-bold text-white dark:text-[#0B1426] hover:bg-[#0b665c] dark:hover:bg-[#19ccb8] transition-colors whitespace-nowrap"
+                    >
+                      {t(section.primaryCta, lang)}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (section.secondaryRoute.type === 'tools') {
+                          onNavigate({ page: 'tools' });
+                        } else {
+                          onNavigate({ page: 'service', serviceId: section.secondaryRoute.serviceId });
+                        }
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#CBD5E1] dark:border-[#2c3647] bg-white dark:bg-transparent px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#14213D] dark:text-slate-200 hover:border-[#0E7A6E] dark:hover:border-[#16B8A6] transition-colors whitespace-nowrap"
+                    >
+                      <span>{t(section.secondaryCta, lang)}</span>
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+                    </button>
+                  </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() =>
-                    onOpenAuth('signup', {
-                      source: 'saas-plan',
-                      planId: tier.id,
-                      billing,
-                    })
-                  }
-                  className={`mt-7 w-full rounded-lg px-4 py-2.5 text-xs font-semibold ${
-                    tier.highlight ? 'bg-[#16B8A6] text-[#0B1426] hover:bg-[#19ccb8]' : 'bg-[#14213D] text-white hover:bg-[#1c2d52]'
-                  }`}
-                >
-                  {t(tier.cta, lang)}
-                </button>
+                {/* Right detail panels + dark 3-step timeline */}
+                <div className="lg:col-span-7 space-y-5">
+                  <p className="text-sm sm:text-base leading-relaxed text-[#334155] dark:text-slate-300 max-w-2xl">
+                    {t(section.intro, lang)}
+                  </p>
+
+                  {section.panels.map((panel) => (
+                    <div
+                      key={panel.title.en}
+                      className={`rounded-2xl p-6 border ${
+                        panel.tone === 'white'
+                          ? 'bg-white dark:bg-[#0c1017] border-[#DCE4EE] dark:border-[#1f2735]'
+                          : 'bg-[#F0F4F8] dark:bg-[#0d121a] border-[#E5EAF1] dark:border-[#1f2735]'
+                      }`}
+                    >
+                      <h3 className="font-display text-base font-bold text-[#0B1426] dark:text-white">
+                        {t(panel.title, lang)}
+                      </h3>
+                      <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-xs sm:text-sm text-[#334155] dark:text-slate-300">
+                        {panel.items.map((item) => (
+                          <li key={item.en} className="flex items-start gap-2.5">
+                            <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#0E7A6E] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]">
+                              <Check className="h-2.5 w-2.5 stroke-[3]" />
+                            </span>
+                            <span>{t(item, lang)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+
+                  {/* Dark 3-step timeline */}
+                  <div className="rounded-2xl bg-[#0B1426] dark:bg-[#0c1d21] text-white p-6 border border-[#14213D] dark:border-[#18383d]">
+                    <h3 className="font-display text-sm font-bold text-white">
+                      {lang === 'fr' ? 'Comment cela démarre' : lang === 'es' ? 'Cómo empieza' : 'How it starts'}
+                    </h3>
+                    <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-0 sm:divide-x sm:divide-white/15">
+                      {section.timeline.map((step, i) => (
+                        <div key={step.step.en} className={i === 0 ? 'sm:pr-5' : i === 2 ? 'sm:pl-5' : 'sm:px-5'}>
+                          <p className="text-xs font-semibold text-[#16B8A6]">{t(step.step, lang)}</p>
+                          <p className="mt-1 text-xs sm:text-sm leading-relaxed text-slate-200">
+                            {t(step.desc, lang)}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               </div>
-            );
-          })}
-        </div>
+            </div>
+          </section>
+        );
+      })}
 
-        {/* Comparison Table */}
-        <div className="mt-16 overflow-x-auto rounded-2xl border border-[#E5EAF1] bg-white">
-          <table className="w-full text-left text-sm min-w-[680px]">
-            <thead className="border-b border-[#E5EAF1] bg-[#F7F9FC] text-xs font-semibold text-[#14213D]">
-              <tr>
-                <th className="py-4 px-5">{lang === 'fr' ? 'Quota / Limite' : lang === 'es' ? 'Límite' : 'Limit / Feature'}</th>
-                {PRICING_TIERS.map((tier) => (
-                  <th key={tier.id} className="py-4 px-4">{t(tier.name, lang)}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5EAF1] text-xs sm:text-sm tabular-nums">
-              <tr>
-                <td className="py-3.5 px-5 font-medium text-[#334155]">{lang === 'fr' ? 'Fiches Google' : lang === 'es' ? 'Ubicaciones' : 'Business Locations'}</td>
-                {PRICING_TIERS.map((tier) => <td key={tier.id} className="py-3.5 px-4">{tier.locations}</td>)}
-              </tr>
-              <tr>
-                <td className="py-3.5 px-5 font-medium text-[#334155]">{lang === 'fr' ? 'Mots-clés suivis' : lang === 'es' ? 'Palabras clave' : 'Tracked Keywords'}</td>
-                {PRICING_TIERS.map((tier) => <td key={tier.id} className="py-3.5 px-4">{tier.keywords}</td>)}
-              </tr>
-              <tr>
-                <td className="py-3.5 px-5 font-medium text-[#334155]">{lang === 'fr' ? 'Audits 116 facteurs' : lang === 'es' ? 'Auditorías 116' : '116-Factor Audits'}</td>
-                {PRICING_TIERS.map((tier) => <td key={tier.id} className="py-3.5 px-4">{tier.audits}</td>)}
-              </tr>
-              <tr>
-                <td className="py-3.5 px-5 font-medium text-[#334155]">{lang === 'fr' ? 'Crédits IA / mois' : lang === 'es' ? 'Créditos IA / mes' : 'AI Credits / mo'}</td>
-                {PRICING_TIERS.map((tier) => <td key={tier.id} className="py-3.5 px-4">{tier.aiCredits}</td>)}
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        {/* Website Bundles Cross-link */}
-        <div className="mt-16 rounded-2xl border border-[#E5EAF1] bg-white p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div>
-            <p className="text-xs font-semibold text-[#0E7A6E]">
-              {lang === 'fr' ? 'Service 02 · Sites Web PRO & 3D' : lang === 'es' ? 'Servicio 02 · Webs PRO y 3D' : 'Service 02 · PRO & 3D Websites'}
+      {/* 3. FULL COMPARISON MATRIX TABLE */}
+      <section className="bg-white dark:bg-[#000000] py-16 lg:py-20 border-b border-[#E5EAF1] dark:border-[#1d232d]">
+        <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mb-10">
+            <p className="text-xs font-semibold text-[#0E7A6E] dark:text-[#16B8A6]">
+              {lang === 'fr' ? 'Comparatif détaillé' : lang === 'es' ? 'Comparativa detallada' : 'Compare packages'}
             </p>
-            <h3 className="mt-1 font-display text-2xl font-bold text-[#14213D]">
+            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1426] dark:text-white">
               {lang === 'fr'
-                ? 'Besoin également d’un site web orienté conversion ?'
+                ? 'Tout ce que vous obtenez, formule par formule.'
                 : lang === 'es'
-                ? '¿También necesitas un sitio web orientado a reservas?'
-                : 'Need a custom conversion website built for you?'}
-            </h3>
-            <p className="mt-2 text-sm text-[#64748B]">
-              {WEBSITE_PLANS.map((w) => `${t(w.name, lang)} $${w.monthly}/mo`).join(' · ')}
-            </p>
+                ? 'Todo lo que incluye cada plan.'
+                : 'Everything you get, side by side.'}
+            </h2>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              onNavigate({ page: 'service', serviceId: 'websites' });
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+
+          <div className="overflow-x-auto rounded-2xl border border-[#DCE4EE] dark:border-[#1f2735] bg-white dark:bg-[#0a0c10]">
+            <table className="w-full text-left border-collapse min-w-[760px]">
+              <thead>
+                <tr className="border-b border-[#DCE4EE] dark:border-[#1f2735]">
+                  <th className="py-4 px-5 text-xs font-semibold text-[#475569] dark:text-slate-400">
+                    {lang === 'fr' ? 'Fonctionnalité' : lang === 'es' ? 'Qué obtienes' : 'What you get'}
+                  </th>
+                  <th className="py-4 px-4 text-center text-xs sm:text-sm font-bold text-[#0B1426] dark:text-white">
+                    {lang === 'fr' ? 'Local SEO & Avis' : lang === 'es' ? 'SEO Local y Reseñas' : 'Local SEO & Reviews'}
+                  </th>
+                  <th className="py-4 px-4 text-center text-xs sm:text-sm font-bold text-[#0B1426] dark:text-white">
+                    {lang === 'fr' ? 'Sites Web' : lang === 'es' ? 'Webs' : 'Websites'}
+                  </th>
+                  <th className="py-4 px-4 text-center text-xs sm:text-sm font-bold bg-[#0E7A6E] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]">
+                    {lang === 'fr' ? 'Growth + Site Web' : lang === 'es' ? 'Growth + Web' : 'Growth + Website'}
+                  </th>
+                  <th className="py-4 px-4 text-center text-xs sm:text-sm font-bold text-[#0B1426] dark:text-white">
+                    {lang === 'fr' ? 'Pro Multi-Sites' : lang === 'es' ? 'Pro Multi-Sede' : 'Pro Multi-Site'}
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E5EAF1] dark:divide-[#1a202a] text-xs sm:text-sm">
+                {COMPARISON_MATRIX.map((row) => (
+                  <tr key={row.label.en} className="hover:bg-[#F7F9FC] dark:hover:bg-[#11161f] transition-colors">
+                    <td className="py-3.5 px-5 font-medium text-[#202B3C] dark:text-slate-200">
+                      {t(row.label, lang)}
+                    </td>
+                    <td className="py-3.5 px-4 text-center">{renderMatrixCell(row.seo)}</td>
+                    <td className="py-3.5 px-4 text-center">{renderMatrixCell(row.websites)}</td>
+                    <td className="py-3.5 px-4 text-center bg-[#EBF7F5]/70 dark:bg-[#072220]/70">
+                      {renderMatrixCell(row.growthBundle)}
+                    </td>
+                    <td className="py-3.5 px-4 text-center">{renderMatrixCell(row.pro)}</td>
+                  </tr>
+                ))}
+                <tr className="bg-[#F7F9FC] dark:bg-[#0d121a] border-t border-[#DCE4EE] dark:border-[#1f2735] font-display font-bold tabular-nums">
+                  <td className="py-4 px-5 text-[#0B1426] dark:text-white">
+                    {lang === 'fr' ? 'Tarif mensuel' : lang === 'es' ? 'Precio mensual' : 'Price'}
+                  </td>
+                  <td className="py-4 px-4 text-center text-[#0B1426] dark:text-white">
+                    {lang === 'fr' ? 'Dès $97/mois' : lang === 'es' ? 'Desde $97/mes' : 'From $97/mo'}
+                  </td>
+                  <td className="py-4 px-4 text-center text-[#0B1426] dark:text-white">
+                    {lang === 'fr' ? 'Dès $139/mois' : lang === 'es' ? 'Desde $139/mes' : 'From $139/mo'}
+                  </td>
+                  <td className="py-4 px-4 text-center bg-[#EBF7F5] dark:bg-[#072220] text-[#0E7A6E] dark:text-[#16B8A6]">
+                    {lang === 'fr' ? '$283/mois' : lang === 'es' ? '$283/mes' : '$283/mo'}
+                  </td>
+                  <td className="py-4 px-4 text-center text-[#0B1426] dark:text-white">
+                    {lang === 'fr' ? '$169/mois' : lang === 'es' ? '$169/mes' : '$169/mo'}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. ILLUSTRATIVE LOCAL-BUSINESS SCENARIOS MOSAIC (adapts PDF p.5 honestly) */}
+      <section className="bg-[#EEF4F6] dark:bg-[#070b10] py-16 lg:py-20 border-b border-[#E5EAF1] dark:border-[#1d232d]">
+        <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold text-[#0E7A6E] dark:text-[#16B8A6]">
+                {lang === 'fr'
+                  ? 'Cas d’usage · Exemples illustratifs'
+                  : lang === 'es'
+                  ? 'Casos de uso · Ejemplos ilustrativos'
+                  : 'How local teams use LocalBoost · Illustrative scenarios'}
+              </p>
+              <h2 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1426] dark:text-white">
+                {lang === 'fr'
+                  ? 'Une formule pensée pour chaque activité locale.'
+                  : lang === 'es'
+                  ? 'Un plan adaptado a cada tipo de negocio local.'
+                  : 'The right setup for every kind of local business.'}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                onNavigate({ page: 'solutions' });
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0E7A6E] dark:text-[#16B8A6] hover:underline whitespace-nowrap shrink-0"
+            >
+              <span>{lang === 'fr' ? 'Explorer toutes les solutions' : lang === 'es' ? 'Ver todas las soluciones' : 'Explore all solutions'}</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            {BUSINESS_SCENARIOS.map((card) => {
+              const toneClass =
+                card.tone === 'navy'
+                  ? 'bg-[#0B1426] text-white border-[#14213D]'
+                  : card.tone === 'teal'
+                  ? 'bg-[#0E7A6E] text-white border-[#0E7A6E] dark:bg-[#0d544c] dark:border-[#16B8A6]/40'
+                  : card.tone === 'soft'
+                  ? 'bg-[#F8FAFC] dark:bg-[#0d121a] text-[#14213D] dark:text-slate-100 border-[#DCE4EE] dark:border-[#1f2735]'
+                  : 'bg-white dark:bg-[#0c1017] text-[#14213D] dark:text-slate-100 border-[#DCE4EE] dark:border-[#1f2735]';
+              const isDarkCard = card.tone === 'navy' || card.tone === 'teal';
+              return (
+                <article
+                  key={card.sector.en}
+                  className={`rounded-2xl p-6 border flex flex-col justify-between min-h-[260px] ${toneClass}`}
+                >
+                  <div>
+                    <p
+                      className={`text-xs font-semibold ${
+                        isDarkCard ? 'text-[#A7F3E9]' : 'text-[#0E7A6E] dark:text-[#16B8A6]'
+                      }`}
+                    >
+                      {t(card.sector, lang)}
+                    </p>
+                    <h3 className={`mt-2.5 font-display text-lg font-bold leading-snug ${isDarkCard ? 'text-white' : 'text-[#0B1426] dark:text-white'}`}>
+                      {t(card.headline, lang)}
+                    </h3>
+                    <p
+                      className={`mt-3 text-xs leading-relaxed ${
+                        isDarkCard ? 'text-white/85' : 'text-[#475569] dark:text-slate-300'
+                      }`}
+                    >
+                      {t(card.summary, lang)}
+                    </p>
+                  </div>
+                  <div
+                    className={`mt-6 pt-4 border-t text-xs font-semibold ${
+                      isDarkCard
+                        ? 'border-white/15 text-[#F4B942]'
+                        : 'border-[#E5EAF1] dark:border-[#1f2735] text-[#0E7A6E] dark:text-[#16B8A6]'
+                    }`}
+                  >
+                    {t(card.outcomeLabel, lang)}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. FAQ ACCORDION */}
+      <section className="bg-white dark:bg-[#000000] py-16 lg:py-20">
+        <div className="mx-auto max-w-3xl px-5 sm:px-6">
+          <div className="text-center mb-10">
+            <p className="text-xs font-semibold text-[#0E7A6E] dark:text-[#16B8A6]">FAQ</p>
+            <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-[#0B1426] dark:text-white">
+              {lang === 'fr' ? 'Questions fréquentes' : lang === 'es' ? 'Preguntas frecuentes' : 'Frequently asked questions'}
+            </h2>
+          </div>
+
+          <div className="divide-y divide-[#E5EAF1] dark:divide-[#1f2735] border-y border-[#E5EAF1] dark:border-[#1f2735]">
+            {PRICING_FAQS.map((faq, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div key={faq.q.en} className="py-5">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaq((prev) => (prev === idx ? null : idx))}
+                    className="flex w-full items-center justify-between gap-4 text-left font-display text-sm sm:text-base font-bold text-[#0B1426] dark:text-white"
+                  >
+                    <span>{t(faq.q, lang)}</span>
+                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#0E7A6E] dark:text-[#16B8A6]">
+                      {isOpen ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <p className="mt-3 text-sm leading-relaxed text-[#475569] dark:text-slate-300 pr-8">
+                      {t(faq.a, lang)}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. CLOSING CTA BANNER */}
+      <section className="bg-white dark:bg-[#000000] pb-20 px-5 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1160px] rounded-3xl bg-[#0B1426] dark:bg-[#0c1d21] border border-[#14213D] dark:border-[#18383d] px-6 py-14 sm:px-12 sm:py-16 text-center text-white relative overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-25"
+            style={{
+              background:
+                'radial-gradient(600px circle at 50% 0%, rgba(22,184,166,0.55), transparent 65%)',
             }}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#14213D] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1c2d52] shrink-0"
-          >
-            <span>{lang === 'fr' ? 'Voir les formules web' : lang === 'es' ? 'Ver planes web' : 'Explore Website Plans'}</span>
-            <ArrowRight className="h-4 w-4" />
-          </button>
+          />
+          <div className="relative max-w-2xl mx-auto">
+            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white text-balance">
+              {lang === 'fr'
+                ? 'Vous hésitez entre deux formules ? Parlons-en.'
+                : lang === 'es'
+                ? '¿Dudas entre dos planes? Te ayudamos.'
+                : 'Not sure which one? Ask us.'}
+            </h2>
+            <p className="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">
+              {lang === 'fr'
+                ? 'Créez un compte gratuit ou testez nos outils SEO locaux, Codes QR et cartes vCard pour voir immédiatement par où commencer.'
+                : lang === 'es'
+                ? 'Crea una cuenta gratis o prueba nuestras herramientas SEO, QR y vCard para saber por dónde empezar.'
+                : 'Start with a free account or try our free SEO, QR Code, and vCard tools to discover the best fit for your business — even if it is the smallest plan.'}
+            </p>
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => onOpenAuth('signup', { source: 'general', label: 'Pricing Page Inquiry' })}
+                className="rounded-full bg-[#16B8A6] px-6 py-3 text-sm font-bold text-[#0B1426] hover:bg-[#19ccb8] transition-colors whitespace-nowrap"
+              >
+                {lang === 'fr' ? 'Créer un compte gratuit' : lang === 'es' ? 'Crear cuenta gratis' : 'Start Free Account'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onNavigate({ page: 'tools' });
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10 transition-colors whitespace-nowrap"
+              >
+                <span>{lang === 'fr' ? 'Explorer les outils gratuits' : lang === 'es' ? 'Explorar herramientas gratis' : 'Explore Free Tools'}</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
         </div>
       </section>
     </div>
