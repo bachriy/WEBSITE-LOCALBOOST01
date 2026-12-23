@@ -14,6 +14,17 @@ export type CrmSection =
   | 'call-tracking'
   | 'missed-call-sms'
   | 'call-recordings'
+  | 'social-dms'
+  | 'email-automation'
+  | 'reputation'
+  | 'review-requests'
+  | 'review-cards'
+  | 'review-reminders'
+  | 'past-campaigns'
+  | 'gbp-integration'
+  | 'ai-review-replies'
+  | 'review-to-social'
+  | 'review-alerts'
   | 'reviews'
   | 'marketing'
   | 'automations'
@@ -2104,6 +2115,1126 @@ Client : D'accord, merci d'avoir réagi vite. Je m'organise pour 15h.`,
     },
   ];
 }
+
+// ── SERVICE N° 13 : MESSAGERIE SOCIALE UNIFIÉE (SOCIAL DMs) ──────────────────
+export type SocialDmChannel = 'instagram' | 'facebook' | 'whatsapp' | 'google';
+
+export const SOCIAL_DM_CHANNELS: SocialDmChannel[] = [
+  'instagram',
+  'facebook',
+  'whatsapp',
+  'google',
+];
+
+export type SocialDmStatus = 'open' | 'waiting' | 'booked' | 'archived';
+
+export const SOCIAL_DM_STATUSES: SocialDmStatus[] = [
+  'open',
+  'waiting',
+  'booked',
+  'archived',
+];
+
+export type SocialDmSender = 'contact' | 'team';
+
+export interface CrmSocialThread {
+  id: string;
+  ownerId: string;
+  channel: SocialDmChannel;
+  contactName: string;
+  contactHandle: string;
+  contactPhone?: string;
+  status: SocialDmStatus;
+  unreadCount: number;
+  lastMessagePreview: string;
+  lastMessageAtIso: string;
+  tags: string[];
+  customerId?: string;
+  assignedTo?: string;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export interface CrmSocialMessage {
+  id: string;
+  ownerId: string;
+  sender: SocialDmSender;
+  body: string;
+  sentAtIso: string;
+  createdAtIso: string;
+}
+
+export const SOCIAL_DM_LIMITS = {
+  contactName: 120,
+  contactHandle: 80,
+  contactPhone: 40,
+  lastMessagePreview: 300,
+  assignedTo: 80,
+  messageBody: 1200,
+  maxUnread: 999,
+  maxTags: 6,
+  tagLen: 40,
+};
+
+export function createDemoSocialThreads(ownerId = 'demo-tenant'): CrmSocialThread[] {
+  return [
+    {
+      id: 'dm-301',
+      ownerId,
+      channel: 'instagram',
+      contactName: 'Léa Fontaine',
+      contactHandle: '@lea.fontaine.deco',
+      contactPhone: '+33 6 44 19 88 12',
+      status: 'open',
+      unreadCount: 2,
+      lastMessagePreview: 'Bonjour, est-ce que vous intervenez cette semaine pour un remplacement de robinet cuisine ?',
+      lastMessageAtIso: isoHoursAgo(1),
+      tags: ['Devis', 'Cuisine'],
+      assignedTo: 'Marc',
+      createdAtIso: isoHoursAgo(3),
+      updatedAtIso: isoHoursAgo(1),
+    },
+    {
+      id: 'dm-302',
+      ownerId,
+      channel: 'whatsapp',
+      contactName: 'Karim Belkacem',
+      contactHandle: '+33 6 12 78 54 90',
+      contactPhone: '+33 6 12 78 54 90',
+      status: 'booked',
+      unreadCount: 0,
+      lastMessagePreview: 'Parfait pour jeudi à 9h30, merci pour la rapidité !',
+      lastMessageAtIso: isoHoursAgo(5),
+      tags: ['RDV confirmé', 'Urgence'],
+      assignedTo: 'Sophie',
+      createdAtIso: isoHoursAgo(12),
+      updatedAtIso: isoHoursAgo(5),
+    },
+    {
+      id: 'dm-303',
+      ownerId,
+      channel: 'facebook',
+      contactName: 'Olivier Garnier',
+      contactHandle: 'Olivier Garnier',
+      contactPhone: '+33 6 88 30 14 75',
+      status: 'waiting',
+      unreadCount: 1,
+      lastMessagePreview: 'Je vous envoie la photo du tableau électrique ce soir dès que je rentre.',
+      lastMessageAtIso: isoHoursAgo(9),
+      tags: ['Photo attendue', 'Électricité'],
+      assignedTo: 'Marc',
+      createdAtIso: isoHoursAgo(20),
+      updatedAtIso: isoHoursAgo(9),
+    },
+    {
+      id: 'dm-304',
+      ownerId,
+      channel: 'google',
+      contactName: 'Camille Laurent',
+      contactHandle: 'Messages Google',
+      status: 'open',
+      unreadCount: 1,
+      lastMessagePreview: 'Avez-vous un forfait pour l’entretien annuel d’une pompe à chaleur ?',
+      lastMessageAtIso: isoHoursAgo(16),
+      tags: ['Entretien', 'PAC'],
+      createdAtIso: isoHoursAgo(16),
+      updatedAtIso: isoHoursAgo(16),
+    },
+    {
+      id: 'dm-305',
+      ownerId,
+      channel: 'whatsapp',
+      contactName: 'Hélène Marchand',
+      contactHandle: '+33 6 59 03 41 28',
+      contactPhone: '+33 6 59 03 41 28',
+      status: 'archived',
+      unreadCount: 0,
+      lastMessagePreview: 'Merci pour l’intervention d’hier, je viens de laisser un avis 5 étoiles sur Google !',
+      lastMessageAtIso: isoHoursAgo(48),
+      tags: ['Avis 5★', 'Terminé'],
+      createdAtIso: isoHoursAgo(72),
+      updatedAtIso: isoHoursAgo(48),
+    },
+  ];
+}
+
+export function createDemoSocialMessages(ownerId = 'demo-tenant'): Record<string, CrmSocialMessage[]> {
+  return {
+    'dm-301': [
+      {
+        id: 'msg-301-1',
+        ownerId,
+        sender: 'contact',
+        body: 'Bonjour, j’ai vu vos réalisations sur Instagram, c’est très propre.',
+        sentAtIso: isoHoursAgo(3),
+        createdAtIso: isoHoursAgo(3),
+      },
+      {
+        id: 'msg-301-2',
+        ownerId,
+        sender: 'team',
+        body: 'Merci beaucoup Léa ! Comment puis-je vous aider pour votre projet ?',
+        sentAtIso: isoHoursAgo(2.5),
+        createdAtIso: isoHoursAgo(2.5),
+      },
+      {
+        id: 'msg-301-3',
+        ownerId,
+        sender: 'contact',
+        body: 'Bonjour, est-ce que vous intervenez cette semaine pour un remplacement de robinet cuisine ?',
+        sentAtIso: isoHoursAgo(1),
+        createdAtIso: isoHoursAgo(1),
+      },
+    ],
+    'dm-302': [
+      {
+        id: 'msg-302-1',
+        ownerId,
+        sender: 'contact',
+        body: 'Bonsoir, nous avons un léger goutte-à-goutte sous le lavabo de la salle de bain.',
+        sentAtIso: isoHoursAgo(12),
+        createdAtIso: isoHoursAgo(12),
+      },
+      {
+        id: 'msg-302-2',
+        ownerId,
+        sender: 'team',
+        body: 'Bonjour Karim, nous pouvons passer jeudi matin à 9h30 pour vérifier et réparer. Est-ce que cela vous convient ?',
+        sentAtIso: isoHoursAgo(7),
+        createdAtIso: isoHoursAgo(7),
+      },
+      {
+        id: 'msg-302-3',
+        ownerId,
+        sender: 'contact',
+        body: 'Parfait pour jeudi à 9h30, merci pour la rapidité !',
+        sentAtIso: isoHoursAgo(5),
+        createdAtIso: isoHoursAgo(5),
+      },
+    ],
+    'dm-303': [
+      {
+        id: 'msg-303-1',
+        ownerId,
+        sender: 'contact',
+        body: 'Bonjour, est-il possible d’avoir une estimation pour ajouter une prise renforcée au garage ?',
+        sentAtIso: isoHoursAgo(20),
+        createdAtIso: isoHoursAgo(20),
+      },
+      {
+        id: 'msg-303-2',
+        ownerId,
+        sender: 'team',
+        body: 'Bien sûr Olivier ! Pour vous donner un tarif précis, pouvez-vous m’envoyer une photo de votre tableau électrique ?',
+        sentAtIso: isoHoursAgo(14),
+        createdAtIso: isoHoursAgo(14),
+      },
+      {
+        id: 'msg-303-3',
+        ownerId,
+        sender: 'contact',
+        body: 'Je vous envoie la photo du tableau électrique ce soir dès que je rentre.',
+        sentAtIso: isoHoursAgo(9),
+        createdAtIso: isoHoursAgo(9),
+      },
+    ],
+    'dm-304': [
+      {
+        id: 'msg-304-1',
+        ownerId,
+        sender: 'contact',
+        body: 'Avez-vous un forfait pour l’entretien annuel d’une pompe à chaleur ?',
+        sentAtIso: isoHoursAgo(16),
+        createdAtIso: isoHoursAgo(16),
+      },
+    ],
+    'dm-305': [
+      {
+        id: 'msg-305-1',
+        ownerId,
+        sender: 'team',
+        body: 'Bonjour Hélène, merci pour votre confiance hier. Tout fonctionne parfaitement depuis notre passage ?',
+        sentAtIso: isoHoursAgo(52),
+        createdAtIso: isoHoursAgo(52),
+      },
+      {
+        id: 'msg-305-2',
+        ownerId,
+        sender: 'contact',
+        body: 'Merci pour l’intervention d’hier, je viens de laisser un avis 5 étoiles sur Google !',
+        sentAtIso: isoHoursAgo(48),
+        createdAtIso: isoHoursAgo(48),
+      },
+    ],
+  };
+}
+
+// ── SERVICE N° 14 : AUTOMATISATION DES E-MAILS ───────────────────────────────
+export type EmailAutoTrigger =
+  | 'welcome'
+  | 'estimate-followup'
+  | 'appointment-reminder'
+  | 'invoice-reminder'
+  | 'review-request'
+  | 'seasonal-reengage';
+
+export const EMAIL_AUTO_TRIGGERS: EmailAutoTrigger[] = [
+  'welcome',
+  'estimate-followup',
+  'appointment-reminder',
+  'invoice-reminder',
+  'review-request',
+  'seasonal-reengage',
+];
+
+export type EmailAutoLogStatus =
+  | 'scheduled'
+  | 'sent'
+  | 'opened'
+  | 'replied'
+  | 'unsubscribed';
+
+export const EMAIL_AUTO_LOG_STATUSES: EmailAutoLogStatus[] = [
+  'scheduled',
+  'sent',
+  'opened',
+  'replied',
+  'unsubscribed',
+];
+
+export interface CrmEmailSequence {
+  id: string;
+  ownerId: string;
+  name: string;
+  trigger: EmailAutoTrigger;
+  delayHours: number;
+  subject: string;
+  bodyTemplate: string;
+  includeReviewLink: boolean;
+  active: boolean;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export interface CrmEmailLog {
+  id: string;
+  ownerId: string;
+  sequenceId: string;
+  sequenceName: string;
+  trigger: EmailAutoTrigger;
+  recipientName: string;
+  recipientEmail: string;
+  subject: string;
+  bodySent: string;
+  status: EmailAutoLogStatus;
+  customerId?: string;
+  sentAtIso: string;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export const EMAIL_AUTO_LIMITS = {
+  name: 120,
+  subject: 180,
+  body: 2000,
+  recipientName: 120,
+  recipientEmail: 160,
+  maxDelayHours: 2160,
+};
+
+export function renderEmailAutoTemplate(
+  template: string,
+  vars: {
+    firstName?: string;
+    company?: string;
+    service?: string;
+    phone?: string;
+    reviewUrl?: string;
+  },
+): string {
+  const firstName = vars.firstName?.trim() || 'Client';
+  const company = vars.company?.trim() || 'Votre équipe';
+  const service = vars.service?.trim() || 'votre demande';
+  const phone = vars.phone?.trim() || '';
+  const reviewUrl = vars.reviewUrl?.trim() || '';
+  return template
+    .replaceAll('{{prenom}}', firstName)
+    .replaceAll('{{entreprise}}', company)
+    .replaceAll('{{service}}', service)
+    .replaceAll('{{telephone}}', phone)
+    .replaceAll('{{lien_avis}}', reviewUrl)
+    .trim();
+}
+
+export function createDemoEmailSequences(ownerId = 'demo-tenant'): CrmEmailSequence[] {
+  return [
+    {
+      id: 'eseq-401',
+      ownerId,
+      name: 'Relance devis sans réponse (48h)',
+      trigger: 'estimate-followup',
+      delayHours: 48,
+      subject: 'Votre devis pour {{service}} — une question ?',
+      bodyTemplate: `Bonjour {{prenom}},
+
+Nous espérons que vous allez bien. Suite à l’envoi de notre devis pour {{service}}, nous voulions vérifier si vous aviez la moindre question ou besoin d’un ajustement.
+
+Nous pouvons bloquer un créneau dès la semaine prochaine si le projet vous convient.
+
+Belle journée,
+{{entreprise}}
+{{telephone}}`,
+      includeReviewLink: false,
+      active: true,
+      createdAtIso: isoHoursAgo(120),
+      updatedAtIso: isoHoursAgo(48),
+    },
+    {
+      id: 'eseq-402',
+      ownerId,
+      name: 'Rappel de rendez-vous (la veille)',
+      trigger: 'appointment-reminder',
+      delayHours: 24,
+      subject: 'Rappel : notre passage prévu demain ({{entreprise}})',
+      bodyTemplate: `Bonjour {{prenom}},
+
+Ceci est un petit rappel pour confirmer notre rendez-vous prévu demain concernant {{service}}.
+
+En cas d’imprévu ou pour nous transmettre un code d’accès, il vous suffit de répondre à cet e-mail ou d’appeler le {{telephone}}.
+
+À très vite,
+{{entreprise}}`,
+      includeReviewLink: false,
+      active: true,
+      createdAtIso: isoHoursAgo(110),
+      updatedAtIso: isoHoursAgo(36),
+    },
+    {
+      id: 'eseq-403',
+      ownerId,
+      name: 'Demande d’avis Google après chantier',
+      trigger: 'review-request',
+      delayHours: 24,
+      subject: 'Merci {{prenom}} ! Comment s’est passée notre intervention ?',
+      bodyTemplate: `Bonjour {{prenom}},
+
+Merci encore d’avoir fait confiance à {{entreprise}} pour {{service}}.
+
+Votre avis compte énormément pour notre petite équipe locale. Si tout s’est bien passé, pourriez-vous prendre 30 secondes pour partager votre retour sur Google ?
+{{lien_avis}}
+
+Un grand merci et à bientôt !
+{{entreprise}}`,
+      includeReviewLink: true,
+      active: true,
+      createdAtIso: isoHoursAgo(96),
+      updatedAtIso: isoHoursAgo(24),
+    },
+    {
+      id: 'eseq-404',
+      ownerId,
+      name: 'Bienvenue nouveau contact',
+      trigger: 'welcome',
+      delayHours: 0,
+      subject: 'Merci pour votre demande — {{entreprise}}',
+      bodyTemplate: `Bonjour {{prenom}},
+
+Nous avons bien reçu votre demande concernant {{service}}. Un membre de l’équipe {{entreprise}} revient vers vous très rapidement pour organiser la suite.
+
+Si c’est urgent, vous pouvez nous joindre directement au {{telephone}}.
+
+Cordialement,
+{{entreprise}}`,
+      includeReviewLink: false,
+      active: true,
+      createdAtIso: isoHoursAgo(84),
+      updatedAtIso: isoHoursAgo(84),
+    },
+    {
+      id: 'eseq-405',
+      ownerId,
+      name: 'Rappel doux de facture (J+7)',
+      trigger: 'invoice-reminder',
+      delayHours: 168,
+      subject: 'Suivi de votre facture — {{entreprise}}',
+      bodyTemplate: `Bonjour {{prenom}},
+
+Sauf erreur de notre part, le règlement de votre dernière intervention ({{service}}) n’a pas encore été enregistré. Si le paiement est déjà parti, merci de ne pas tenir compte de ce message.
+
+Pour toute question ou besoin d’un duplicata, répondez simplement à cet e-mail.
+
+Merci d’avance,
+{{entreprise}}`,
+      includeReviewLink: false,
+      active: false,
+      createdAtIso: isoHoursAgo(72),
+      updatedAtIso: isoHoursAgo(72),
+    },
+    {
+      id: 'eseq-406',
+      ownerId,
+      name: 'Entretien saisonnier (anciens clients)',
+      trigger: 'seasonal-reengage',
+      delayHours: 2160,
+      subject: 'Pensez à votre entretien annuel avant la saison !',
+      bodyTemplate: `Bonjour {{prenom}},
+
+Il y a bientôt un an, {{entreprise}} intervenait chez vous pour {{service}}. Pour garder un confort optimal et éviter les pannes surprises, nous ouvrons dès maintenant nos créneaux d’entretien annuel.
+
+Répondez à cet e-mail ou appelez le {{telephone}} pour réserver votre date.
+
+À bientôt,
+{{entreprise}}`,
+      includeReviewLink: false,
+      active: true,
+      createdAtIso: isoHoursAgo(60),
+      updatedAtIso: isoHoursAgo(12),
+    },
+  ];
+}
+
+export function createDemoEmailLogs(ownerId = 'demo-tenant'): CrmEmailLog[] {
+  return [
+    {
+      id: 'elog-401',
+      ownerId,
+      sequenceId: 'eseq-401',
+      sequenceName: 'Relance devis sans réponse (48h)',
+      trigger: 'estimate-followup',
+      recipientName: 'Claire Moreau',
+      recipientEmail: 'claire.moreau@exemple.fr',
+      subject: 'Votre devis pour remplacement chaudière — une question ?',
+      bodySent: 'Bonjour Claire, suite à l’envoi de notre devis pour remplacement chaudière, nous voulions vérifier si vous aviez des questions.',
+      status: 'replied',
+      sentAtIso: isoHoursAgo(4),
+      createdAtIso: isoHoursAgo(4),
+      updatedAtIso: isoHoursAgo(2),
+    },
+    {
+      id: 'elog-402',
+      ownerId,
+      sequenceId: 'eseq-403',
+      sequenceName: 'Demande d’avis Google après chantier',
+      trigger: 'review-request',
+      recipientName: 'Antoine Mercier',
+      recipientEmail: 'antoine.mercier@exemple.fr',
+      subject: 'Merci Antoine ! Comment s’est passée notre intervention ?',
+      bodySent: 'Bonjour Antoine, merci encore d’avoir fait confiance à notre équipe. Un petit avis sur Google nous aide beaucoup !',
+      status: 'opened',
+      sentAtIso: isoHoursAgo(11),
+      createdAtIso: isoHoursAgo(11),
+      updatedAtIso: isoHoursAgo(8),
+    },
+    {
+      id: 'elog-403',
+      ownerId,
+      sequenceId: 'eseq-402',
+      sequenceName: 'Rappel de rendez-vous (la veille)',
+      trigger: 'appointment-reminder',
+      recipientName: 'Nadia Benali',
+      recipientEmail: 'nadia.benali@exemple.fr',
+      subject: 'Rappel : notre passage prévu demain',
+      bodySent: 'Bonjour Nadia, petit rappel pour confirmer notre rendez-vous prévu demain pour votre entretien de climatisation.',
+      status: 'sent',
+      sentAtIso: isoHoursAgo(19),
+      createdAtIso: isoHoursAgo(19),
+      updatedAtIso: isoHoursAgo(19),
+    },
+    {
+      id: 'elog-404',
+      ownerId,
+      sequenceId: 'eseq-406',
+      sequenceName: 'Entretien saisonnier (anciens clients)',
+      trigger: 'seasonal-reengage',
+      recipientName: 'Marc Dubois',
+      recipientEmail: 'marc.dubois@exemple.fr',
+      subject: 'Pensez à votre entretien annuel avant la saison !',
+      bodySent: 'Bonjour Marc, nous ouvrons dès maintenant nos créneaux d’entretien annuel avant la haute saison.',
+      status: 'opened',
+      sentAtIso: isoHoursAgo(34),
+      createdAtIso: isoHoursAgo(34),
+      updatedAtIso: isoHoursAgo(30),
+    },
+    {
+      id: 'elog-405',
+      ownerId,
+      sequenceId: 'eseq-405',
+      sequenceName: 'Rappel doux de facture (J+7)',
+      trigger: 'invoice-reminder',
+      recipientName: 'Julie Bernard',
+      recipientEmail: 'julie.bernard@exemple.fr',
+      subject: 'Suivi de votre facture',
+      bodySent: 'Bonjour Julie, sauf erreur de notre part, le règlement de votre dernière intervention n’a pas encore été enregistré.',
+      status: 'scheduled',
+      sentAtIso: isoHoursAgo(52),
+      createdAtIso: isoHoursAgo(52),
+      updatedAtIso: isoHoursAgo(52),
+    },
+  ];
+}
+
+// ── SERVICE N° 15 : GESTION DE LA RÉPUTATION MULTI-PLATEFORMES ──────────────
+export type ReputationPlatform =
+  | 'google'
+  | 'facebook'
+  | 'trustpilot'
+  | 'yelp'
+  | 'pagesjaunes';
+
+export const REPUTATION_PLATFORMS: ReputationPlatform[] = [
+  'google',
+  'facebook',
+  'trustpilot',
+  'yelp',
+  'pagesjaunes',
+];
+
+export type ReputationStatus = 'pending' | 'replied' | 'escalated' | 'resolved';
+
+export const REPUTATION_STATUSES: ReputationStatus[] = [
+  'pending',
+  'replied',
+  'escalated',
+  'resolved',
+];
+
+export type ReputationSentiment = 'positive' | 'neutral' | 'negative';
+
+export const REPUTATION_SENTIMENTS: ReputationSentiment[] = [
+  'positive',
+  'neutral',
+  'negative',
+];
+
+export interface CrmReputationEntry {
+  id: string;
+  ownerId: string;
+  platform: ReputationPlatform;
+  authorName: string;
+  rating: number;
+  comment: string;
+  replyText: string;
+  status: ReputationStatus;
+  sentiment: ReputationSentiment;
+  verified: boolean;
+  customerId?: string;
+  reviewedAtIso: string;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export const REPUTATION_LIMITS = {
+  authorName: 120,
+  comment: 1500,
+  replyText: 1200,
+};
+
+export function inferReputationSentiment(rating: number): ReputationSentiment {
+  if (rating >= 4) return 'positive';
+  if (rating === 3) return 'neutral';
+  return 'negative';
+}
+
+export function createDemoReputationEntries(ownerId = 'demo-tenant'): CrmReputationEntry[] {
+  return [
+    {
+      id: 'rep-501',
+      ownerId,
+      platform: 'google',
+      authorName: 'Claire Moreau',
+      rating: 5,
+      comment: 'Intervention ultra rapide suite à ma panne de chaudière. Technicien ponctuel, souriant et chantier impeccable. Je recommande les yeux fermés !',
+      replyText: 'Un immense merci Claire pour votre confiance ! Toute l’équipe est ravie d’avoir pu vous dépanner rapidement.',
+      status: 'replied',
+      sentiment: 'positive',
+      verified: true,
+      reviewedAtIso: isoHoursAgo(5),
+      createdAtIso: isoHoursAgo(5),
+      updatedAtIso: isoHoursAgo(3),
+    },
+    {
+      id: 'rep-502',
+      ownerId,
+      platform: 'facebook',
+      authorName: 'Karim Belkacem',
+      rating: 5,
+      comment: 'Devis clair envoyé le jour même et travail très soigné pour notre salle de bain. Rien à redire.',
+      replyText: '',
+      status: 'pending',
+      sentiment: 'positive',
+      verified: true,
+      reviewedAtIso: isoHoursAgo(14),
+      createdAtIso: isoHoursAgo(14),
+      updatedAtIso: isoHoursAgo(14),
+    },
+    {
+      id: 'rep-503',
+      ownerId,
+      platform: 'google',
+      authorName: 'Julie Bernard',
+      rating: 2,
+      comment: 'Travail correct mais passage décalé de deux heures le matin sans être prévenue assez tôt.',
+      replyText: '',
+      status: 'escalated',
+      sentiment: 'negative',
+      verified: true,
+      reviewedAtIso: isoHoursAgo(22),
+      createdAtIso: isoHoursAgo(22),
+      updatedAtIso: isoHoursAgo(21),
+    },
+    {
+      id: 'rep-504',
+      ownerId,
+      platform: 'trustpilot',
+      authorName: 'Antoine Mercier',
+      rating: 5,
+      comment: 'Excellent suivi du début à la fin. Les rappels par SMS avant la visite sont vraiment pratiques.',
+      replyText: 'Merci beaucoup Antoine ! C’est un plaisir d’accompagner des clients aussi sympathiques.',
+      status: 'replied',
+      sentiment: 'positive',
+      verified: true,
+      reviewedAtIso: isoHoursAgo(38),
+      createdAtIso: isoHoursAgo(38),
+      updatedAtIso: isoHoursAgo(32),
+    },
+    {
+      id: 'rep-505',
+      ownerId,
+      platform: 'pagesjaunes',
+      authorName: 'Marc Dubois',
+      rating: 3,
+      comment: 'Diagnostic efficace pour la recherche de fuite. Tarif un peu élevé mais le rapport photo est complet.',
+      replyText: '',
+      status: 'pending',
+      sentiment: 'neutral',
+      verified: false,
+      reviewedAtIso: isoHoursAgo(64),
+      createdAtIso: isoHoursAgo(64),
+      updatedAtIso: isoHoursAgo(64),
+    },
+    {
+      id: 'rep-506',
+      ownerId,
+      platform: 'yelp',
+      authorName: 'Nadia Benali',
+      rating: 4,
+      comment: 'Entretien de climatisation effectué proprement en moins d’une heure. Très bonne communication.',
+      replyText: 'Merci Nadia pour ce retour ! À l’année prochaine pour le suivi de vos unités.',
+      status: 'resolved',
+      sentiment: 'positive',
+      verified: true,
+      reviewedAtIso: isoHoursAgo(96),
+      createdAtIso: isoHoursAgo(96),
+      updatedAtIso: isoHoursAgo(90),
+    },
+  ];
+}
+
+// ── SERVICE #17: CUSTOM BRANDED REVIEW CARD WITH LOGO ─────────────────────
+export type ReviewCardTheme = 'light' | 'navy' | 'teal';
+export const REVIEW_CARD_THEMES: ReviewCardTheme[] = ['light', 'navy', 'teal'];
+
+export interface CrmReviewCard {
+  id: string;
+  ownerId: string;
+  name: string;
+  headline: string;
+  message: string;
+  ctaLabel: string;
+  accentColor: string;
+  theme: ReviewCardTheme;
+  showStars: boolean;
+  showPhone: boolean;
+  showWebsite: boolean;
+  logoUrl: string;
+  reviewUrl: string;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export const REVIEW_CARD_LIMITS = {
+  name: 120,
+  headline: 120,
+  message: 400,
+  ctaLabel: 80,
+  logoUrl: 400,
+  reviewUrl: 400,
+};
+
+export function createDemoReviewCards(ownerId = 'demo-tenant'): CrmReviewCard[] {
+  const now = new Date().toISOString();
+  return [
+    {
+      id: 'rcard-101',
+      ownerId,
+      name: 'Carte comptoir & accueil',
+      headline: 'Merci pour votre confiance !',
+      message: 'Votre avis en 30 secondes aide les habitants de notre région à choisir un professionnel local fiable.',
+      ctaLabel: 'Scannez pour laisser un avis Google',
+      accentColor: '#16B8A6',
+      theme: 'light',
+      showStars: true,
+      showPhone: true,
+      showWebsite: true,
+      logoUrl: '',
+      reviewUrl: '',
+      createdAtIso: now,
+      updatedAtIso: now,
+    },
+    {
+      id: 'rcard-102',
+      ownerId,
+      name: 'Carte intervention terrain',
+      headline: 'Satisfait de notre passage ?',
+      message: 'Partagez votre expérience sur Google — chaque étoile compte énormément pour toute l’équipe.',
+      ctaLabel: 'Scanner le QR Code',
+      accentColor: '#16B8A6',
+      theme: 'navy',
+      showStars: true,
+      showPhone: true,
+      showWebsite: false,
+      logoUrl: '',
+      reviewUrl: '',
+      createdAtIso: now,
+      updatedAtIso: now,
+    },
+  ];
+}
+
+// ── SERVICE #18: AUTOMATED REVIEW REMINDERS ──────────────────────────────
+export type ReviewReminderChannel = 'sms' | 'email' | 'whatsapp';
+export const REVIEW_REMINDER_CHANNELS: ReviewReminderChannel[] = ['sms', 'email', 'whatsapp'];
+
+export interface CrmReviewReminder {
+  id: string;
+  ownerId: string;
+  name: string;
+  channel: ReviewReminderChannel;
+  delayDays: number;
+  maxAttempts: number;
+  stopOnClick: boolean;
+  stopOnReview: boolean;
+  quietHours: string;
+  messageTemplate: string;
+  active: boolean;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export const REVIEW_REMINDER_LIMITS = {
+  name: 120,
+  quietHours: 40,
+  messageTemplate: 800,
+};
+
+export function createDemoReviewReminders(ownerId = 'demo-tenant'): CrmReviewReminder[] {
+  const now = new Date().toISOString();
+  return [
+    {
+      id: 'rrem-101',
+      ownerId,
+      name: 'Relance douce SMS J+3',
+      channel: 'sms',
+      delayDays: 3,
+      maxAttempts: 2,
+      stopOnClick: true,
+      stopOnReview: true,
+      quietHours: '09:00–19:00',
+      messageTemplate:
+        'Bonjour {nom}, petit rappel amical suite à votre visite chez {entreprise}. Votre avis Google en 30 secondes nous aide beaucoup : {lien} Merci !',
+      active: true,
+      createdAtIso: now,
+      updatedAtIso: now,
+    },
+    {
+      id: 'rrem-102',
+      ownerId,
+      name: 'Rappel final E-mail J+7',
+      channel: 'email',
+      delayDays: 7,
+      maxAttempts: 1,
+      stopOnClick: true,
+      stopOnReview: true,
+      quietHours: '09:00–18:00',
+      messageTemplate:
+        'Bonjour {nom},\n\nNous espérons que notre intervention vous a donné entière satisfaction. Si vous avez une minute, partager votre expérience sur Google aide d’autres clients à faire confiance à {entreprise} :\n{lien}\n\nUn grand merci,\nL’équipe {entreprise}',
+      active: true,
+      createdAtIso: now,
+      updatedAtIso: now,
+    },
+    {
+      id: 'rrem-103',
+      ownerId,
+      name: 'Suivi WhatsApp J+5',
+      channel: 'whatsapp',
+      delayDays: 5,
+      maxAttempts: 1,
+      stopOnClick: true,
+      stopOnReview: true,
+      quietHours: '10:00–19:00',
+      messageTemplate:
+        'Bonjour {nom} ! Merci encore pour votre confiance envers {entreprise}. Si tout était parfait, vous pouvez nous laisser un avis rapide ici : {lien}',
+      active: false,
+      createdAtIso: now,
+      updatedAtIso: now,
+    },
+  ];
+}
+
+// ── SERVICE #19: PAST-CUSTOMER REVIEW CAMPAIGNS ──────────────────────────
+export type PastCampaignAudience = 'all_unreviewed' | 'completed' | 'vip' | 'recent_90d';
+export const PAST_CAMPAIGN_AUDIENCES: PastCampaignAudience[] = [
+  'all_unreviewed',
+  'completed',
+  'vip',
+  'recent_90d',
+];
+export type PastCampaignStatus = 'draft' | 'active' | 'paused' | 'completed';
+export const PAST_CAMPAIGN_STATUSES: PastCampaignStatus[] = [
+  'draft',
+  'active',
+  'paused',
+  'completed',
+];
+
+export interface CrmPastReviewCampaign {
+  id: string;
+  ownerId: string;
+  name: string;
+  channel: ReviewReminderChannel;
+  audienceFilter: PastCampaignAudience;
+  batchSizePerDay: number;
+  status: PastCampaignStatus;
+  messageTemplate: string;
+  invitedCount: number;
+  convertedCount: number;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export const PAST_CAMPAIGN_LIMITS = {
+  name: 120,
+  messageTemplate: 1000,
+};
+
+export function createDemoPastReviewCampaigns(ownerId = 'demo-tenant'): CrmPastReviewCampaign[] {
+  const now = new Date().toISOString();
+  return [
+    {
+      id: 'pcamp-101',
+      ownerId,
+      name: 'Relance clients satisfaits (Printemps)',
+      channel: 'sms',
+      audienceFilter: 'all_unreviewed',
+      batchSizePerDay: 15,
+      status: 'active',
+      messageTemplate:
+        'Bonjour {nom}, merci d’avoir fait appel à {entreprise} ! Si vous êtes satisfait de notre service, un petit avis Google nous aide énormément : {lien} Merci beaucoup !',
+      invitedCount: 24,
+      convertedCount: 9,
+      createdAtIso: now,
+      updatedAtIso: now,
+    },
+    {
+      id: 'pcamp-102',
+      ownerId,
+      name: 'Clients fidèles & VIP',
+      channel: 'email',
+      audienceFilter: 'vip',
+      batchSizePerDay: 10,
+      status: 'draft',
+      messageTemplate:
+        'Bonjour {nom},\n\nMerci pour votre fidélité envers {entreprise}. Votre retour sur Google fait toute la différence pour notre entreprise locale :\n{lien}\n\nÀ très bientôt,\nL’équipe {entreprise}',
+      invitedCount: 0,
+      convertedCount: 0,
+      createdAtIso: now,
+      updatedAtIso: now,
+    },
+  ];
+}
+
+// ── SERVICE #20: GOOGLE BUSINESS PROFILE INTEGRATION ─────────────────────
+export type GbpConnectionStatus = 'not_connected' | 'pending_verification' | 'connected';
+export const GBP_CONNECTION_STATUSES: GbpConnectionStatus[] = [
+  'not_connected',
+  'pending_verification',
+  'connected',
+];
+
+export interface CrmGbpProfile {
+  ownerId: string;
+  businessName: string;
+  primaryCategory: string;
+  phone: string;
+  websiteUrl: string;
+  reviewUrl: string;
+  mapsUrl: string;
+  address: string;
+  openingHours: string;
+  description: string;
+  connectionStatus: GbpConnectionStatus;
+  syncReviewsEnabled: boolean;
+  syncPostsEnabled: boolean;
+  syncQaEnabled: boolean;
+  syncHoursEnabled: boolean;
+  updatedAtIso: string;
+}
+
+export const GBP_LIMITS = {
+  businessName: 120,
+  primaryCategory: 100,
+  phone: 40,
+  url: 400,
+  address: 200,
+  openingHours: 300,
+  description: 750,
+};
+
+export function createDefaultGbpProfile(ownerId = 'demo-tenant'): CrmGbpProfile {
+  return {
+    ownerId,
+    businessName: 'Northside Home Services',
+    primaryCategory: 'Services à domicile & dépannage',
+    phone: '',
+    websiteUrl: '',
+    reviewUrl: '',
+    mapsUrl: '',
+    address: '',
+    openingHours: 'Lun–Ven 08:00–19:00 · Sam 09:00–13:00',
+    description: '',
+    connectionStatus: 'not_connected',
+    syncReviewsEnabled: true,
+    syncPostsEnabled: true,
+    syncQaEnabled: false,
+    syncHoursEnabled: true,
+    updatedAtIso: new Date().toISOString(),
+  };
+}
+
+// ── Service #21: AI Review Reply Drafts & Reusable Templates ───────────
+export type ReplyDraftTone = 'warm' | 'professional' | 'apologetic' | 'concise';
+export type ReplyRatingBand = 'high' | 'neutral' | 'low';
+export type ReplyTemplateLang = 'fr' | 'en' | 'es';
+
+export const REPLY_DRAFT_TONES: ReplyDraftTone[] = [
+  'warm',
+  'professional',
+  'apologetic',
+  'concise',
+];
+
+export const REPLY_RATING_BANDS: ReplyRatingBand[] = ['high', 'neutral', 'low'];
+export const REPLY_TEMPLATE_LANGS: ReplyTemplateLang[] = ['fr', 'en', 'es'];
+
+export interface CrmReplyTemplate {
+  id: string;
+  ownerId: string;
+  name: string;
+  tone: ReplyDraftTone;
+  language: ReplyTemplateLang;
+  ratingBand: ReplyRatingBand;
+  body: string;
+  signature: string;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export const REPLY_TEMPLATE_LIMITS = {
+  name: 100,
+  body: 1000,
+  signature: 160,
+};
+
+export function createDemoReplyTemplates(ownerId = 'demo-tenant'): CrmReplyTemplate[] {
+  const now = new Date().toISOString();
+  return [
+    {
+      id: 'tpl-warm-5star-fr',
+      ownerId,
+      name: 'Remerciement chaleureux 4–5★',
+      tone: 'warm',
+      language: 'fr',
+      ratingBand: 'high',
+      body: 'Merci beaucoup {client} pour votre confiance et ce superbe retour ! Toute l’équipe de {entreprise} est ravie que notre intervention vous ait donné entière satisfaction. Au plaisir de vous revoir bientôt !',
+      signature: '— L’équipe {entreprise}',
+      createdAtIso: now,
+      updatedAtIso: now,
+    },
+    {
+      id: 'tpl-neutral-3star-fr',
+      ownerId,
+      name: 'Réponse équilibrée 3★',
+      tone: 'professional',
+      language: 'fr',
+      ratingBand: 'neutral',
+      body: 'Merci {client} d’avoir pris le temps de partager votre avis. Nous sommes heureux d’avoir pu intervenir et restons à votre écoute pour améliorer ce qui peut l’être. N’hésitez pas à nous appeler au {telephone} si vous souhaitez échanger.',
+      signature: '— La direction, {entreprise}',
+      createdAtIso: now,
+      updatedAtIso: now,
+    },
+    {
+      id: 'tpl-apology-low-fr',
+      ownerId,
+      name: 'Désescalade empathique 1–2★',
+      tone: 'apologetic',
+      language: 'fr',
+      ratingBand: 'low',
+      body: 'Bonjour {client}, nous sommes sincèrement désolés que votre expérience n’ait pas été à la hauteur de vos attentes. Votre satisfaction est notre priorité : contactez-nous directement au {telephone} afin que nous puissions régler cela rapidement avec vous.',
+      signature: '— La direction, {entreprise}',
+      createdAtIso: now,
+      updatedAtIso: now,
+    },
+  ];
+}
+
+// ── Service #23: Review & Reputation Alerts ────────────────────────────
+export interface CrmReviewAlertRule {
+  ownerId: string;
+  alertLowRatingEnabled: boolean;
+  lowRatingThreshold: number;
+  alertNewReviewEnabled: boolean;
+  alertUnrepliedHours: number;
+  alertMissedCallEnabled: boolean;
+  notifyEmail: boolean;
+  notifySms: boolean;
+  notifyInApp: boolean;
+  recipientEmail: string;
+  recipientPhone: string;
+  quietHoursStart: string;
+  quietHoursEnd: string;
+  weeklyDigestEnabled: boolean;
+  updatedAtIso: string;
+}
+
+export const REVIEW_ALERT_LIMITS = {
+  recipientEmail: 160,
+  recipientPhone: 40,
+  quietTime: 10,
+};
+
+export function createDefaultReviewAlertRule(ownerId = 'demo-tenant'): CrmReviewAlertRule {
+  return {
+    ownerId,
+    alertLowRatingEnabled: true,
+    lowRatingThreshold: 3,
+    alertNewReviewEnabled: true,
+    alertUnrepliedHours: 24,
+    alertMissedCallEnabled: true,
+    notifyEmail: true,
+    notifySms: false,
+    notifyInApp: true,
+    recipientEmail: '',
+    recipientPhone: '',
+    quietHoursStart: '21:00',
+    quietHoursEnd: '08:00',
+    weeklyDigestEnabled: true,
+    updatedAtIso: new Date().toISOString(),
+  };
+}
+
+
+
+
 
 
 

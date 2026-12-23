@@ -22,6 +22,14 @@ import {
   PhoneCall,
   PhoneMissed,
   Headphones,
+  Mail,
+  ShieldCheck,
+  Send,
+  BellRing,
+  MapPin,
+  Wand2,
+  Share2,
+  Bell,
   RefreshCw,
   Database,
   CheckCircle2,
@@ -74,6 +82,17 @@ import { VoiceAiStudioView } from './VoiceAiStudioView';
 import { CallTrackingView } from './CallTrackingView';
 import { MissedCallSmsView } from './MissedCallSmsView';
 import { CallRecordingsView } from './CallRecordingsView';
+import { SocialDmsView } from './SocialDmsView';
+import { EmailAutomationView } from './EmailAutomationView';
+import { ReputationView } from './ReputationView';
+import { ReviewRequestsView } from './ReviewRequestsView';
+import { ReviewCardStudioView } from './ReviewCardStudioView';
+import { ReviewRemindersView } from './ReviewRemindersView';
+import { PastCustomerCampaignsView } from './PastCustomerCampaignsView';
+import { GbpIntegrationView } from './GbpIntegrationView';
+import { AiReviewRepliesView } from './AiReviewRepliesView';
+import { ReviewToSocialView } from './ReviewToSocialView';
+import { ReviewAlertsView } from './ReviewAlertsView';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
 
 interface FieldServiceCrmAppProps {
@@ -123,6 +142,28 @@ const COPY = {
     missedSmsDesc: 'Send an automatic friendly SMS seconds after any missed call to capture the booking.',
     recordingsTitle: 'Call Recordings',
     recordingsDesc: 'Read summaries, action items, and full transcripts of every call with consent tracking.',
+    socialDmsTitle: 'Social DMs Inbox',
+    socialDmsDesc: 'Reply to Instagram, Facebook, WhatsApp, and Google messages in one calm inbox.',
+    emailAutoTitle: 'Email Automation',
+    emailAutoDesc: 'Follow up quotes, remind visits, and ask for Google reviews automatically.',
+    reputationTitle: 'Reputation',
+    reputationDesc: 'Monitor Google, Facebook, Trustpilot, Yelp, and directory reviews with fast replies.',
+    reviewReqTitle: 'Review Requests',
+    reviewReqDesc: 'Send one-click Google review invites via SMS, WhatsApp, email, or printable QR code.',
+    reviewCardTitle: 'Branded Review Card',
+    reviewCardDesc: 'Design printable Google review cards with your logo, colors, and HD PNG download.',
+    reviewRemTitle: 'Review Reminders',
+    reviewRemDesc: 'Schedule friendly day 3, 5, and 7 follow-ups that stop once a customer posts a review.',
+    pastCampTitle: 'Past-Customer Campaigns',
+    pastCampDesc: 'Re-engage satisfied past customers in steady daily batches to grow Google reviews.',
+    gbpTitle: 'Google Business Profile',
+    gbpDesc: 'Optimize your Google listing checklist, links, hours, and review sync preferences.',
+    aiReplyTitle: 'AI Review Replies',
+    aiReplyDesc: 'Draft warm, empathetic review replies with AI and save your favorite reusable templates.',
+    revSocialTitle: '5★ Review → Social Post',
+    revSocialDesc: 'Turn top customer reviews into HD PNG social graphics and save captions to your planner.',
+    revAlertsTitle: 'Review Alerts',
+    revAlertsDesc: 'Track low-rating reviews, overdue replies, and unrecovered missed calls in one calm inbox.',
     settingsTitle: 'Settings',
     settingsDesc: 'Company name, phone number, address, currency, and integrations.',
     reviewsStat: (n: number, avg: string) => `${n} review requests · ${avg}`,
@@ -212,6 +253,28 @@ const COPY = {
     missedSmsDesc: 'Envoyez automatiquement un SMS chaleureux quelques secondes après un appel manqué.',
     recordingsTitle: 'Transcriptions d’appels',
     recordingsDesc: 'Retrouvez le résumé, les points d’action et le texte complet de chaque appel.',
+    socialDmsTitle: 'Messagerie sociale',
+    socialDmsDesc: 'Répondez à vos messages Instagram, Facebook, WhatsApp et Google au même endroit.',
+    emailAutoTitle: 'E-mails automatiques',
+    emailAutoDesc: 'Relancez vos devis, rappelez vos rendez-vous et demandez des avis automatiquement.',
+    reputationTitle: 'Réputation',
+    reputationDesc: 'Suivez et répondez à vos avis Google, Facebook, Trustpilot, Yelp et PagesJaunes au même endroit.',
+    reviewReqTitle: 'Demandes d’avis Google',
+    reviewReqDesc: 'Invitez vos clients en un clic par SMS, WhatsApp, e-mail ou QR code imprimable.',
+    reviewCardTitle: 'Carte d’avis personnalisée',
+    reviewCardDesc: 'Créez des cartes imprimables avec votre logo, vos couleurs et export PNG HD.',
+    reviewRemTitle: 'Relances d’avis',
+    reviewRemDesc: 'Programmez vos rappels amicaux (J+3, J+5, J+7) qui s’arrêtent dès réception de l’avis.',
+    pastCampTitle: 'Campagnes anciens clients',
+    pastCampDesc: 'Réactivez vos anciens clients par petits lots quotidiens pour obtenir plus d’avis Google.',
+    gbpTitle: 'Fiche Google (GBP)',
+    gbpDesc: 'Optimisez votre fiche Google, vos liens, vos horaires et vos options de synchronisation.',
+    aiReplyTitle: 'Réponses IA aux avis',
+    aiReplyDesc: 'Générez des réponses humaines et adaptées à chaque note avec l’IA et vos modèles favoris.',
+    revSocialTitle: 'Avis 5★ → Post social',
+    revSocialDesc: 'Transformez vos meilleurs avis en visuels PNG HD prêts à partager et en légendes CRM.',
+    revAlertsTitle: 'Alertes d’avis',
+    revAlertsDesc: 'Surveillez les avis sensibles, les retards de réponse et les appels manqués en un seul endroit.',
     settingsTitle: 'Réglages',
     settingsDesc: 'Nom de l’entreprise, téléphone, adresse, devise et connexions.',
     reviewsStat: (n: number, avg: string) => `${n} demandes · ${avg}`,
@@ -301,6 +364,28 @@ const COPY = {
     missedSmsDesc: 'Envía un SMS amable automáticamente segundos después de cualquier llamada perdida.',
     recordingsTitle: 'Transcripciones',
     recordingsDesc: 'Consulta el resumen, las tareas y el texto completo de cada llamada con permiso.',
+    socialDmsTitle: 'Mensajes sociales',
+    socialDmsDesc: 'Responde mensajes de Instagram, Facebook, WhatsApp y Google en una sola bandeja.',
+    emailAutoTitle: 'Correos automáticos',
+    emailAutoDesc: 'Haz seguimiento de presupuestos, citas y reseñas de Google automáticamente.',
+    reputationTitle: 'Reputación',
+    reputationDesc: 'Supervisa y responde reseñas de Google, Facebook, Trustpilot, Yelp y directorios.',
+    reviewReqTitle: 'Solicitudes de reseñas',
+    reviewReqDesc: 'Invita a tus clientes en un clic por SMS, WhatsApp, correo o código QR imprimible.',
+    reviewCardTitle: 'Tarjeta con logo',
+    reviewCardDesc: 'Diseña tarjetas imprimibles con tu logo, colores y descarga PNG HD.',
+    reviewRemTitle: 'Recordatorios de reseñas',
+    reviewRemDesc: 'Configura recordatorios amables (día 3, 5 y 7) que se detienen al recibir la reseña.',
+    pastCampTitle: 'Campañas clientes',
+    pastCampDesc: 'Reactiva a clientes anteriores en pequeños lotes diarios para sumar reseñas Google.',
+    gbpTitle: 'Ficha de Google (GBP)',
+    gbpDesc: 'Optimiza tu ficha de Google, enlaces, horarios y preferencias de sincronización.',
+    aiReplyTitle: 'Respuestas IA a reseñas',
+    aiReplyDesc: 'Redacta respuestas empáticas con IA adaptadas a cada nota y guarda tus plantillas.',
+    revSocialTitle: 'Reseña 5★ → Post social',
+    revSocialDesc: 'Convierte tus mejores reseñas en gráficos PNG HD y guarda textos en tu calendario social.',
+    revAlertsTitle: 'Alertas de reseñas',
+    revAlertsDesc: 'Controla reseñas bajas, retrasos de respuesta y llamadas perdidas en una sola bandeja.',
     settingsTitle: 'Ajustes',
     settingsDesc: 'Datos de empresa, moneda, impuestos y conexiones.',
     reviewsStat: (n: number, avg: string) => `${n} solicitudes · ${avg}`,
@@ -537,6 +622,17 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
     activeView === 'call-tracking' ||
     activeView === 'missed-call-sms' ||
     activeView === 'call-recordings' ||
+    activeView === 'social-dms' ||
+    activeView === 'email-automation' ||
+    activeView === 'reputation' ||
+    activeView === 'review-requests' ||
+    activeView === 'review-cards' ||
+    activeView === 'review-reminders' ||
+    activeView === 'past-campaigns' ||
+    activeView === 'gbp-integration' ||
+    activeView === 'ai-review-replies' ||
+    activeView === 'review-to-social' ||
+    activeView === 'review-alerts' ||
     activeView === 'marketing' ||
     activeView === 'settings';
 
@@ -872,6 +968,17 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
         currentView === 'call-tracking' ||
         currentView === 'missed-call-sms' ||
         currentView === 'call-recordings' ||
+        currentView === 'social-dms' ||
+        currentView === 'email-automation' ||
+        currentView === 'reputation' ||
+        currentView === 'review-requests' ||
+        currentView === 'review-cards' ||
+        currentView === 'review-reminders' ||
+        currentView === 'past-campaigns' ||
+        currentView === 'gbp-integration' ||
+        currentView === 'ai-review-replies' ||
+        currentView === 'review-to-social' ||
+        currentView === 'review-alerts' ||
         enabledSuiteItems.some((item) => item.id === currentView)
       );
     }
@@ -1034,6 +1141,93 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
                 stat: `${store.callRecordings.length} ${lang === 'fr' ? 'transcriptions' : lang === 'es' ? 'transcripciones' : 'transcripts'}`,
               },
               {
+                id: 'social-dms' as CrmViewId,
+                icon: MessageCircle,
+                title: c.socialDmsTitle,
+                desc: c.socialDmsDesc,
+                stat: `${store.socialThreads.length} ${lang === 'fr' ? 'conversations' : lang === 'es' ? 'conversaciones' : 'threads'}`,
+              },
+              {
+                id: 'email-automation' as CrmViewId,
+                icon: Mail,
+                title: c.emailAutoTitle,
+                desc: c.emailAutoDesc,
+                stat: `${store.emailSequences.filter((s) => s.active).length} ${lang === 'fr' ? 'scénarios actifs' : lang === 'es' ? 'activas' : 'active'}`,
+              },
+              {
+                id: 'reputation' as CrmViewId,
+                icon: ShieldCheck,
+                title: c.reputationTitle,
+                desc: c.reputationDesc,
+                stat: `${store.reputationEntries.filter((r) => r.status === 'pending' || r.status === 'escalated').length} ${lang === 'fr' ? 'à traiter' : lang === 'es' ? 'pendientes' : 'open'}`,
+              },
+              {
+                id: 'review-requests' as CrmViewId,
+                icon: Send,
+                title: c.reviewReqTitle,
+                desc: c.reviewReqDesc,
+                stat: `${store.reviews.filter((r) => r.status !== 'Received').length} ${lang === 'fr' ? 'en attente' : lang === 'es' ? 'pendientes' : 'pending'}`,
+              },
+              {
+                id: 'review-cards' as CrmViewId,
+                icon: Sparkles,
+                title: c.reviewCardTitle,
+                desc: c.reviewCardDesc,
+                stat: `${store.reviewCards.length} ${lang === 'fr' ? 'modèles' : lang === 'es' ? 'diseños' : 'designs'}`,
+              },
+              {
+                id: 'review-reminders' as CrmViewId,
+                icon: BellRing,
+                title: c.reviewRemTitle,
+                desc: c.reviewRemDesc,
+                stat: `${store.reviewReminders.filter((r) => r.active).length} ${lang === 'fr' ? 'actives' : lang === 'es' ? 'activas' : 'active'}`,
+              },
+              {
+                id: 'past-campaigns' as CrmViewId,
+                icon: UserCheck,
+                title: c.pastCampTitle,
+                desc: c.pastCampDesc,
+                stat: `${store.pastReviewCampaigns.filter((x) => x.status === 'active').length} ${lang === 'fr' ? 'actives' : lang === 'es' ? 'activas' : 'active'}`,
+              },
+              {
+                id: 'gbp-integration' as CrmViewId,
+                icon: MapPin,
+                title: c.gbpTitle,
+                desc: c.gbpDesc,
+                stat: `${[
+                  store.gbpProfile.businessName,
+                  store.gbpProfile.primaryCategory,
+                  store.gbpProfile.phone,
+                  store.gbpProfile.address,
+                  store.gbpProfile.openingHours,
+                  store.gbpProfile.websiteUrl,
+                  store.gbpProfile.reviewUrl,
+                  store.gbpProfile.mapsUrl,
+                  store.gbpProfile.description.length >= 100 ? 'ok' : '',
+                ].filter(Boolean).length}/9 ${lang === 'fr' ? 'prêts' : lang === 'es' ? 'listos' : 'ready'}`,
+              },
+              {
+                id: 'ai-review-replies' as CrmViewId,
+                icon: Wand2,
+                title: c.aiReplyTitle,
+                desc: c.aiReplyDesc,
+                stat: `${store.reputationEntries.filter((x) => x.status === 'pending' || x.status === 'escalated').length} ${lang === 'fr' ? 'à répondre' : lang === 'es' ? 'pendientes' : 'pending'}`,
+              },
+              {
+                id: 'review-to-social' as CrmViewId,
+                icon: Share2,
+                title: c.revSocialTitle,
+                desc: c.revSocialDesc,
+                stat: `${store.reputationEntries.filter((x) => x.rating === 5 && x.comment.trim()).length} ${lang === 'fr' ? 'avis 5★' : lang === 'es' ? 'reseñas 5★' : '5★ reviews'}`,
+              },
+              {
+                id: 'review-alerts' as CrmViewId,
+                icon: Bell,
+                title: c.revAlertsTitle,
+                desc: c.revAlertsDesc,
+                stat: `${store.reputationEntries.filter((x) => x.status === 'escalated' || (x.status === 'pending' && x.rating <= store.reviewAlertRule.lowRatingThreshold)).length} ${lang === 'fr' ? 'urgentes' : lang === 'es' ? 'urgentes' : 'urgent'}`,
+              },
+              {
                 id: 'reviews' as CrmViewId,
                 icon: Star,
                 title: c.cardReviewsTitle,
@@ -1191,6 +1385,127 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
                   {c.recordingsTitle}
                 </p>
                 <p className="text-sm text-[#475569] dark:text-slate-300">{c.recordingsDesc}</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveView('social-dms')}
+                className="text-left rounded-2xl border border-[#E5EAF1] dark:border-slate-800 bg-white dark:bg-[#0D1117] p-6 hover:border-[#16B8A6] transition-colors space-y-2"
+              >
+                <MessageCircle className="h-6 w-6 text-[#16B8A6]" />
+                <p className="font-display text-lg font-bold text-[#14213D] dark:text-white">
+                  {c.socialDmsTitle}
+                </p>
+                <p className="text-sm text-[#475569] dark:text-slate-300">{c.socialDmsDesc}</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveView('email-automation')}
+                className="text-left rounded-2xl border border-[#E5EAF1] dark:border-slate-800 bg-white dark:bg-[#0D1117] p-6 hover:border-[#16B8A6] transition-colors space-y-2"
+              >
+                <Mail className="h-6 w-6 text-[#16B8A6]" />
+                <p className="font-display text-lg font-bold text-[#14213D] dark:text-white">
+                  {c.emailAutoTitle}
+                </p>
+                <p className="text-sm text-[#475569] dark:text-slate-300">{c.emailAutoDesc}</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveView('reputation')}
+                className="text-left rounded-2xl border border-[#E5EAF1] dark:border-slate-800 bg-white dark:bg-[#0D1117] p-6 hover:border-[#16B8A6] transition-colors space-y-2"
+              >
+                <ShieldCheck className="h-6 w-6 text-[#16B8A6]" />
+                <p className="font-display text-lg font-bold text-[#14213D] dark:text-white">
+                  {c.reputationTitle}
+                </p>
+                <p className="text-sm text-[#475569] dark:text-slate-300">{c.reputationDesc}</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveView('review-requests')}
+                className="text-left rounded-2xl border border-[#E5EAF1] dark:border-slate-800 bg-white dark:bg-[#0D1117] p-6 hover:border-[#16B8A6] transition-colors space-y-2"
+              >
+                <Send className="h-6 w-6 text-[#16B8A6]" />
+                <p className="font-display text-lg font-bold text-[#14213D] dark:text-white">
+                  {c.reviewReqTitle}
+                </p>
+                <p className="text-sm text-[#475569] dark:text-slate-300">{c.reviewReqDesc}</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveView('review-cards')}
+                className="text-left rounded-2xl border border-[#E5EAF1] dark:border-slate-800 bg-white dark:bg-[#0D1117] p-6 hover:border-[#16B8A6] transition-colors space-y-2"
+              >
+                <Sparkles className="h-6 w-6 text-[#16B8A6]" />
+                <p className="font-display text-lg font-bold text-[#14213D] dark:text-white">
+                  {c.reviewCardTitle}
+                </p>
+                <p className="text-sm text-[#475569] dark:text-slate-300">{c.reviewCardDesc}</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveView('review-reminders')}
+                className="text-left rounded-2xl border border-[#E5EAF1] dark:border-slate-800 bg-white dark:bg-[#0D1117] p-6 hover:border-[#16B8A6] transition-colors space-y-2"
+              >
+                <BellRing className="h-6 w-6 text-[#16B8A6]" />
+                <p className="font-display text-lg font-bold text-[#14213D] dark:text-white">
+                  {c.reviewRemTitle}
+                </p>
+                <p className="text-sm text-[#475569] dark:text-slate-300">{c.reviewRemDesc}</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveView('past-campaigns')}
+                className="text-left rounded-2xl border border-[#E5EAF1] dark:border-slate-800 bg-white dark:bg-[#0D1117] p-6 hover:border-[#16B8A6] transition-colors space-y-2"
+              >
+                <UserCheck className="h-6 w-6 text-[#16B8A6]" />
+                <p className="font-display text-lg font-bold text-[#14213D] dark:text-white">
+                  {c.pastCampTitle}
+                </p>
+                <p className="text-sm text-[#475569] dark:text-slate-300">{c.pastCampDesc}</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveView('gbp-integration')}
+                className="text-left rounded-2xl border border-[#E5EAF1] dark:border-slate-800 bg-white dark:bg-[#0D1117] p-6 hover:border-[#16B8A6] transition-colors space-y-2"
+              >
+                <MapPin className="h-6 w-6 text-[#16B8A6]" />
+                <p className="font-display text-lg font-bold text-[#14213D] dark:text-white">
+                  {c.gbpTitle}
+                </p>
+                <p className="text-sm text-[#475569] dark:text-slate-300">{c.gbpDesc}</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveView('ai-review-replies')}
+                className="text-left rounded-2xl border border-[#E5EAF1] dark:border-slate-800 bg-white dark:bg-[#0D1117] p-6 hover:border-[#16B8A6] transition-colors space-y-2"
+              >
+                <Wand2 className="h-6 w-6 text-[#16B8A6]" />
+                <p className="font-display text-lg font-bold text-[#14213D] dark:text-white">
+                  {c.aiReplyTitle}
+                </p>
+                <p className="text-sm text-[#475569] dark:text-slate-300">{c.aiReplyDesc}</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveView('review-to-social')}
+                className="text-left rounded-2xl border border-[#E5EAF1] dark:border-slate-800 bg-white dark:bg-[#0D1117] p-6 hover:border-[#16B8A6] transition-colors space-y-2"
+              >
+                <Share2 className="h-6 w-6 text-[#16B8A6]" />
+                <p className="font-display text-lg font-bold text-[#14213D] dark:text-white">
+                  {c.revSocialTitle}
+                </p>
+                <p className="text-sm text-[#475569] dark:text-slate-300">{c.revSocialDesc}</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveView('review-alerts')}
+                className="text-left rounded-2xl border border-[#E5EAF1] dark:border-slate-800 bg-white dark:bg-[#0D1117] p-6 hover:border-[#16B8A6] transition-colors space-y-2"
+              >
+                <Bell className="h-6 w-6 text-[#16B8A6]" />
+                <p className="font-display text-lg font-bold text-[#14213D] dark:text-white">
+                  {c.revAlertsTitle}
+                </p>
+                <p className="text-sm text-[#475569] dark:text-slate-300">{c.revAlertsDesc}</p>
               </button>
               <button
                 type="button"
@@ -1526,6 +1841,242 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
                 rec.id,
               );
             }}
+          />
+        )}
+
+        {currentView === 'social-dms' && (
+          <SocialDmsView
+            lang={lang}
+            threads={store.socialThreads}
+            messagesByThread={store.socialMessages}
+            customers={store.customers}
+            config={store.config}
+            subscribeMessages={store.subscribeSocialMessages}
+            onSaveThread={store.saveSocialThread}
+            onSendMessage={store.sendSocialMessage}
+            onDeleteThread={store.deleteSocialThread}
+            onConvertToCustomer={async (thread) => {
+              const customer = await store.saveCustomer({
+                name: thread.contactName,
+                phone: thread.contactPhone || '',
+                email: '',
+                street: '',
+                city: store.settings.city || '',
+                state: store.settings.state || '',
+                postalCode: store.settings.postalCode || '',
+                status: 'lead',
+                source: `Social DM (${thread.channel})`,
+                tags: thread.tags.slice(0, 6),
+                notes: thread.lastMessagePreview,
+                ...(thread.channel === 'instagram' && thread.contactHandle ? { instagram: thread.contactHandle } : {}),
+                ...(thread.channel === 'facebook' && thread.contactHandle ? { facebook: thread.contactHandle } : {}),
+                ...(thread.channel === 'whatsapp' && thread.contactPhone ? { whatsapp: thread.contactPhone } : {}),
+              });
+              await store.saveSocialThread(
+                {
+                  channel: thread.channel,
+                  contactName: thread.contactName,
+                  contactHandle: thread.contactHandle,
+                  ...(thread.contactPhone ? { contactPhone: thread.contactPhone } : {}),
+                  status: 'booked',
+                  unreadCount: 0,
+                  lastMessagePreview: thread.lastMessagePreview,
+                  lastMessageAtIso: thread.lastMessageAtIso,
+                  tags: thread.tags,
+                  customerId: customer.id,
+                  ...(thread.assignedTo ? { assignedTo: thread.assignedTo } : {}),
+                },
+                thread.id,
+              );
+            }}
+          />
+        )}
+
+        {currentView === 'email-automation' && (
+          <EmailAutomationView
+            lang={lang}
+            sequences={store.emailSequences}
+            logs={store.emailLogs}
+            customers={store.customers}
+            settings={store.settings}
+            config={store.config}
+            onSaveSequence={store.saveEmailSequence}
+            onDeleteSequence={store.deleteEmailSequence}
+            onSaveLog={store.saveEmailLog}
+            onDeleteLog={store.deleteEmailLog}
+            onConvertRecipientToCustomer={async (log) => {
+              const customer = await store.saveCustomer({
+                name: log.recipientName || log.recipientEmail,
+                phone: '',
+                email: log.recipientEmail,
+                street: '',
+                city: store.settings.city || '',
+                state: store.settings.state || '',
+                postalCode: store.settings.postalCode || '',
+                status: 'lead',
+                source: log.sequenceName || 'Email Automation',
+                tags: ['Email Auto'],
+                notes: log.subject,
+              });
+              await store.saveEmailLog(
+                {
+                  sequenceId: log.sequenceId,
+                  sequenceName: log.sequenceName,
+                  trigger: log.trigger,
+                  recipientName: log.recipientName || customer.name,
+                  recipientEmail: log.recipientEmail,
+                  subject: log.subject,
+                  bodySent: log.bodySent,
+                  status: log.status,
+                  customerId: customer.id,
+                  sentAtIso: log.sentAtIso,
+                },
+                log.id,
+              );
+            }}
+          />
+        )}
+
+        {currentView === 'reputation' && (
+          <ReputationView
+            lang={lang}
+            entries={store.reputationEntries}
+            customers={store.customers}
+            settings={store.settings}
+            onSaveEntry={store.saveReputationEntry}
+            onDeleteEntry={store.deleteReputationEntry}
+            onConvertAuthorToCustomer={async (entry) => {
+              const customer = await store.saveCustomer({
+                name: entry.authorName,
+                phone: '',
+                email: '',
+                street: '',
+                city: store.settings.city || '',
+                state: store.settings.state || '',
+                postalCode: store.settings.postalCode || '',
+                status: 'lead',
+                source: `Reputation (${entry.platform})`,
+                tags: ['Réputation'],
+                notes: entry.comment,
+              });
+              await store.saveReputationEntry(
+                {
+                  platform: entry.platform,
+                  authorName: entry.authorName,
+                  rating: entry.rating,
+                  comment: entry.comment,
+                  replyText: entry.replyText,
+                  status: entry.status,
+                  sentiment: entry.sentiment,
+                  verified: entry.verified,
+                  customerId: customer.id,
+                  reviewedAtIso: entry.reviewedAtIso,
+                },
+                entry.id,
+              );
+            }}
+          />
+        )}
+
+        {currentView === 'review-requests' && (
+          <ReviewRequestsView
+            lang={lang}
+            reviews={store.reviews}
+            customers={store.customers}
+            settings={store.settings}
+            config={store.config}
+            onSaveReview={store.saveReview}
+            onDeleteReview={store.deleteReview}
+            onSaveConfig={store.saveConfig}
+            onCreateSocialDraft={handleCreateSocialDraft}
+          />
+        )}
+
+        {currentView === 'review-cards' && (
+          <ReviewCardStudioView
+            lang={lang}
+            cards={store.reviewCards}
+            settings={store.settings}
+            config={store.config}
+            onSaveCard={store.saveReviewCard}
+            onDeleteCard={store.deleteReviewCard}
+          />
+        )}
+
+        {currentView === 'review-reminders' && (
+          <ReviewRemindersView
+            lang={lang}
+            reminders={store.reviewReminders}
+            reviews={store.reviews}
+            customers={store.customers}
+            settings={store.settings}
+            config={store.config}
+            onSaveReminder={store.saveReviewReminder}
+            onDeleteReminder={store.deleteReviewReminder}
+            onSaveReview={store.saveReview}
+          />
+        )}
+
+        {currentView === 'past-campaigns' && (
+          <PastCustomerCampaignsView
+            lang={lang}
+            campaigns={store.pastReviewCampaigns}
+            customers={store.customers}
+            reviews={store.reviews}
+            settings={store.settings}
+            config={store.config}
+            onSaveCampaign={store.savePastReviewCampaign}
+            onDeleteCampaign={store.deletePastReviewCampaign}
+            onSaveReview={store.saveReview}
+          />
+        )}
+
+        {currentView === 'gbp-integration' && (
+          <GbpIntegrationView
+            lang={lang}
+            profile={store.gbpProfile}
+            settings={store.settings}
+            config={store.config}
+            reputationEntries={store.reputationEntries}
+            onSaveProfile={store.saveGbpProfile}
+            onSaveConfig={store.saveConfig}
+          />
+        )}
+
+        {currentView === 'ai-review-replies' && (
+          <AiReviewRepliesView
+            lang={lang}
+            reputationEntries={store.reputationEntries}
+            templates={store.replyTemplates}
+            settings={store.settings}
+            onSaveEntry={store.saveReputationEntry}
+            onSaveTemplate={store.saveReplyTemplate}
+            onDeleteTemplate={store.deleteReplyTemplate}
+          />
+        )}
+
+        {currentView === 'review-to-social' && (
+          <ReviewToSocialView
+            lang={lang}
+            reputationEntries={store.reputationEntries}
+            reviewRequests={store.reviews}
+            campaigns={store.campaigns}
+            settings={store.settings}
+            onSaveCampaign={store.saveCampaign}
+            onDeleteCampaign={store.deleteCampaign}
+          />
+        )}
+
+        {currentView === 'review-alerts' && (
+          <ReviewAlertsView
+            lang={lang}
+            rule={store.reviewAlertRule}
+            reputationEntries={store.reputationEntries}
+            missedSmsLogs={store.missedSmsLogs}
+            settings={store.settings}
+            onSaveRule={store.saveReviewAlertRule}
+            onSaveEntry={store.saveReputationEntry}
+            onNavigate={setActiveView}
           />
         )}
 

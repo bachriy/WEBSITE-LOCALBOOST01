@@ -37,6 +37,33 @@ import {
   type CrmMissedSmsLog,
   type CrmCallRecording,
   type CallRecordingSentiment,
+  type CrmSocialThread,
+  type CrmSocialMessage,
+  type CrmEmailSequence,
+  type CrmEmailLog,
+  type CrmReputationEntry,
+  type CrmReviewCard,
+  type CrmReviewReminder,
+  type CrmPastReviewCampaign,
+  type CrmGbpProfile,
+  type CrmReplyTemplate,
+  type CrmReviewAlertRule,
+  type ReplyDraftTone,
+  type ReplyRatingBand,
+  type ReplyTemplateLang,
+  type GbpConnectionStatus,
+  type PastCampaignAudience,
+  type PastCampaignStatus,
+  type ReviewReminderChannel,
+  type ReviewCardTheme,
+  type ReputationPlatform,
+  type ReputationStatus,
+  type ReputationSentiment,
+  type EmailAutoTrigger,
+  type EmailAutoLogStatus,
+  type SocialDmChannel,
+  type SocialDmStatus,
+  type SocialDmSender,
   type TrackingSourceChannel,
   type TrackedCallDirection,
   type TrackedCallOutcome,
@@ -48,11 +75,35 @@ import {
   CALL_TRACKING_LIMITS,
   MISSED_SMS_LIMITS,
   CALL_RECORDING_LIMITS,
+  SOCIAL_DM_LIMITS,
+  EMAIL_AUTO_LIMITS,
+  REPUTATION_LIMITS,
+  REVIEW_CARD_LIMITS,
+  REVIEW_CARD_THEMES,
+  REVIEW_REMINDER_LIMITS,
+  REVIEW_REMINDER_CHANNELS,
+  PAST_CAMPAIGN_LIMITS,
+  PAST_CAMPAIGN_AUDIENCES,
+  PAST_CAMPAIGN_STATUSES,
+  GBP_LIMITS,
+  GBP_CONNECTION_STATUSES,
+  REPLY_TEMPLATE_LIMITS,
+  REPLY_DRAFT_TONES,
+  REPLY_RATING_BANDS,
+  REPLY_TEMPLATE_LANGS,
+  REVIEW_ALERT_LIMITS,
   TRACKING_SOURCE_CHANNELS,
   TRACKED_CALL_OUTCOMES,
   MISSED_SMS_TRIGGERS,
   MISSED_SMS_LOG_STATUSES,
   CALL_RECORDING_SENTIMENTS,
+  SOCIAL_DM_CHANNELS,
+  SOCIAL_DM_STATUSES,
+  EMAIL_AUTO_TRIGGERS,
+  EMAIL_AUTO_LOG_STATUSES,
+  REPUTATION_PLATFORMS,
+  REPUTATION_STATUSES,
+  REPUTATION_SENTIMENTS,
   DEFAULT_ENABLED_MODULES,
   SECTION_2_SUITE_MODULES,
   VOICE_COLLECT_FIELDS,
@@ -65,6 +116,18 @@ import {
   createDemoMissedSmsRules,
   createDemoMissedSmsLogs,
   createDemoCallRecordings,
+  createDemoSocialThreads,
+  createDemoSocialMessages,
+  createDemoEmailSequences,
+  createDemoEmailLogs,
+  createDemoReputationEntries,
+  createDemoReviewCards,
+  createDemoReviewReminders,
+  createDemoPastReviewCampaigns,
+  createDefaultGbpProfile,
+  createDemoReplyTemplates,
+  createDefaultReviewAlertRule,
+  inferReputationSentiment,
   calcDocumentTotal,
   sanitizeSafeHttpUrl,
 } from '../../types/crm';
@@ -104,6 +167,17 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
   const [missedSmsRules, setMissedSmsRules] = useState<CrmMissedSmsRule[]>(() => createDemoMissedSmsRules());
   const [missedSmsLogs, setMissedSmsLogs] = useState<CrmMissedSmsLog[]>(() => createDemoMissedSmsLogs());
   const [callRecordings, setCallRecordings] = useState<CrmCallRecording[]>(() => createDemoCallRecordings());
+  const [socialThreads, setSocialThreads] = useState<CrmSocialThread[]>(() => createDemoSocialThreads());
+  const [socialMessages, setSocialMessages] = useState<Record<string, CrmSocialMessage[]>>(() => createDemoSocialMessages());
+  const [emailSequences, setEmailSequences] = useState<CrmEmailSequence[]>(() => createDemoEmailSequences());
+  const [emailLogs, setEmailLogs] = useState<CrmEmailLog[]>(() => createDemoEmailLogs());
+  const [reputationEntries, setReputationEntries] = useState<CrmReputationEntry[]>(() => createDemoReputationEntries());
+  const [reviewCards, setReviewCards] = useState<CrmReviewCard[]>(() => createDemoReviewCards());
+  const [reviewReminders, setReviewReminders] = useState<CrmReviewReminder[]>(() => createDemoReviewReminders());
+  const [pastReviewCampaigns, setPastReviewCampaigns] = useState<CrmPastReviewCampaign[]>(() => createDemoPastReviewCampaigns());
+  const [gbpProfile, setGbpProfile] = useState<CrmGbpProfile>(() => createDefaultGbpProfile());
+  const [replyTemplates, setReplyTemplates] = useState<CrmReplyTemplate[]>(() => createDemoReplyTemplates());
+  const [reviewAlertRule, setReviewAlertRule] = useState<CrmReviewAlertRule>(() => createDefaultReviewAlertRule());
   const [entitlements, setEntitlements] = useState<CrmEntitlements>(() => ({
     ownerId: 'demo-tenant',
     suiteEnabled: true,
@@ -131,6 +205,17 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
       setMissedSmsRules(createDemoMissedSmsRules('demo-tenant'));
       setMissedSmsLogs(createDemoMissedSmsLogs('demo-tenant'));
       setCallRecordings(createDemoCallRecordings('demo-tenant'));
+      setSocialThreads(createDemoSocialThreads('demo-tenant'));
+      setSocialMessages(createDemoSocialMessages('demo-tenant'));
+      setEmailSequences(createDemoEmailSequences('demo-tenant'));
+      setEmailLogs(createDemoEmailLogs('demo-tenant'));
+      setReputationEntries(createDemoReputationEntries('demo-tenant'));
+      setReviewCards(createDemoReviewCards('demo-tenant'));
+      setReviewReminders(createDemoReviewReminders('demo-tenant'));
+      setPastReviewCampaigns(createDemoPastReviewCampaigns('demo-tenant'));
+      setGbpProfile(createDefaultGbpProfile('demo-tenant'));
+      setReplyTemplates(createDemoReplyTemplates('demo-tenant'));
+      setReviewAlertRule(createDefaultReviewAlertRule('demo-tenant'));
       setEntitlements({
         ownerId: 'demo-tenant',
         suiteEnabled: true,
@@ -149,7 +234,7 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
           ? query(collection(db, colName), limit(100))
           : query(collection(db, colName), where('ownerId', '==', user.uid), limit(100));
 
-      const [cSnap, lSnap, jSnap, tSnap, eSnap, iSnap, cmSnap, rSnap, cpSnap, vaSnap, tnSnap, tcSnap, srSnap, slSnap, crSnap, sSnap, cfgSnap, entSnap] = await Promise.all([
+      const [cSnap, lSnap, jSnap, tSnap, eSnap, iSnap, cmSnap, rSnap, cpSnap, vaSnap, tnSnap, tcSnap, srSnap, slSnap, crSnap, dmSnap, esSnap, elSnap, repSnap, rcardSnap, rremSnap, pcampSnap, rtplSnap, sSnap, cfgSnap, entSnap, gbpSnap, alertSnap] = await Promise.all([
         getDocs(mkQ('crmCustomers')),
         getDocs(mkQ('crmLeads')),
         getDocs(mkQ('crmJobs')),
@@ -165,9 +250,19 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
         getDocs(mkQ('crmMissedSmsRules')),
         getDocs(mkQ('crmMissedSmsLogs')),
         getDocs(mkQ('crmCallRecordings')),
+        getDocs(mkQ('crmSocialThreads')),
+        getDocs(mkQ('crmEmailSequences')),
+        getDocs(mkQ('crmEmailLogs')),
+        getDocs(mkQ('crmReputationEntries')),
+        getDocs(mkQ('crmReviewCards')),
+        getDocs(mkQ('crmReviewReminders')),
+        getDocs(mkQ('crmPastReviewCampaigns')),
+        getDocs(mkQ('crmReplyTemplates')),
         getDoc(doc(db, 'crmSettings', user.uid)),
         getDoc(doc(db, 'crmConfig', user.uid)),
         getDoc(doc(db, 'crmEntitlements', user.uid)),
+        getDoc(doc(db, 'crmGbpProfiles', user.uid)),
+        getDoc(doc(db, 'crmReviewAlertRules', user.uid)),
       ]);
 
       setCustomers(
@@ -577,6 +672,258 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
           .sort((a, b) => b.recordedAtIso.localeCompare(a.recordedAtIso)),
       );
 
+      setSocialThreads(
+        dmSnap.docs
+          .map((d) => {
+            const x = d.data();
+            const rawCh = String(x.channel || 'instagram');
+            const channel: SocialDmChannel = (SOCIAL_DM_CHANNELS as string[]).includes(rawCh)
+              ? (rawCh as SocialDmChannel)
+              : 'instagram';
+            const rawSt = String(x.status || 'open');
+            const status: SocialDmStatus = (SOCIAL_DM_STATUSES as string[]).includes(rawSt)
+              ? (rawSt as SocialDmStatus)
+              : 'open';
+            return {
+              id: d.id,
+              ownerId: String(x.ownerId || user.uid),
+              channel,
+              contactName: String(x.contactName || ''),
+              contactHandle: String(x.contactHandle || ''),
+              ...(x.contactPhone ? { contactPhone: String(x.contactPhone) } : {}),
+              status,
+              unreadCount: Math.max(0, Math.min(SOCIAL_DM_LIMITS.maxUnread, Number(x.unreadCount) || 0)),
+              lastMessagePreview: String(x.lastMessagePreview || ''),
+              lastMessageAtIso: typeof x.lastMessageAtIso === 'string' && x.lastMessageAtIso ? x.lastMessageAtIso : toIso(x.updatedAt),
+              tags: Array.isArray(x.tags)
+                ? x.tags.map((s) => clampText(String(s || ''), SOCIAL_DM_LIMITS.tagLen)).filter(Boolean).slice(0, SOCIAL_DM_LIMITS.maxTags)
+                : [],
+              ...(x.customerId ? { customerId: String(x.customerId) } : {}),
+              ...(x.assignedTo ? { assignedTo: String(x.assignedTo) } : {}),
+              createdAtIso: toIso(x.createdAt),
+              updatedAtIso: toIso(x.updatedAt),
+            };
+          })
+          .sort((a, b) => b.lastMessageAtIso.localeCompare(a.lastMessageAtIso)),
+      );
+      setSocialMessages({});
+
+      setEmailSequences(
+        esSnap.docs.map((d) => {
+          const x = d.data();
+          const rawTrigger = String(x.trigger || 'welcome');
+          const trigger: EmailAutoTrigger = (EMAIL_AUTO_TRIGGERS as string[]).includes(rawTrigger)
+            ? (rawTrigger as EmailAutoTrigger)
+            : 'welcome';
+          return {
+            id: d.id,
+            ownerId: String(x.ownerId || user.uid),
+            name: String(x.name || ''),
+            trigger,
+            delayHours: Math.max(0, Math.min(EMAIL_AUTO_LIMITS.maxDelayHours, Number(x.delayHours) || 0)),
+            subject: String(x.subject || ''),
+            bodyTemplate: String(x.bodyTemplate || ''),
+            includeReviewLink: Boolean(x.includeReviewLink ?? false),
+            active: Boolean(x.active ?? true),
+            createdAtIso: toIso(x.createdAt),
+            updatedAtIso: toIso(x.updatedAt),
+          };
+        }),
+      );
+
+      setEmailLogs(
+        elSnap.docs
+          .map((d) => {
+            const x = d.data();
+            const rawTrigger = String(x.trigger || 'welcome');
+            const trigger: EmailAutoTrigger = (EMAIL_AUTO_TRIGGERS as string[]).includes(rawTrigger)
+              ? (rawTrigger as EmailAutoTrigger)
+              : 'welcome';
+            const rawStatus = String(x.status || 'sent');
+            const status: EmailAutoLogStatus = (EMAIL_AUTO_LOG_STATUSES as string[]).includes(rawStatus)
+              ? (rawStatus as EmailAutoLogStatus)
+              : 'sent';
+            return {
+              id: d.id,
+              ownerId: String(x.ownerId || user.uid),
+              sequenceId: String(x.sequenceId || ''),
+              sequenceName: String(x.sequenceName || ''),
+              trigger,
+              recipientName: String(x.recipientName || ''),
+              recipientEmail: String(x.recipientEmail || ''),
+              subject: String(x.subject || ''),
+              bodySent: String(x.bodySent || ''),
+              status,
+              ...(x.customerId ? { customerId: String(x.customerId) } : {}),
+              sentAtIso: typeof x.sentAtIso === 'string' && x.sentAtIso ? x.sentAtIso : toIso(x.createdAt),
+              createdAtIso: toIso(x.createdAt),
+              updatedAtIso: toIso(x.updatedAt),
+            };
+          })
+          .sort((a, b) => b.sentAtIso.localeCompare(a.sentAtIso)),
+      );
+
+      setReputationEntries(
+        repSnap.docs
+          .map((d) => {
+            const x = d.data();
+            const rawPlat = String(x.platform || 'google');
+            const platform: ReputationPlatform = (REPUTATION_PLATFORMS as string[]).includes(rawPlat)
+              ? (rawPlat as ReputationPlatform)
+              : 'google';
+            const rawStatus = String(x.status || 'pending');
+            const status: ReputationStatus = (REPUTATION_STATUSES as string[]).includes(rawStatus)
+              ? (rawStatus as ReputationStatus)
+              : 'pending';
+            const rating = Math.max(1, Math.min(5, Math.round(Number(x.rating) || 5)));
+            const rawSent = String(x.sentiment || '');
+            const sentiment: ReputationSentiment = (REPUTATION_SENTIMENTS as string[]).includes(rawSent)
+              ? (rawSent as ReputationSentiment)
+              : inferReputationSentiment(rating);
+            return {
+              id: d.id,
+              ownerId: String(x.ownerId || user.uid),
+              platform,
+              authorName: String(x.authorName || ''),
+              rating,
+              comment: String(x.comment || ''),
+              replyText: String(x.replyText || ''),
+              status,
+              sentiment,
+              verified: Boolean(x.verified ?? false),
+              ...(x.customerId ? { customerId: String(x.customerId) } : {}),
+              reviewedAtIso: typeof x.reviewedAtIso === 'string' && x.reviewedAtIso ? x.reviewedAtIso : toIso(x.createdAt),
+              createdAtIso: toIso(x.createdAt),
+              updatedAtIso: toIso(x.updatedAt),
+            };
+          })
+          .sort((a, b) => b.reviewedAtIso.localeCompare(a.reviewedAtIso)),
+      );
+
+      setReviewCards(
+        rcardSnap.docs
+          .map((d) => {
+            const x = d.data();
+            const rawTheme = String(x.theme || 'light');
+            const theme: ReviewCardTheme = (REVIEW_CARD_THEMES as string[]).includes(rawTheme)
+              ? (rawTheme as ReviewCardTheme)
+              : 'light';
+            const rawHex = String(x.accentColor || '#16B8A6');
+            const accentColor = /^#[0-9a-fA-F]{6}$/.test(rawHex) ? rawHex : '#16B8A6';
+            return {
+              id: d.id,
+              ownerId: String(x.ownerId || user.uid),
+              name: String(x.name || ''),
+              headline: String(x.headline || ''),
+              message: String(x.message || ''),
+              ctaLabel: String(x.ctaLabel || ''),
+              accentColor,
+              theme,
+              showStars: Boolean(x.showStars ?? true),
+              showPhone: Boolean(x.showPhone ?? true),
+              showWebsite: Boolean(x.showWebsite ?? true),
+              logoUrl: sanitizeSafeHttpUrl(String(x.logoUrl || '')),
+              reviewUrl: sanitizeSafeHttpUrl(String(x.reviewUrl || '')),
+              createdAtIso: toIso(x.createdAt),
+              updatedAtIso: toIso(x.updatedAt),
+            };
+          })
+          .sort((a, b) => b.updatedAtIso.localeCompare(a.updatedAtIso)),
+      );
+
+      setReviewReminders(
+        rremSnap.docs
+          .map((d) => {
+            const x = d.data();
+            const rawCh = String(x.channel || 'sms');
+            const channel: ReviewReminderChannel = (REVIEW_REMINDER_CHANNELS as string[]).includes(rawCh)
+              ? (rawCh as ReviewReminderChannel)
+              : 'sms';
+            return {
+              id: d.id,
+              ownerId: String(x.ownerId || user.uid),
+              name: String(x.name || ''),
+              channel,
+              delayDays: Math.max(1, Math.min(30, Math.round(Number(x.delayDays) || 3))),
+              maxAttempts: Math.max(1, Math.min(5, Math.round(Number(x.maxAttempts) || 2))),
+              stopOnClick: Boolean(x.stopOnClick ?? true),
+              stopOnReview: Boolean(x.stopOnReview ?? true),
+              quietHours: String(x.quietHours || ''),
+              messageTemplate: String(x.messageTemplate || ''),
+              active: Boolean(x.active ?? true),
+              createdAtIso: toIso(x.createdAt),
+              updatedAtIso: toIso(x.updatedAt),
+            };
+          })
+          .sort((a, b) => a.delayDays - b.delayDays),
+      );
+
+      setPastReviewCampaigns(
+        pcampSnap.docs
+          .map((d) => {
+            const x = d.data();
+            const rawCh = String(x.channel || 'sms');
+            const channel: ReviewReminderChannel = (REVIEW_REMINDER_CHANNELS as string[]).includes(rawCh)
+              ? (rawCh as ReviewReminderChannel)
+              : 'sms';
+            const rawAud = String(x.audienceFilter || 'all_unreviewed');
+            const audienceFilter: PastCampaignAudience = (PAST_CAMPAIGN_AUDIENCES as string[]).includes(rawAud)
+              ? (rawAud as PastCampaignAudience)
+              : 'all_unreviewed';
+            const rawSt = String(x.status || 'draft');
+            const status: PastCampaignStatus = (PAST_CAMPAIGN_STATUSES as string[]).includes(rawSt)
+              ? (rawSt as PastCampaignStatus)
+              : 'draft';
+            return {
+              id: d.id,
+              ownerId: String(x.ownerId || user.uid),
+              name: String(x.name || ''),
+              channel,
+              audienceFilter,
+              batchSizePerDay: Math.max(1, Math.min(100, Math.round(Number(x.batchSizePerDay) || 15))),
+              status,
+              messageTemplate: String(x.messageTemplate || ''),
+              invitedCount: Math.max(0, Math.min(10000, Math.round(Number(x.invitedCount) || 0))),
+              convertedCount: Math.max(0, Math.min(10000, Math.round(Number(x.convertedCount) || 0))),
+              createdAtIso: toIso(x.createdAt),
+              updatedAtIso: toIso(x.updatedAt),
+            };
+          })
+          .sort((a, b) => b.updatedAtIso.localeCompare(a.updatedAtIso)),
+      );
+
+      setReplyTemplates(
+        rtplSnap.docs
+          .map((d) => {
+            const x = d.data();
+            const rawTone = String(x.tone || 'warm');
+            const tone: ReplyDraftTone = (REPLY_DRAFT_TONES as string[]).includes(rawTone)
+              ? (rawTone as ReplyDraftTone)
+              : 'warm';
+            const rawLang = String(x.language || 'fr');
+            const language: ReplyTemplateLang = (REPLY_TEMPLATE_LANGS as string[]).includes(rawLang)
+              ? (rawLang as ReplyTemplateLang)
+              : 'fr';
+            const rawBand = String(x.ratingBand || 'high');
+            const ratingBand: ReplyRatingBand = (REPLY_RATING_BANDS as string[]).includes(rawBand)
+              ? (rawBand as ReplyRatingBand)
+              : 'high';
+            return {
+              id: d.id,
+              ownerId: String(x.ownerId || user.uid),
+              name: String(x.name || ''),
+              tone,
+              language,
+              ratingBand,
+              body: String(x.body || ''),
+              signature: String(x.signature || ''),
+              createdAtIso: toIso(x.createdAt),
+              updatedAtIso: toIso(x.updatedAt),
+            };
+          })
+          .sort((a, b) => b.updatedAtIso.localeCompare(a.updatedAtIso)),
+      );
+
       if (sSnap.exists()) {
         const s = sSnap.data();
         setSettings({
@@ -635,6 +982,57 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
           enabledSuiteModules: isAdmin ? SECTION_2_SUITE_MODULES.map((m) => m.id) : [],
           updatedAtIso: new Date().toISOString(),
         });
+      }
+
+      if (gbpSnap.exists()) {
+        const g = gbpSnap.data();
+        const rawSt = String(g.connectionStatus || 'not_connected');
+        const connectionStatus: GbpConnectionStatus = (GBP_CONNECTION_STATUSES as string[]).includes(rawSt)
+          ? (rawSt as GbpConnectionStatus)
+          : 'not_connected';
+        setGbpProfile({
+          ownerId: user.uid,
+          businessName: String(g.businessName || ''),
+          primaryCategory: String(g.primaryCategory || ''),
+          phone: String(g.phone || ''),
+          websiteUrl: sanitizeSafeHttpUrl(String(g.websiteUrl || '')),
+          reviewUrl: sanitizeSafeHttpUrl(String(g.reviewUrl || '')),
+          mapsUrl: sanitizeSafeHttpUrl(String(g.mapsUrl || '')),
+          address: String(g.address || ''),
+          openingHours: String(g.openingHours || ''),
+          description: String(g.description || ''),
+          connectionStatus,
+          syncReviewsEnabled: Boolean(g.syncReviewsEnabled ?? true),
+          syncPostsEnabled: Boolean(g.syncPostsEnabled ?? true),
+          syncQaEnabled: Boolean(g.syncQaEnabled ?? false),
+          syncHoursEnabled: Boolean(g.syncHoursEnabled ?? true),
+          updatedAtIso: toIso(g.updatedAt),
+        });
+      } else {
+        setGbpProfile(createDefaultGbpProfile(user.uid));
+      }
+
+      if (alertSnap.exists()) {
+        const a = alertSnap.data();
+        setReviewAlertRule({
+          ownerId: user.uid,
+          alertLowRatingEnabled: Boolean(a.alertLowRatingEnabled ?? true),
+          lowRatingThreshold: Math.max(1, Math.min(4, Math.round(Number(a.lowRatingThreshold) || 3))),
+          alertNewReviewEnabled: Boolean(a.alertNewReviewEnabled ?? true),
+          alertUnrepliedHours: Math.max(4, Math.min(168, Math.round(Number(a.alertUnrepliedHours) || 24))),
+          alertMissedCallEnabled: Boolean(a.alertMissedCallEnabled ?? true),
+          notifyEmail: Boolean(a.notifyEmail ?? true),
+          notifySms: Boolean(a.notifySms ?? false),
+          notifyInApp: Boolean(a.notifyInApp ?? true),
+          recipientEmail: String(a.recipientEmail || ''),
+          recipientPhone: String(a.recipientPhone || ''),
+          quietHoursStart: String(a.quietHoursStart || '21:00'),
+          quietHoursEnd: String(a.quietHoursEnd || '08:00'),
+          weeklyDigestEnabled: Boolean(a.weeklyDigestEnabled ?? true),
+          updatedAtIso: toIso(a.updatedAt),
+        });
+      } else {
+        setReviewAlertRule(createDefaultReviewAlertRule(user.uid));
       }
     } catch (err) {
       setError('Could not load CRM data from Firestore. Verify permissions and connection.');
@@ -1202,6 +1600,321 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
 
     unsubs.push(
       onSnapshot(
+        mkQ('crmSocialThreads'),
+        (snap) => {
+          setSocialThreads(
+            snap.docs
+              .map((d) => {
+                const x = d.data();
+                const rawCh = String(x.channel || 'instagram');
+                const channel: SocialDmChannel = (SOCIAL_DM_CHANNELS as string[]).includes(rawCh)
+                  ? (rawCh as SocialDmChannel)
+                  : 'instagram';
+                const rawSt = String(x.status || 'open');
+                const status: SocialDmStatus = (SOCIAL_DM_STATUSES as string[]).includes(rawSt)
+                  ? (rawSt as SocialDmStatus)
+                  : 'open';
+                return {
+                  id: d.id,
+                  ownerId: String(x.ownerId || uid),
+                  channel,
+                  contactName: String(x.contactName || ''),
+                  contactHandle: String(x.contactHandle || ''),
+                  ...(x.contactPhone ? { contactPhone: String(x.contactPhone) } : {}),
+                  status,
+                  unreadCount: Math.max(0, Math.min(SOCIAL_DM_LIMITS.maxUnread, Number(x.unreadCount) || 0)),
+                  lastMessagePreview: String(x.lastMessagePreview || ''),
+                  lastMessageAtIso: typeof x.lastMessageAtIso === 'string' && x.lastMessageAtIso ? x.lastMessageAtIso : toIso(x.updatedAt),
+                  tags: Array.isArray(x.tags)
+                    ? x.tags.map((s) => clampText(String(s || ''), SOCIAL_DM_LIMITS.tagLen)).filter(Boolean).slice(0, SOCIAL_DM_LIMITS.maxTags)
+                    : [],
+                  ...(x.customerId ? { customerId: String(x.customerId) } : {}),
+                  ...(x.assignedTo ? { assignedTo: String(x.assignedTo) } : {}),
+                  createdAtIso: toIso(x.createdAt),
+                  updatedAtIso: toIso(x.updatedAt),
+                };
+              })
+              .sort((a, b) => b.lastMessageAtIso.localeCompare(a.lastMessageAtIso)),
+          );
+        },
+        onErr('crmSocialThreads'),
+      ),
+    );
+
+    unsubs.push(
+      onSnapshot(
+        mkQ('crmEmailSequences'),
+        (snap) => {
+          setEmailSequences(
+            snap.docs.map((d) => {
+              const x = d.data();
+              const rawTrigger = String(x.trigger || 'welcome');
+              const trigger: EmailAutoTrigger = (EMAIL_AUTO_TRIGGERS as string[]).includes(rawTrigger)
+                ? (rawTrigger as EmailAutoTrigger)
+                : 'welcome';
+              return {
+                id: d.id,
+                ownerId: String(x.ownerId || uid),
+                name: String(x.name || ''),
+                trigger,
+                delayHours: Math.max(0, Math.min(EMAIL_AUTO_LIMITS.maxDelayHours, Number(x.delayHours) || 0)),
+                subject: String(x.subject || ''),
+                bodyTemplate: String(x.bodyTemplate || ''),
+                includeReviewLink: Boolean(x.includeReviewLink ?? false),
+                active: Boolean(x.active ?? true),
+                createdAtIso: toIso(x.createdAt),
+                updatedAtIso: toIso(x.updatedAt),
+              };
+            }),
+          );
+        },
+        onErr('crmEmailSequences'),
+      ),
+    );
+
+    unsubs.push(
+      onSnapshot(
+        mkQ('crmEmailLogs'),
+        (snap) => {
+          setEmailLogs(
+            snap.docs
+              .map((d) => {
+                const x = d.data();
+                const rawTrigger = String(x.trigger || 'welcome');
+                const trigger: EmailAutoTrigger = (EMAIL_AUTO_TRIGGERS as string[]).includes(rawTrigger)
+                  ? (rawTrigger as EmailAutoTrigger)
+                  : 'welcome';
+                const rawStatus = String(x.status || 'sent');
+                const status: EmailAutoLogStatus = (EMAIL_AUTO_LOG_STATUSES as string[]).includes(rawStatus)
+                  ? (rawStatus as EmailAutoLogStatus)
+                  : 'sent';
+                return {
+                  id: d.id,
+                  ownerId: String(x.ownerId || uid),
+                  sequenceId: String(x.sequenceId || ''),
+                  sequenceName: String(x.sequenceName || ''),
+                  trigger,
+                  recipientName: String(x.recipientName || ''),
+                  recipientEmail: String(x.recipientEmail || ''),
+                  subject: String(x.subject || ''),
+                  bodySent: String(x.bodySent || ''),
+                  status,
+                  ...(x.customerId ? { customerId: String(x.customerId) } : {}),
+                  sentAtIso: typeof x.sentAtIso === 'string' && x.sentAtIso ? x.sentAtIso : toIso(x.createdAt),
+                  createdAtIso: toIso(x.createdAt),
+                  updatedAtIso: toIso(x.updatedAt),
+                };
+              })
+              .sort((a, b) => b.sentAtIso.localeCompare(a.sentAtIso)),
+          );
+        },
+        onErr('crmEmailLogs'),
+      ),
+    );
+
+    unsubs.push(
+      onSnapshot(
+        mkQ('crmReputationEntries'),
+        (snap) => {
+          setReputationEntries(
+            snap.docs
+              .map((d) => {
+                const x = d.data();
+                const rawPlat = String(x.platform || 'google');
+                const platform: ReputationPlatform = (REPUTATION_PLATFORMS as string[]).includes(rawPlat)
+                  ? (rawPlat as ReputationPlatform)
+                  : 'google';
+                const rawStatus = String(x.status || 'pending');
+                const status: ReputationStatus = (REPUTATION_STATUSES as string[]).includes(rawStatus)
+                  ? (rawStatus as ReputationStatus)
+                  : 'pending';
+                const rating = Math.max(1, Math.min(5, Math.round(Number(x.rating) || 5)));
+                const rawSent = String(x.sentiment || '');
+                const sentiment: ReputationSentiment = (REPUTATION_SENTIMENTS as string[]).includes(rawSent)
+                  ? (rawSent as ReputationSentiment)
+                  : inferReputationSentiment(rating);
+                return {
+                  id: d.id,
+                  ownerId: String(x.ownerId || uid),
+                  platform,
+                  authorName: String(x.authorName || ''),
+                  rating,
+                  comment: String(x.comment || ''),
+                  replyText: String(x.replyText || ''),
+                  status,
+                  sentiment,
+                  verified: Boolean(x.verified ?? false),
+                  ...(x.customerId ? { customerId: String(x.customerId) } : {}),
+                  reviewedAtIso: typeof x.reviewedAtIso === 'string' && x.reviewedAtIso ? x.reviewedAtIso : toIso(x.createdAt),
+                  createdAtIso: toIso(x.createdAt),
+                  updatedAtIso: toIso(x.updatedAt),
+                };
+              })
+              .sort((a, b) => b.reviewedAtIso.localeCompare(a.reviewedAtIso)),
+          );
+        },
+        onErr('crmReputationEntries'),
+      ),
+    );
+
+    unsubs.push(
+      onSnapshot(
+        mkQ('crmReviewCards'),
+        (snap) => {
+          setReviewCards(
+            snap.docs
+              .map((d) => {
+                const x = d.data();
+                const rawTheme = String(x.theme || 'light');
+                const theme: ReviewCardTheme = (REVIEW_CARD_THEMES as string[]).includes(rawTheme)
+                  ? (rawTheme as ReviewCardTheme)
+                  : 'light';
+                const rawHex = String(x.accentColor || '#16B8A6');
+                const accentColor = /^#[0-9a-fA-F]{6}$/.test(rawHex) ? rawHex : '#16B8A6';
+                return {
+                  id: d.id,
+                  ownerId: String(x.ownerId || uid),
+                  name: String(x.name || ''),
+                  headline: String(x.headline || ''),
+                  message: String(x.message || ''),
+                  ctaLabel: String(x.ctaLabel || ''),
+                  accentColor,
+                  theme,
+                  showStars: Boolean(x.showStars ?? true),
+                  showPhone: Boolean(x.showPhone ?? true),
+                  showWebsite: Boolean(x.showWebsite ?? true),
+                  logoUrl: sanitizeSafeHttpUrl(String(x.logoUrl || '')),
+                  reviewUrl: sanitizeSafeHttpUrl(String(x.reviewUrl || '')),
+                  createdAtIso: toIso(x.createdAt),
+                  updatedAtIso: toIso(x.updatedAt),
+                };
+              })
+              .sort((a, b) => b.updatedAtIso.localeCompare(a.updatedAtIso)),
+          );
+        },
+        onErr('crmReviewCards'),
+      ),
+    );
+
+    unsubs.push(
+      onSnapshot(
+        mkQ('crmReviewReminders'),
+        (snap) => {
+          setReviewReminders(
+            snap.docs
+              .map((d) => {
+                const x = d.data();
+                const rawCh = String(x.channel || 'sms');
+                const channel: ReviewReminderChannel = (REVIEW_REMINDER_CHANNELS as string[]).includes(rawCh)
+                  ? (rawCh as ReviewReminderChannel)
+                  : 'sms';
+                return {
+                  id: d.id,
+                  ownerId: String(x.ownerId || uid),
+                  name: String(x.name || ''),
+                  channel,
+                  delayDays: Math.max(1, Math.min(30, Math.round(Number(x.delayDays) || 3))),
+                  maxAttempts: Math.max(1, Math.min(5, Math.round(Number(x.maxAttempts) || 2))),
+                  stopOnClick: Boolean(x.stopOnClick ?? true),
+                  stopOnReview: Boolean(x.stopOnReview ?? true),
+                  quietHours: String(x.quietHours || ''),
+                  messageTemplate: String(x.messageTemplate || ''),
+                  active: Boolean(x.active ?? true),
+                  createdAtIso: toIso(x.createdAt),
+                  updatedAtIso: toIso(x.updatedAt),
+                };
+              })
+              .sort((a, b) => a.delayDays - b.delayDays),
+          );
+        },
+        onErr('crmReviewReminders'),
+      ),
+    );
+
+    unsubs.push(
+      onSnapshot(
+        mkQ('crmPastReviewCampaigns'),
+        (snap) => {
+          setPastReviewCampaigns(
+            snap.docs
+              .map((d) => {
+                const x = d.data();
+                const rawCh = String(x.channel || 'sms');
+                const channel: ReviewReminderChannel = (REVIEW_REMINDER_CHANNELS as string[]).includes(rawCh)
+                  ? (rawCh as ReviewReminderChannel)
+                  : 'sms';
+                const rawAud = String(x.audienceFilter || 'all_unreviewed');
+                const audienceFilter: PastCampaignAudience = (PAST_CAMPAIGN_AUDIENCES as string[]).includes(rawAud)
+                  ? (rawAud as PastCampaignAudience)
+                  : 'all_unreviewed';
+                const rawSt = String(x.status || 'draft');
+                const status: PastCampaignStatus = (PAST_CAMPAIGN_STATUSES as string[]).includes(rawSt)
+                  ? (rawSt as PastCampaignStatus)
+                  : 'draft';
+                return {
+                  id: d.id,
+                  ownerId: String(x.ownerId || uid),
+                  name: String(x.name || ''),
+                  channel,
+                  audienceFilter,
+                  batchSizePerDay: Math.max(1, Math.min(100, Math.round(Number(x.batchSizePerDay) || 15))),
+                  status,
+                  messageTemplate: String(x.messageTemplate || ''),
+                  invitedCount: Math.max(0, Math.min(10000, Math.round(Number(x.invitedCount) || 0))),
+                  convertedCount: Math.max(0, Math.min(10000, Math.round(Number(x.convertedCount) || 0))),
+                  createdAtIso: toIso(x.createdAt),
+                  updatedAtIso: toIso(x.updatedAt),
+                };
+              })
+              .sort((a, b) => b.updatedAtIso.localeCompare(a.updatedAtIso)),
+          );
+        },
+        onErr('crmPastReviewCampaigns'),
+      ),
+    );
+
+    unsubs.push(
+      onSnapshot(
+        mkQ('crmReplyTemplates'),
+        (snap) => {
+          setReplyTemplates(
+            snap.docs
+              .map((d) => {
+                const x = d.data();
+                const rawTone = String(x.tone || 'warm');
+                const tone: ReplyDraftTone = (REPLY_DRAFT_TONES as string[]).includes(rawTone)
+                  ? (rawTone as ReplyDraftTone)
+                  : 'warm';
+                const rawLang = String(x.language || 'fr');
+                const language: ReplyTemplateLang = (REPLY_TEMPLATE_LANGS as string[]).includes(rawLang)
+                  ? (rawLang as ReplyTemplateLang)
+                  : 'fr';
+                const rawBand = String(x.ratingBand || 'high');
+                const ratingBand: ReplyRatingBand = (REPLY_RATING_BANDS as string[]).includes(rawBand)
+                  ? (rawBand as ReplyRatingBand)
+                  : 'high';
+                return {
+                  id: d.id,
+                  ownerId: String(x.ownerId || uid),
+                  name: String(x.name || ''),
+                  tone,
+                  language,
+                  ratingBand,
+                  body: String(x.body || ''),
+                  signature: String(x.signature || ''),
+                  createdAtIso: toIso(x.createdAt),
+                  updatedAtIso: toIso(x.updatedAt),
+                };
+              })
+              .sort((a, b) => b.updatedAtIso.localeCompare(a.updatedAtIso)),
+          );
+        },
+        onErr('crmReplyTemplates'),
+      ),
+    );
+
+    unsubs.push(
+      onSnapshot(
         doc(db, 'crmEntitlements', uid),
         (entSnap) => {
           if (entSnap.exists()) {
@@ -1224,6 +1937,73 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
           }
         },
         onErr(`crmEntitlements/${uid}`),
+      ),
+    );
+
+    unsubs.push(
+      onSnapshot(
+        doc(db, 'crmGbpProfiles', uid),
+        (gbpSnap) => {
+          if (gbpSnap.exists()) {
+            const g = gbpSnap.data();
+            const rawSt = String(g.connectionStatus || 'not_connected');
+            const connectionStatus: GbpConnectionStatus = (GBP_CONNECTION_STATUSES as string[]).includes(rawSt)
+              ? (rawSt as GbpConnectionStatus)
+              : 'not_connected';
+            setGbpProfile({
+              ownerId: uid,
+              businessName: String(g.businessName || ''),
+              primaryCategory: String(g.primaryCategory || ''),
+              phone: String(g.phone || ''),
+              websiteUrl: sanitizeSafeHttpUrl(String(g.websiteUrl || '')),
+              reviewUrl: sanitizeSafeHttpUrl(String(g.reviewUrl || '')),
+              mapsUrl: sanitizeSafeHttpUrl(String(g.mapsUrl || '')),
+              address: String(g.address || ''),
+              openingHours: String(g.openingHours || ''),
+              description: String(g.description || ''),
+              connectionStatus,
+              syncReviewsEnabled: Boolean(g.syncReviewsEnabled ?? true),
+              syncPostsEnabled: Boolean(g.syncPostsEnabled ?? true),
+              syncQaEnabled: Boolean(g.syncQaEnabled ?? false),
+              syncHoursEnabled: Boolean(g.syncHoursEnabled ?? true),
+              updatedAtIso: toIso(g.updatedAt),
+            });
+          } else {
+            setGbpProfile(createDefaultGbpProfile(uid));
+          }
+        },
+        onErr(`crmGbpProfiles/${uid}`),
+      ),
+    );
+
+    unsubs.push(
+      onSnapshot(
+        doc(db, 'crmReviewAlertRules', uid),
+        (alertSnap) => {
+          if (alertSnap.exists()) {
+            const a = alertSnap.data();
+            setReviewAlertRule({
+              ownerId: uid,
+              alertLowRatingEnabled: Boolean(a.alertLowRatingEnabled ?? true),
+              lowRatingThreshold: Math.max(1, Math.min(4, Math.round(Number(a.lowRatingThreshold) || 3))),
+              alertNewReviewEnabled: Boolean(a.alertNewReviewEnabled ?? true),
+              alertUnrepliedHours: Math.max(4, Math.min(168, Math.round(Number(a.alertUnrepliedHours) || 24))),
+              alertMissedCallEnabled: Boolean(a.alertMissedCallEnabled ?? true),
+              notifyEmail: Boolean(a.notifyEmail ?? true),
+              notifySms: Boolean(a.notifySms ?? false),
+              notifyInApp: Boolean(a.notifyInApp ?? true),
+              recipientEmail: String(a.recipientEmail || ''),
+              recipientPhone: String(a.recipientPhone || ''),
+              quietHoursStart: String(a.quietHoursStart || '21:00'),
+              quietHoursEnd: String(a.quietHoursEnd || '08:00'),
+              weeklyDigestEnabled: Boolean(a.weeklyDigestEnabled ?? true),
+              updatedAtIso: toIso(a.updatedAt),
+            });
+          } else {
+            setReviewAlertRule(createDefaultReviewAlertRule(uid));
+          }
+        },
+        onErr(`crmReviewAlertRules/${uid}`),
       ),
     );
 
@@ -2585,6 +3365,873 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
     onLog?.('Call recording deleted', 'Plateforme');
   };
 
+  // ── SOCIAL DMs (THREADS + MESSAGES SUBCOLLECTION) ────────────────────────
+  const subscribeSocialMessages = useCallback(
+    (threadId: string) => {
+      if (!user || !threadId) return () => {};
+      const colRef = collection(db, 'crmSocialThreads', threadId, 'messages');
+      const q = isAdmin
+        ? query(colRef, limit(50))
+        : query(colRef, where('ownerId', '==', user.uid), limit(50));
+      return onSnapshot(
+        q,
+        (snap) => {
+          const list: CrmSocialMessage[] = snap.docs
+            .map((d) => {
+              const x = d.data();
+              const sender: SocialDmSender = x.sender === 'team' ? 'team' : 'contact';
+              return {
+                id: d.id,
+                ownerId: String(x.ownerId || user.uid),
+                sender,
+                body: String(x.body || ''),
+                sentAtIso: typeof x.sentAtIso === 'string' && x.sentAtIso ? x.sentAtIso : toIso(x.createdAt),
+                createdAtIso: toIso(x.createdAt),
+              };
+            })
+            .sort((a, b) => a.sentAtIso.localeCompare(b.sentAtIso));
+          setSocialMessages((prev) => ({ ...prev, [threadId]: list }));
+        },
+        (err) => {
+          handleFirestoreError(err, OperationType.LIST, `crmSocialThreads/${threadId}/messages`);
+        },
+      );
+    },
+    [user, isAdmin],
+  );
+
+  const saveSocialThread = async (
+    input: Omit<CrmSocialThread, 'id' | 'ownerId' | 'createdAtIso' | 'updatedAtIso'>,
+    existingId?: string,
+  ): Promise<CrmSocialThread> => {
+    const cleanName = clampText(input.contactName, SOCIAL_DM_LIMITS.contactName);
+    if (!cleanName) throw new Error('Contact name is required.');
+    const id = existingId || makeDocId('dm');
+    const now = new Date().toISOString();
+    const existing = existingId ? socialThreads.find((t) => t.id === existingId) : undefined;
+    const tags = Array.isArray(input.tags)
+      ? input.tags.map((s) => clampText(String(s || ''), SOCIAL_DM_LIMITS.tagLen)).filter(Boolean).slice(0, SOCIAL_DM_LIMITS.maxTags)
+      : [];
+    const cleanPhone = input.contactPhone ? clampText(input.contactPhone, SOCIAL_DM_LIMITS.contactPhone) : '';
+    const cleanCustomer = input.customerId ? clampText(input.customerId, 128) : '';
+    const cleanAssigned = input.assignedTo ? clampText(input.assignedTo, SOCIAL_DM_LIMITS.assignedTo) : '';
+
+    const record: CrmSocialThread = {
+      id,
+      ownerId: existing?.ownerId || ownerId,
+      channel: (SOCIAL_DM_CHANNELS as string[]).includes(input.channel) ? input.channel : 'instagram',
+      contactName: cleanName,
+      contactHandle: clampText(input.contactHandle, SOCIAL_DM_LIMITS.contactHandle),
+      ...(cleanPhone ? { contactPhone: cleanPhone } : {}),
+      status: (SOCIAL_DM_STATUSES as string[]).includes(input.status) ? input.status : 'open',
+      unreadCount: Math.max(0, Math.min(SOCIAL_DM_LIMITS.maxUnread, Math.round(Number(input.unreadCount) || 0))),
+      lastMessagePreview: clampText(input.lastMessagePreview, SOCIAL_DM_LIMITS.lastMessagePreview),
+      lastMessageAtIso: clampText(input.lastMessageAtIso || now, 40),
+      tags,
+      ...(cleanCustomer ? { customerId: cleanCustomer } : {}),
+      ...(cleanAssigned ? { assignedTo: cleanAssigned } : {}),
+      createdAtIso: existing?.createdAtIso || now,
+      updatedAtIso: now,
+    };
+
+    if (user) {
+      try {
+        const baseFields = {
+          channel: record.channel,
+          contactName: record.contactName,
+          contactHandle: record.contactHandle,
+          ...(cleanPhone ? { contactPhone: cleanPhone } : {}),
+          status: record.status,
+          unreadCount: record.unreadCount,
+          lastMessagePreview: record.lastMessagePreview,
+          lastMessageAtIso: record.lastMessageAtIso,
+          tags: record.tags,
+          ...(cleanCustomer ? { customerId: cleanCustomer } : {}),
+          ...(cleanAssigned ? { assignedTo: cleanAssigned } : {}),
+          updatedAt: serverTimestamp(),
+        };
+        if (existingId) {
+          await updateDoc(doc(db, 'crmSocialThreads', id), baseFields);
+        } else {
+          await setDoc(doc(db, 'crmSocialThreads', id), {
+            ...baseFields,
+            ownerId: user.uid,
+            createdAt: serverTimestamp(),
+          });
+        }
+      } catch (err) {
+        handleFirestoreError(err, existingId ? OperationType.UPDATE : OperationType.CREATE, `crmSocialThreads/${id}`);
+      }
+    }
+
+    setSocialThreads((prev) =>
+      (existingId ? prev.map((t) => (t.id === id ? record : t)) : [record, ...prev]).sort((a, b) =>
+        b.lastMessageAtIso.localeCompare(a.lastMessageAtIso),
+      ),
+    );
+    onLog?.(`Social DM thread ${existingId ? 'updated' : 'created'}: ${record.contactName}`, 'Plateforme');
+    return record;
+  };
+
+  const sendSocialMessage = async (
+    threadId: string,
+    sender: SocialDmSender,
+    body: string,
+  ): Promise<CrmSocialMessage> => {
+    const cleanBody = clampText(body, SOCIAL_DM_LIMITS.messageBody);
+    if (!cleanBody) throw new Error('Message content is required.');
+    const thread = socialThreads.find((t) => t.id === threadId);
+    const msgOwnerId = thread?.ownerId || ownerId;
+    const msgId = makeDocId('msg');
+    const now = new Date().toISOString();
+    const preview = clampText(cleanBody, SOCIAL_DM_LIMITS.lastMessagePreview);
+    const nextUnread = sender === 'contact' ? Math.min(SOCIAL_DM_LIMITS.maxUnread, (thread?.unreadCount || 0) + 1) : 0;
+
+    const msg: CrmSocialMessage = {
+      id: msgId,
+      ownerId: msgOwnerId,
+      sender: sender === 'team' ? 'team' : 'contact',
+      body: cleanBody,
+      sentAtIso: now,
+      createdAtIso: now,
+    };
+
+    if (user) {
+      try {
+        await setDoc(doc(db, 'crmSocialThreads', threadId, 'messages', msgId), {
+          ownerId: thread?.ownerId || user.uid,
+          sender: msg.sender,
+          body: msg.body,
+          sentAtIso: now,
+          createdAt: serverTimestamp(),
+        });
+        await updateDoc(doc(db, 'crmSocialThreads', threadId), {
+          lastMessagePreview: preview,
+          lastMessageAtIso: now,
+          unreadCount: nextUnread,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.CREATE, `crmSocialThreads/${threadId}/messages/${msgId}`);
+      }
+    }
+
+    setSocialMessages((prev) => ({
+      ...prev,
+      [threadId]: [...(prev[threadId] || []), msg],
+    }));
+    setSocialThreads((prev) =>
+      prev
+        .map((t) =>
+          t.id === threadId
+            ? { ...t, lastMessagePreview: preview, lastMessageAtIso: now, unreadCount: nextUnread, updatedAtIso: now }
+            : t,
+        )
+        .sort((a, b) => b.lastMessageAtIso.localeCompare(a.lastMessageAtIso)),
+    );
+    return msg;
+  };
+
+  const deleteSocialThread = async (threadId: string) => {
+    if (user) {
+      try {
+        const colRef = collection(db, 'crmSocialThreads', threadId, 'messages');
+        const q = isAdmin
+          ? query(colRef, limit(50))
+          : query(colRef, where('ownerId', '==', user.uid), limit(50));
+        const mSnap = await getDocs(q);
+        await Promise.all(mSnap.docs.map((d) => deleteDoc(doc(db, 'crmSocialThreads', threadId, 'messages', d.id))));
+        await deleteDoc(doc(db, 'crmSocialThreads', threadId));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `crmSocialThreads/${threadId}`);
+      }
+    }
+    setSocialThreads((prev) => prev.filter((t) => t.id !== threadId));
+    setSocialMessages((prev) => {
+      const copy = { ...prev };
+      delete copy[threadId];
+      return copy;
+    });
+    onLog?.('Social DM thread deleted', 'Plateforme');
+  };
+
+  // ── EMAIL AUTOMATION (SEQUENCES & LOGS) ──────────────────────────────────
+  const saveEmailSequence = async (
+    input: Omit<CrmEmailSequence, 'id' | 'ownerId' | 'createdAtIso' | 'updatedAtIso'>,
+    existingId?: string,
+  ): Promise<CrmEmailSequence> => {
+    const cleanName = clampText(input.name, EMAIL_AUTO_LIMITS.name);
+    const cleanSubject = clampText(input.subject, EMAIL_AUTO_LIMITS.subject);
+    const cleanBody = clampText(input.bodyTemplate, EMAIL_AUTO_LIMITS.body);
+    if (!cleanName) throw new Error('Sequence name is required.');
+    if (!cleanSubject) throw new Error('Email subject is required.');
+    if (!cleanBody) throw new Error('Email body template is required.');
+
+    const id = existingId || makeDocId('eseq');
+    const now = new Date().toISOString();
+    const existing = existingId ? emailSequences.find((s) => s.id === existingId) : undefined;
+    const record: CrmEmailSequence = {
+      id,
+      ownerId: existing?.ownerId || ownerId,
+      name: cleanName,
+      trigger: (EMAIL_AUTO_TRIGGERS as string[]).includes(input.trigger) ? input.trigger : 'welcome',
+      delayHours: Math.max(0, Math.min(EMAIL_AUTO_LIMITS.maxDelayHours, Math.round(Number(input.delayHours) || 0))),
+      subject: cleanSubject,
+      bodyTemplate: cleanBody,
+      includeReviewLink: Boolean(input.includeReviewLink),
+      active: Boolean(input.active),
+      createdAtIso: existing?.createdAtIso || now,
+      updatedAtIso: now,
+    };
+
+    if (user) {
+      try {
+        const baseFields = {
+          name: record.name,
+          trigger: record.trigger,
+          delayHours: record.delayHours,
+          subject: record.subject,
+          bodyTemplate: record.bodyTemplate,
+          includeReviewLink: record.includeReviewLink,
+          active: record.active,
+          updatedAt: serverTimestamp(),
+        };
+        if (existingId) {
+          await updateDoc(doc(db, 'crmEmailSequences', id), baseFields);
+        } else {
+          await setDoc(doc(db, 'crmEmailSequences', id), {
+            ...baseFields,
+            ownerId: user.uid,
+            createdAt: serverTimestamp(),
+          });
+        }
+      } catch (err) {
+        handleFirestoreError(err, existingId ? OperationType.UPDATE : OperationType.CREATE, `crmEmailSequences/${id}`);
+      }
+    }
+
+    setEmailSequences((prev) =>
+      existingId ? prev.map((s) => (s.id === id ? record : s)) : [record, ...prev],
+    );
+    onLog?.(`Email sequence ${existingId ? 'updated' : 'created'}: ${record.name}`, 'Plateforme');
+    return record;
+  };
+
+  const deleteEmailSequence = async (id: string) => {
+    if (user) {
+      try {
+        await deleteDoc(doc(db, 'crmEmailSequences', id));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `crmEmailSequences/${id}`);
+      }
+    }
+    setEmailSequences((prev) => prev.filter((s) => s.id !== id));
+    onLog?.('Email sequence deleted', 'Plateforme');
+  };
+
+  const saveEmailLog = async (
+    input: Omit<CrmEmailLog, 'id' | 'ownerId' | 'createdAtIso' | 'updatedAtIso'>,
+    existingId?: string,
+  ): Promise<CrmEmailLog> => {
+    const cleanEmail = clampText(input.recipientEmail, EMAIL_AUTO_LIMITS.recipientEmail);
+    const cleanSubject = clampText(input.subject, EMAIL_AUTO_LIMITS.subject);
+    const cleanBody = clampText(input.bodySent, EMAIL_AUTO_LIMITS.body);
+    if (cleanEmail.length < 3) throw new Error('Recipient email is required.');
+    if (!cleanSubject) throw new Error('Email subject is required.');
+    if (!cleanBody) throw new Error('Email content is required.');
+
+    const id = existingId || makeDocId('elog');
+    const now = new Date().toISOString();
+    const existing = existingId ? emailLogs.find((l) => l.id === existingId) : undefined;
+    const cleanCustomer = input.customerId ? clampText(input.customerId, 128) : '';
+
+    const record: CrmEmailLog = {
+      id,
+      ownerId: existing?.ownerId || ownerId,
+      sequenceId: clampText(input.sequenceId, 128),
+      sequenceName: clampText(input.sequenceName, EMAIL_AUTO_LIMITS.name),
+      trigger: (EMAIL_AUTO_TRIGGERS as string[]).includes(input.trigger) ? input.trigger : 'welcome',
+      recipientName: clampText(input.recipientName, EMAIL_AUTO_LIMITS.recipientName),
+      recipientEmail: cleanEmail,
+      subject: cleanSubject,
+      bodySent: cleanBody,
+      status: (EMAIL_AUTO_LOG_STATUSES as string[]).includes(input.status) ? input.status : 'sent',
+      ...(cleanCustomer ? { customerId: cleanCustomer } : {}),
+      sentAtIso: clampText(input.sentAtIso || now, 40),
+      createdAtIso: existing?.createdAtIso || now,
+      updatedAtIso: now,
+    };
+
+    if (user) {
+      try {
+        const baseFields = {
+          sequenceId: record.sequenceId,
+          sequenceName: record.sequenceName,
+          trigger: record.trigger,
+          recipientName: record.recipientName,
+          recipientEmail: record.recipientEmail,
+          subject: record.subject,
+          bodySent: record.bodySent,
+          status: record.status,
+          ...(cleanCustomer ? { customerId: cleanCustomer } : {}),
+          sentAtIso: record.sentAtIso,
+          updatedAt: serverTimestamp(),
+        };
+        if (existingId) {
+          await updateDoc(doc(db, 'crmEmailLogs', id), baseFields);
+        } else {
+          await setDoc(doc(db, 'crmEmailLogs', id), {
+            ...baseFields,
+            ownerId: user.uid,
+            createdAt: serverTimestamp(),
+          });
+        }
+      } catch (err) {
+        handleFirestoreError(err, existingId ? OperationType.UPDATE : OperationType.CREATE, `crmEmailLogs/${id}`);
+      }
+    }
+
+    setEmailLogs((prev) =>
+      (existingId ? prev.map((l) => (l.id === id ? record : l)) : [record, ...prev]).sort((a, b) =>
+        b.sentAtIso.localeCompare(a.sentAtIso),
+      ),
+    );
+    onLog?.(`Email log ${existingId ? 'updated' : 'saved'}: ${record.recipientEmail}`, 'Plateforme');
+    return record;
+  };
+
+  const deleteEmailLog = async (id: string) => {
+    if (user) {
+      try {
+        await deleteDoc(doc(db, 'crmEmailLogs', id));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `crmEmailLogs/${id}`);
+      }
+    }
+    setEmailLogs((prev) => prev.filter((l) => l.id !== id));
+    onLog?.('Email log deleted', 'Plateforme');
+  };
+
+  // ── MULTI-PLATFORM REPUTATION MANAGEMENT ─────────────────────────────────
+  const saveReputationEntry = async (
+    input: Omit<CrmReputationEntry, 'id' | 'ownerId' | 'createdAtIso' | 'updatedAtIso'>,
+    existingId?: string,
+  ): Promise<CrmReputationEntry> => {
+    const cleanAuthor = clampText(input.authorName, REPUTATION_LIMITS.authorName);
+    if (!cleanAuthor) throw new Error('Author name is required.');
+    const rating = Math.max(1, Math.min(5, Math.round(Number(input.rating) || 5)));
+    const id = existingId || makeDocId('rep');
+    const now = new Date().toISOString();
+    const existing = existingId ? reputationEntries.find((r) => r.id === existingId) : undefined;
+    const cleanCustomer = input.customerId ? clampText(input.customerId, 128) : '';
+
+    const record: CrmReputationEntry = {
+      id,
+      ownerId: existing?.ownerId || ownerId,
+      platform: (REPUTATION_PLATFORMS as string[]).includes(input.platform) ? input.platform : 'google',
+      authorName: cleanAuthor,
+      rating,
+      comment: clampText(input.comment, REPUTATION_LIMITS.comment),
+      replyText: clampText(input.replyText, REPUTATION_LIMITS.replyText),
+      status: (REPUTATION_STATUSES as string[]).includes(input.status) ? input.status : 'pending',
+      sentiment: (REPUTATION_SENTIMENTS as string[]).includes(input.sentiment)
+        ? input.sentiment
+        : inferReputationSentiment(rating),
+      verified: Boolean(input.verified),
+      ...(cleanCustomer ? { customerId: cleanCustomer } : {}),
+      reviewedAtIso: clampText(input.reviewedAtIso || now, 40),
+      createdAtIso: existing?.createdAtIso || now,
+      updatedAtIso: now,
+    };
+
+    if (user) {
+      try {
+        const baseFields = {
+          platform: record.platform,
+          authorName: record.authorName,
+          rating: record.rating,
+          comment: record.comment,
+          replyText: record.replyText,
+          status: record.status,
+          sentiment: record.sentiment,
+          verified: record.verified,
+          ...(cleanCustomer ? { customerId: cleanCustomer } : {}),
+          reviewedAtIso: record.reviewedAtIso,
+          updatedAt: serverTimestamp(),
+        };
+        if (existingId) {
+          await updateDoc(doc(db, 'crmReputationEntries', id), baseFields);
+        } else {
+          await setDoc(doc(db, 'crmReputationEntries', id), {
+            ...baseFields,
+            ownerId: user.uid,
+            createdAt: serverTimestamp(),
+          });
+        }
+      } catch (err) {
+        handleFirestoreError(err, existingId ? OperationType.UPDATE : OperationType.CREATE, `crmReputationEntries/${id}`);
+      }
+    }
+
+    setReputationEntries((prev) =>
+      (existingId ? prev.map((r) => (r.id === id ? record : r)) : [record, ...prev]).sort((a, b) =>
+        b.reviewedAtIso.localeCompare(a.reviewedAtIso),
+      ),
+    );
+    onLog?.(`Reputation entry ${existingId ? 'updated' : 'saved'}: ${record.authorName}`, 'Plateforme');
+    return record;
+  };
+
+  const deleteReputationEntry = async (id: string) => {
+    if (user) {
+      try {
+        await deleteDoc(doc(db, 'crmReputationEntries', id));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `crmReputationEntries/${id}`);
+      }
+    }
+    setReputationEntries((prev) => prev.filter((r) => r.id !== id));
+    onLog?.('Reputation entry deleted', 'Plateforme');
+  };
+
+  // ── CUSTOM BRANDED REVIEW CARDS (#17) ────────────────────────────────────
+  const saveReviewCard = async (
+    input: Omit<CrmReviewCard, 'id' | 'ownerId' | 'createdAtIso' | 'updatedAtIso'>,
+    existingId?: string,
+  ): Promise<CrmReviewCard> => {
+    const cleanName = clampText(input.name, REVIEW_CARD_LIMITS.name);
+    const cleanHeadline = clampText(input.headline, REVIEW_CARD_LIMITS.headline);
+    if (!cleanName || !cleanHeadline) throw new Error('Card name and headline are required.');
+    const rawHex = (input.accentColor || '').trim();
+    const accentColor = /^#[0-9a-fA-F]{6}$/.test(rawHex) ? rawHex : '#16B8A6';
+    const theme: ReviewCardTheme = (REVIEW_CARD_THEMES as string[]).includes(input.theme)
+      ? input.theme
+      : 'light';
+    const id = existingId || makeDocId('rcard');
+    const now = new Date().toISOString();
+    const existing = existingId ? reviewCards.find((r) => r.id === existingId) : undefined;
+    const record: CrmReviewCard = {
+      id,
+      ownerId: existing?.ownerId || ownerId,
+      name: cleanName,
+      headline: cleanHeadline,
+      message: clampText(input.message, REVIEW_CARD_LIMITS.message),
+      ctaLabel: clampText(input.ctaLabel, REVIEW_CARD_LIMITS.ctaLabel),
+      accentColor,
+      theme,
+      showStars: Boolean(input.showStars),
+      showPhone: Boolean(input.showPhone),
+      showWebsite: Boolean(input.showWebsite),
+      logoUrl: clampText(sanitizeSafeHttpUrl(input.logoUrl || ''), REVIEW_CARD_LIMITS.logoUrl),
+      reviewUrl: clampText(sanitizeSafeHttpUrl(input.reviewUrl || ''), REVIEW_CARD_LIMITS.reviewUrl),
+      createdAtIso: existing?.createdAtIso || now,
+      updatedAtIso: now,
+    };
+
+    if (user) {
+      try {
+        const baseFields = {
+          name: record.name,
+          headline: record.headline,
+          message: record.message,
+          ctaLabel: record.ctaLabel,
+          accentColor: record.accentColor,
+          theme: record.theme,
+          showStars: record.showStars,
+          showPhone: record.showPhone,
+          showWebsite: record.showWebsite,
+          logoUrl: record.logoUrl,
+          reviewUrl: record.reviewUrl,
+          updatedAt: serverTimestamp(),
+        };
+        if (existingId) {
+          await updateDoc(doc(db, 'crmReviewCards', id), baseFields);
+        } else {
+          await setDoc(doc(db, 'crmReviewCards', id), {
+            ...baseFields,
+            ownerId: record.ownerId,
+            createdAt: serverTimestamp(),
+          });
+        }
+      } catch (err) {
+        handleFirestoreError(err, existingId ? OperationType.UPDATE : OperationType.CREATE, `crmReviewCards/${id}`);
+      }
+    }
+
+    setReviewCards((prev) =>
+      (existingId ? prev.map((r) => (r.id === id ? record : r)) : [record, ...prev]).sort((a, b) =>
+        b.updatedAtIso.localeCompare(a.updatedAtIso),
+      ),
+    );
+    onLog?.(`Review card ${existingId ? 'updated' : 'saved'}: ${record.name}`, 'Plateforme');
+    return record;
+  };
+
+  const deleteReviewCard = async (id: string) => {
+    if (user) {
+      try {
+        await deleteDoc(doc(db, 'crmReviewCards', id));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `crmReviewCards/${id}`);
+      }
+    }
+    setReviewCards((prev) => prev.filter((r) => r.id !== id));
+    onLog?.('Review card deleted', 'Plateforme');
+  };
+
+  // ── AUTOMATED REVIEW REMINDERS (#18) ─────────────────────────────────────
+  const saveReviewReminder = async (
+    input: Omit<CrmReviewReminder, 'id' | 'ownerId' | 'createdAtIso' | 'updatedAtIso'>,
+    existingId?: string,
+  ): Promise<CrmReviewReminder> => {
+    const cleanName = clampText(input.name, REVIEW_REMINDER_LIMITS.name);
+    const cleanMsg = clampText(input.messageTemplate, REVIEW_REMINDER_LIMITS.messageTemplate);
+    if (!cleanName || !cleanMsg) throw new Error('Reminder name and message are required.');
+    const channel: ReviewReminderChannel = (REVIEW_REMINDER_CHANNELS as string[]).includes(input.channel)
+      ? input.channel
+      : 'sms';
+    const id = existingId || makeDocId('rrem');
+    const now = new Date().toISOString();
+    const existing = existingId ? reviewReminders.find((r) => r.id === existingId) : undefined;
+    const record: CrmReviewReminder = {
+      id,
+      ownerId: existing?.ownerId || ownerId,
+      name: cleanName,
+      channel,
+      delayDays: Math.max(1, Math.min(30, Math.round(Number(input.delayDays) || 3))),
+      maxAttempts: Math.max(1, Math.min(5, Math.round(Number(input.maxAttempts) || 2))),
+      stopOnClick: Boolean(input.stopOnClick),
+      stopOnReview: Boolean(input.stopOnReview),
+      quietHours: clampText(input.quietHours || '', REVIEW_REMINDER_LIMITS.quietHours),
+      messageTemplate: cleanMsg,
+      active: Boolean(input.active),
+      createdAtIso: existing?.createdAtIso || now,
+      updatedAtIso: now,
+    };
+
+    if (user) {
+      try {
+        const baseFields = {
+          name: record.name,
+          channel: record.channel,
+          delayDays: record.delayDays,
+          maxAttempts: record.maxAttempts,
+          stopOnClick: record.stopOnClick,
+          stopOnReview: record.stopOnReview,
+          quietHours: record.quietHours,
+          messageTemplate: record.messageTemplate,
+          active: record.active,
+          updatedAt: serverTimestamp(),
+        };
+        if (existingId) {
+          await updateDoc(doc(db, 'crmReviewReminders', id), baseFields);
+        } else {
+          await setDoc(doc(db, 'crmReviewReminders', id), {
+            ...baseFields,
+            ownerId: record.ownerId,
+            createdAt: serverTimestamp(),
+          });
+        }
+      } catch (err) {
+        handleFirestoreError(err, existingId ? OperationType.UPDATE : OperationType.CREATE, `crmReviewReminders/${id}`);
+      }
+    }
+
+    setReviewReminders((prev) =>
+      (existingId ? prev.map((r) => (r.id === id ? record : r)) : [record, ...prev]).sort(
+        (a, b) => a.delayDays - b.delayDays,
+      ),
+    );
+    onLog?.(`Review reminder ${existingId ? 'updated' : 'saved'}: ${record.name}`, 'Plateforme');
+    return record;
+  };
+
+  const deleteReviewReminder = async (id: string) => {
+    if (user) {
+      try {
+        await deleteDoc(doc(db, 'crmReviewReminders', id));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `crmReviewReminders/${id}`);
+      }
+    }
+    setReviewReminders((prev) => prev.filter((r) => r.id !== id));
+    onLog?.('Review reminder deleted', 'Plateforme');
+  };
+
+  // ── PAST-CUSTOMER REVIEW CAMPAIGNS (#19) ─────────────────────────────────
+  const savePastReviewCampaign = async (
+    input: Omit<CrmPastReviewCampaign, 'id' | 'ownerId' | 'createdAtIso' | 'updatedAtIso'>,
+    existingId?: string,
+  ): Promise<CrmPastReviewCampaign> => {
+    const cleanName = clampText(input.name, PAST_CAMPAIGN_LIMITS.name);
+    const cleanMsg = clampText(input.messageTemplate, PAST_CAMPAIGN_LIMITS.messageTemplate);
+    if (!cleanName || !cleanMsg) throw new Error('Campaign name and message are required.');
+    const channel: ReviewReminderChannel = (REVIEW_REMINDER_CHANNELS as string[]).includes(input.channel)
+      ? input.channel
+      : 'sms';
+    const audienceFilter: PastCampaignAudience = (PAST_CAMPAIGN_AUDIENCES as string[]).includes(input.audienceFilter)
+      ? input.audienceFilter
+      : 'all_unreviewed';
+    const status: PastCampaignStatus = (PAST_CAMPAIGN_STATUSES as string[]).includes(input.status)
+      ? input.status
+      : 'draft';
+    const id = existingId || makeDocId('pcamp');
+    const now = new Date().toISOString();
+    const existing = existingId ? pastReviewCampaigns.find((c) => c.id === existingId) : undefined;
+    const record: CrmPastReviewCampaign = {
+      id,
+      ownerId: existing?.ownerId || ownerId,
+      name: cleanName,
+      channel,
+      audienceFilter,
+      batchSizePerDay: Math.max(1, Math.min(100, Math.round(Number(input.batchSizePerDay) || 15))),
+      status,
+      messageTemplate: cleanMsg,
+      invitedCount: Math.max(0, Math.min(10000, Math.round(Number(input.invitedCount) || 0))),
+      convertedCount: Math.max(0, Math.min(10000, Math.round(Number(input.convertedCount) || 0))),
+      createdAtIso: existing?.createdAtIso || now,
+      updatedAtIso: now,
+    };
+
+    if (user) {
+      try {
+        const baseFields = {
+          name: record.name,
+          channel: record.channel,
+          audienceFilter: record.audienceFilter,
+          batchSizePerDay: record.batchSizePerDay,
+          status: record.status,
+          messageTemplate: record.messageTemplate,
+          invitedCount: record.invitedCount,
+          convertedCount: record.convertedCount,
+          updatedAt: serverTimestamp(),
+        };
+        if (existingId) {
+          await updateDoc(doc(db, 'crmPastReviewCampaigns', id), baseFields);
+        } else {
+          await setDoc(doc(db, 'crmPastReviewCampaigns', id), {
+            ...baseFields,
+            ownerId: record.ownerId,
+            createdAt: serverTimestamp(),
+          });
+        }
+      } catch (err) {
+        handleFirestoreError(err, existingId ? OperationType.UPDATE : OperationType.CREATE, `crmPastReviewCampaigns/${id}`);
+      }
+    }
+
+    setPastReviewCampaigns((prev) =>
+      (existingId ? prev.map((c) => (c.id === id ? record : c)) : [record, ...prev]).sort((a, b) =>
+        b.updatedAtIso.localeCompare(a.updatedAtIso),
+      ),
+    );
+    onLog?.(`Past-customer campaign ${existingId ? 'updated' : 'saved'}: ${record.name}`, 'Plateforme');
+    return record;
+  };
+
+  const deletePastReviewCampaign = async (id: string) => {
+    if (user) {
+      try {
+        await deleteDoc(doc(db, 'crmPastReviewCampaigns', id));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `crmPastReviewCampaigns/${id}`);
+      }
+    }
+    setPastReviewCampaigns((prev) => prev.filter((c) => c.id !== id));
+    onLog?.('Past-customer campaign deleted', 'Plateforme');
+  };
+
+  // ── GOOGLE BUSINESS PROFILE INTEGRATION (#20) ────────────────────────────
+  const saveGbpProfile = async (
+    next: Omit<CrmGbpProfile, 'ownerId' | 'updatedAtIso'>,
+  ): Promise<CrmGbpProfile> => {
+    const cleanName = clampText(next.businessName, GBP_LIMITS.businessName);
+    if (!cleanName) throw new Error('Business name is required.');
+    const connectionStatus: GbpConnectionStatus = (GBP_CONNECTION_STATUSES as string[]).includes(next.connectionStatus)
+      ? next.connectionStatus
+      : 'not_connected';
+    const record: CrmGbpProfile = {
+      ownerId,
+      businessName: cleanName,
+      primaryCategory: clampText(next.primaryCategory || '', GBP_LIMITS.primaryCategory),
+      phone: clampText(next.phone || '', GBP_LIMITS.phone),
+      websiteUrl: clampText(sanitizeSafeHttpUrl(next.websiteUrl || ''), GBP_LIMITS.url),
+      reviewUrl: clampText(sanitizeSafeHttpUrl(next.reviewUrl || ''), GBP_LIMITS.url),
+      mapsUrl: clampText(sanitizeSafeHttpUrl(next.mapsUrl || ''), GBP_LIMITS.url),
+      address: clampText(next.address || '', GBP_LIMITS.address),
+      openingHours: clampText(next.openingHours || '', GBP_LIMITS.openingHours),
+      description: clampText(next.description || '', GBP_LIMITS.description),
+      connectionStatus,
+      syncReviewsEnabled: Boolean(next.syncReviewsEnabled),
+      syncPostsEnabled: Boolean(next.syncPostsEnabled),
+      syncQaEnabled: Boolean(next.syncQaEnabled),
+      syncHoursEnabled: Boolean(next.syncHoursEnabled),
+      updatedAtIso: new Date().toISOString(),
+    };
+
+    if (user) {
+      try {
+        await setDoc(doc(db, 'crmGbpProfiles', user.uid), {
+          ownerId: user.uid,
+          businessName: record.businessName,
+          primaryCategory: record.primaryCategory,
+          phone: record.phone,
+          websiteUrl: record.websiteUrl,
+          reviewUrl: record.reviewUrl,
+          mapsUrl: record.mapsUrl,
+          address: record.address,
+          openingHours: record.openingHours,
+          description: record.description,
+          connectionStatus: record.connectionStatus,
+          syncReviewsEnabled: record.syncReviewsEnabled,
+          syncPostsEnabled: record.syncPostsEnabled,
+          syncQaEnabled: record.syncQaEnabled,
+          syncHoursEnabled: record.syncHoursEnabled,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.WRITE, `crmGbpProfiles/${user.uid}`);
+      }
+    }
+
+    setGbpProfile(record);
+    onLog?.(`Google Business Profile updated: ${record.businessName}`, 'Plateforme');
+    return record;
+  };
+
+  // ── AI REVIEW REPLY TEMPLATES (#21) ──────────────────────────────────────
+  const saveReplyTemplate = async (
+    input: Omit<CrmReplyTemplate, 'id' | 'ownerId' | 'createdAtIso' | 'updatedAtIso'>,
+    existingId?: string,
+  ): Promise<CrmReplyTemplate> => {
+    const cleanName = clampText(input.name, REPLY_TEMPLATE_LIMITS.name);
+    const cleanBody = clampText(input.body, REPLY_TEMPLATE_LIMITS.body);
+    if (!cleanName || !cleanBody) throw new Error('Template name and body are required.');
+    const tone: ReplyDraftTone = (REPLY_DRAFT_TONES as string[]).includes(input.tone)
+      ? input.tone
+      : 'warm';
+    const language: ReplyTemplateLang = (REPLY_TEMPLATE_LANGS as string[]).includes(input.language)
+      ? input.language
+      : 'fr';
+    const ratingBand: ReplyRatingBand = (REPLY_RATING_BANDS as string[]).includes(input.ratingBand)
+      ? input.ratingBand
+      : 'high';
+    const cleanSignature = clampText(input.signature || '', REPLY_TEMPLATE_LIMITS.signature);
+    const id = existingId || makeDocId('rtpl');
+    const now = new Date().toISOString();
+    const existing = existingId ? replyTemplates.find((t) => t.id === existingId) : undefined;
+    const record: CrmReplyTemplate = {
+      id,
+      ownerId: existing?.ownerId || ownerId,
+      name: cleanName,
+      tone,
+      language,
+      ratingBand,
+      body: cleanBody,
+      signature: cleanSignature,
+      createdAtIso: existing?.createdAtIso || now,
+      updatedAtIso: now,
+    };
+
+    if (user) {
+      try {
+        const baseFields = {
+          name: record.name,
+          tone: record.tone,
+          language: record.language,
+          ratingBand: record.ratingBand,
+          body: record.body,
+          signature: record.signature,
+          updatedAt: serverTimestamp(),
+        };
+        if (existingId) {
+          await updateDoc(doc(db, 'crmReplyTemplates', id), baseFields);
+        } else {
+          await setDoc(doc(db, 'crmReplyTemplates', id), {
+            ...baseFields,
+            ownerId: record.ownerId,
+            createdAt: serverTimestamp(),
+          });
+        }
+      } catch (err) {
+        handleFirestoreError(err, existingId ? OperationType.UPDATE : OperationType.CREATE, `crmReplyTemplates/${id}`);
+      }
+    }
+
+    setReplyTemplates((prev) =>
+      (existingId ? prev.map((t) => (t.id === id ? record : t)) : [record, ...prev]).sort((a, b) =>
+        b.updatedAtIso.localeCompare(a.updatedAtIso),
+      ),
+    );
+    onLog?.(`Reply template ${existingId ? 'updated' : 'saved'}: ${record.name}`, 'Plateforme');
+    return record;
+  };
+
+  const deleteReplyTemplate = async (id: string) => {
+    if (user) {
+      try {
+        await deleteDoc(doc(db, 'crmReplyTemplates', id));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `crmReplyTemplates/${id}`);
+      }
+    }
+    setReplyTemplates((prev) => prev.filter((t) => t.id !== id));
+    onLog?.('Reply template deleted', 'Plateforme');
+  };
+
+  // ── REVIEW & REPUTATION ALERTS (#23) ─────────────────────────────────────
+  const saveReviewAlertRule = async (
+    next: Omit<CrmReviewAlertRule, 'ownerId' | 'updatedAtIso'>,
+  ): Promise<CrmReviewAlertRule> => {
+    const now = new Date().toISOString();
+    const targetOwnerId = user?.uid || ownerId;
+    const record: CrmReviewAlertRule = {
+      ownerId: targetOwnerId,
+      alertLowRatingEnabled: Boolean(next.alertLowRatingEnabled),
+      lowRatingThreshold: Math.max(1, Math.min(4, Math.round(Number(next.lowRatingThreshold) || 3))),
+      alertNewReviewEnabled: Boolean(next.alertNewReviewEnabled),
+      alertUnrepliedHours: Math.max(4, Math.min(168, Math.round(Number(next.alertUnrepliedHours) || 24))),
+      alertMissedCallEnabled: Boolean(next.alertMissedCallEnabled),
+      notifyEmail: Boolean(next.notifyEmail),
+      notifySms: Boolean(next.notifySms),
+      notifyInApp: Boolean(next.notifyInApp),
+      recipientEmail: clampText(next.recipientEmail || '', REVIEW_ALERT_LIMITS.recipientEmail),
+      recipientPhone: clampText(next.recipientPhone || '', REVIEW_ALERT_LIMITS.recipientPhone),
+      quietHoursStart: clampText(next.quietHoursStart || '', REVIEW_ALERT_LIMITS.quietTime),
+      quietHoursEnd: clampText(next.quietHoursEnd || '', REVIEW_ALERT_LIMITS.quietTime),
+      weeklyDigestEnabled: Boolean(next.weeklyDigestEnabled),
+      updatedAtIso: now,
+    };
+
+    if (user) {
+      try {
+        await setDoc(doc(db, 'crmReviewAlertRules', user.uid), {
+          ownerId: user.uid,
+          alertLowRatingEnabled: record.alertLowRatingEnabled,
+          lowRatingThreshold: record.lowRatingThreshold,
+          alertNewReviewEnabled: record.alertNewReviewEnabled,
+          alertUnrepliedHours: record.alertUnrepliedHours,
+          alertMissedCallEnabled: record.alertMissedCallEnabled,
+          notifyEmail: record.notifyEmail,
+          notifySms: record.notifySms,
+          notifyInApp: record.notifyInApp,
+          recipientEmail: record.recipientEmail,
+          recipientPhone: record.recipientPhone,
+          quietHoursStart: record.quietHoursStart,
+          quietHoursEnd: record.quietHoursEnd,
+          weeklyDigestEnabled: record.weeklyDigestEnabled,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.WRITE, `crmReviewAlertRules/${user.uid}`);
+      }
+    }
+
+    setReviewAlertRule(record);
+    onLog?.('Review alert rules updated', 'Plateforme');
+    return record;
+  };
+
   return {
     isLive,
     realtimeActive,
@@ -2605,6 +4252,17 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
     missedSmsRules,
     missedSmsLogs,
     callRecordings,
+    socialThreads,
+    socialMessages,
+    emailSequences,
+    emailLogs,
+    reputationEntries,
+    reviewCards,
+    reviewReminders,
+    pastReviewCampaigns,
+    gbpProfile,
+    replyTemplates,
+    reviewAlertRule,
     settings,
     config,
     entitlements,
@@ -2639,6 +4297,26 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
     deleteMissedSmsLog,
     saveCallRecording,
     deleteCallRecording,
+    subscribeSocialMessages,
+    saveSocialThread,
+    sendSocialMessage,
+    deleteSocialThread,
+    saveEmailSequence,
+    deleteEmailSequence,
+    saveEmailLog,
+    deleteEmailLog,
+    saveReputationEntry,
+    deleteReputationEntry,
+    saveReviewCard,
+    deleteReviewCard,
+    saveReviewReminder,
+    deleteReviewReminder,
+    savePastReviewCampaign,
+    deletePastReviewCampaign,
+    saveGbpProfile,
+    saveReplyTemplate,
+    deleteReplyTemplate,
+    saveReviewAlertRule,
     saveSettings,
     saveConfig,
     seedDemoDataToFirestore,
