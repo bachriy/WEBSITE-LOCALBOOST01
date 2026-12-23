@@ -10,7 +10,7 @@ export const UI_COPY = {
     blog: { en: 'Blog', fr: 'Blog', es: 'Blog' },
     login: { en: 'Login', fr: 'Connexion', es: 'Iniciar sesión' },
     startFree: { en: 'Start Free', fr: 'Essai gratuit', es: 'Empezar gratis' },
-    allServices: { en: 'Explore all 7 services', fr: 'Découvrir les 7 services', es: 'Ver los 7 servicios' },
+    allServices: { en: 'Explore all 4 services', fr: 'Découvrir les 4 services', es: 'Ver los 4 servicios' },
     demoPreview: { en: 'Preview App', fr: 'Aperçu App', es: 'Vista previa App' },
     darkMode: { en: 'Black screen', fr: 'Écran noir', es: 'Pantalla negra' },
     lightMode: { en: 'Light mode', fr: 'Mode clair', es: 'Modo claro' },

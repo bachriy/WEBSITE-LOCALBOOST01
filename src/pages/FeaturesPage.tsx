@@ -151,10 +151,10 @@ export function FeaturesPage({ lang, onNavigate, onOpenAuth }: FeaturesPageProps
           </h1>
           <p className="mt-4 text-base text-slate-300 max-w-2xl leading-relaxed">
             {lang === 'fr'
-              ? 'Du suivi Google Maps à l’IA vocale, en passant par le CRM, les sites PRO & 3D, le scanner de cartes et les codes QR.'
+              ? 'Du suivi Google Maps à l’IA vocale, en passant par le CRM & Tools, les sites PRO & 3D et nos outils gratuits (Codes QR & vCard).'
               : lang === 'es'
-              ? 'Desde seguimiento en Google Maps hasta IA de voz, CRM, webs PRO y 3D, escáner y códigos QR.'
-              : 'From Google Maps geo-grids and AI visibility to Voice AI, conversion websites, CRM, card scanning, and dynamic QR codes.'}
+              ? 'Desde seguimiento en Google Maps hasta IA de voz, CRM & Tools, webs PRO y 3D y herramientas gratuitas (Códigos QR y vCard).'
+              : 'From Google Maps geo-grids and AI visibility to Voice AI, conversion websites, CRM & Tools, and free QR Codes & vCard.'}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <button

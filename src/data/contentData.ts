@@ -47,7 +47,7 @@ export const SOLUTIONS_DATA: SolutionItem[] = [
       { en: 'Missed-call text back & free QR counter stands', fr: 'SMS appel manqué et supports QR gratuits', es: 'SMS llamada perdida y soportes QR gratis' },
       { en: 'Mobile-first quote & booking website', fr: 'Site web conçu pour devis et réservations', es: 'Web optimizada para presupuestos y reservas' },
     ],
-    focusServices: ['local-seo-gmb', 'ai-communication', 'qr-codes'],
+    focusServices: ['local-seo-gmb', 'ai-communication', 'websites'],
   },
   {
     id: 'seo-agencies',
@@ -70,16 +70,16 @@ export const SOLUTIONS_DATA: SolutionItem[] = [
     title: { en: 'Marketing Consultants', fr: 'Consultants marketing', es: 'Consultores de marketing' },
     subtitle: { en: 'Turn audits into retained retainers', fr: 'Transformez vos audits en contrats récurrents', es: 'Convierte auditorías en ingresos recurrentes' },
     description: {
-      en: 'Pair clear visual audit scorecards with AI card scanning at networking events and automated CRM follow-up sequences.',
-      fr: 'Associez des audits visuels clairs au scanner de cartes IA lors de vos événements et à des relances CRM propres.',
-      es: 'Combina auditorías visuales con escáner de tarjetas IA y seguimiento CRM automático.',
+      en: 'Pair clear visual audit scorecards with digital vCards at networking events and automated CRM follow-up sequences.',
+      fr: 'Associez des audits visuels clairs à vos cartes vCard lors de vos événements et à des relances CRM propres.',
+      es: 'Combina auditorías visuales con tarjetas vCard y seguimiento CRM automático.',
     },
     recommended: [
-      { en: 'AI business card scanner to CRM', fr: 'Scanner de cartes IA vers CRM', es: 'Escáner de tarjetas al CRM' },
+      { en: 'Digital vCard & QR networking', fr: 'Carte vCard & QR de mise en relation', es: 'Tarjeta vCard y QR para eventos' },
       { en: 'Competitor gap comparisons', fr: 'Comparatifs concurrents visuels', es: 'Comparativas competitivas' },
       { en: 'ROI calculator demos on calls', fr: 'Démos ROI en rendez-vous client', es: 'Calculadoras ROI en llamadas' },
     ],
-    focusServices: ['card-scanner', 'crm', 'local-seo-gmb'],
+    focusServices: ['websites', 'crm', 'local-seo-gmb'],
   },
   {
     id: 'multi-location',
@@ -111,7 +111,7 @@ export const SOLUTIONS_DATA: SolutionItem[] = [
       { en: 'AI photo quality recommendations', fr: 'Analyse qualité des photos par IA', es: 'Recomendaciones de fotos IA' },
       { en: 'Review-to-Instagram Story sharing', fr: 'Avis transformés en stories', es: 'Reseñas a stories sociales' },
     ],
-    focusServices: ['qr-codes', 'local-seo-gmb', 'websites'],
+    focusServices: ['websites', 'local-seo-gmb', 'ai-communication'],
   },
   {
     id: 'hotels-tourism',
@@ -159,7 +159,7 @@ export const SOLUTIONS_DATA: SolutionItem[] = [
       { en: 'In-store QR checkout displays', fr: 'Présentoirs QR en caisse', es: 'Soportes QR en mostrador' },
       { en: 'Local competitor alert tracking', fr: 'Alertes mouvements concurrents', es: 'Alertas de competencia local' },
     ],
-    focusServices: ['local-seo-gmb', 'qr-codes', 'card-scanner'],
+    focusServices: ['local-seo-gmb', 'crm', 'websites'],
   },
 ];
 

@@ -287,7 +287,7 @@ export function HomePage({ lang, onNavigate, onOpenAuth }: HomePageProps) {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {SERVICES_DATA.map((service) => {
             const Icon = SERVICE_ICONS[service.id];
             return (
@@ -301,11 +301,6 @@ export function HomePage({ lang, onNavigate, onOpenAuth }: HomePageProps) {
                       <Icon className="h-5 w-5" />
                     </span>
                     <span className="font-mono-data text-xs text-[#64748B]">
-                      {(service.id === 'qr-codes' || service.id === 'vcard') && (
-                        <span className="mr-2 font-sans font-bold uppercase tracking-wider text-[#0E7A6E]">
-                          {lang === 'fr' ? 'Gratuit' : lang === 'es' ? 'Gratis' : 'Free'}
-                        </span>
-                      )}
                       {service.order}
                     </span>
                   </div>

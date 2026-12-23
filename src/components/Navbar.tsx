@@ -23,10 +23,12 @@ const LANG_OPTIONS: Array<{ code: Lang; label: string }> = [
 
 export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, onNavigate, onOpenAuth }: NavbarProps) {
   const [servicesOpen, setServicesOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const servicesRef = useRef<HTMLDivElement>(null);
+  const toolsRef = useRef<HTMLDivElement>(null);
   const langRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -41,6 +43,9 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
       if (servicesRef.current && !servicesRef.current.contains(e.target as Node)) {
         setServicesOpen(false);
       }
+      if (toolsRef.current && !toolsRef.current.contains(e.target as Node)) {
+        setToolsOpen(false);
+      }
       if (langRef.current && !langRef.current.contains(e.target as Node)) {
         setLangOpen(false);
       }
@@ -52,9 +57,40 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
   const navGo = (next: RouteState) => {
     onNavigate(next);
     setServicesOpen(false);
+    setToolsOpen(false);
     setMobileOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const FREE_TOOLS_ITEMS = [
+    {
+      id: 'checklist',
+      label: { en: 'Local SEO Tools (8)', fr: 'Outils SEO Locaux (8)', es: 'Herramientas SEO (8)' },
+      desc: {
+        en: 'Checklists, keyword ideas, review link generator, score calculator, NAP & schema tools.',
+        fr: 'Checklists, mots-clés, lien d’avis Google, calculateur SEO, NAP et schema JSON-LD.',
+        es: 'Checklists, palabras clave, enlace de reseñas, puntuación SEO, NAP y schema.',
+      },
+    },
+    {
+      id: 'qr-codes',
+      label: { en: 'QR Codes', fr: 'Codes QR', es: 'Códigos QR' },
+      desc: {
+        en: 'Editable dynamic QR codes with your logo & colors for reviews, menus, Wi-Fi and bookings.',
+        fr: 'Codes QR dynamiques modifiables avec logo et couleurs pour avis, menus, Wi-Fi et RDV.',
+        es: 'Códigos QR dinámicos con tu logo y colores para reseñas, menús, Wi-Fi y reservas.',
+      },
+    },
+    {
+      id: 'vcard',
+      label: { en: 'vCard', fr: 'vCard', es: 'vCard' },
+      desc: {
+        en: 'Digital business cards with 5 portrait templates, one-tap save and QR code pairing.',
+        fr: 'Cartes de visite digitales avec 5 modèles, ajout en un clic et code QR associé.',
+        es: 'Tarjetas de visita digitales con 5 plantillas, guardado rápido y QR integrado.',
+      },
+    },
+  ];
 
   const isDarkHero = darkMode || (route.page === 'home' && !scrolled);
   const themeLabel = darkMode ? t(UI_COPY.nav.lightMode, lang) : t(UI_COPY.nav.darkMode, lang);
@@ -113,11 +149,6 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
                     >
                       <span className="text-[11px] font-medium text-[#16B8A6] tabular-nums flex items-center gap-2">
                         <span>{t(service.navLabel, lang)}</span>
-                        {(service.id === 'qr-codes' || service.id === 'vcard') && (
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#0E7A6E]">
-                            {lang === 'fr' ? '· Gratuit' : lang === 'es' ? '· Gratis' : '· Free'}
-                          </span>
-                        )}
                       </span>
                       <span className="mt-0.5 text-xs leading-snug text-[#64748B] line-clamp-2">
                         {t(service.subheadline, lang)}
@@ -174,19 +205,52 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
             {t(UI_COPY.nav.pricing, lang)}
           </button>
 
-          <button
-            type="button"
-            onClick={() => navGo({ page: 'tools' })}
-            className={`whitespace-nowrap shrink-0 transition-colors ${
-              route.page === 'tools'
-                ? 'text-[#16B8A6]'
-                : isDarkHero
-                ? 'text-slate-200 hover:text-white'
-                : 'text-[#334155] hover:text-[#14213D]'
-            }`}
-          >
-            {t(UI_COPY.nav.tools, lang)}
-          </button>
+          <div className="relative" ref={toolsRef}>
+            <button
+              type="button"
+              onClick={() => setToolsOpen((v) => !v)}
+              className={`inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors ${
+                route.page === 'tools'
+                  ? 'text-[#16B8A6]'
+                  : isDarkHero
+                  ? 'text-slate-200 hover:text-white'
+                  : 'text-[#334155] hover:text-[#14213D]'
+              }`}
+              aria-expanded={toolsOpen}
+            >
+              <span>{t(UI_COPY.nav.tools, lang)}</span>
+              <ChevronDown className={`h-3.5 w-3.5 transition-transform ${toolsOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {toolsOpen && (
+              <div className="absolute left-0 top-full mt-3 w-[360px] rounded-xl border border-[#E5EAF1] bg-white p-3 shadow-xl text-[#202B3C] animate-fade-up">
+                <div className="space-y-1">
+                  {FREE_TOOLS_ITEMS.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => navGo({ page: 'tools', toolId: item.id })}
+                      className={`group flex w-full flex-col items-start rounded-lg px-3.5 py-3 text-left transition-colors hover:bg-[#F7F9FC] ${
+                        route.page === 'tools' && (route.toolId === item.id || (!route.toolId && item.id === 'checklist'))
+                          ? 'bg-[#F0FDFA]'
+                          : ''
+                      }`}
+                    >
+                      <span className="text-[11px] font-semibold text-[#16B8A6] flex items-center gap-2">
+                        <span>{t(item.label, lang)}</span>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#0E7A6E]">
+                          {lang === 'fr' ? '· Gratuit' : lang === 'es' ? '· Gratis' : '· Free'}
+                        </span>
+                      </span>
+                      <span className="mt-0.5 text-xs leading-snug text-[#64748B] line-clamp-2">
+                        {t(item.desc, lang)}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
 
           <button
             type="button"
@@ -347,6 +411,25 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
               </div>
             </div>
 
+            <div className="border-t border-[#E5EAF1] pt-3">
+              <p className="text-xs font-semibold text-[#64748B] mb-2">{t(UI_COPY.nav.tools, lang)}</p>
+              <div className="grid grid-cols-1 gap-1">
+                {FREE_TOOLS_ITEMS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => navGo({ page: 'tools', toolId: item.id })}
+                    className="flex items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium text-[#14213D] hover:bg-[#F7F9FC]"
+                  >
+                    <span>{t(item.label, lang)}</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#0E7A6E]">
+                      {lang === 'fr' ? 'Gratuit' : lang === 'es' ? 'Gratis' : 'Free'}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="border-t border-[#E5EAF1] pt-3 grid grid-cols-2 gap-2 text-sm font-medium">
               <button type="button" onClick={() => navGo({ page: 'features' })} className="rounded-lg px-3 py-2 text-left hover:bg-[#F7F9FC]">
                 {t(UI_COPY.nav.features, lang)}
@@ -356,9 +439,6 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
               </button>
               <button type="button" onClick={() => navGo({ page: 'pricing' })} className="rounded-lg px-3 py-2 text-left hover:bg-[#F7F9FC]">
                 {t(UI_COPY.nav.pricing, lang)}
-              </button>
-              <button type="button" onClick={() => navGo({ page: 'tools' })} className="rounded-lg px-3 py-2 text-left hover:bg-[#F7F9FC]">
-                {t(UI_COPY.nav.tools, lang)}
               </button>
               <button type="button" onClick={() => navGo({ page: 'blog' })} className="rounded-lg px-3 py-2 text-left hover:bg-[#F7F9FC]">
                 {t(UI_COPY.nav.blog, lang)}

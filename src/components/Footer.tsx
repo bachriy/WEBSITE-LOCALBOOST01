@@ -91,8 +91,18 @@ export function Footer({ lang, onLangChange, onNavigate, onOpenCookiePrefs }: Fo
                 </button>
               </li>
               <li>
-                <button type="button" onClick={() => go({ page: 'tools' })} className="hover:text-[#16B8A6] transition-colors">
+                <button type="button" onClick={() => go({ page: 'tools', toolId: 'checklist' })} className="hover:text-[#16B8A6] transition-colors">
                   {t(UI_COPY.nav.tools, lang)}
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => go({ page: 'tools', toolId: 'qr-codes' })} className="hover:text-[#16B8A6] transition-colors">
+                  {lang === 'fr' ? 'Codes QR (Gratuit)' : lang === 'es' ? 'Códigos QR (Gratis)' : 'QR Codes (Free)'}
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => go({ page: 'tools', toolId: 'vcard' })} className="hover:text-[#16B8A6] transition-colors">
+                  {lang === 'fr' ? 'vCard (Gratuit)' : lang === 'es' ? 'vCard (Gratis)' : 'vCard (Free)'}
                 </button>
               </li>
               <li>

@@ -23,6 +23,7 @@ import {
 import { DynamicQrStudio } from '../components/DynamicQrStudio';
 import { VCardCreatorStudio, type VCardToQrPayload } from '../components/vcard/VCardCreatorStudio';
 import { WebsitesShowcaseSection } from '../components/WebsitesShowcaseSection';
+import { FreeLocalSeoTools } from '../components/FreeLocalSeoTools';
 
 interface ServiceDetailPageProps {
   lang: Lang;
@@ -342,12 +343,17 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
       {/* BESPOKE INTERACTIVE MODULE PER SERVICE */}
       <section className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16">
         {serviceId === 'local-seo-gmb' && (
-          <div className="space-y-8">
-            <GeoGridMockup lang={lang} />
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <AuditScoreMockup lang={lang} />
-              <AiVisibilityMockup lang={lang} />
-              <ReviewSocialCardMockup lang={lang} />
+          <div className="space-y-12">
+            <div className="space-y-8">
+              <GeoGridMockup lang={lang} />
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <AuditScoreMockup lang={lang} />
+                <AiVisibilityMockup lang={lang} />
+                <ReviewSocialCardMockup lang={lang} />
+              </div>
+            </div>
+            <div className="pt-8 border-t border-[#E5EAF1]">
+              <FreeLocalSeoTools lang={lang} embedded />
             </div>
           </div>
         )}

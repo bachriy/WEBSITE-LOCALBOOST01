@@ -142,14 +142,17 @@ export default function App() {
         {route.page === 'home' && (
           <HomePage lang={lang} onNavigate={setRoute} onOpenAuth={openAuth} />
         )}
-        {route.page === 'service' && (
-          <ServiceDetailPage
-            lang={lang}
-            serviceId={route.serviceId}
-            onNavigate={setRoute}
-            onOpenAuth={openAuth}
-          />
-        )}
+        {route.page === 'service' &&
+          (route.serviceId === 'qr-codes' || route.serviceId === 'vcard' ? (
+            <ToolsPage lang={lang} initialToolId={route.serviceId} onOpenAuth={openAuth} />
+          ) : (
+            <ServiceDetailPage
+              lang={lang}
+              serviceId={route.serviceId}
+              onNavigate={setRoute}
+              onOpenAuth={openAuth}
+            />
+          ))}
         {route.page === 'features' && (
           <FeaturesPage lang={lang} onNavigate={setRoute} onOpenAuth={openAuth} />
         )}
@@ -165,7 +168,7 @@ export default function App() {
           <PricingPage lang={lang} onNavigate={setRoute} onOpenAuth={openAuth} />
         )}
         {route.page === 'tools' && (
-          <ToolsPage lang={lang} initialToolId={route.toolId} />
+          <ToolsPage lang={lang} initialToolId={route.toolId} onOpenAuth={openAuth} />
         )}
         {route.page === 'blog' && (
           <BlogPage lang={lang} initialSlug={route.articleSlug} />
