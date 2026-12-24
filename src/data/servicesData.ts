@@ -1,5 +1,6 @@
 import type { ServiceData } from '../types/site';
 import { ASSETS } from './assets';
+import { CRM_EXTRA_FEATURES, CRM_EXTRA_FAQS } from './servicesGrowthData';
 
 export const SERVICES_DATA: ServiceData[] = [
   {
@@ -868,6 +869,7 @@ export const SERVICES_DATA: ServiceData[] = [
           { en: 'Connected with your free QR & digital cards', fr: 'Relié à vos codes QR et cartes digitales gratuits', es: 'Conectado con tus QR y tarjetas digitales' },
         ],
       },
+      ...CRM_EXTRA_FEATURES,
     ],
     roadmap: [
       {
@@ -948,6 +950,7 @@ export const SERVICES_DATA: ServiceData[] = [
         q: { en: 'Is my customer information kept private and secure?', fr: 'Les informations de mes clients restent-elles privées et protégées ?', es: '¿Los datos de mis clientes se mantienen privados y seguros?' },
         a: { en: 'Yes. Your customer records belong exclusively to your business and are only visible to the authorized people on your team.', fr: 'Oui. Vos fiches clients appartiennent exclusivement à votre entreprise et restent accessibles uniquement aux personnes autorisées de votre équipe.', es: 'Sí. Tus fichas pertenecen exclusivamente a tu negocio y solo las ven las personas autorizadas de tu equipo.' },
       },
+      ...CRM_EXTRA_FAQS,
     ],
   },
 ];

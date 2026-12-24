@@ -25,6 +25,8 @@ export type CrmSection =
   | 'ai-review-replies'
   | 'review-to-social'
   | 'review-alerts'
+  | 'social-planner'
+  | 'social-accounts'
   | 'reviews'
   | 'marketing'
   | 'automations'
@@ -3231,6 +3233,119 @@ export function createDefaultReviewAlertRule(ownerId = 'demo-tenant'): CrmReview
     updatedAtIso: new Date().toISOString(),
   };
 }
+
+// ── Service #25: Social Accounts Manager ───────────────────────────────
+export type SocialAccountPlatform =
+  | 'google'
+  | 'facebook'
+  | 'instagram'
+  | 'tiktok'
+  | 'linkedin'
+  | 'youtube'
+  | 'x';
+
+export type SocialAccountStatus = 'not_connected' | 'pending_oauth' | 'connected';
+
+export const SOCIAL_ACCOUNT_PLATFORMS: SocialAccountPlatform[] = [
+  'google',
+  'facebook',
+  'instagram',
+  'tiktok',
+  'linkedin',
+  'youtube',
+  'x',
+];
+
+export const SOCIAL_ACCOUNT_STATUSES: SocialAccountStatus[] = [
+  'not_connected',
+  'pending_oauth',
+  'connected',
+];
+
+export interface CrmSocialAccount {
+  id: string;
+  ownerId: string;
+  platform: SocialAccountPlatform;
+  displayName: string;
+  handle: string;
+  profileUrl: string;
+  status: SocialAccountStatus;
+  postsPerWeekTarget: number;
+  autoCrosspostEnabled: boolean;
+  notes: string;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export const SOCIAL_ACCOUNT_LIMITS = {
+  displayName: 100,
+  handle: 80,
+  profileUrl: 400,
+  notes: 400,
+};
+
+export function createDemoSocialAccounts(ownerId = 'demo-tenant'): CrmSocialAccount[] {
+  const now = new Date().toISOString();
+  return [
+    {
+      id: 'sacc-gbp',
+      ownerId,
+      platform: 'google',
+      displayName: 'Google Business Profile',
+      handle: 'Northside Home Services',
+      profileUrl: '',
+      status: 'pending_oauth',
+      postsPerWeekTarget: 1,
+      autoCrosspostEnabled: true,
+      notes: 'Google Posts & avis clients',
+      createdAtIso: now,
+      updatedAtIso: now,
+    },
+    {
+      id: 'sacc-fb',
+      ownerId,
+      platform: 'facebook',
+      displayName: 'Facebook Page',
+      handle: '@northsidehomeservices',
+      profileUrl: '',
+      status: 'not_connected',
+      postsPerWeekTarget: 2,
+      autoCrosspostEnabled: true,
+      notes: 'Publications locales et messages',
+      createdAtIso: now,
+      updatedAtIso: now,
+    },
+    {
+      id: 'sacc-ig',
+      ownerId,
+      platform: 'instagram',
+      displayName: 'Instagram Business',
+      handle: '@northside.services',
+      profileUrl: '',
+      status: 'not_connected',
+      postsPerWeekTarget: 2,
+      autoCrosspostEnabled: false,
+      notes: 'Avant / après, Reels et Stories 9:16',
+      createdAtIso: now,
+      updatedAtIso: now,
+    },
+    {
+      id: 'sacc-tt',
+      ownerId,
+      platform: 'tiktok',
+      displayName: 'TikTok Business',
+      handle: '',
+      profileUrl: '',
+      status: 'not_connected',
+      postsPerWeekTarget: 1,
+      autoCrosspostEnabled: false,
+      notes: 'Courtes vidéos métier',
+      createdAtIso: now,
+      updatedAtIso: now,
+    },
+  ];
+}
+
 
 
 

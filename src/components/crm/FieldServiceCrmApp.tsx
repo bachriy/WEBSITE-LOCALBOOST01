@@ -30,6 +30,8 @@ import {
   Wand2,
   Share2,
   Bell,
+  CalendarDays,
+  Globe,
   RefreshCw,
   Database,
   CheckCircle2,
@@ -93,6 +95,8 @@ import { GbpIntegrationView } from './GbpIntegrationView';
 import { AiReviewRepliesView } from './AiReviewRepliesView';
 import { ReviewToSocialView } from './ReviewToSocialView';
 import { ReviewAlertsView } from './ReviewAlertsView';
+import { SocialPlannerView } from './SocialPlannerView';
+import { SocialAccountsView } from './SocialAccountsView';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
 
 interface FieldServiceCrmAppProps {
@@ -164,6 +168,10 @@ const COPY = {
     revSocialDesc: 'Turn top customer reviews into HD PNG social graphics and save captions to your planner.',
     revAlertsTitle: 'Review Alerts',
     revAlertsDesc: 'Track low-rating reviews, overdue replies, and unrecovered missed calls in one calm inbox.',
+    socialPlannerTitle: 'Social Planner',
+    socialPlannerDesc: 'Plan Google Posts, Instagram, Facebook, email, and SMS on a visual monthly calendar.',
+    socialAccTitle: 'Social Accounts',
+    socialAccDesc: 'Manage your official social handles, links, OAuth readiness, and weekly posting goals.',
     settingsTitle: 'Settings',
     settingsDesc: 'Company name, phone number, address, currency, and integrations.',
     reviewsStat: (n: number, avg: string) => `${n} review requests · ${avg}`,
@@ -275,6 +283,10 @@ const COPY = {
     revSocialDesc: 'Transformez vos meilleurs avis en visuels PNG HD prêts à partager et en légendes CRM.',
     revAlertsTitle: 'Alertes d’avis',
     revAlertsDesc: 'Surveillez les avis sensibles, les retards de réponse et les appels manqués en un seul endroit.',
+    socialPlannerTitle: 'Planificateur social',
+    socialPlannerDesc: 'Organisez Google Posts, Instagram, Facebook, e-mails et SMS sur un calendrier mensuel clair.',
+    socialAccTitle: 'Comptes sociaux',
+    socialAccDesc: 'Centralisez vos profils officiels, identifiants, liens et objectifs hebdomadaires.',
     settingsTitle: 'Réglages',
     settingsDesc: 'Nom de l’entreprise, téléphone, adresse, devise et connexions.',
     reviewsStat: (n: number, avg: string) => `${n} demandes · ${avg}`,
@@ -386,6 +398,10 @@ const COPY = {
     revSocialDesc: 'Convierte tus mejores reseñas en gráficos PNG HD y guarda textos en tu calendario social.',
     revAlertsTitle: 'Alertas de reseñas',
     revAlertsDesc: 'Controla reseñas bajas, retrasos de respuesta y llamadas perdidas en una sola bandeja.',
+    socialPlannerTitle: 'Planificador social',
+    socialPlannerDesc: 'Organiza Google Posts, Instagram, Facebook, correo y SMS en un calendario mensual.',
+    socialAccTitle: 'Cuentas sociales',
+    socialAccDesc: 'Centraliza tus perfiles oficiales, enlaces, estado OAuth y objetivos semanales.',
     settingsTitle: 'Ajustes',
     settingsDesc: 'Datos de empresa, moneda, impuestos y conexiones.',
     reviewsStat: (n: number, avg: string) => `${n} solicitudes · ${avg}`,
@@ -633,6 +649,8 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
     activeView === 'ai-review-replies' ||
     activeView === 'review-to-social' ||
     activeView === 'review-alerts' ||
+    activeView === 'social-planner' ||
+    activeView === 'social-accounts' ||
     activeView === 'marketing' ||
     activeView === 'settings';
 
@@ -979,6 +997,8 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
         currentView === 'ai-review-replies' ||
         currentView === 'review-to-social' ||
         currentView === 'review-alerts' ||
+        currentView === 'social-planner' ||
+        currentView === 'social-accounts' ||
         enabledSuiteItems.some((item) => item.id === currentView)
       );
     }
@@ -1226,6 +1246,20 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
                 title: c.revAlertsTitle,
                 desc: c.revAlertsDesc,
                 stat: `${store.reputationEntries.filter((x) => x.status === 'escalated' || (x.status === 'pending' && x.rating <= store.reviewAlertRule.lowRatingThreshold)).length} ${lang === 'fr' ? 'urgentes' : lang === 'es' ? 'urgentes' : 'urgent'}`,
+              },
+              {
+                id: 'social-planner' as CrmViewId,
+                icon: CalendarDays,
+                title: c.socialPlannerTitle,
+                desc: c.socialPlannerDesc,
+                stat: `${store.campaigns.filter((x) => x.status === 'Scheduled').length} ${lang === 'fr' ? 'programmés' : lang === 'es' ? 'programados' : 'scheduled'}`,
+              },
+              {
+                id: 'social-accounts' as CrmViewId,
+                icon: Globe,
+                title: c.socialAccTitle,
+                desc: c.socialAccDesc,
+                stat: `${store.socialAccounts.length} ${lang === 'fr' ? 'comptes' : lang === 'es' ? 'cuentas' : 'accounts'}`,
               },
               {
                 id: 'reviews' as CrmViewId,
@@ -1506,6 +1540,28 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
                   {c.revAlertsTitle}
                 </p>
                 <p className="text-sm text-[#475569] dark:text-slate-300">{c.revAlertsDesc}</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveView('social-planner')}
+                className="text-left rounded-2xl border border-[#E5EAF1] dark:border-slate-800 bg-white dark:bg-[#0D1117] p-6 hover:border-[#16B8A6] transition-colors space-y-2"
+              >
+                <CalendarDays className="h-6 w-6 text-[#16B8A6]" />
+                <p className="font-display text-lg font-bold text-[#14213D] dark:text-white">
+                  {c.socialPlannerTitle}
+                </p>
+                <p className="text-sm text-[#475569] dark:text-slate-300">{c.socialPlannerDesc}</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveView('social-accounts')}
+                className="text-left rounded-2xl border border-[#E5EAF1] dark:border-slate-800 bg-white dark:bg-[#0D1117] p-6 hover:border-[#16B8A6] transition-colors space-y-2"
+              >
+                <Globe className="h-6 w-6 text-[#16B8A6]" />
+                <p className="font-display text-lg font-bold text-[#14213D] dark:text-white">
+                  {c.socialAccTitle}
+                </p>
+                <p className="text-sm text-[#475569] dark:text-slate-300">{c.socialAccDesc}</p>
               </button>
               <button
                 type="button"
@@ -2076,6 +2132,27 @@ export function FieldServiceCrmApp({ lang = 'en', onLog }: FieldServiceCrmAppPro
             settings={store.settings}
             onSaveRule={store.saveReviewAlertRule}
             onSaveEntry={store.saveReputationEntry}
+            onNavigate={setActiveView}
+          />
+        )}
+
+        {currentView === 'social-planner' && (
+          <SocialPlannerView
+            lang={lang}
+            campaigns={store.campaigns}
+            onSaveCampaign={store.saveCampaign}
+            onDeleteCampaign={store.deleteCampaign}
+            onNavigate={setActiveView}
+          />
+        )}
+
+        {currentView === 'social-accounts' && (
+          <SocialAccountsView
+            lang={lang}
+            accounts={store.socialAccounts}
+            campaigns={store.campaigns}
+            onSaveAccount={store.saveSocialAccount}
+            onDeleteAccount={store.deleteSocialAccount}
             onNavigate={setActiveView}
           />
         )}

@@ -567,6 +567,25 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["ownerId", "name", "industry", "templateJson", "createdAt", "updatedAt"]
+    },
+    "CrmSocialAccount": {
+      "title": "CrmSocialAccount",
+      "description": "Tenant-scoped connected social media profiles, handles, URLs, OAuth readiness status, and posting targets.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "platform": { "type": "string", "enum": ["google", "facebook", "instagram", "tiktok", "linkedin", "youtube", "x"] },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "handle": { "type": "string", "maxLength": 80 },
+        "profileUrl": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["not_connected", "pending_oauth", "connected"] },
+        "postsPerWeekTarget": { "type": "integer", "minimum": 0, "maximum": 21 },
+        "autoCrosspostEnabled": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "platform", "displayName", "status", "postsPerWeekTarget", "autoCrosspostEnabled", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -685,6 +704,10 @@
     "/wbTemplates/{templateId}": {
       "schema": { "$ref": "#/entities/WbTemplate" },
       "description": "Reusable custom website builder templates scoped to owner or verified admin."
+    },
+    "/crmSocialAccounts/{accountId}": {
+      "schema": { "$ref": "#/entities/CrmSocialAccount" },
+      "description": "Tenant-scoped social media account profiles, handles, URLs, status, and weekly posting goals."
     }
   }
 }

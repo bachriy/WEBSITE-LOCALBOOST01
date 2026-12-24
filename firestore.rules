@@ -741,6 +741,31 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidSocialAccountUrl(data, field) {
+      return !(field in data) || (data[field] is string && data[field].size() <= 400 && (data[field] == '' || data[field].matches('^https?://.*')));
+    }
+
+    function isValidCrmSocialAccount(data) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.platform is string
+        && data.platform in ['google', 'facebook', 'instagram', 'tiktok', 'linkedin', 'youtube', 'x']
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 100
+        && isValidOptionalStr(data, 'handle', 80)
+        && isValidSocialAccountUrl(data, 'profileUrl')
+        && data.status is string
+        && data.status in ['not_connected', 'pending_oauth', 'connected']
+        && data.postsPerWeekTarget is int
+        && data.postsPerWeekTarget >= 0
+        && data.postsPerWeekTarget <= 21
+        && data.autoCrosspostEnabled is bool
+        && isValidOptionalStr(data, 'notes', 400)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // ── Existing Collections ─────────────────────────────────────────────
     match /admins/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
@@ -1564,6 +1589,32 @@ service cloud.firestore {
         && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'industry', 'style', 'templateJson', 'updatedAt']);
 
       allow delete: if isVerified() && isValidId(templateId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // ── Social Accounts Manager (Strict Tenant Isolation) ────────────────
+    match /crmSocialAccounts/{accountId} {
+      allow get: if isValidId(accountId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isVerified()
+        && isValidId(accountId)
+        && isValidCrmSocialAccount(incoming())
+        && incoming().keys().hasAll(['ownerId', 'platform', 'displayName', 'status', 'postsPerWeekTarget', 'autoCrosspostEnabled', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'platform', 'displayName', 'handle', 'profileUrl', 'status', 'postsPerWeekTarget', 'autoCrosspostEnabled', 'notes', 'createdAt', 'updatedAt'])
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(accountId)
+        && isValidCrmSocialAccount(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['platform', 'displayName', 'handle', 'profileUrl', 'status', 'postsPerWeekTarget', 'autoCrosspostEnabled', 'notes', 'updatedAt']);
+
+      allow delete: if isVerified() && isValidId(accountId) && (existing().ownerId == request.auth.uid || isAdmin());
     }
   }
 }

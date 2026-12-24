@@ -48,6 +48,9 @@ import {
   type CrmGbpProfile,
   type CrmReplyTemplate,
   type CrmReviewAlertRule,
+  type CrmSocialAccount,
+  type SocialAccountPlatform,
+  type SocialAccountStatus,
   type ReplyDraftTone,
   type ReplyRatingBand,
   type ReplyTemplateLang,
@@ -92,6 +95,9 @@ import {
   REPLY_RATING_BANDS,
   REPLY_TEMPLATE_LANGS,
   REVIEW_ALERT_LIMITS,
+  SOCIAL_ACCOUNT_LIMITS,
+  SOCIAL_ACCOUNT_PLATFORMS,
+  SOCIAL_ACCOUNT_STATUSES,
   TRACKING_SOURCE_CHANNELS,
   TRACKED_CALL_OUTCOMES,
   MISSED_SMS_TRIGGERS,
@@ -127,6 +133,7 @@ import {
   createDefaultGbpProfile,
   createDemoReplyTemplates,
   createDefaultReviewAlertRule,
+  createDemoSocialAccounts,
   inferReputationSentiment,
   calcDocumentTotal,
   sanitizeSafeHttpUrl,
@@ -178,6 +185,7 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
   const [gbpProfile, setGbpProfile] = useState<CrmGbpProfile>(() => createDefaultGbpProfile());
   const [replyTemplates, setReplyTemplates] = useState<CrmReplyTemplate[]>(() => createDemoReplyTemplates());
   const [reviewAlertRule, setReviewAlertRule] = useState<CrmReviewAlertRule>(() => createDefaultReviewAlertRule());
+  const [socialAccounts, setSocialAccounts] = useState<CrmSocialAccount[]>(() => createDemoSocialAccounts());
   const [entitlements, setEntitlements] = useState<CrmEntitlements>(() => ({
     ownerId: 'demo-tenant',
     suiteEnabled: true,
@@ -216,6 +224,7 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
       setGbpProfile(createDefaultGbpProfile('demo-tenant'));
       setReplyTemplates(createDemoReplyTemplates('demo-tenant'));
       setReviewAlertRule(createDefaultReviewAlertRule('demo-tenant'));
+      setSocialAccounts(createDemoSocialAccounts('demo-tenant'));
       setEntitlements({
         ownerId: 'demo-tenant',
         suiteEnabled: true,
@@ -234,7 +243,7 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
           ? query(collection(db, colName), limit(100))
           : query(collection(db, colName), where('ownerId', '==', user.uid), limit(100));
 
-      const [cSnap, lSnap, jSnap, tSnap, eSnap, iSnap, cmSnap, rSnap, cpSnap, vaSnap, tnSnap, tcSnap, srSnap, slSnap, crSnap, dmSnap, esSnap, elSnap, repSnap, rcardSnap, rremSnap, pcampSnap, rtplSnap, sSnap, cfgSnap, entSnap, gbpSnap, alertSnap] = await Promise.all([
+      const [cSnap, lSnap, jSnap, tSnap, eSnap, iSnap, cmSnap, rSnap, cpSnap, vaSnap, tnSnap, tcSnap, srSnap, slSnap, crSnap, dmSnap, esSnap, elSnap, repSnap, rcardSnap, rremSnap, pcampSnap, rtplSnap, saccSnap, sSnap, cfgSnap, entSnap, gbpSnap, alertSnap] = await Promise.all([
         getDocs(mkQ('crmCustomers')),
         getDocs(mkQ('crmLeads')),
         getDocs(mkQ('crmJobs')),
@@ -258,6 +267,7 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
         getDocs(mkQ('crmReviewReminders')),
         getDocs(mkQ('crmPastReviewCampaigns')),
         getDocs(mkQ('crmReplyTemplates')),
+        getDocs(mkQ('crmSocialAccounts')),
         getDoc(doc(db, 'crmSettings', user.uid)),
         getDoc(doc(db, 'crmConfig', user.uid)),
         getDoc(doc(db, 'crmEntitlements', user.uid)),
@@ -917,6 +927,36 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
               ratingBand,
               body: String(x.body || ''),
               signature: String(x.signature || ''),
+              createdAtIso: toIso(x.createdAt),
+              updatedAtIso: toIso(x.updatedAt),
+            };
+          })
+          .sort((a, b) => b.updatedAtIso.localeCompare(a.updatedAtIso)),
+      );
+
+      setSocialAccounts(
+        saccSnap.docs
+          .map((d) => {
+            const x = d.data();
+            const rawPlat = String(x.platform || 'google');
+            const platform: SocialAccountPlatform = (SOCIAL_ACCOUNT_PLATFORMS as string[]).includes(rawPlat)
+              ? (rawPlat as SocialAccountPlatform)
+              : 'google';
+            const rawSt = String(x.status || 'not_connected');
+            const status: SocialAccountStatus = (SOCIAL_ACCOUNT_STATUSES as string[]).includes(rawSt)
+              ? (rawSt as SocialAccountStatus)
+              : 'not_connected';
+            return {
+              id: d.id,
+              ownerId: String(x.ownerId || user.uid),
+              platform,
+              displayName: String(x.displayName || ''),
+              handle: String(x.handle || ''),
+              profileUrl: sanitizeSafeHttpUrl(String(x.profileUrl || '')),
+              status,
+              postsPerWeekTarget: Math.max(0, Math.min(21, Math.round(Number(x.postsPerWeekTarget) || 0))),
+              autoCrosspostEnabled: Boolean(x.autoCrosspostEnabled),
+              notes: String(x.notes || ''),
               createdAtIso: toIso(x.createdAt),
               updatedAtIso: toIso(x.updatedAt),
             };
@@ -1910,6 +1950,44 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
           );
         },
         onErr('crmReplyTemplates'),
+      ),
+    );
+
+    unsubs.push(
+      onSnapshot(
+        mkQ('crmSocialAccounts'),
+        (snap) => {
+          setSocialAccounts(
+            snap.docs
+              .map((d) => {
+                const x = d.data();
+                const rawPlat = String(x.platform || 'google');
+                const platform: SocialAccountPlatform = (SOCIAL_ACCOUNT_PLATFORMS as string[]).includes(rawPlat)
+                  ? (rawPlat as SocialAccountPlatform)
+                  : 'google';
+                const rawSt = String(x.status || 'not_connected');
+                const status: SocialAccountStatus = (SOCIAL_ACCOUNT_STATUSES as string[]).includes(rawSt)
+                  ? (rawSt as SocialAccountStatus)
+                  : 'not_connected';
+                return {
+                  id: d.id,
+                  ownerId: String(x.ownerId || uid),
+                  platform,
+                  displayName: String(x.displayName || ''),
+                  handle: String(x.handle || ''),
+                  profileUrl: sanitizeSafeHttpUrl(String(x.profileUrl || '')),
+                  status,
+                  postsPerWeekTarget: Math.max(0, Math.min(21, Math.round(Number(x.postsPerWeekTarget) || 0))),
+                  autoCrosspostEnabled: Boolean(x.autoCrosspostEnabled),
+                  notes: String(x.notes || ''),
+                  createdAtIso: toIso(x.createdAt),
+                  updatedAtIso: toIso(x.updatedAt),
+                };
+              })
+              .sort((a, b) => b.updatedAtIso.localeCompare(a.updatedAtIso)),
+          );
+        },
+        onErr('crmSocialAccounts'),
       ),
     );
 
@@ -4232,6 +4310,85 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
     return record;
   };
 
+  // ── SOCIAL ACCOUNTS MANAGER (#25) ────────────────────────────────────────
+  const saveSocialAccount = async (
+    input: Omit<CrmSocialAccount, 'id' | 'ownerId' | 'createdAtIso' | 'updatedAtIso'>,
+    existingId?: string,
+  ): Promise<CrmSocialAccount> => {
+    const cleanName = clampText(input.displayName, SOCIAL_ACCOUNT_LIMITS.displayName);
+    if (!cleanName) throw new Error('Account display name is required.');
+    const platform: SocialAccountPlatform = (SOCIAL_ACCOUNT_PLATFORMS as string[]).includes(input.platform)
+      ? input.platform
+      : 'google';
+    const status: SocialAccountStatus = (SOCIAL_ACCOUNT_STATUSES as string[]).includes(input.status)
+      ? input.status
+      : 'not_connected';
+    const id = existingId || makeDocId('sacc');
+    const now = new Date().toISOString();
+    const existing = existingId ? socialAccounts.find((a) => a.id === existingId) : undefined;
+    const record: CrmSocialAccount = {
+      id,
+      ownerId: existing?.ownerId || ownerId,
+      platform,
+      displayName: cleanName,
+      handle: clampText(input.handle || '', SOCIAL_ACCOUNT_LIMITS.handle),
+      profileUrl: sanitizeSafeHttpUrl(clampText(input.profileUrl || '', SOCIAL_ACCOUNT_LIMITS.profileUrl)),
+      status,
+      postsPerWeekTarget: Math.max(0, Math.min(21, Math.round(Number(input.postsPerWeekTarget) || 0))),
+      autoCrosspostEnabled: Boolean(input.autoCrosspostEnabled),
+      notes: clampText(input.notes || '', SOCIAL_ACCOUNT_LIMITS.notes),
+      createdAtIso: existing?.createdAtIso || now,
+      updatedAtIso: now,
+    };
+
+    if (user) {
+      try {
+        const baseFields = {
+          platform: record.platform,
+          displayName: record.displayName,
+          handle: record.handle,
+          profileUrl: record.profileUrl,
+          status: record.status,
+          postsPerWeekTarget: record.postsPerWeekTarget,
+          autoCrosspostEnabled: record.autoCrosspostEnabled,
+          notes: record.notes,
+          updatedAt: serverTimestamp(),
+        };
+        if (existingId) {
+          await updateDoc(doc(db, 'crmSocialAccounts', id), baseFields);
+        } else {
+          await setDoc(doc(db, 'crmSocialAccounts', id), {
+            ...baseFields,
+            ownerId: record.ownerId,
+            createdAt: serverTimestamp(),
+          });
+        }
+      } catch (err) {
+        handleFirestoreError(err, existingId ? OperationType.UPDATE : OperationType.CREATE, `crmSocialAccounts/${id}`);
+      }
+    }
+
+    setSocialAccounts((prev) =>
+      (existingId ? prev.map((a) => (a.id === id ? record : a)) : [record, ...prev]).sort((a, b) =>
+        b.updatedAtIso.localeCompare(a.updatedAtIso),
+      ),
+    );
+    onLog?.(`Social account ${existingId ? 'updated' : 'saved'}: ${record.displayName}`, 'Plateforme');
+    return record;
+  };
+
+  const deleteSocialAccount = async (id: string) => {
+    if (user) {
+      try {
+        await deleteDoc(doc(db, 'crmSocialAccounts', id));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `crmSocialAccounts/${id}`);
+      }
+    }
+    setSocialAccounts((prev) => prev.filter((a) => a.id !== id));
+    onLog?.('Social account deleted', 'Plateforme');
+  };
+
   return {
     isLive,
     realtimeActive,
@@ -4263,6 +4420,7 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
     gbpProfile,
     replyTemplates,
     reviewAlertRule,
+    socialAccounts,
     settings,
     config,
     entitlements,
@@ -4317,6 +4475,8 @@ export function useCrmStore(onLog?: (title: string, category: 'Plateforme') => v
     saveReplyTemplate,
     deleteReplyTemplate,
     saveReviewAlertRule,
+    saveSocialAccount,
+    deleteSocialAccount,
     saveSettings,
     saveConfig,
     seedDemoDataToFirestore,

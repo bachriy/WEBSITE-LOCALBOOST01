@@ -54,6 +54,12 @@ import structYoga12 from '../assets/images/struct_yoga_12_1797979351436.jpg';
 import structYogaClass12 from '../assets/images/struct_yoga_class_12_1797979387148.jpg';
 import structWedding13 from '../assets/images/struct_wedding_13_1797979351428.jpg';
 import structWeddingCouple13 from '../assets/images/struct_wedding_couple_13_1797979352909.jpg';
+import serviceReviewsHero from '../assets/images/service_reviews_hero_1798108976026.jpg';
+import serviceReviewsSocialPost from '../assets/images/service_reviews_social_post_1798108976087.jpg';
+import serviceMessagingHero from '../assets/images/service_messaging_hero_1798108976818.jpg';
+import serviceEmailFollowup from '../assets/images/service_email_followup_1798108975737.jpg';
+import serviceSocialPlannerHero from '../assets/images/service_social_planner_hero_1798108976274.jpg';
+import serviceSocialAccounts from '../assets/images/service_social_accounts_1798108976523.jpg';
 
 export const ASSETS = {
   heroStorefront,
@@ -112,4 +118,10 @@ export const ASSETS = {
   structYogaClass12,
   structWedding13,
   structWeddingCouple13,
+  serviceReviewsHero,
+  serviceReviewsSocialPost,
+  serviceMessagingHero,
+  serviceEmailFollowup,
+  serviceSocialPlannerHero,
+  serviceSocialAccounts,
 } as const;
