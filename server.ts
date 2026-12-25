@@ -3,6 +3,15 @@ import express, { type Request, type Response } from 'express';
 import fs from 'fs';
 import path from 'path';
 import { GoogleGenAI } from '@google/genai';
+import {
+  buildLlmsTxt,
+  buildRobotsTxt,
+  buildSitemapXml,
+  getPageSeo,
+  injectSeoIntoHtml,
+  pathToRoute,
+} from './src/seo/seoConfig.ts';
+import type { Lang } from './src/types/site.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
 const ALLOWED_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -947,6 +956,27 @@ async function startServer() {
     }
   });
 
+  // ── Technical SEO & AI Search Endpoints (robots.txt, sitemap.xml, llms.txt) ──
+  const resolveOrigin = (req: Request): string => {
+    const envUrl = process.env.APP_URL?.trim();
+    if (envUrl) return envUrl.replace(/\/+$/, '');
+    const proto = (req.headers['x-forwarded-proto'] as string | undefined)?.split(',')[0]?.trim() || req.protocol || 'https';
+    const host = (req.headers['x-forwarded-host'] as string | undefined)?.split(',')[0]?.trim() || req.get('host') || `localhost:${PORT}`;
+    return `${proto}://${host}`;
+  };
+
+  app.get('/robots.txt', (req: Request, res: Response) => {
+    res.type('text/plain; charset=utf-8').send(buildRobotsTxt(resolveOrigin(req)));
+  });
+
+  app.get('/sitemap.xml', (req: Request, res: Response) => {
+    res.type('application/xml; charset=utf-8').send(buildSitemapXml(resolveOrigin(req)));
+  });
+
+  app.get('/llms.txt', (req: Request, res: Response) => {
+    res.type('text/plain; charset=utf-8').send(buildLlmsTxt(resolveOrigin(req)));
+  });
+
   const isProd = process.env.NODE_ENV === 'production';
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
@@ -957,10 +987,26 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(import.meta.dirname, 'dist');
+    const indexHtmlPath = path.join(distPath, 'index.html');
+    const cachedHtml = fs.existsSync(indexHtmlPath)
+      ? fs.readFileSync(indexHtmlPath, 'utf-8')
+      : '';
     if (fs.existsSync(distPath)) {
-      app.use(express.static(distPath));
-      app.get('*', (_req, res) => {
-        res.sendFile(path.join(distPath, 'index.html'));
+      app.use(express.static(distPath, { index: false }));
+      app.get('*', (req, res) => {
+        if (!cachedHtml) {
+          res.sendFile(indexHtmlPath);
+          return;
+        }
+        const rawLang = typeof req.query.lang === 'string' ? req.query.lang.toLowerCase() : 'en';
+        const lang: Lang = rawLang === 'fr' || rawLang === 'es' ? rawLang : 'en';
+        const route = pathToRoute(req.path);
+        const seo = getPageSeo(route, lang, resolveOrigin(req));
+        const hasUtilityParam = Boolean(req.query.qr || req.query.vcard);
+        if (hasUtilityParam) {
+          seo.robots = 'noindex, nofollow';
+        }
+        res.type('text/html; charset=utf-8').send(injectSeoIntoHtml(cachedHtml, seo, lang));
       });
     }
   }

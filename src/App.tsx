@@ -16,9 +16,19 @@ import { DemoAppPage } from './pages/DemoAppPage';
 import { QrRedirectPage } from './pages/QrRedirectPage';
 import { VCardPublicPage } from './pages/VCardPublicPage';
 import { OfflineIndicator } from './components/pwa/OfflineIndicator';
+import { pathToRoute, routeToPath } from './seo/seoConfig';
+import { usePageSeo } from './seo/usePageSeo';
 
 export default function App() {
-  const [lang, setLang] = useState<Lang>('en');
+  const [lang, setLang] = useState<Lang>(() => {
+    try {
+      const q = new URLSearchParams(window.location.search).get('lang')?.toLowerCase();
+      if (q === 'fr' || q === 'es' || q === 'en') return q;
+    } catch {
+      // ignore
+    }
+    return 'en';
+  });
   const [qrRedirectCode, setQrRedirectCode] = useState<string | null>(() => {
     try {
       const code = new URLSearchParams(window.location.search).get('qr');
@@ -35,7 +45,13 @@ export default function App() {
       return null;
     }
   });
-  const [route, setRoute] = useState<RouteState>({ page: 'home' });
+  const [route, setRouteState] = useState<RouteState>(() => {
+    try {
+      return pathToRoute(window.location.pathname);
+    } catch {
+      return { page: 'home' };
+    }
+  });
   const [cookieOpen, setCookieOpen] = useState(false);
   const [authModal, setAuthModal] = useState<{
     open: boolean;
@@ -53,9 +69,36 @@ export default function App() {
     }
   });
 
+  const navigate = (nextRoute: RouteState) => {
+    setRouteState(nextRoute);
+    try {
+      const targetPath = routeToPath(nextRoute);
+      if (window.location.pathname !== targetPath) {
+        const search = lang !== 'en' ? `?lang=${lang}` : '';
+        window.history.pushState({}, '', `${targetPath}${search}`);
+      }
+    } catch {
+      // ignore history errors inside restricted sandboxes
+    }
+  };
+
   useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
+    const onPopState = () => {
+      try {
+        setRouteState(pathToRoute(window.location.pathname));
+      } catch {
+        // ignore
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  usePageSeo(
+    route,
+    lang,
+    Boolean(qrRedirectCode || vcardPublicCode || route.page === 'demo-app')
+  );
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
@@ -82,11 +125,11 @@ export default function App() {
         onExit={() => {
           setQrRedirectCode(null);
           try {
-            window.history.replaceState({}, '', window.location.pathname);
+            window.history.replaceState({}, '', '/');
           } catch {
             // ignore
           }
-          setRoute({ page: 'home' });
+          setRouteState({ page: 'home' });
         }}
       />
     );
@@ -100,11 +143,11 @@ export default function App() {
         onExit={() => {
           setVcardPublicCode(null);
           try {
-            window.history.replaceState({}, '', window.location.pathname);
+            window.history.replaceState({}, '', '/');
           } catch {
             // ignore
           }
-          setRoute({ page: 'home' });
+          setRouteState({ page: 'home' });
         }}
       />
     );
@@ -118,7 +161,7 @@ export default function App() {
           initialView="client"
           darkMode={darkMode}
           onToggleDarkMode={toggleDarkMode}
-          onNavigate={setRoute}
+          onNavigate={navigate}
           onLangChange={setLang}
         />
         <OfflineIndicator lang={lang} />
@@ -134,13 +177,13 @@ export default function App() {
         darkMode={darkMode}
         onToggleDarkMode={toggleDarkMode}
         onLangChange={setLang}
-        onNavigate={setRoute}
+        onNavigate={navigate}
         onOpenAuth={openAuth}
       />
 
       <main className="flex-1">
         {route.page === 'home' && (
-          <HomePage lang={lang} onNavigate={setRoute} onOpenAuth={openAuth} />
+          <HomePage lang={lang} onNavigate={navigate} onOpenAuth={openAuth} />
         )}
         {route.page === 'service' &&
           (route.serviceId === 'qr-codes' || route.serviceId === 'vcard' ? (
@@ -149,39 +192,39 @@ export default function App() {
             <ServiceDetailPage
               lang={lang}
               serviceId={route.serviceId}
-              onNavigate={setRoute}
+              onNavigate={navigate}
               onOpenAuth={openAuth}
             />
           ))}
         {route.page === 'features' && (
-          <FeaturesPage lang={lang} onNavigate={setRoute} onOpenAuth={openAuth} />
+          <FeaturesPage lang={lang} onNavigate={navigate} onOpenAuth={openAuth} />
         )}
         {route.page === 'solutions' && (
           <SolutionsPage
             lang={lang}
             initialSolutionId={route.solutionId}
-            onNavigate={setRoute}
+            onNavigate={navigate}
             onOpenAuth={openAuth}
           />
         )}
         {route.page === 'pricing' && (
-          <PricingPage lang={lang} onNavigate={setRoute} onOpenAuth={openAuth} />
+          <PricingPage lang={lang} onNavigate={navigate} onOpenAuth={openAuth} />
         )}
         {route.page === 'tools' && (
           <ToolsPage lang={lang} initialToolId={route.toolId} onOpenAuth={openAuth} />
         )}
         {route.page === 'blog' && (
-          <BlogPage lang={lang} initialSlug={route.articleSlug} />
+          <BlogPage lang={lang} initialSlug={route.articleSlug} onNavigate={navigate} />
         )}
         {route.page === 'legal' && (
-          <LegalPage lang={lang} legalId={route.legalId} onNavigate={setRoute} />
+          <LegalPage lang={lang} legalId={route.legalId} onNavigate={navigate} />
         )}
       </main>
 
       <Footer
         lang={lang}
         onLangChange={setLang}
-        onNavigate={setRoute}
+        onNavigate={navigate}
         onOpenCookiePrefs={() => setCookieOpen(true)}
       />
 
@@ -198,7 +241,7 @@ export default function App() {
         selection={authModal.selection}
         onClose={() => setAuthModal((prev) => ({ ...prev, open: false }))}
         onEnterDemoApp={(view) => {
-          setRoute({ page: 'demo-app', view });
+          navigate({ page: 'demo-app', view });
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
       />

@@ -1,0 +1,27 @@
+# LocalBoost
+
+> Local search visibility, Google Maps ranking, 5-star review automation, PRO & 3D websites, AI voice receptionists, simple CRM, free dynamic QR codes, and digital vCards for home services and local businesses. Available in English, French, and Spanish.
+
+## Key Pages
+- Home (/)
+- Features (/features)
+- Pricing (/pricing): Free ($0), Starter ($97/mo), Growth ($124/mo), Pro ($169/mo) plus monthly SEO/GEO website bundles.
+- Solutions (/solutions): Home Services, Local Businesses, SEO Agencies, Consultants, Multi-location Brands, Restaurants, Hotels, Professional Services, Retail.
+- Free Tools (/tools): 10 free browser-based tools including local SEO utilities, dynamic QR code generator, and digital vCard creator.
+- Blog & Practical Guides (/blog): 20 guides on Google Maps, reviews, AI search (GEO), AI voice receptionists, and local CRM.
+- Contact (/legal/contact)
+
+## Services
+- Local SEO & Google Maps (/services/local-seo-gmb)
+- PRO & 3D Local Websites (/services/websites)
+- AI Voice & Call Automation (/services/ai-communication)
+- Local Business CRM (/services/crm)
+- Business Card Scanner (/services/card-scanner)
+- Free Dynamic QR Codes (/services/qr-codes)
+- Free Digital vCards (/services/vcard)
+
+## Policies
+- Privacy Policy (/legal/privacy)
+- Terms (/legal/terms)
+- GDPR (/legal/gdpr)
+- Refunds (/legal/refunds): 30-day money-back guarantee on eligible plans.
