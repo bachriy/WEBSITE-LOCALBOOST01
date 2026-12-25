@@ -4,6 +4,7 @@ import type { CheckoutSelection, Lang } from '../types/site';
 import { FreeLocalSeoTools } from '../components/FreeLocalSeoTools';
 import { DynamicQrStudio } from '../components/DynamicQrStudio';
 import { VCardCreatorStudio, type VCardToQrPayload } from '../components/vcard/VCardCreatorStudio';
+import { SectionBackdrop, SectionOrnament } from '../components/SectionMotion';
 
 interface ToolsPageProps {
   lang: Lang;
@@ -69,27 +70,46 @@ export function ToolsPage({ lang, initialToolId, onOpenAuth }: ToolsPageProps) {
 
   return (
     <div className="bg-[#F7F9FC] text-[#202B3C]">
-      <section className="bg-[#0B1426] text-white py-16">
-        <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 space-y-6">
+      <section className="relative overflow-hidden bg-[#0B1426] text-white py-16 border-b border-white/10">
+        <SectionBackdrop variant="dark" withBeams />
+        <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 space-y-6">
           <div>
-            <p className="text-xs font-semibold text-[#16B8A6] inline-flex items-center gap-1.5">
-              <Wrench className="h-3.5 w-3.5" />
-              <span>
-                {lang === 'fr'
+            <SectionOrnament
+              visible
+              dark
+              kicker={
+                lang === 'fr'
                   ? '10 outils gratuits · SEO local, Codes QR & vCard'
                   : lang === 'es'
                   ? '10 herramientas gratuitas · SEO local, Códigos QR y vCard'
-                  : '10 Free Tools · Local SEO, QR Codes & vCard'}
-              </span>
-            </p>
-            <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight">
-              {lang === 'fr'
-                ? 'Outils gratuits pour votre visibilité locale'
-                : lang === 'es'
-                ? 'Herramientas gratuitas para tu visibilidad local'
-                : 'Free Local Growth Tools'}
+                  : '10 Free Tools · Local SEO, QR Codes & vCard'
+              }
+            />
+            <h1 className="font-display text-4xl font-extrabold tracking-tight lb-headline-enter-right">
+              {lang === 'fr' ? (
+                <>
+                  Outils gratuits pour votre{' '}
+                  <span className="bg-gradient-to-r from-[#2DD4BF] via-[#618EFF] to-[#2DD4BF] bg-[length:200%_auto] bg-clip-text text-transparent lb-gradient-flow">
+                    visibilité locale
+                  </span>
+                </>
+              ) : lang === 'es' ? (
+                <>
+                  Herramientas gratuitas para tu{' '}
+                  <span className="bg-gradient-to-r from-[#2DD4BF] via-[#618EFF] to-[#2DD4BF] bg-[length:200%_auto] bg-clip-text text-transparent lb-gradient-flow">
+                    visibilidad local
+                  </span>
+                </>
+              ) : (
+                <>
+                  Free Local{' '}
+                  <span className="bg-gradient-to-r from-[#2DD4BF] via-[#618EFF] to-[#2DD4BF] bg-[length:200%_auto] bg-clip-text text-transparent lb-gradient-flow">
+                    Growth Tools
+                  </span>
+                </>
+              )}
             </h1>
-            <p className="mt-3 text-sm text-slate-300 max-w-2xl leading-relaxed">
+            <p className="mt-3 text-sm text-slate-300 max-w-2xl leading-relaxed animate-fade-up">
               {lang === 'fr'
                 ? 'Profitez librement de nos 8 outils SEO locaux, de notre générateur de Codes QR dynamiques et de notre créateur de cartes de visite digitales vCard — sans frais et sans engagement.'
                 : lang === 'es'

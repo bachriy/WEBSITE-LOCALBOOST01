@@ -1,6 +1,11 @@
 import { ArrowRight, Check } from 'lucide-react';
 import type { CheckoutSelection, Lang, RouteState } from '../types/site';
 import { t } from '../data/translations';
+import {
+  SectionBackdrop,
+  SectionOrnament,
+  useRevealOnScroll,
+} from '../components/SectionMotion';
 
 interface FeaturesPageProps {
   lang: Lang;
@@ -135,21 +140,48 @@ const CATEGORIES = [
 ];
 
 export function FeaturesPage({ lang, onNavigate, onOpenAuth }: FeaturesPageProps) {
+  const gridReveal = useRevealOnScroll(0.1);
   return (
     <div className="bg-[#F7F9FC] text-[#202B3C]">
-      <section className="bg-[#0B1426] text-white py-20">
-        <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
-          <p className="text-xs font-semibold text-[#16B8A6]">
-            {lang === 'fr' ? 'Toutes les capacités' : lang === 'es' ? 'Todas las capacidades' : 'Complete Platform Capabilities'}
-          </p>
-          <h1 className="mt-3 font-display text-4xl sm:text-5xl font-extrabold tracking-tight max-w-3xl">
-            {lang === 'fr'
-              ? '8 catégories de fonctionnalités pour dominer votre marché local.'
-              : lang === 'es'
-              ? '8 categorías de funciones para dominar tu mercado local.'
-              : '8 feature categories built to own your local market.'}
+      <section className="relative overflow-hidden bg-[#0B1426] text-white py-20 border-b border-white/10">
+        <SectionBackdrop variant="dark" withBeams />
+        <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
+          <SectionOrnament
+            visible
+            dark
+            kicker={
+              lang === 'fr'
+                ? 'Toutes les capacités'
+                : lang === 'es'
+                ? 'Todas las capacidades'
+                : 'Complete Platform Capabilities'
+            }
+          />
+          <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight max-w-3xl lb-headline-enter-right">
+            {lang === 'fr' ? (
+              <>
+                8 catégories de fonctionnalités pour{' '}
+                <span className="bg-gradient-to-r from-[#2DD4BF] via-[#618EFF] to-[#2DD4BF] bg-[length:200%_auto] bg-clip-text text-transparent lb-gradient-flow">
+                  dominer votre marché local.
+                </span>
+              </>
+            ) : lang === 'es' ? (
+              <>
+                8 categorías de funciones para{' '}
+                <span className="bg-gradient-to-r from-[#2DD4BF] via-[#618EFF] to-[#2DD4BF] bg-[length:200%_auto] bg-clip-text text-transparent lb-gradient-flow">
+                  dominar tu mercado local.
+                </span>
+              </>
+            ) : (
+              <>
+                8 feature categories built to{' '}
+                <span className="bg-gradient-to-r from-[#2DD4BF] via-[#618EFF] to-[#2DD4BF] bg-[length:200%_auto] bg-clip-text text-transparent lb-gradient-flow">
+                  own your local market.
+                </span>
+              </>
+            )}
           </h1>
-          <p className="mt-4 text-base text-slate-300 max-w-2xl leading-relaxed">
+          <p className="mt-4 text-base text-slate-300 max-w-2xl leading-relaxed animate-fade-up">
             {lang === 'fr'
               ? 'Du suivi Google Maps à l’IA vocale, en passant par le CRM & Tools, les sites PRO & 3D et nos outils gratuits (Codes QR & vCard).'
               : lang === 'es'
@@ -160,7 +192,7 @@ export function FeaturesPage({ lang, onNavigate, onOpenAuth }: FeaturesPageProps
             <button
               type="button"
               onClick={() => onOpenAuth('signup')}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#16B8A6] px-5 py-3 text-sm font-semibold text-[#0B1426] hover:bg-[#19ccb8]"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#16B8A6] px-5 py-3 text-sm font-semibold text-[#0B1426] hover:bg-[#19ccb8] transition-all hover:-translate-y-0.5 shadow-[0_0_24px_rgba(22,184,166,0.28)]"
             >
               <span>{lang === 'fr' ? 'Créer un compte' : lang === 'es' ? 'Crear cuenta' : 'Create Account'}</span>
               <ArrowRight className="h-4 w-4" />
@@ -171,7 +203,7 @@ export function FeaturesPage({ lang, onNavigate, onOpenAuth }: FeaturesPageProps
                 onNavigate({ page: 'pricing' });
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="rounded-lg border border-white/20 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10"
+              className="rounded-lg border border-white/20 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10 transition-colors"
             >
               {lang === 'fr' ? 'Voir les tarifs' : lang === 'es' ? 'Ver precios' : 'View Pricing'}
             </button>
@@ -179,23 +211,57 @@ export function FeaturesPage({ lang, onNavigate, onOpenAuth }: FeaturesPageProps
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-20">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {CATEGORIES.map((cat) => (
-            <div key={cat.num} className="rounded-2xl border border-[#E5EAF1] bg-white p-7">
-              <span className="font-mono-data text-sm font-semibold text-[#16B8A6]">{cat.num}.</span>
-              <h2 className="mt-2 font-display text-2xl font-bold text-[#14213D]">{t(cat.title, lang)}</h2>
-              <p className="mt-2 text-sm text-[#64748B] leading-relaxed">{t(cat.desc, lang)}</p>
-              <ul className="mt-5 space-y-2.5 border-t border-[#E5EAF1] pt-4 text-sm text-[#334155]">
-                {cat.items.map((item) => (
-                  <li key={item.en} className="flex items-start gap-2.5">
-                    <Check className="h-4 w-4 text-[#16B8A6] shrink-0 mt-0.5" />
-                    <span>{t(item, lang)}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+      <section ref={gridReveal.ref} className="relative overflow-hidden bg-[#F7F9FC]">
+        <SectionBackdrop variant="canvas" />
+        <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-20">
+          <div
+            className="grid grid-cols-1 md:grid-cols-2 gap-6"
+            style={{ perspective: '1400px' }}
+          >
+            {CATEGORIES.map((cat, idx) => {
+              const barColor =
+                idx % 3 === 0
+                  ? 'from-[#16B8A6] via-[#2DD4BF] to-[#3B6BFF]'
+                  : idx % 3 === 1
+                  ? 'from-[#3B6BFF] via-[#618EFF] to-[#16B8A6]'
+                  : 'from-[#F4B942] via-[#16B8A6] to-[#618EFF]';
+              return (
+                <div
+                  key={cat.num}
+                  style={{ animationDelay: `${80 + idx * 100}ms` }}
+                  className={`group relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0B0F16] p-7 transition-all duration-300 hover:-translate-y-1.5 hover:border-[#16B8A6]/55 hover:shadow-[0_22px_50px_rgba(20,33,61,0.12)] dark:hover:shadow-[0_22px_55px_rgba(0,0,0,0.65)] ${
+                    gridReveal.visible ? 'lb-depth-emerge' : 'opacity-0'
+                  }`}
+                >
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[2px]"
+                  >
+                    <div className={`h-full w-full bg-gradient-to-r ${barColor} opacity-75 group-hover:opacity-100 transition-opacity`} />
+                  </div>
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-5 top-4 font-display text-5xl font-extrabold tracking-tight text-[#14213D]/[0.05] dark:text-white/[0.06] select-none"
+                  >
+                    {cat.num}
+                  </span>
+                  <div className="relative">
+                    <span className="font-mono-data text-sm font-bold text-[#16B8A6]">{cat.num}.</span>
+                    <h2 className="mt-2 font-display text-2xl font-bold text-[#14213D] dark:text-white">{t(cat.title, lang)}</h2>
+                    <p className="mt-2 text-sm text-[#64748B] dark:text-slate-300 leading-relaxed">{t(cat.desc, lang)}</p>
+                    <ul className="mt-5 space-y-2.5 border-t border-[#E5EAF1] dark:border-[#1D232D] pt-4 text-sm text-[#334155] dark:text-slate-300">
+                      {cat.items.map((item) => (
+                        <li key={item.en} className="flex items-start gap-2.5">
+                          <Check className="h-4 w-4 text-[#16B8A6] shrink-0 mt-0.5" />
+                          <span>{t(item, lang)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
     </div>

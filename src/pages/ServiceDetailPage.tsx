@@ -23,6 +23,7 @@ import {
 import { DynamicQrStudio } from '../components/DynamicQrStudio';
 import { VCardCreatorStudio, type VCardToQrPayload } from '../components/vcard/VCardCreatorStudio';
 import { WebsitesShowcaseSection } from '../components/WebsitesShowcaseSection';
+import { SectionBackdrop, SectionOrnament } from '../components/SectionMotion';
 import { FreeLocalSeoTools } from '../components/FreeLocalSeoTools';
 import { PricingSection } from '../components/PricingSection';
 
@@ -198,13 +199,17 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
       </div>
 
       {/* HERO */}
-      <section className="bg-[#0B1426] text-white">
-        <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16 lg:py-20">
+      <section className="relative overflow-hidden bg-[#0B1426] text-white">
+        <SectionBackdrop variant="dark" withBeams />
+        <div
+          key={serviceId}
+          className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16 lg:py-20"
+        >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-7 space-y-5">
-              <p className="text-xs font-semibold text-[#16B8A6]">{t(service.kicker, lang)}</p>
+              <SectionOrnament visible dark kicker={t(service.kicker, lang)} />
               <h1
-                className="font-display font-extrabold tracking-tight leading-[1.08] text-white"
+                className="font-display font-extrabold tracking-tight leading-[1.08] text-white lb-headline-enter-right"
                 style={{ fontSize: 'clamp(2.1rem, 4vw, 3.35rem)' }}
               >
                 {t(service.headline, lang)}

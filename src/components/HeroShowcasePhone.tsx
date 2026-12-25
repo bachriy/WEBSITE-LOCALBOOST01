@@ -623,24 +623,25 @@ export function HeroShowcasePhone({ lang, businessName }: HeroShowcasePhoneProps
           <circle cx="180" cy="180" r="138" stroke="#F4B942" strokeWidth="1" strokeOpacity="0.3" strokeDasharray="2 9" />
         </svg>
 
-        {/* Brushed Titanium Smartphone Frame */}
-        <div
-          onClick={() => setIsPaused((p) => !p)}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === ' ' || e.key === 'Enter') {
-              e.preventDefault();
-              setIsPaused((p) => !p);
-            }
-          }}
-          title={isPaused ? 'Resume preview' : 'Pause preview'}
-          className="relative z-10 cursor-pointer w-[258px] sm:w-[282px] aspect-[0.49] rounded-[44px] p-[6px] border border-[#94A3B8]/55 shadow-[0_34px_75px_rgba(2,8,20,0.72),inset_0_0_0_1px_rgba(255,255,255,0.2)] lb-phone-tilt"
-          style={{
-            background:
-              'linear-gradient(145deg, #2D3D5A 0%, #6B7E9A 18%, #0E172A 46%, #1C2D52 74%, #7E92AF 96%)',
-          }}
-        >
+        {/* Brushed Titanium Smartphone Frame + Attached Live Status Card */}
+        <div className="relative z-10 grid place-items-center w-full lb-phone-enter-right">
+          <div
+            onClick={() => setIsPaused((p) => !p)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                setIsPaused((p) => !p);
+              }
+            }}
+            title={isPaused ? 'Resume preview' : 'Pause preview'}
+            className="relative cursor-pointer w-[258px] sm:w-[282px] aspect-[0.49] rounded-[44px] p-[6px] border border-[#94A3B8]/55 shadow-[0_34px_75px_rgba(2,8,20,0.72),inset_0_0_0_1px_rgba(255,255,255,0.2)] lb-phone-tilt"
+            style={{
+              background:
+                'linear-gradient(145deg, #2D3D5A 0%, #6B7E9A 18%, #0E172A 46%, #1C2D52 74%, #7E92AF 96%)',
+            }}
+          >
           {/* Side hardware buttons */}
           <span className="pointer-events-none absolute -left-[3.5px] top-[18%] h-5 w-[2.5px] rounded-l bg-[#64748B]" aria-hidden="true" />
           <span className="pointer-events-none absolute -left-[3.5px] top-[25%] h-8 w-[2.5px] rounded-l bg-[#7C8DA8]" aria-hidden="true" />
@@ -1236,6 +1237,7 @@ export function HeroShowcasePhone({ lang, businessName }: HeroShowcasePhoneProps
               </svg>
             </div>
           )}
+        </div>
         </div>
       </div>
 

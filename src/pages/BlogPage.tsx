@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Search } from 'lucide-react';
 import type { Lang } from '../types/site';
 import { BLOG_ARTICLES } from '../data/contentData';
 import { t } from '../data/translations';
+import { SectionBackdrop, SectionOrnament } from '../components/SectionMotion';
 
 interface BlogPageProps {
   lang: Lang;
@@ -81,16 +82,46 @@ export function BlogPage({ lang, initialSlug }: BlogPageProps) {
 
   return (
     <div className="bg-[#F7F9FC] text-[#202B3C]">
-      <section className="bg-[#0B1426] text-white py-16">
-        <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <section className="relative overflow-hidden bg-[#0B1426] text-white py-16 border-b border-white/10">
+        <SectionBackdrop variant="dark" withBeams />
+        <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <p className="text-xs font-semibold text-[#16B8A6]">
-              {lang === 'fr' ? 'Ressources & Blog' : lang === 'es' ? 'Recursos y Blog' : 'Blog & SEO Resources'}
-            </p>
-            <h1 className="mt-2 font-display text-4xl font-extrabold tracking-tight">
-              {lang === 'fr' ? 'Guides pratiques de croissance locale' : lang === 'es' ? 'Guías prácticas de crecimiento local' : 'Practical local growth guides'}
+            <SectionOrnament
+              visible
+              dark
+              kicker={
+                lang === 'fr'
+                  ? 'Ressources & Blog'
+                  : lang === 'es'
+                  ? 'Recursos y Blog'
+                  : 'Blog & SEO Resources'
+              }
+            />
+            <h1 className="font-display text-4xl font-extrabold tracking-tight lb-headline-enter-right">
+              {lang === 'fr' ? (
+                <>
+                  Guides pratiques de{' '}
+                  <span className="bg-gradient-to-r from-[#2DD4BF] via-[#618EFF] to-[#2DD4BF] bg-[length:200%_auto] bg-clip-text text-transparent lb-gradient-flow">
+                    croissance locale
+                  </span>
+                </>
+              ) : lang === 'es' ? (
+                <>
+                  Guías prácticas de{' '}
+                  <span className="bg-gradient-to-r from-[#2DD4BF] via-[#618EFF] to-[#2DD4BF] bg-[length:200%_auto] bg-clip-text text-transparent lb-gradient-flow">
+                    crecimiento local
+                  </span>
+                </>
+              ) : (
+                <>
+                  Practical{' '}
+                  <span className="bg-gradient-to-r from-[#2DD4BF] via-[#618EFF] to-[#2DD4BF] bg-[length:200%_auto] bg-clip-text text-transparent lb-gradient-flow">
+                    local growth guides
+                  </span>
+                </>
+              )}
             </h1>
-            <p className="mt-2 text-sm text-slate-300 max-w-2xl">
+            <p className="mt-2 text-sm text-slate-300 max-w-2xl animate-fade-up">
               {lang === 'fr'
                 ? `${BLOG_ARTICLES.length} articles pratiques pour gagner du temps, ne plus manquer d’appels, offrir un accueil à la voix naturelle et attirer plus de clients locaux.`
                 : lang === 'es'
@@ -155,19 +186,23 @@ export function BlogPage({ lang, initialSlug }: BlogPageProps) {
                 : 'No articles match your search.'}
           </p>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filtered.map((article) => (
+          <div
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            style={{ perspective: '1400px' }}
+          >
+            {filtered.map((article, idx) => (
               <button
                 key={article.slug}
                 type="button"
+                style={{ animationDelay: `${Math.min(idx, 8) * 75}ms` }}
                 onClick={() => {
                   setSelectedSlug(article.slug);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="group text-left rounded-2xl border border-[#E5EAF1] bg-white overflow-hidden hover:border-[#16B8A6] transition-colors flex flex-col justify-between"
+                className="group relative text-left rounded-2xl border border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0B0F16] overflow-hidden hover:border-[#16B8A6]/60 hover:-translate-y-1.5 hover:shadow-[0_20px_48px_rgba(20,33,61,0.12)] dark:hover:shadow-[0_20px_48px_rgba(0,0,0,0.65)] transition-all duration-300 flex flex-col justify-between lb-depth-emerge"
               >
                 <div>
-                  <div className="overflow-hidden aspect-[16/9] bg-[#14213D]">
+                  <div className="relative overflow-hidden aspect-[16/9] bg-[#14213D]">
                     <img
                       src={article.image}
                       alt={t(article.title, lang)}

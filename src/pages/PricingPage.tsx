@@ -20,6 +20,7 @@ import {
   PRICING_FAQS,
 } from '../data/pricingOverviewData';
 import { t } from '../data/translations';
+import { SectionBackdrop, SectionOrnament } from '../components/SectionMotion';
 
 interface PricingPageProps {
   lang: Lang;
@@ -56,30 +57,44 @@ export function PricingPage({ lang, onNavigate, onOpenAuth }: PricingPageProps) 
   return (
     <div className="bg-[#F7F9FC] dark:bg-black text-[#202B3C] dark:text-slate-100">
       {/* 1. HERO & 4 PACKAGES OVERVIEW */}
-      <section className="bg-white dark:bg-[#050608] border-b border-[#E5EAF1] dark:border-[#1d232d]">
-        <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 pt-16 pb-14 lg:pt-20 lg:pb-16">
+      <section className="relative overflow-hidden bg-white dark:bg-[#050608] border-b border-[#E5EAF1] dark:border-[#1d232d]">
+        <SectionBackdrop variant="white" withBeams />
+        <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 pt-16 pb-14 lg:pt-20 lg:pb-16">
           <div className="max-w-3xl">
-            <p className="text-xs font-semibold text-[#0E7A6E] dark:text-[#16B8A6]">
-              {lang === 'fr' ? 'Forfaits & Tarifs' : lang === 'es' ? 'Planes y precios' : 'Packages and pricing'}
-            </p>
+            <SectionOrnament
+              visible
+              kicker={
+                lang === 'fr'
+                  ? 'Forfaits & Tarifs'
+                  : lang === 'es'
+                  ? 'Planes y precios'
+                  : 'Packages and pricing'
+              }
+            />
             <h1
-              className="mt-3 font-display font-extrabold tracking-tight leading-[1.08] text-[#0B1426] dark:text-white text-balance"
+              className="mt-3 font-display font-extrabold tracking-tight leading-[1.08] text-[#0B1426] dark:text-white text-balance lb-headline-enter-right"
               style={{ fontSize: 'clamp(2.2rem, 4.4vw, 3.65rem)' }}
             >
               {lang === 'fr' ? (
                 <>
                   Quatre façons de travailler ensemble.{' '}
-                  <span className="text-[#0E7A6E] dark:text-[#16B8A6]">Un seul objectif : plus de clients.</span>
+                  <span className="bg-[length:200%_auto] bg-clip-text text-transparent lb-gradient-flow bg-gradient-to-r from-[#0E7A6E] via-[#3B6BFF] to-[#0E7A6E] dark:from-[#2DD4BF] dark:via-[#618EFF] dark:to-[#2DD4BF]">
+                    Un seul objectif : plus de clients.
+                  </span>
                 </>
               ) : lang === 'es' ? (
                 <>
                   Cuatro formas de trabajar juntos.{' '}
-                  <span className="text-[#0E7A6E] dark:text-[#16B8A6]">Un objetivo: más clientes.</span>
+                  <span className="bg-[length:200%_auto] bg-clip-text text-transparent lb-gradient-flow bg-gradient-to-r from-[#0E7A6E] via-[#3B6BFF] to-[#0E7A6E] dark:from-[#2DD4BF] dark:via-[#618EFF] dark:to-[#2DD4BF]">
+                    Un objetivo: más clientes.
+                  </span>
                 </>
               ) : (
                 <>
                   Four ways to work with us.{' '}
-                  <span className="text-[#0E7A6E] dark:text-[#16B8A6]">One goal: more booked jobs.</span>
+                  <span className="bg-[length:200%_auto] bg-clip-text text-transparent lb-gradient-flow bg-gradient-to-r from-[#0E7A6E] via-[#3B6BFF] to-[#0E7A6E] dark:from-[#2DD4BF] dark:via-[#618EFF] dark:to-[#2DD4BF]">
+                    One goal: more booked jobs.
+                  </span>
                 </>
               )}
             </h1>
@@ -93,13 +108,17 @@ export function PricingPage({ lang, onNavigate, onOpenAuth }: PricingPageProps) 
           </div>
 
           {/* 4 Package Cards */}
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
-            {OVERVIEW_PACKAGES.map((pkg) => {
+          <div
+            className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch"
+            style={{ perspective: '1400px' }}
+          >
+            {OVERVIEW_PACKAGES.map((pkg, idx) => {
               const isHighlight = Boolean(pkg.highlight);
               return (
                 <article
                   key={pkg.id}
-                  className={`relative rounded-2xl flex flex-col justify-between overflow-hidden transition-transform duration-200 ${
+                  style={{ animationDelay: `${80 + idx * 140}ms` }}
+                  className={`relative rounded-2xl flex flex-col justify-between overflow-hidden lb-depth-emerge transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl ${
                     isHighlight
                       ? 'bg-[#0B1426] dark:bg-[#0c1d21] text-white border-2 border-[#16B8A6] shadow-xl lg:-my-2'
                       : 'bg-[#F0F4F8] dark:bg-[#0c1017] text-[#14213D] dark:text-slate-100 border border-[#DCE4EE] dark:border-[#1f2735]'
@@ -557,16 +576,10 @@ export function PricingPage({ lang, onNavigate, onOpenAuth }: PricingPageProps) 
       {/* 6. CLOSING CTA BANNER */}
       <section className="bg-white dark:bg-[#000000] pb-20 px-5 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-[1160px] rounded-3xl bg-[#0B1426] dark:bg-[#0c1d21] border border-[#14213D] dark:border-[#18383d] px-6 py-14 sm:px-12 sm:py-16 text-center text-white relative overflow-hidden">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-25"
-            style={{
-              background:
-                'radial-gradient(600px circle at 50% 0%, rgba(22,184,166,0.55), transparent 65%)',
-            }}
-          />
+          <SectionBackdrop variant="dark" withBeams />
           <div className="relative max-w-2xl mx-auto">
-            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white text-balance">
+            <SectionOrnament visible align="center" dark />
+            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white text-balance lb-headline-enter-right">
               {lang === 'fr'
                 ? 'Vous hésitez entre deux formules ? Parlons-en.'
                 : lang === 'es'

@@ -17,9 +17,19 @@ export const UI_COPY = {
   },
   hero: {
     eyebrow: {
-      en: 'Google Maps · Google Search · ChatGPT · Claude · Perplexity · Gemini',
-      fr: 'Google Maps · Google Search · ChatGPT · Claude · Perplexity · Gemini',
-      es: 'Google Maps · Google Search · ChatGPT · Claude · Perplexity · Gemini',
+      en: '',
+      fr: '',
+      es: '',
+    },
+    ratingBadge: {
+      en: '4.9 out of 5',
+      fr: '4,9 sur 5',
+      es: '4,9 de 5',
+    },
+    ratingBadgeAria: {
+      en: 'Rated 4.9 out of 5 stars',
+      fr: 'Noté 4,9 sur 5 étoiles',
+      es: 'Valorado 4,9 de 5 estrellas',
     },
     headline: {
       en: 'Dominate Local Search. Get Found Everywhere.',
@@ -27,9 +37,9 @@ export const UI_COPY = {
       es: 'Domina la búsqueda local. Aparece en todas partes.',
     },
     subheadline: {
-      en: 'Built for home services and local businesses. Track Google Maps rankings, automate 5-star reviews, launch high-converting websites, answer missed calls with AI, and run your CRM from one calm workspace.',
-      fr: 'Conçu pour les entreprises de services à domicile et commerces locaux. Suivez vos positions Google Maps, automatisez vos avis 5 étoiles, lancez un site orienté devis et réservations, gérez vos appels par IA et pilotez votre CRM depuis une seule plateforme.',
-      es: 'Diseñado para servicios a domicilio y negocios locales. Sigue tus posiciones en Google Maps, automatiza reseñas, lanza webs que convierten, atiende llamadas con IA y gestiona tu CRM desde una sola plataforma.',
+      en: 'Built for home services and local businesses. Quickly boost your visibility on Google Maps, Google Search, ChatGPT, Claude, Perplexity, and Gemini, automate 5-star reviews, launch high-converting websites, answer missed calls with AI, and run your CRM from one calm workspace.',
+      fr: 'Conçu pour les entreprises de services à domicile et commerces locaux. Améliorer rapidement votre visibilité dans Google Maps, Google Search, ChatGPT, Claude, Perplexity et Gemini, automatisez vos avis 5 étoiles, lancez un site orienté devis et réservations, gérez vos appels par IA et pilotez votre CRM depuis une seule plateforme.',
+      es: 'Diseñado para servicios a domicilio y negocios locales. Mejora rápidamente tu visibilidad en Google Maps, Google Search, ChatGPT, Claude, Perplexity y Gemini, automatiza reseñas de 5 estrellas, lanza webs que convierten, atiende llamadas con IA y gestiona tu CRM desde una sola plataforma.',
     },
     searchPlaceholder: {
       en: 'Enter your business name or Google Maps URL...',
@@ -107,7 +117,17 @@ export const UI_COPY = {
     ],
   },
   home: {
-    flywheelKicker: { en: 'The Local Authority System', fr: 'Le système d’autorité locale', es: 'Sistema de autoridad local' },
+    managedSeoBanner: {
+      en: 'Entrust your local SEO to our dedicated team, who handle everything to manage, optimize, and grow your visibility on Google and attract more customers.',
+      fr: 'Confiez votre SEO local à notre équipe spécialisée, qui prend tout en charge pour gérer, optimiser et développer votre visibilité sur Google et attirer davantage de clients.',
+      es: 'Confía tu SEO local a nuestro equipo especializado, que se encarga de todo para gestionar, optimizar y hacer crecer tu visibilidad en Google y atraer más clientes.',
+    },
+    managedSeoTabs: [
+      { id: 'manage' as const, label: { en: 'Manage', fr: 'Gérez', es: 'Gestiona' } },
+      { id: 'optimize' as const, label: { en: 'Optimize', fr: 'Optimisez', es: 'Optimiza' } },
+      { id: 'grow' as const, label: { en: 'Grow', fr: 'Développez', es: 'Haz crecer' } },
+    ],
+    flywheelKicker: { en: '', fr: '', es: '' },
     flywheelTitle: {
       en: 'When someone needs your service, Google checks three things.',
       fr: 'Quand un client cherche vos services, Google vérifie trois choses.',

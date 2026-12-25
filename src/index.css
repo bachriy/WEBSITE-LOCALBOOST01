@@ -479,6 +479,103 @@ input[type="range"].lb-slider::-moz-range-thumb {
   transform: perspective(1200px) rotateY(-2.5deg) rotateX(1deg) rotateZ(1deg) scale(1.012);
 }
 
+@keyframes lbPhoneEnterRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(clamp(160px, 34vw, 440px), 0, 0) scale(0.95);
+  }
+  28% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.lb-phone-enter-right {
+  animation: lbPhoneEnterRight 950ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+  will-change: transform, opacity;
+}
+
+@keyframes lbHeadlineEnterRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(clamp(70px, 14vw, 180px), 0, 0) scale(0.97);
+    filter: blur(4px);
+  }
+  55% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.lb-headline-enter-right {
+  animation: lbHeadlineEnterRight 880ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes lbGradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.lb-gradient-flow {
+  animation: lbGradientFlow 6s ease-in-out infinite;
+}
+
+@keyframes lbBeamSweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(420%);
+  }
+}
+
+.lb-beam-sweep {
+  animation: lbBeamSweep 5.5s linear infinite;
+}
+
+.lb-beam-sweep-reverse {
+  animation: lbBeamSweep 6.5s linear infinite reverse;
+}
+
+@keyframes lbDepthEmerge {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 38px, -240px) scale(0.76) rotateX(11deg);
+    filter: blur(6px);
+  }
+  58% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotateX(0deg);
+    filter: blur(0);
+  }
+}
+
+.lb-depth-emerge {
+  animation: lbDepthEmerge 920ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
 .lb-orbit-spin {
   animation: lbOrbitSpin 56s linear infinite;
 }
@@ -583,7 +680,13 @@ input[type="range"].lb-slider::-moz-range-thumb {
   .lb-typing-dot,
   .lb-float-card,
   .lb-ripple,
-  .lb-pin-halo {
+  .lb-pin-halo,
+  .lb-phone-enter-right,
+  .lb-headline-enter-right,
+  .lb-gradient-flow,
+  .lb-beam-sweep,
+  .lb-beam-sweep-reverse,
+  .lb-depth-emerge {
     animation: none;
   }
   .lb-spark-draw {

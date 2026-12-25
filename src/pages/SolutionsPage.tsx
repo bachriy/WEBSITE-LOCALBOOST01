@@ -4,6 +4,7 @@ import type { CheckoutSelection, Lang, RouteState, ServiceId } from '../types/si
 import { SOLUTIONS_DATA } from '../data/contentData';
 import { getServiceById } from '../data/servicesData';
 import { t } from '../data/translations';
+import { SectionBackdrop, SectionOrnament } from '../components/SectionMotion';
 
 interface SolutionsPageProps {
   lang: Lang;
@@ -18,19 +19,45 @@ export function SolutionsPage({ lang, initialSolutionId, onNavigate, onOpenAuth 
 
   return (
     <div className="bg-[#F7F9FC] text-[#202B3C]">
-      <section className="bg-[#0B1426] text-white py-20">
-        <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
-          <p className="text-xs font-semibold text-[#16B8A6]">
-            {lang === 'fr' ? 'Solutions par secteur' : lang === 'es' ? 'Soluciones por sector' : 'Industry Solutions'}
-          </p>
-          <h1 className="mt-3 font-display text-4xl sm:text-5xl font-extrabold tracking-tight max-w-3xl">
-            {lang === 'fr'
-              ? 'Des parcours adaptés à chaque commerce et agence locale.'
-              : lang === 'es'
-              ? 'Adaptado a cada negocio local y modelo de agencia.'
-              : 'Tailored workflows for 8 local business & agency verticals.'}
+      <section className="relative overflow-hidden bg-[#0B1426] text-white py-20 border-b border-white/10">
+        <SectionBackdrop variant="dark" withBeams />
+        <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
+          <SectionOrnament
+            visible
+            dark
+            kicker={
+              lang === 'fr'
+                ? 'Solutions par secteur'
+                : lang === 'es'
+                ? 'Soluciones por sector'
+                : 'Industry Solutions'
+            }
+          />
+          <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight max-w-3xl lb-headline-enter-right">
+            {lang === 'fr' ? (
+              <>
+                Des parcours adaptés à chaque{' '}
+                <span className="bg-gradient-to-r from-[#2DD4BF] via-[#618EFF] to-[#2DD4BF] bg-[length:200%_auto] bg-clip-text text-transparent lb-gradient-flow">
+                  commerce et agence locale.
+                </span>
+              </>
+            ) : lang === 'es' ? (
+              <>
+                Adaptado a cada{' '}
+                <span className="bg-gradient-to-r from-[#2DD4BF] via-[#618EFF] to-[#2DD4BF] bg-[length:200%_auto] bg-clip-text text-transparent lb-gradient-flow">
+                  negocio local y agencia.
+                </span>
+              </>
+            ) : (
+              <>
+                Tailored workflows for{' '}
+                <span className="bg-gradient-to-r from-[#2DD4BF] via-[#618EFF] to-[#2DD4BF] bg-[length:200%_auto] bg-clip-text text-transparent lb-gradient-flow">
+                  8 local business verticals.
+                </span>
+              </>
+            )}
           </h1>
-          <p className="mt-4 text-base text-slate-300 max-w-2xl">
+          <p className="mt-4 text-base text-slate-300 max-w-2xl animate-fade-up">
             {lang === 'fr'
               ? 'Sélectionnez votre activité pour découvrir la combinaison de services recommandée.'
               : lang === 'es'
@@ -40,34 +67,40 @@ export function SolutionsPage({ lang, initialSolutionId, onNavigate, onOpenAuth 
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Selector List */}
-          <div className="lg:col-span-4 space-y-1.5">
-            {SOLUTIONS_DATA.map((sol) => (
-              <button
-                key={sol.id}
-                type="button"
-                onClick={() => setSelectedId(sol.id)}
-                className={`w-full rounded-xl px-4 py-3.5 text-left transition-colors border ${
-                  sol.id === current.id
-                    ? 'bg-[#14213D] text-white border-[#14213D]'
-                    : 'bg-white text-[#202B3C] border-[#E5EAF1] hover:border-[#16B8A6]'
-                }`}
-              >
-                <p className="font-display font-bold text-sm">{t(sol.title, lang)}</p>
-                <p className={`text-xs mt-0.5 ${sol.id === current.id ? 'text-slate-300' : 'text-[#64748B]'}`}>
-                  {t(sol.subtitle, lang)}
-                </p>
-              </button>
-            ))}
-          </div>
+      <section className="relative overflow-hidden bg-[#F7F9FC]">
+        <SectionBackdrop variant="canvas" />
+        <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* Selector List */}
+            <div className="lg:col-span-4 space-y-1.5">
+              {SOLUTIONS_DATA.map((sol) => (
+                <button
+                  key={sol.id}
+                  type="button"
+                  onClick={() => setSelectedId(sol.id)}
+                  className={`w-full rounded-xl px-4 py-3.5 text-left transition-all duration-200 border ${
+                    sol.id === current.id
+                      ? 'bg-[#14213D] text-white border-[#16B8A6]/60 shadow-[0_12px_28px_rgba(20,33,61,0.18)]'
+                      : 'bg-white dark:bg-[#0B0F16] text-[#202B3C] dark:text-slate-200 border-[#E5EAF1] dark:border-[#1D232D] hover:border-[#16B8A6]'
+                  }`}
+                >
+                  <p className="font-display font-bold text-sm">{t(sol.title, lang)}</p>
+                  <p className={`text-xs mt-0.5 ${sol.id === current.id ? 'text-slate-300' : 'text-[#64748B] dark:text-slate-400'}`}>
+                    {t(sol.subtitle, lang)}
+                  </p>
+                </button>
+              ))}
+            </div>
 
-          {/* Detail Panel */}
-          <div className="lg:col-span-8 rounded-2xl border border-[#E5EAF1] bg-white p-8 animate-fade-up">
-            <p className="text-xs font-semibold text-[#0E7A6E]">{t(current.subtitle, lang)}</p>
-            <h2 className="mt-2 font-display text-3xl font-bold text-[#14213D]">{t(current.title, lang)}</h2>
-            <p className="mt-4 text-base leading-relaxed text-[#475569]">{t(current.description, lang)}</p>
+            {/* Detail Panel */}
+            <div key={current.id} className="lg:col-span-8 relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0B0F16] p-8 lb-depth-emerge">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]"
+              />
+              <p className="text-xs font-semibold text-[#0E7A6E] dark:text-[#2DD4BF]">{t(current.subtitle, lang)}</p>
+              <h2 className="mt-2 font-display text-3xl font-bold text-[#14213D] dark:text-white">{t(current.title, lang)}</h2>
+              <p className="mt-4 text-base leading-relaxed text-[#475569] dark:text-slate-300">{t(current.description, lang)}</p>
 
             <div className="mt-8 pt-6 border-t border-[#E5EAF1]">
               <h3 className="text-sm font-bold text-[#14213D]">
@@ -119,6 +152,7 @@ export function SolutionsPage({ lang, initialSolutionId, onNavigate, onOpenAuth 
               </button>
             </div>
           </div>
+        </div>
         </div>
       </section>
     </div>
