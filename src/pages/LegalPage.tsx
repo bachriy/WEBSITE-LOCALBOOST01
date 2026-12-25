@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { CheckCircle2, Mail } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import type { Lang, LegalPageId, RouteState } from '../types/site';
 import { LEGAL_DOCS } from '../data/contentData';
 import { t } from '../data/translations';
@@ -72,11 +72,7 @@ export function LegalPage({ lang, legalId, onNavigate }: LegalPageProps) {
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]"
               />
-              <SectionOrnament visible kicker="Contact" />
-              <p className="sr-only">
-                <Mail className="h-3.5 w-3.5" />
-                <span>Contact</span>
-              </p>
+              <SectionOrnament visible />
               <h1 className="mt-1 font-display text-3xl font-bold text-[#14213D] dark:text-white lb-headline-enter-right">
                 {lang === 'fr' ? 'Parlons de votre projet local' : lang === 'es' ? 'Hablemos de tu negocio local' : 'Contact the LocalBoost team'}
               </h1>
@@ -152,16 +148,7 @@ export function LegalPage({ lang, legalId, onNavigate }: LegalPageProps) {
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]"
               />
-              <SectionOrnament
-                visible
-                kicker={
-                  lang === 'fr'
-                    ? 'À réviser avant publication'
-                    : lang === 'es'
-                    ? 'Revisar antes de publicar'
-                    : 'Review Required Before Launch'
-                }
-              />
+              <SectionOrnament visible />
               <h1 className="mt-2 font-display text-3xl font-bold text-[#14213D] dark:text-white lb-headline-enter-right">
                 {t(LEGAL_DOCS[legalId].title, lang)}
               </h1>

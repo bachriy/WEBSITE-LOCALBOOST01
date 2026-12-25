@@ -74,17 +74,7 @@ export function ToolsPage({ lang, initialToolId, onOpenAuth }: ToolsPageProps) {
         <SectionBackdrop variant="dark" withBeams />
         <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 space-y-6">
           <div>
-            <SectionOrnament
-              visible
-              dark
-              kicker={
-                lang === 'fr'
-                  ? '10 outils gratuits · SEO local, Codes QR & vCard'
-                  : lang === 'es'
-                  ? '10 herramientas gratuitas · SEO local, Códigos QR y vCard'
-                  : '10 Free Tools · Local SEO, QR Codes & vCard'
-              }
-            />
+            <SectionOrnament visible dark />
             <h1 className="font-display text-4xl font-extrabold tracking-tight lb-headline-enter-right">
               {lang === 'fr' ? (
                 <>

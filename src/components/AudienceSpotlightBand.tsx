@@ -136,20 +136,6 @@ export function AudienceSpotlightBand({ lang }: AudienceSpotlightBandProps) {
 
         {/* Main animated centerpiece */}
         <div className="relative mx-auto max-w-3xl text-center">
-          {/* Top geometric divider ornament */}
-          <div
-            aria-hidden="true"
-            className={`mb-6 flex items-center justify-center gap-3 transition-all duration-700 ${
-              visible ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-50'
-            }`}
-          >
-            <span className="h-px w-12 sm:w-20 bg-gradient-to-r from-transparent to-[#16B8A6]/70" />
-            <span className="h-2 w-2 rotate-45 rounded-[2px] border border-[#16B8A6] bg-[#16B8A6]/30" />
-            <Sparkles className="h-3.5 w-3.5 text-[#618EFF]" />
-            <span className="h-2 w-2 rotate-45 rounded-[2px] border border-[#618EFF] bg-[#618EFF]/30" />
-            <span className="h-px w-12 sm:w-20 bg-gradient-to-l from-transparent to-[#618EFF]/70" />
-          </div>
-
           {/* Headline sliding in dynamically from the right */}
           <h2
             className={`font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-[1.16] text-white ${

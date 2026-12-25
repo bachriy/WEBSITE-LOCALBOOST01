@@ -207,7 +207,7 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-7 space-y-5">
-              <SectionOrnament visible dark kicker={t(service.kicker, lang)} />
+              <SectionOrnament visible dark />
               <h1
                 className="font-display font-extrabold tracking-tight leading-[1.08] text-white lb-headline-enter-right"
                 style={{ fontSize: 'clamp(2.1rem, 4vw, 3.35rem)' }}
@@ -406,9 +406,6 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
                 </p>
               </div>
               <div className="lg:w-72 rounded-xl bg-[#0B1426] text-white p-5 space-y-3 shrink-0">
-                <p className="text-xs font-semibold text-[#16B8A6]">
-                  {lang === 'fr' ? 'IA Vocale & Appels' : lang === 'es' ? 'IA de Voz y Llamadas' : 'AI Voice & Calls'}
-                </p>
                 <p className="text-sm font-semibold leading-snug">
                   {lang === 'fr'
                     ? 'Découvrez nos formules et confiez-nous la mise en place complète de votre accueil vocal.'

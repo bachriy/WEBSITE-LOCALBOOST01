@@ -146,17 +146,7 @@ export function FeaturesPage({ lang, onNavigate, onOpenAuth }: FeaturesPageProps
       <section className="relative overflow-hidden bg-[#0B1426] text-white py-20 border-b border-white/10">
         <SectionBackdrop variant="dark" withBeams />
         <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
-          <SectionOrnament
-            visible
-            dark
-            kicker={
-              lang === 'fr'
-                ? 'Toutes les capacités'
-                : lang === 'es'
-                ? 'Todas las capacidades'
-                : 'Complete Platform Capabilities'
-            }
-          />
+          <SectionOrnament visible dark />
           <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight max-w-3xl lb-headline-enter-right">
             {lang === 'fr' ? (
               <>

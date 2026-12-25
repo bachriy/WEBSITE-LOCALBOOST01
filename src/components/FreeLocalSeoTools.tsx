@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Copy, Check, Wrench } from 'lucide-react';
+import { Copy, Check } from 'lucide-react';
 import type { Lang } from '../types/site';
 import { RealQrCode } from './RealQrCode';
 
@@ -139,17 +139,7 @@ export function FreeLocalSeoTools({ lang, initialToolId, embedded = false }: Fre
     <div className="space-y-6">
       {embedded && (
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold text-[#0E7A6E] inline-flex items-center gap-1.5">
-            <Wrench className="h-3.5 w-3.5" />
-            <span>
-              {lang === 'fr'
-                ? 'Boîte à outils SEO gratuite · 8 outils interactifs'
-                : lang === 'es'
-                ? 'Caja de herramientas gratuita · 8 herramientas'
-                : '8 Free Client-Side SEO Tools'}
-            </span>
-          </p>
-          <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-[#14213D]">
+          <h2 className="font-display text-3xl font-extrabold tracking-tight text-[#14213D]">
             {lang === 'fr'
               ? 'Outils SEO locaux gratuits'
               : lang === 'es'

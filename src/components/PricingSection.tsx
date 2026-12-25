@@ -22,10 +22,7 @@ export function PricingSection({ lang, onNavigate, onOpenAuth }: PricingSectionP
     <div id="service-pricing" className="bg-[#F7F9FC] text-[#202B3C] scroll-mt-20">
       <section className="bg-[#0B1426] text-white py-20">
         <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 text-center">
-          <p className="text-xs font-semibold text-[#16B8A6]">
-            {lang === 'fr' ? 'Tarification transparente' : lang === 'es' ? 'Precios transparentes' : 'Transparent SaaS Pricing'}
-          </p>
-          <h2 className="mt-3 font-display text-4xl sm:text-5xl font-extrabold tracking-tight max-w-2xl mx-auto">
+          <h2 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight max-w-2xl mx-auto">
             {lang === 'fr'
               ? 'Des forfaits simples qui évoluent avec vos établissements.'
               : lang === 'es'
@@ -214,10 +211,7 @@ export function PricingSection({ lang, onNavigate, onOpenAuth }: PricingSectionP
         {/* Website Bundles Cross-link */}
         <div className="mt-16 rounded-2xl border border-[#E5EAF1] bg-white p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div>
-            <p className="text-xs font-semibold text-[#0E7A6E]">
-              {lang === 'fr' ? 'Service 02 · Sites Web PRO & 3D' : lang === 'es' ? 'Servicio 02 · Webs PRO y 3D' : 'Service 02 · PRO & 3D Websites'}
-            </p>
-            <h3 className="mt-1 font-display text-2xl font-bold text-[#14213D]">
+            <h3 className="font-display text-2xl font-bold text-[#14213D]">
               {lang === 'fr'
                 ? 'Besoin également d’un site web orienté conversion ?'
                 : lang === 'es'

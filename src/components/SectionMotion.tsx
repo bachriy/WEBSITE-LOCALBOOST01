@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Sparkles } from 'lucide-react';
 
 export function useRevealOnScroll(threshold = 0.16) {
   const ref = useRef<HTMLElement | null>(null);
@@ -97,44 +96,11 @@ export function SectionBackdrop({
 interface SectionOrnamentProps {
   visible: boolean;
   align?: 'left' | 'center';
-  kicker?: string;
   dark?: boolean;
 }
 
-export function SectionOrnament({
-  visible,
-  align = 'left',
-  kicker,
-  dark = false,
-}: SectionOrnamentProps) {
-  const isCenter = align === 'center';
-  return (
-    <div
-      aria-hidden={!kicker}
-      className={`mb-3.5 flex items-center gap-2.5 transition-all duration-700 ${
-        isCenter ? 'justify-center' : ''
-      } ${visible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4'}`}
-    >
-      <span className="h-[2px] w-10 rounded-full bg-gradient-to-r from-[#16B8A6] to-[#618EFF]" />
-      <span className="h-2 w-2 rotate-45 rounded-[2px] border border-[#16B8A6] bg-[#16B8A6]/30" />
-      <Sparkles className="h-3.5 w-3.5 text-[#618EFF]" />
-      {kicker && (
-        <span
-          className={`text-xs font-semibold ml-1 ${
-            dark ? 'text-[#2DD4BF]' : 'text-[#0E7A6E] dark:text-[#2DD4BF]'
-          }`}
-        >
-          {kicker}
-        </span>
-      )}
-      {isCenter && (
-        <>
-          <span className="h-2 w-2 rotate-45 rounded-[2px] border border-[#618EFF] bg-[#618EFF]/30" />
-          <span className="h-[2px] w-10 rounded-full bg-gradient-to-l from-[#16B8A6] to-[#618EFF]" />
-        </>
-      )}
-    </div>
-  );
+export function SectionOrnament(_props: SectionOrnamentProps) {
+  return null;
 }
 
 interface AnimatedSplitTitleProps {

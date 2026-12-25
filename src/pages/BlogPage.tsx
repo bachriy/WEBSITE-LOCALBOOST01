@@ -86,17 +86,7 @@ export function BlogPage({ lang, initialSlug }: BlogPageProps) {
         <SectionBackdrop variant="dark" withBeams />
         <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <SectionOrnament
-              visible
-              dark
-              kicker={
-                lang === 'fr'
-                  ? 'Ressources & Blog'
-                  : lang === 'es'
-                  ? 'Recursos y Blog'
-                  : 'Blog & SEO Resources'
-              }
-            />
+            <SectionOrnament visible dark />
             <h1 className="font-display text-4xl font-extrabold tracking-tight lb-headline-enter-right">
               {lang === 'fr' ? (
                 <>

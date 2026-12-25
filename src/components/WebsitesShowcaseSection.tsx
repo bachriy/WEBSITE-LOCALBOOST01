@@ -642,14 +642,7 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
       {/* 1. COMMON FRUSTRATIONS */}
       <div className="space-y-8">
         <div className="max-w-3xl">
-          <p className="text-xs font-semibold text-[#0E7A6E]">
-            {lang === 'fr'
-              ? 'Pourquoi la plupart des sites locaux ne rapportent pas assez'
-              : lang === 'es'
-              ? 'Por qué muchas webs locales no generan suficientes clientes'
-              : 'Why most local business websites underperform'}
-          </p>
-          <h2 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D]">
+          <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D]">
             {lang === 'fr'
               ? 'Les 8 problèmes les plus fréquents des sites d’entreprises locales.'
               : lang === 'es'
@@ -729,14 +722,7 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
       <div className="space-y-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="max-w-3xl">
-            <p className="text-xs font-semibold text-[#0E7A6E]">
-              {lang === 'fr'
-                ? 'Aperçu de la bibliothèque · 13 structures animées'
-                : lang === 'es'
-                ? 'Vista previa · 13 estructuras animadas'
-                : 'Library preview · 13 animated structures'}
-            </p>
-            <h2 className="mt-1 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D] text-balance">
+            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D] text-balance">
               {lang === 'fr'
                 ? 'Quelques modèles de notre bibliothèque de structures vivantes et colorées.'
                 : lang === 'es'
@@ -860,13 +846,6 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
         {/* AI Design Style Transfer Feature Callout */}
         <div className="rounded-2xl bg-[#0B1426] text-white border border-white/10 p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-5 space-y-4">
-            <p className="text-xs font-semibold text-[#16B8A6]">
-              {lang === 'fr'
-                ? 'Nouvelle fonctionnalité · Générateur SaaS'
-                : lang === 'es'
-                ? 'Nueva función · Generador SaaS'
-                : 'New Capability · SaaS Website Builder'}
-            </p>
             <h3 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-balance">
               AI Design Style Transfer
             </h3>
@@ -919,10 +898,7 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
       <div id="service-pricing" className="space-y-8 scroll-mt-24">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold text-[#0E7A6E]">
-              {lang === 'fr' ? 'Tarification transparente' : lang === 'es' ? 'Precios claros' : 'Transparent Pricing'}
-            </p>
-            <h2 className="mt-1 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D]">
+            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D]">
               {lang === 'fr'
                 ? 'Des sites à plus de 3 500 $, accessibles en paiement mensuel.'
                 : lang === 'es'

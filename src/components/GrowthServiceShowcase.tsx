@@ -154,14 +154,7 @@ export function CrmFullSuiteShowcase({
     <div className="rounded-2xl border border-[#E5EAF1] bg-white p-6 sm:p-8 shadow-sm">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-6 border-b border-[#E5EAF1]">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold text-[#0E7A6E]">
-            {lang === 'fr'
-              ? 'Tout votre écosystème client réuni dans le CRM'
-              : lang === 'es'
-              ? 'Todo tu ecosistema de clientes reunido en el CRM'
-              : 'Every client-growth service united inside your CRM'}
-          </p>
-          <h2 className="mt-1.5 font-display text-xl sm:text-2xl font-bold text-[#14213D]">
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-[#14213D]">
             {lang === 'fr'
               ? 'Avis, messages, e-mails et réseaux sociaux au même endroit'
               : lang === 'es'

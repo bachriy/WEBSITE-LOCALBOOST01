@@ -61,16 +61,7 @@ export function PricingPage({ lang, onNavigate, onOpenAuth }: PricingPageProps) 
         <SectionBackdrop variant="white" withBeams />
         <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 pt-16 pb-14 lg:pt-20 lg:pb-16">
           <div className="max-w-3xl">
-            <SectionOrnament
-              visible
-              kicker={
-                lang === 'fr'
-                  ? 'Forfaits & Tarifs'
-                  : lang === 'es'
-                  ? 'Planes y precios'
-                  : 'Packages and pricing'
-              }
-            />
+            <SectionOrnament visible />
             <h1
               className="mt-3 font-display font-extrabold tracking-tight leading-[1.08] text-[#0B1426] dark:text-white text-balance lb-headline-enter-right"
               style={{ fontSize: 'clamp(2.2rem, 4.4vw, 3.65rem)' }}
@@ -262,10 +253,7 @@ export function PricingPage({ lang, onNavigate, onOpenAuth }: PricingPageProps) 
                 {/* Left sticky summary column */}
                 <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
                   <div>
-                    <p className="text-xs font-semibold text-[#0E7A6E] dark:text-[#16B8A6]">
-                      {t(section.kicker, lang)}
-                    </p>
-                    <h2 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1426] dark:text-white">
+                    <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1426] dark:text-white">
                       {t(section.title, lang)}
                     </h2>
                   </div>
@@ -381,10 +369,7 @@ export function PricingPage({ lang, onNavigate, onOpenAuth }: PricingPageProps) 
       <section className="bg-white dark:bg-[#000000] py-16 lg:py-20 border-b border-[#E5EAF1] dark:border-[#1d232d]">
         <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-10">
-            <p className="text-xs font-semibold text-[#0E7A6E] dark:text-[#16B8A6]">
-              {lang === 'fr' ? 'Comparatif détaillé' : lang === 'es' ? 'Comparativa detallada' : 'Compare packages'}
-            </p>
-            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1426] dark:text-white">
+            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1426] dark:text-white">
               {lang === 'fr'
                 ? 'Tout ce que vous obtenez, formule par formule.'
                 : lang === 'es'
@@ -456,14 +441,7 @@ export function PricingPage({ lang, onNavigate, onOpenAuth }: PricingPageProps) 
         <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div className="max-w-2xl">
-              <p className="text-xs font-semibold text-[#0E7A6E] dark:text-[#16B8A6]">
-                {lang === 'fr'
-                  ? 'Cas d’usage · Exemples illustratifs'
-                  : lang === 'es'
-                  ? 'Casos de uso · Ejemplos ilustrativos'
-                  : 'How local teams use LocalBoost · Illustrative scenarios'}
-              </p>
-              <h2 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1426] dark:text-white">
+              <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1426] dark:text-white">
                 {lang === 'fr'
                   ? 'Une formule pensée pour chaque activité locale.'
                   : lang === 'es'
@@ -539,8 +517,7 @@ export function PricingPage({ lang, onNavigate, onOpenAuth }: PricingPageProps) 
       <section className="bg-white dark:bg-[#000000] py-16 lg:py-20">
         <div className="mx-auto max-w-3xl px-5 sm:px-6">
           <div className="text-center mb-10">
-            <p className="text-xs font-semibold text-[#0E7A6E] dark:text-[#16B8A6]">FAQ</p>
-            <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-[#0B1426] dark:text-white">
+            <h2 className="font-display text-3xl font-extrabold tracking-tight text-[#0B1426] dark:text-white">
               {lang === 'fr' ? 'Questions fréquentes' : lang === 'es' ? 'Preguntas frecuentes' : 'Frequently asked questions'}
             </h2>
           </div>

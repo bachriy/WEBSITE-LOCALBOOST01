@@ -22,17 +22,7 @@ export function SolutionsPage({ lang, initialSolutionId, onNavigate, onOpenAuth 
       <section className="relative overflow-hidden bg-[#0B1426] text-white py-20 border-b border-white/10">
         <SectionBackdrop variant="dark" withBeams />
         <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
-          <SectionOrnament
-            visible
-            dark
-            kicker={
-              lang === 'fr'
-                ? 'Solutions par secteur'
-                : lang === 'es'
-                ? 'Soluciones por sector'
-                : 'Industry Solutions'
-            }
-          />
+          <SectionOrnament visible dark />
           <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight max-w-3xl lb-headline-enter-right">
             {lang === 'fr' ? (
               <>
@@ -98,8 +88,7 @@ export function SolutionsPage({ lang, initialSolutionId, onNavigate, onOpenAuth 
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]"
               />
-              <p className="text-xs font-semibold text-[#0E7A6E] dark:text-[#2DD4BF]">{t(current.subtitle, lang)}</p>
-              <h2 className="mt-2 font-display text-3xl font-bold text-[#14213D] dark:text-white">{t(current.title, lang)}</h2>
+              <h2 className="font-display text-3xl font-bold text-[#14213D] dark:text-white">{t(current.title, lang)}</h2>
               <p className="mt-4 text-base leading-relaxed text-[#475569] dark:text-slate-300">{t(current.description, lang)}</p>
 
             <div className="mt-8 pt-6 border-t border-[#E5EAF1]">

@@ -83,16 +83,7 @@ export function CoreServicesSection({ lang, onNavigate }: CoreServicesSectionPro
       <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-20">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div className="max-w-2xl">
-            <SectionOrnament
-              visible={visible}
-              kicker={
-                lang === 'fr'
-                  ? 'Architecture modulaire'
-                  : lang === 'es'
-                  ? 'Arquitectura modular'
-                  : 'Modular Service Suite'
-              }
-            />
+            <SectionOrnament visible={visible} />
             <AnimatedSplitTitle
               before={titleParts.before}
               highlight={titleParts.highlight}
@@ -208,16 +199,7 @@ export function RoiSection({ lang }: { lang: Lang }) {
       <SectionBackdrop variant="canvas" />
       <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-20">
         <div className="max-w-2xl mb-10">
-          <SectionOrnament
-            visible={visible}
-            kicker={
-              lang === 'fr'
-                ? 'Simulateur local'
-                : lang === 'es'
-                ? 'Calculadora local'
-                : 'ROI Estimator'
-            }
-          />
+          <SectionOrnament visible={visible} />
           <AnimatedSplitTitle
             before={titleParts.before}
             highlight={titleParts.highlight}
