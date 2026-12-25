@@ -69,7 +69,7 @@ export function ToolsPage({ lang, initialToolId, onOpenAuth }: ToolsPageProps) {
   ];
 
   return (
-    <div className="bg-[#F7F9FC] text-[#202B3C]">
+    <div className="bg-[#F7F9FC] dark:bg-[#05080D] text-[#202B3C] dark:text-slate-200">
       <section className="relative overflow-hidden bg-[#0B1426] text-white py-16 border-b border-white/10">
         <SectionBackdrop variant="dark" withBeams />
         <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 space-y-6">
@@ -133,7 +133,9 @@ export function ToolsPage({ lang, initialToolId, onOpenAuth }: ToolsPageProps) {
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-12">
+      <section className="relative overflow-hidden bg-[#F7F9FC] dark:bg-[#05080D]">
+        <SectionBackdrop variant="canvas" />
+        <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-12">
         {activeTab === 'seo' && (
           <FreeLocalSeoTools lang={lang} initialToolId={initialToolId} />
         )}
@@ -158,6 +160,7 @@ export function ToolsPage({ lang, initialToolId, onOpenAuth }: ToolsPageProps) {
             />
           </div>
         )}
+        </div>
       </section>
     </div>
   );

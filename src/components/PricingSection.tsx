@@ -3,6 +3,7 @@ import { Check, ArrowRight } from 'lucide-react';
 import type { CheckoutSelection, Lang, RouteState } from '../types/site';
 import { PRICING_TIERS, WEBSITE_PLANS } from '../data/contentData';
 import { t } from '../data/translations';
+import { RevealBlock, SectionBackdrop } from './SectionMotion';
 
 interface PricingSectionProps {
   lang: Lang;
@@ -19,10 +20,11 @@ export function PricingSection({ lang, onNavigate, onOpenAuth }: PricingSectionP
     locations >= 11 ? '-35%' : locations >= 6 ? '-28%' : locations >= 2 ? '-15%' : '';
 
   return (
-    <div id="service-pricing" className="bg-[#F7F9FC] text-[#202B3C] scroll-mt-20">
-      <section className="bg-[#0B1426] text-white py-20">
-        <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 text-center">
-          <h2 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight max-w-2xl mx-auto">
+    <div id="service-pricing" className="bg-[#F7F9FC] dark:bg-[#05080D] text-[#202B3C] dark:text-slate-200 scroll-mt-20">
+      <section className="relative overflow-hidden bg-[#0B1426] text-white py-20">
+        <SectionBackdrop variant="dark" withBeams />
+        <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 text-center">
+          <h2 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight max-w-2xl mx-auto lb-headline-enter-right">
             {lang === 'fr'
               ? 'Des forfaits simples qui évoluent avec vos établissements.'
               : lang === 'es'
@@ -85,8 +87,8 @@ export function PricingSection({ lang, onNavigate, onOpenAuth }: PricingSectionP
       </section>
 
       <section className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-          {PRICING_TIERS.map((tier) => {
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5" style={{ perspective: '1400px' }}>
+          {PRICING_TIERS.map((tier, idx) => {
             const perUnit = Math.round(tier[billing] * discountFactor);
             const total = perUnit * (tier.id === 'free' ? 1 : locations);
             const unitSuffix =
@@ -108,30 +110,31 @@ export function PricingSection({ lang, onNavigate, onOpenAuth }: PricingSectionP
                 ? Math.round(perUnit / 12)
                 : null;
             return (
-              <div
-                key={tier.id}
-                className={`rounded-2xl p-6 flex flex-col justify-between border ${
-                  tier.highlight
-                    ? 'bg-[#14213D] text-white border-[#14213D] shadow-xl'
-                    : 'bg-white text-[#202B3C] border-[#E5EAF1]'
-                }`}
-              >
-                <div>
-                  <h3 className={`font-display text-xl font-bold ${tier.highlight ? 'text-white' : 'text-[#14213D]'}`}>
+              <RevealBlock key={tier.id} variant="depth" delayMs={idx * 90}>
+                <div
+                  className={`relative h-full overflow-hidden rounded-2xl p-6 flex flex-col justify-between border transition-all duration-300 hover:-translate-y-1 hover:border-[#16B8A6]/60 ${
+                    tier.highlight
+                      ? 'bg-[#14213D] dark:bg-[#0c1d21] text-white border-[#14213D] dark:border-[#16B8A6]/60 shadow-xl'
+                      : 'bg-white dark:bg-[#0D121A] text-[#202B3C] dark:text-slate-200 border-[#E5EAF1] dark:border-[#1F2735]'
+                  }`}
+                >
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
+                  <div>
+                    <h3 className={`font-display text-xl font-bold ${tier.highlight ? 'text-white' : 'text-[#14213D] dark:text-white'}`}>
                     {t(tier.name, lang)}
                   </h3>
-                  <p className={`mt-1 text-xs ${tier.highlight ? 'text-slate-300' : 'text-[#64748B]'}`}>
+                  <p className={`mt-1 text-xs ${tier.highlight ? 'text-slate-300' : 'text-[#64748B] dark:text-slate-400'}`}>
                     {t(tier.audience, lang)}
                   </p>
                   <div className="mt-5 tabular-nums">
                     <span className="font-display text-4xl font-extrabold">
                       ${perUnit.toLocaleString()}
                     </span>
-                    <span className={`text-xs ml-1 ${tier.highlight ? 'text-slate-300' : 'text-[#64748B]'}`}>
+                    <span className={`text-xs ml-1 ${tier.highlight ? 'text-slate-300' : 'text-[#64748B] dark:text-slate-400'}`}>
                       {unitSuffix}
                     </span>
                     {tier.id !== 'free' && equivMonthly !== null && (
-                      <p className={`text-[11px] mt-1 ${tier.highlight ? 'text-slate-300' : 'text-[#64748B]'}`}>
+                      <p className={`text-[11px] mt-1 ${tier.highlight ? 'text-slate-300' : 'text-[#64748B] dark:text-slate-400'}`}>
                         {lang === 'fr'
                           ? `Soit ~${equivMonthly} $/mois`
                           : lang === 'es'
@@ -140,13 +143,13 @@ export function PricingSection({ lang, onNavigate, onOpenAuth }: PricingSectionP
                       </p>
                     )}
                     {tier.id !== 'free' && locations > 1 && (
-                      <p className={`text-[11px] mt-1 ${tier.highlight ? 'text-[#16B8A6]' : 'text-[#0E7A6E]'}`}>
+                      <p className={`text-[11px] mt-1 ${tier.highlight ? 'text-[#16B8A6]' : 'text-[#0E7A6E] dark:text-[#2DD4BF]'}`}>
                         Total: ${total.toLocaleString()}/{totalSuffix} ({locations}×)
                       </p>
                     )}
                   </div>
 
-                  <ul className={`mt-6 space-y-2.5 text-xs ${tier.highlight ? 'text-slate-200' : 'text-[#334155]'}`}>
+                  <ul className={`mt-6 space-y-2.5 text-xs ${tier.highlight ? 'text-slate-200' : 'text-[#334155] dark:text-slate-300'}`}>
                     {tier.features.map((f) => (
                       <li key={f.en} className="flex items-start gap-2">
                         <Check className="h-3.5 w-3.5 text-[#16B8A6] shrink-0 mt-0.5" />
@@ -165,75 +168,82 @@ export function PricingSection({ lang, onNavigate, onOpenAuth }: PricingSectionP
                       billing,
                     })
                   }
-                  className={`mt-7 w-full rounded-lg px-4 py-2.5 text-xs font-semibold ${
-                    tier.highlight ? 'bg-[#16B8A6] text-[#0B1426] hover:bg-[#19ccb8]' : 'bg-[#14213D] text-white hover:bg-[#1c2d52]'
+                  className={`mt-7 w-full rounded-lg px-4 py-2.5 text-xs font-semibold transition-colors ${
+                    tier.highlight ? 'bg-[#16B8A6] text-[#0B1426] hover:bg-[#19ccb8]' : 'bg-[#14213D] dark:bg-[#16B8A6]/15 text-white dark:text-[#2DD4BF] hover:bg-[#1c2d52] dark:hover:bg-[#16B8A6]/25'
                   }`}
                 >
                   {t(tier.cta, lang)}
                 </button>
               </div>
+              </RevealBlock>
             );
           })}
         </div>
 
         {/* Comparison Table */}
-        <div className="mt-16 overflow-x-auto rounded-2xl border border-[#E5EAF1] bg-white">
-          <table className="w-full text-left text-sm min-w-[680px]">
-            <thead className="border-b border-[#E5EAF1] bg-[#F7F9FC] text-xs font-semibold text-[#14213D]">
-              <tr>
-                <th className="py-4 px-5">{lang === 'fr' ? 'Quota / Limite' : lang === 'es' ? 'Límite' : 'Limit / Feature'}</th>
-                {PRICING_TIERS.map((tier) => (
-                  <th key={tier.id} className="py-4 px-4">{t(tier.name, lang)}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5EAF1] text-xs sm:text-sm tabular-nums">
-              <tr>
-                <td className="py-3.5 px-5 font-medium text-[#334155]">{lang === 'fr' ? 'Fiches Google' : lang === 'es' ? 'Ubicaciones' : 'Business Locations'}</td>
-                {PRICING_TIERS.map((tier) => <td key={tier.id} className="py-3.5 px-4">{tier.locations}</td>)}
-              </tr>
-              <tr>
-                <td className="py-3.5 px-5 font-medium text-[#334155]">{lang === 'fr' ? 'Mots-clés suivis' : lang === 'es' ? 'Palabras clave' : 'Tracked Keywords'}</td>
-                {PRICING_TIERS.map((tier) => <td key={tier.id} className="py-3.5 px-4">{tier.keywords}</td>)}
-              </tr>
-              <tr>
-                <td className="py-3.5 px-5 font-medium text-[#334155]">{lang === 'fr' ? 'Audits 116 facteurs' : lang === 'es' ? 'Auditorías 116' : '116-Factor Audits'}</td>
-                {PRICING_TIERS.map((tier) => <td key={tier.id} className="py-3.5 px-4">{tier.audits}</td>)}
-              </tr>
-              <tr>
-                <td className="py-3.5 px-5 font-medium text-[#334155]">{lang === 'fr' ? 'Crédits IA / mois' : lang === 'es' ? 'Créditos IA / mes' : 'AI Credits / mo'}</td>
-                {PRICING_TIERS.map((tier) => <td key={tier.id} className="py-3.5 px-4">{tier.aiCredits}</td>)}
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <RevealBlock variant="depth" className="mt-16">
+          <div className="relative overflow-x-auto rounded-2xl border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#0D121A]">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
+            <table className="w-full text-left text-sm min-w-[680px]">
+              <thead className="border-b border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#11161F] text-xs font-semibold text-[#14213D] dark:text-white">
+                <tr>
+                  <th className="py-4 px-5">{lang === 'fr' ? 'Quota / Limite' : lang === 'es' ? 'Límite' : 'Limit / Feature'}</th>
+                  {PRICING_TIERS.map((tier) => (
+                    <th key={tier.id} className="py-4 px-4">{t(tier.name, lang)}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E5EAF1] dark:divide-[#1F2735] text-xs sm:text-sm tabular-nums dark:text-slate-300">
+                <tr>
+                  <td className="py-3.5 px-5 font-medium text-[#334155] dark:text-slate-200">{lang === 'fr' ? 'Fiches Google' : lang === 'es' ? 'Ubicaciones' : 'Business Locations'}</td>
+                  {PRICING_TIERS.map((tier) => <td key={tier.id} className="py-3.5 px-4">{tier.locations}</td>)}
+                </tr>
+                <tr>
+                  <td className="py-3.5 px-5 font-medium text-[#334155] dark:text-slate-200">{lang === 'fr' ? 'Mots-clés suivis' : lang === 'es' ? 'Palabras clave' : 'Tracked Keywords'}</td>
+                  {PRICING_TIERS.map((tier) => <td key={tier.id} className="py-3.5 px-4">{tier.keywords}</td>)}
+                </tr>
+                <tr>
+                  <td className="py-3.5 px-5 font-medium text-[#334155] dark:text-slate-200">{lang === 'fr' ? 'Audits 116 facteurs' : lang === 'es' ? 'Auditorías 116' : '116-Factor Audits'}</td>
+                  {PRICING_TIERS.map((tier) => <td key={tier.id} className="py-3.5 px-4">{tier.audits}</td>)}
+                </tr>
+                <tr>
+                  <td className="py-3.5 px-5 font-medium text-[#334155] dark:text-slate-200">{lang === 'fr' ? 'Crédits IA / mois' : lang === 'es' ? 'Créditos IA / mes' : 'AI Credits / mo'}</td>
+                  {PRICING_TIERS.map((tier) => <td key={tier.id} className="py-3.5 px-4">{tier.aiCredits}</td>)}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </RevealBlock>
 
         {/* Website Bundles Cross-link */}
-        <div className="mt-16 rounded-2xl border border-[#E5EAF1] bg-white p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div>
-            <h3 className="font-display text-2xl font-bold text-[#14213D]">
-              {lang === 'fr'
-                ? 'Besoin également d’un site web orienté conversion ?'
-                : lang === 'es'
-                ? '¿También necesitas un sitio web orientado a reservas?'
-                : 'Need a custom conversion website built for you?'}
-            </h3>
-            <p className="mt-2 text-sm text-[#64748B]">
-              {WEBSITE_PLANS.map((w) => `${t(w.name, lang)} $${w.monthly}/mo`).join(' · ')}
-            </p>
+        <RevealBlock variant="depth" className="mt-16">
+          <div className="relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#0D121A] p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
+            <div>
+              <h3 className="font-display text-2xl font-bold text-[#14213D] dark:text-white">
+                {lang === 'fr'
+                  ? 'Besoin également d’un site web orienté conversion ?'
+                  : lang === 'es'
+                  ? '¿También necesitas un sitio web orientado a reservas?'
+                  : 'Need a custom conversion website built for you?'}
+              </h3>
+              <p className="mt-2 text-sm text-[#64748B] dark:text-slate-400">
+                {WEBSITE_PLANS.map((w) => `${t(w.name, lang)} $${w.monthly}/mo`).join(' · ')}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                onNavigate({ page: 'service', serviceId: 'websites' });
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="inline-flex items-center gap-2 rounded-lg bg-[#14213D] dark:bg-[#16B8A6] px-5 py-3 text-sm font-semibold text-white dark:text-[#0B1426] hover:bg-[#1c2d52] dark:hover:bg-[#19ccb8] transition-colors shrink-0"
+            >
+              <span>{lang === 'fr' ? 'Voir les formules web' : lang === 'es' ? 'Ver planes web' : 'Explore Website Plans'}</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              onNavigate({ page: 'service', serviceId: 'websites' });
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#14213D] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1c2d52] shrink-0"
-          >
-            <span>{lang === 'fr' ? 'Voir les formules web' : lang === 'es' ? 'Ver planes web' : 'Explore Website Plans'}</span>
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
+        </RevealBlock>
       </section>
     </div>
   );

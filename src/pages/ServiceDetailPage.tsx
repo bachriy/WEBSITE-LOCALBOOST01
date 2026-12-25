@@ -23,7 +23,7 @@ import {
 import { DynamicQrStudio } from '../components/DynamicQrStudio';
 import { VCardCreatorStudio, type VCardToQrPayload } from '../components/vcard/VCardCreatorStudio';
 import { WebsitesShowcaseSection } from '../components/WebsitesShowcaseSection';
-import { SectionBackdrop, SectionOrnament } from '../components/SectionMotion';
+import { RevealBlock, SectionBackdrop, SectionOrnament } from '../components/SectionMotion';
 import { FreeLocalSeoTools } from '../components/FreeLocalSeoTools';
 import { PricingSection } from '../components/PricingSection';
 
@@ -163,9 +163,9 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
   };
 
   return (
-    <div className="bg-[#F7F9FC] text-[#202B3C]">
+    <div className="bg-[#F7F9FC] dark:bg-[#05080D] text-[#202B3C] dark:text-slate-200">
       {/* SERVICE SWITCHER BAR */}
-      <div className="bg-white border-b border-[#E5EAF1]">
+      <div className="bg-white dark:bg-[#0B0F16] border-b border-[#E5EAF1] dark:border-[#1D232D]">
         <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-3 flex items-center gap-2 overflow-x-auto">
           <button
             type="button"
@@ -173,7 +173,7 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
               onNavigate({ page: 'home' });
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#64748B] hover:text-[#14213D] whitespace-nowrap shrink-0 mr-2"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#64748B] dark:text-slate-400 hover:text-[#14213D] dark:hover:text-white whitespace-nowrap shrink-0 mr-2"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>{lang === 'fr' ? 'Accueil' : lang === 'es' ? 'Inicio' : 'Home'}</span>
@@ -188,8 +188,8 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
               }}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                 item.id === serviceId
-                  ? 'bg-[#14213D] text-white'
-                  : 'text-[#475569] hover:bg-[#F7F9FC] hover:text-[#14213D]'
+                  ? 'bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]'
+                  : 'text-[#475569] dark:text-slate-300 hover:bg-[#F7F9FC] dark:hover:bg-white/10 hover:text-[#14213D] dark:hover:text-white'
               }`}
             >
               {t(item.navLabel, lang)}
@@ -347,7 +347,9 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
       </section>
 
       {/* BESPOKE INTERACTIVE MODULE PER SERVICE */}
-      <section className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16">
+      <section className="relative overflow-hidden bg-[#F7F9FC] dark:bg-[#05080D]">
+        <SectionBackdrop variant="canvas" />
+        <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16">
         {serviceId === 'local-seo-gmb' && (
           <div className="space-y-12">
             <div className="space-y-8">
@@ -358,7 +360,7 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
                 <ReviewSocialCardMockup lang={lang} />
               </div>
             </div>
-            <div className="pt-8 border-t border-[#E5EAF1]">
+            <div className="pt-8 border-t border-[#E5EAF1] dark:border-[#1D232D]">
               <FreeLocalSeoTools lang={lang} embedded />
             </div>
           </div>
@@ -369,8 +371,10 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
         )}
 
         {serviceId === 'ai-communication' && (
-          <div className="rounded-2xl border border-[#E5EAF1] bg-white p-6 sm:p-8 shadow-sm">
-            <div className="flex flex-wrap gap-2 pb-6 border-b border-[#E5EAF1]">
+          <RevealBlock variant="depth">
+            <div className="relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0B0F16] p-6 sm:p-8 shadow-sm">
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
+              <div className="flex flex-wrap gap-2 pb-6 border-b border-[#E5EAF1] dark:border-[#1D232D]">
               {(['voice', 'tracking', 'missed', 'dms'] as const).map((key) => {
                 const Icon = commPanels[key].icon;
                 return (
@@ -379,7 +383,7 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
                     type="button"
                     onClick={() => setCommTab(key)}
                     className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
-                      commTab === key ? 'bg-[#14213D] text-white' : 'bg-[#F7F9FC] text-[#475569] hover:text-[#14213D]'
+                      commTab === key ? 'bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]' : 'bg-[#F7F9FC] dark:bg-[#0D121A] text-[#475569] dark:text-slate-300 border border-[#E5EAF1] dark:border-[#1F2735] hover:text-[#14213D] dark:hover:text-white'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -392,12 +396,12 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
             <div className="mt-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-3 max-w-2xl flex-1">
                 {commPanels[commTab].transcript.map((row) => (
-                  <div key={row.who} className="rounded-xl bg-[#F7F9FC] border border-[#E5EAF1] p-4">
-                    <p className="text-xs font-semibold text-[#0E7A6E]">{row.who}</p>
-                    <p className="mt-1 text-sm text-[#202B3C] leading-relaxed">{row.text}</p>
+                  <div key={row.who} className="rounded-xl bg-[#F7F9FC] dark:bg-[#0D121A] border border-[#E5EAF1] dark:border-[#1F2735] p-4">
+                    <p className="text-xs font-semibold text-[#0E7A6E] dark:text-[#2DD4BF]">{row.who}</p>
+                    <p className="mt-1 text-sm text-[#202B3C] dark:text-slate-200 leading-relaxed">{row.text}</p>
                   </div>
                 ))}
-                <p className="text-xs text-[#64748B] pt-1">
+                <p className="text-xs text-[#64748B] dark:text-slate-400 pt-1">
                   {lang === 'fr'
                     ? 'Une voix chaleureuse et naturelle accueille vos clients dès que vous êtes occupé, en rendez-vous ou fermé — pour gagner du temps et ne manquer aucune demande.'
                     : lang === 'es'
@@ -405,7 +409,8 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
                       : 'A warm, natural voice welcomes every caller whenever you are busy, with a client, or closed — saving you hours and helping every inquiry turn into a booking.'}
                 </p>
               </div>
-              <div className="lg:w-72 rounded-xl bg-[#0B1426] text-white p-5 space-y-3 shrink-0">
+              <div className="relative overflow-hidden lg:w-72 rounded-xl bg-[#0B1426] dark:bg-[#0c1d21] border border-[#14213D] dark:border-[#18383d] text-white p-5 space-y-3 shrink-0">
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
                 <p className="text-sm font-semibold leading-snug">
                   {lang === 'fr'
                     ? 'Découvrez nos formules et confiez-nous la mise en place complète de votre accueil vocal.'
@@ -424,22 +429,25 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
+              </div>
             </div>
-          </div>
+          </RevealBlock>
         )}
 
         {serviceId === 'crm' && (
-          <div className="rounded-2xl border border-[#E5EAF1] bg-white p-6 sm:p-8 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-[#E5EAF1]">
-              <div>
-                <h2 className="font-display text-xl font-bold text-[#14213D]">
+          <RevealBlock variant="depth">
+            <div className="relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0B0F16] p-6 sm:p-8 shadow-sm">
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-[#E5EAF1] dark:border-[#1D232D]">
+                <div>
+                  <h2 className="font-display text-xl font-bold text-[#14213D] dark:text-white">
                   {lang === 'fr'
                     ? 'Essayez votre suivi de demandes en un clic'
                     : lang === 'es'
                       ? 'Prueba el seguimiento de solicitudes en un clic'
                       : 'See how smoothly every customer moves forward'}
                 </h2>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-[#64748B] dark:text-slate-400">
                   {lang === 'fr'
                     ? 'Cliquez sur une carte client pour la faire avancer d’une étape à l’autre — de la première demande jusqu’à l’avis 5 étoiles.'
                     : lang === 'es'
@@ -450,7 +458,7 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
               <button
                 type="button"
                 onClick={handleScrollToPricing}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#14213D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E3158] transition-colors shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#14213D] dark:bg-[#16B8A6] px-4 py-2 text-xs font-semibold text-white dark:text-[#0B1426] hover:bg-[#1E3158] dark:hover:bg-[#19ccb8] transition-colors shrink-0"
               >
                 <span>
                   {lang === 'fr' ? 'Voir nos tarifs' : lang === 'es' ? 'Ver precios' : 'View Pricing'}
@@ -460,10 +468,10 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
             </div>
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {stages.map((st, idx) => (
-                <div key={st.en} className="rounded-xl bg-[#F7F9FC] border border-[#E5EAF1] p-3.5 min-h-[160px]">
-                  <div className="flex items-center justify-between text-xs font-semibold text-[#14213D] mb-3">
+                <div key={st.en} className="rounded-xl bg-[#F7F9FC] dark:bg-[#0D121A] border border-[#E5EAF1] dark:border-[#1F2735] p-3.5 min-h-[160px]">
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#14213D] dark:text-white mb-3">
                     <span>{t(st, lang)}</span>
-                    <span className="font-mono-data text-[#64748B]">{crmLeads.filter((l) => l.stage === idx).length}</span>
+                    <span className="font-mono-data text-[#64748B] dark:text-slate-400">{crmLeads.filter((l) => l.stage === idx).length}</span>
                   </div>
                   <div className="space-y-2">
                     {crmLeads
@@ -473,25 +481,28 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
                           key={lead.id}
                           type="button"
                           onClick={() => moveLead(lead.id)}
-                          className="w-full rounded-lg bg-white border border-[#E5EAF1] p-3 text-left hover:border-[#16B8A6] transition-colors"
+                          className="w-full rounded-lg bg-white dark:bg-[#11161F] border border-[#E5EAF1] dark:border-[#242D3D] p-3 text-left hover:border-[#16B8A6] transition-all hover:-translate-y-0.5"
                         >
-                          <p className="text-xs font-bold text-[#14213D]">{lead.name}</p>
-                          <p className="text-[11px] text-[#64748B] mt-0.5">{lead.service} · {lead.source}</p>
+                          <p className="text-xs font-bold text-[#14213D] dark:text-white">{lead.name}</p>
+                          <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-0.5">{lead.service} · {lead.source}</p>
                         </button>
                       ))}
                   </div>
                 </div>
               ))}
+              </div>
             </div>
-          </div>
+          </RevealBlock>
         )}
 
         {serviceId === 'card-scanner' && (
-          <div className="rounded-2xl border border-[#E5EAF1] bg-white p-6 sm:p-8 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#E5EAF1]">
-              <div className="flex items-center gap-2">
-                <ScanLine className="h-5 w-5 text-[#16B8A6]" />
-                <h2 className="font-display text-xl font-bold text-[#14213D]">
+          <RevealBlock variant="depth">
+            <div className="relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0B0F16] p-6 sm:p-8 shadow-sm">
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
+              <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#E5EAF1] dark:border-[#1D232D]">
+                <div className="flex items-center gap-2">
+                  <ScanLine className="h-5 w-5 text-[#16B8A6]" />
+                  <h2 className="font-display text-xl font-bold text-[#14213D] dark:text-white">
                   {lang === 'fr' ? 'Simulateur d’extraction IA (démo)' : lang === 'es' ? 'Simulador de extracción IA (demo)' : 'AI Card-to-CRM Simulator (demo)'}
                 </h2>
               </div>
@@ -504,8 +515,8 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
                       setCardIdx(idx);
                       setCardSaved(false);
                     }}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
-                      cardIdx === idx ? 'bg-[#14213D] text-white' : 'bg-[#F7F9FC] text-[#475569]'
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      cardIdx === idx ? 'bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]' : 'bg-[#F7F9FC] dark:bg-[#0D121A] border border-[#E5EAF1] dark:border-[#1F2735] text-[#475569] dark:text-slate-300'
                     }`}
                   >
                     {t(c.label, lang)}
@@ -515,7 +526,8 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
             </div>
 
             <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-              <div className="rounded-xl bg-[#14213D] text-white p-7 aspect-[1.7/1] flex flex-col justify-between shadow-lg">
+              <div className="relative overflow-hidden rounded-xl bg-[#14213D] dark:bg-[#0c1d21] border border-white/10 text-white p-7 aspect-[1.7/1] flex flex-col justify-between shadow-lg">
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
                 <div>
                   <p className="text-xs text-[#16B8A6] font-semibold">{sampleCards[cardIdx].company}</p>
                   <p className="mt-3 font-display text-2xl font-bold">{sampleCards[cardIdx].name}</p>
@@ -530,27 +542,27 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
 
               <div className="space-y-3 text-sm">
                 <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div className="rounded-lg bg-[#F7F9FC] border border-[#E5EAF1] p-3">
-                    <span className="text-[#64748B] block">Name</span>
-                    <strong className="text-[#14213D]">{sampleCards[cardIdx].name}</strong>
+                  <div className="rounded-lg bg-[#F7F9FC] dark:bg-[#0D121A] border border-[#E5EAF1] dark:border-[#1F2735] p-3">
+                    <span className="text-[#64748B] dark:text-slate-400 block">Name</span>
+                    <strong className="text-[#14213D] dark:text-white">{sampleCards[cardIdx].name}</strong>
                   </div>
-                  <div className="rounded-lg bg-[#F7F9FC] border border-[#E5EAF1] p-3">
-                    <span className="text-[#64748B] block">Company</span>
-                    <strong className="text-[#14213D]">{sampleCards[cardIdx].company}</strong>
+                  <div className="rounded-lg bg-[#F7F9FC] dark:bg-[#0D121A] border border-[#E5EAF1] dark:border-[#1F2735] p-3">
+                    <span className="text-[#64748B] dark:text-slate-400 block">Company</span>
+                    <strong className="text-[#14213D] dark:text-white">{sampleCards[cardIdx].company}</strong>
                   </div>
-                  <div className="rounded-lg bg-[#F7F9FC] border border-[#E5EAF1] p-3">
-                    <span className="text-[#64748B] block">Phone</span>
-                    <strong className="text-[#14213D] font-mono-data">{sampleCards[cardIdx].phone}</strong>
+                  <div className="rounded-lg bg-[#F7F9FC] dark:bg-[#0D121A] border border-[#E5EAF1] dark:border-[#1F2735] p-3">
+                    <span className="text-[#64748B] dark:text-slate-400 block">Phone</span>
+                    <strong className="text-[#14213D] dark:text-white font-mono-data">{sampleCards[cardIdx].phone}</strong>
                   </div>
-                  <div className="rounded-lg bg-[#F7F9FC] border border-[#E5EAF1] p-3">
-                    <span className="text-[#64748B] block">Tag</span>
-                    <strong className="text-[#0E7A6E]">{sampleCards[cardIdx].tag}</strong>
+                  <div className="rounded-lg bg-[#F7F9FC] dark:bg-[#0D121A] border border-[#E5EAF1] dark:border-[#1F2735] p-3">
+                    <span className="text-[#64748B] dark:text-slate-400 block">Tag</span>
+                    <strong className="text-[#0E7A6E] dark:text-[#2DD4BF]">{sampleCards[cardIdx].tag}</strong>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setCardSaved(true)}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#16B8A6] px-5 py-2.5 text-xs font-semibold text-[#0B1426] hover:bg-[#19ccb8]"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#16B8A6] px-5 py-2.5 text-xs font-semibold text-[#0B1426] hover:bg-[#19ccb8] transition-colors"
                 >
                   <Check className="h-4 w-4" />
                   <span>
@@ -560,8 +572,9 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
                   </span>
                 </button>
               </div>
+              </div>
             </div>
-          </div>
+          </RevealBlock>
         )}
 
         {(serviceId === 'qr-codes' || serviceId === 'vcard') && (
@@ -604,39 +617,41 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
             )}
           </div>
         )}
+        </div>
       </section>
 
       {/* FULL FEATURE LIST */}
       {serviceId !== 'websites' && (
-      <section className="bg-white border-y border-[#E5EAF1]">
-        <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16">
+      <section className="relative overflow-hidden bg-white dark:bg-[#000000] border-y border-[#E5EAF1] dark:border-[#1D232D]">
+        <SectionBackdrop variant="white" />
+        <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16 lg:py-20">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-            <div>
-              <h2 className="font-display text-3xl font-bold text-[#14213D]">
+            <RevealBlock variant="slide-right">
+              <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D] dark:text-white">
                 {lang === 'fr' ? 'Tout ce qui est inclus dans ce service' : lang === 'es' ? 'Todo lo incluido en este servicio' : 'Complete feature breakdown'}
               </h2>
-            </div>
+            </RevealBlock>
 
             {serviceId === 'local-seo-gmb' && (
-              <div className="flex gap-1.5 bg-[#F7F9FC] border border-[#E5EAF1] p-1 rounded-xl">
+              <div className="flex gap-1.5 bg-[#F7F9FC] dark:bg-[#0D121A] border border-[#E5EAF1] dark:border-[#1F2735] p-1 rounded-xl">
                 <button
                   type="button"
                   onClick={() => setSeoFilter('all')}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg ${seoFilter === 'all' ? 'bg-[#14213D] text-white' : 'text-[#475569]'}`}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${seoFilter === 'all' ? 'bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]' : 'text-[#475569] dark:text-slate-300 hover:text-[#14213D] dark:hover:text-white'}`}
                 >
                   {lang === 'fr' ? 'Tout (12)' : lang === 'es' ? 'Todo (12)' : 'All (12)'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setSeoFilter('visibility')}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg ${seoFilter === 'visibility' ? 'bg-[#14213D] text-white' : 'text-[#475569]'}`}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${seoFilter === 'visibility' ? 'bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]' : 'text-[#475569] dark:text-slate-300 hover:text-[#14213D] dark:hover:text-white'}`}
                 >
                   {lang === 'fr' ? '1.1 SEO & GMB' : '1.1 SEO & GMB'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setSeoFilter('reviews')}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg ${seoFilter === 'reviews' ? 'bg-[#14213D] text-white' : 'text-[#475569]'}`}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${seoFilter === 'reviews' ? 'bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]' : 'text-[#475569] dark:text-slate-300 hover:text-[#14213D] dark:hover:text-white'}`}
                 >
                   {lang === 'fr' ? '1.2 Avis' : lang === 'es' ? '1.2 Reseñas' : '1.2 Reviews'}
                 </button>
@@ -644,37 +659,37 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
             )}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredFeatures.map((feat) => (
-              <div
-                key={feat.title.en}
-                className="rounded-2xl border border-[#E5EAF1] bg-[#F7F9FC] overflow-hidden flex flex-col justify-between"
-              >
-                <div>
-                  {feat.image && (
-                    <div className="aspect-[4/3] w-full overflow-hidden bg-[#0B1426]">
-                      <img
-                        src={feat.image}
-                        alt={feat.imageAlt ? t(feat.imageAlt, lang) : t(feat.title, lang)}
-                        referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover"
-                      />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" style={{ perspective: '1400px' }}>
+            {filteredFeatures.map((feat, idx) => (
+              <RevealBlock key={feat.title.en} variant="depth" delayMs={(idx % 3) * 80}>
+                <div className="relative h-full rounded-2xl border border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:border-[#16B8A6]/60">
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] z-10 bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
+                  <div>
+                    {feat.image && (
+                      <div className="aspect-[4/3] w-full overflow-hidden bg-[#0B1426]">
+                        <img
+                          src={feat.image}
+                          alt={feat.imageAlt ? t(feat.imageAlt, lang) : t(feat.title, lang)}
+                          referrerPolicy="no-referrer"
+                          className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+                        />
+                      </div>
+                    )}
+                    <div className="p-6 pb-0">
+                      <h3 className="font-display text-lg font-bold text-[#14213D] dark:text-white">{t(feat.title, lang)}</h3>
+                      <p className="mt-2 text-sm leading-relaxed text-[#475569] dark:text-slate-300">{t(feat.description, lang)}</p>
                     </div>
-                  )}
-                  <div className="p-6 pb-0">
-                    <h3 className="font-display text-lg font-bold text-[#14213D]">{t(feat.title, lang)}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#475569]">{t(feat.description, lang)}</p>
                   </div>
+                  <ul className="m-6 mt-4 pt-4 border-t border-[#E5EAF1] dark:border-[#1F2735] space-y-1.5 text-xs text-[#334155] dark:text-slate-300">
+                    {feat.highlights.map((h) => (
+                      <li key={h.en} className="flex items-center gap-2">
+                        <Check className="h-3.5 w-3.5 text-[#16B8A6] shrink-0" />
+                        <span>{t(h, lang)}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <ul className="m-6 mt-4 pt-4 border-t border-[#E5EAF1] space-y-1.5 text-xs text-[#334155]">
-                  {feat.highlights.map((h) => (
-                    <li key={h.en} className="flex items-center gap-2">
-                      <Check className="h-3.5 w-3.5 text-[#16B8A6] shrink-0" />
-                      <span>{t(h, lang)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              </RevealBlock>
             ))}
           </div>
         </div>
@@ -682,31 +697,39 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
       )}
 
       {/* ROADMAP */}
-      <section className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16">
-        <h2 className="font-display text-3xl font-bold text-[#14213D]">
-          {lang === 'fr' ? 'Comment cela fonctionne' : lang === 'es' ? 'Cómo funciona' : 'How it works'}
-        </h2>
-        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {service.roadmap.map((r) => (
-            <div key={r.title.en} className="pt-4 border-t border-[#14213D]/20">
-              {r.step === 'check' ? (
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#16B8A6]/15 text-[#0E7A6E]">
-                  <Check className="h-4 w-4" />
-                </span>
-              ) : (
-                <span className="font-mono-data text-sm font-bold text-[#16B8A6]">{r.step}</span>
-              )}
-              <h3 className="mt-2 font-display text-lg font-bold text-[#14213D]">{t(r.title, lang)}</h3>
-              <p className="mt-1.5 text-sm text-[#64748B] leading-relaxed">{t(r.desc, lang)}</p>
-            </div>
-          ))}
+      <section className="relative overflow-hidden bg-[#F7F9FC] dark:bg-[#05080D] border-b border-[#E5EAF1] dark:border-[#1D232D]">
+        <SectionBackdrop variant="canvas" />
+        <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16 lg:py-20">
+          <RevealBlock variant="slide-right">
+            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D] dark:text-white">
+              {lang === 'fr' ? 'Comment cela fonctionne' : lang === 'es' ? 'Cómo funciona' : 'How it works'}
+            </h2>
+          </RevealBlock>
+          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" style={{ perspective: '1400px' }}>
+            {service.roadmap.map((r, idx) => (
+              <RevealBlock key={r.title.en} variant="depth" delayMs={idx * 90}>
+                <div className="relative h-full overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#0D121A] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#16B8A6]/60">
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
+                  {r.step === 'check' ? (
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#16B8A6]/15 text-[#0E7A6E] dark:text-[#2DD4BF]">
+                      <Check className="h-4 w-4" />
+                    </span>
+                  ) : (
+                    <span className="font-mono-data text-sm font-bold text-[#16B8A6]">{r.step}</span>
+                  )}
+                  <h3 className="mt-3 font-display text-lg font-bold text-[#14213D] dark:text-white">{t(r.title, lang)}</h3>
+                  <p className="mt-2 text-sm text-[#64748B] dark:text-slate-400 leading-relaxed">{t(r.desc, lang)}</p>
+                </div>
+              </RevealBlock>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* OPTIONAL ROI BLOCK ON LOCAL SEO */}
       {serviceId === 'local-seo-gmb' && (
         <>
-          <section className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 pb-16">
+          <section className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16">
             <RoiCalculator lang={lang} />
           </section>
           <PricingSection lang={lang} onNavigate={onNavigate} onOpenAuth={onOpenAuth} />
@@ -714,20 +737,25 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
       )}
 
       {/* FAQ */}
-      <section className={`mx-auto max-w-3xl px-5 sm:px-6 pb-20 ${serviceId === 'local-seo-gmb' ? 'pt-8' : ''}`}>
-        <h2 className="font-display text-2xl font-bold text-[#14213D] mb-6">FAQ</h2>
-        <div className="divide-y divide-[#E5EAF1] border-y border-[#E5EAF1]">
+      <section className={`mx-auto max-w-3xl px-5 sm:px-6 pb-20 ${serviceId === 'local-seo-gmb' ? 'pt-12' : 'pt-16'}`}>
+        <RevealBlock variant="slide-right">
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#14213D] dark:text-white mb-6">FAQ</h2>
+        </RevealBlock>
+        <div className="space-y-3">
           {service.faqs.map((faq, idx) => (
-            <div key={faq.q.en} className="py-4">
+            <div
+              key={faq.q.en}
+              className="rounded-2xl border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#0D121A] px-5 py-4 transition-colors hover:border-[#16B8A6]/60"
+            >
               <button
                 type="button"
                 onClick={() => setOpenFaq((prev) => (prev === idx ? null : idx))}
-                className="flex w-full items-center justify-between gap-4 text-left font-semibold text-[#14213D] text-sm"
+                className="flex w-full items-center justify-between gap-4 text-left font-semibold text-[#14213D] dark:text-white text-sm"
               >
                 <span>{t(faq.q, lang)}</span>
-                <ChevronDown className={`h-4 w-4 text-[#64748B] transition-transform ${openFaq === idx ? 'rotate-180' : ''}`} />
+                <ChevronDown className={`h-4 w-4 text-[#16B8A6] shrink-0 transition-transform duration-200 ${openFaq === idx ? 'rotate-180' : ''}`} />
               </button>
-              {openFaq === idx && <p className="mt-2.5 text-sm text-[#64748B] leading-relaxed">{t(faq.a, lang)}</p>}
+              {openFaq === idx && <p className="mt-2.5 text-sm text-[#64748B] dark:text-slate-300 leading-relaxed">{t(faq.a, lang)}</p>}
             </div>
           ))}
         </div>

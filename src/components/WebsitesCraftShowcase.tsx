@@ -4,6 +4,7 @@ import { ASSETS } from '../data/assets';
 import type { Lang, LocalizedText } from '../types/site';
 import type { StructurePreviewId } from '../types/websiteBuilder';
 import { t } from '../data/translations';
+import { RevealBlock } from './SectionMotion';
 
 export type CraftStructureId =
   | 'chene-07'
@@ -310,14 +311,7 @@ export function ShowcaseFanSection({ lang, onOpenStructure }: WebsitesCraftShowc
         />
 
         <div className="relative z-10 px-6 pt-12 sm:px-10 sm:pt-14 text-center space-y-3 max-w-3xl mx-auto">
-          <p className="text-xs font-semibold text-[#5EEAD4]">
-            {lang === 'fr'
-              ? 'Galerie de vitrines · Adaptée à chaque métier'
-              : lang === 'es'
-              ? 'Galería de sitios · Adaptada a cada negocio'
-              : 'Showcase gallery · Built for every local trade'}
-          </p>
-          <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-balance">
+          <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-balance lb-headline-enter-right">
             {lang === 'fr'
               ? 'Une architecture pensée pour convaincre, quel que soit votre secteur.'
               : lang === 'es'
@@ -491,10 +485,14 @@ export function CompatibleEditorsSection({ lang }: { lang: Lang }) {
   const activeEditor = EDITORS.find((e) => e.id === activeEditorId) ?? EDITORS[0];
 
   return (
-      <section className="rounded-2xl border border-[#E5EAF1] bg-white px-6 py-12 sm:p-14 text-center space-y-8">
-        <div className="max-w-xl mx-auto space-y-2.5">
-          <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D] text-balance">
-            <span className="font-normal block text-xl sm:text-2xl text-[#475569] mb-1">
+      <section className="relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0B0F16] px-6 py-12 sm:p-14 text-center space-y-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]"
+        />
+        <RevealBlock variant="slide-right" className="max-w-xl mx-auto space-y-2.5">
+          <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D] dark:text-white text-balance">
+            <span className="font-normal block text-xl sm:text-2xl text-[#475569] dark:text-slate-400 mb-1">
               {lang === 'fr'
                 ? 'Conçu pour fonctionner avec'
                 : lang === 'es'
@@ -514,33 +512,34 @@ export function CompatibleEditorsSection({ lang }: { lang: Lang }) {
               ? 'Nuestros sitios funcionan con los principales editores para que gestiones cada página con total libertad.'
               : 'Our storefronts and service sites are structured around the most trusted editors, so your team can publish ambitious updates anytime.'}
           </p>
-        </div>
+        </RevealBlock>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 max-w-4xl mx-auto">
-          {EDITORS.map((editor) => {
+          {EDITORS.map((editor, idx) => {
             const isSelected = editor.id === activeEditorId;
             return (
-              <button
-                key={editor.id}
-                type="button"
-                onClick={() => setActiveEditorId(editor.id)}
-                className={`rounded-2xl border p-6 sm:p-8 flex flex-col items-center justify-center gap-3.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16B8A6] ${
-                  isSelected
-                    ? 'bg-[#F0FDFA] border-[#16B8A6] -translate-y-0.5'
-                    : 'bg-white border-[#E5EAF1] hover:border-[#94A3B8]'
-                }`}
-              >
-                <EditorMark id={editor.id} />
-                <span className="font-display text-sm font-bold text-[#14213D]">
-                  {editor.name}
-                </span>
-              </button>
+              <RevealBlock key={editor.id} variant="depth" delayMs={idx * 70}>
+                <button
+                  type="button"
+                  onClick={() => setActiveEditorId(editor.id)}
+                  className={`w-full rounded-2xl border p-6 sm:p-8 flex flex-col items-center justify-center gap-3.5 transition-all duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16B8A6] ${
+                    isSelected
+                      ? 'bg-[#F0FDFA] dark:bg-[#072220] border-[#16B8A6] -translate-y-0.5 shadow-lg shadow-[#16B8A6]/10'
+                      : 'bg-white dark:bg-[#0D121A] border-[#E5EAF1] dark:border-[#1F2735] hover:border-[#16B8A6]/60'
+                  }`}
+                >
+                  <EditorMark id={editor.id} />
+                  <span className="font-display text-sm font-bold text-[#14213D] dark:text-white">
+                    {editor.name}
+                  </span>
+                </button>
+              </RevealBlock>
             );
           })}
         </div>
 
-        <p className="text-sm text-[#475569] max-w-2xl mx-auto leading-relaxed pt-1">
-          <span className="font-semibold text-[#14213D]">{activeEditor.name} · </span>
+        <p className="text-sm text-[#475569] dark:text-slate-300 max-w-2xl mx-auto leading-relaxed pt-1">
+          <span className="font-semibold text-[#14213D] dark:text-white">{activeEditor.name} · </span>
           {t(activeEditor.summary, lang)}
         </p>
       </section>
@@ -570,10 +569,14 @@ export function ColorCustomizerSection({ lang }: { lang: Lang }) {
   };
 
   return (
-      <section className="rounded-2xl border border-[#E5EAF1] bg-white overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-8 p-6 sm:p-10 lg:p-12 items-center">
+      <section className="relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0B0F16] grid grid-cols-1 lg:grid-cols-12 gap-8 p-6 sm:p-10 lg:p-12 items-center">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]"
+        />
         <div className="lg:col-span-5 space-y-6">
-          <div className="space-y-3">
-            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D] text-balance leading-tight">
+          <RevealBlock variant="slide-right" className="space-y-3">
+            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D] dark:text-white text-balance leading-tight">
               {lang === 'fr'
                 ? 'Couleurs et arrière-plans sur mesure'
                 : lang === 'es'
@@ -587,14 +590,14 @@ export function ColorCustomizerSection({ lang }: { lang: Lang }) {
                 ? 'Gestiona y personaliza tus paletas de colores, tramas e imágenes de fondo allí donde lo necesites.'
                 : 'Preview palettes, patterns, and background imagery live — giving you clear control over your brand look right where you need it.'}
             </p>
-          </div>
+          </RevealBlock>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2 border-t border-[#E5EAF1]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2 border-t border-[#E5EAF1] dark:border-[#1D232D]">
             <div className="space-y-1.5 pt-4">
-              <h3 className="font-display text-sm font-bold text-[#14213D]">
+              <h3 className="font-display text-sm font-bold text-[#14213D] dark:text-white">
                 {lang === 'fr' ? 'Palettes harmonisées' : lang === 'es' ? 'Paletas globales' : 'Color palettes'}
               </h3>
-              <p className="text-xs text-[#64748B] leading-relaxed">
+              <p className="text-xs text-[#64748B] dark:text-slate-400 leading-relaxed">
                 {lang === 'fr'
                   ? 'Partez de nos combinaisons équilibrées ou appliquez vos propres couleurs de marque.'
                   : lang === 'es'
@@ -603,10 +606,10 @@ export function ColorCustomizerSection({ lang }: { lang: Lang }) {
               </p>
             </div>
             <div className="space-y-1.5 pt-4">
-              <h3 className="font-display text-sm font-bold text-[#14213D]">
+              <h3 className="font-display text-sm font-bold text-[#14213D] dark:text-white">
                 {lang === 'fr' ? 'Global ou par section' : lang === 'es' ? 'Global o por sección' : 'Global or local'}
               </h3>
-              <p className="text-xs text-[#64748B] leading-relaxed">
+              <p className="text-xs text-[#64748B] dark:text-slate-400 leading-relaxed">
                 {lang === 'fr'
                   ? 'Ajustez l’apparence globale en un clic ou personnalisez une section clé localement.'
                   : lang === 'es'
@@ -869,12 +872,16 @@ export function ColorCustomizerSection({ lang }: { lang: Lang }) {
 
 export function ModernWebTechSection({ lang }: { lang: Lang }) {
   return (
-      <section className="rounded-2xl border border-[#E5EAF1] bg-white px-6 py-12 sm:p-14 relative overflow-hidden">
+      <section className="relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0B0F16] px-6 py-12 sm:p-14">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]"
+        />
         {/* Subtle concentric rings mirroring reference 8.png */}
         <svg
           aria-hidden="true"
           viewBox="0 0 800 500"
-          className="absolute inset-0 h-full w-full pointer-events-none opacity-60"
+          className="absolute inset-0 h-full w-full pointer-events-none opacity-60 dark:opacity-20"
           preserveAspectRatio="xMidYMid slice"
         >
           <circle cx="400" cy="250" r="160" fill="none" stroke="#E2E8F0" strokeWidth="1" />
@@ -883,9 +890,9 @@ export function ModernWebTechSection({ lang }: { lang: Lang }) {
         </svg>
 
         <div className="relative z-10 space-y-10 max-w-5xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto space-y-2.5">
-            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D] text-balance">
-              <span className="font-normal block text-xl sm:text-2xl text-[#475569] mb-1">
+          <RevealBlock variant="slide-right" className="text-center max-w-2xl mx-auto space-y-2.5">
+            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D] dark:text-white text-balance">
+              <span className="font-normal block text-xl sm:text-2xl text-[#475569] dark:text-slate-400 mb-1">
                 {lang === 'fr'
                   ? 'Construit avec les'
                   : lang === 'es'
@@ -905,87 +912,100 @@ export function ModernWebTechSection({ lang }: { lang: Lang }) {
                 ? 'Trabajamos solo con tecnologías probadas y actualizadas para lograr los mejores resultados.'
                 : 'We rely exclusively on modern, proven web standards so your site stays fast, secure, and effortless to scale.'}
             </p>
-          </div>
+          </RevealBlock>
 
           {/* Top 3 cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div className="rounded-2xl border border-[#E5EAF1] bg-white p-7 text-center space-y-3">
-              <div className="mx-auto h-11 w-11 rounded-xl bg-[#EFF6FF] flex items-center justify-center text-[#2563EB]">
-                <svg viewBox="0 0 28 28" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.6">
-                  <circle cx="14" cy="14" r="2.2" fill="currentColor" stroke="none" />
-                  <ellipse cx="14" cy="14" rx="11" ry="4.2" />
-                  <ellipse cx="14" cy="14" rx="11" ry="4.2" transform="rotate(60 14 14)" />
-                  <ellipse cx="14" cy="14" rx="11" ry="4.2" transform="rotate(120 14 14)" />
-                </svg>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5" style={{ perspective: '1400px' }}>
+            <RevealBlock variant="depth" delayMs={0}>
+              <div className="relative overflow-hidden h-full rounded-2xl border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#0D121A] p-7 text-center space-y-3 transition-all duration-300 hover:-translate-y-1 hover:border-[#16B8A6]/60">
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
+                <div className="mx-auto h-11 w-11 rounded-xl bg-[#EFF6FF] dark:bg-[#16B8A6]/15 flex items-center justify-center text-[#2563EB] dark:text-[#2DD4BF]">
+                  <svg viewBox="0 0 28 28" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.6">
+                    <circle cx="14" cy="14" r="2.2" fill="currentColor" stroke="none" />
+                    <ellipse cx="14" cy="14" rx="11" ry="4.2" />
+                    <ellipse cx="14" cy="14" rx="11" ry="4.2" transform="rotate(60 14 14)" />
+                    <ellipse cx="14" cy="14" rx="11" ry="4.2" transform="rotate(120 14 14)" />
+                  </svg>
+                </div>
+                <h3 className="font-display text-base font-bold text-[#14213D] dark:text-white">React</h3>
+                <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400 leading-relaxed">
+                  {lang === 'fr'
+                    ? 'Nos modules interactifs, formulaires de devis et aperçus en direct sont développés avec React pour une fluidité constante.'
+                    : lang === 'es'
+                    ? 'Nuestros módulos interactivos y formularios están hechos con React para una fluidez constante.'
+                    : 'Interactive quote forms, live previews, and customizer controls are built with React for snappy responsiveness.'}
+                </p>
               </div>
-              <h3 className="font-display text-base font-bold text-[#14213D]">React</h3>
-              <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
-                {lang === 'fr'
-                  ? 'Nos modules interactifs, formulaires de devis et aperçus en direct sont développés avec React pour une fluidité constante.'
-                  : lang === 'es'
-                  ? 'Nuestros módulos interactivos y formularios están hechos con React para una fluidez constante.'
-                  : 'Interactive quote forms, live previews, and customizer controls are built with React for snappy responsiveness.'}
-              </p>
-            </div>
+            </RevealBlock>
 
-            <div className="rounded-2xl border border-[#E5EAF1] bg-white p-7 text-center space-y-3">
-              <div className="mx-auto h-11 w-11 rounded-xl bg-[#EFF6FF] flex items-center justify-center text-[#2563EB]">
-                <Layers className="h-5 w-5" />
+            <RevealBlock variant="depth" delayMs={90}>
+              <div className="relative overflow-hidden h-full rounded-2xl border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#0D121A] p-7 text-center space-y-3 transition-all duration-300 hover:-translate-y-1 hover:border-[#16B8A6]/60">
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
+                <div className="mx-auto h-11 w-11 rounded-xl bg-[#EFF6FF] dark:bg-[#16B8A6]/15 flex items-center justify-center text-[#2563EB] dark:text-[#2DD4BF]">
+                  <Layers className="h-5 w-5" />
+                </div>
+                <h3 className="font-display text-base font-bold text-[#14213D] dark:text-white">
+                  {lang === 'fr' ? 'Architecture modulaire' : lang === 'es' ? 'Arquitectura modular' : 'Modular bundling'}
+                </h3>
+                <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400 leading-relaxed">
+                  {lang === 'fr'
+                    ? 'Chaque page charge uniquement le code des fonctionnalités nécessaires, préservant des temps de chargement rapides sur mobile.'
+                    : lang === 'es'
+                    ? 'Cada página carga solo el código que necesita para mantener una velocidad excelente en móvil.'
+                    : 'Only the code needed for each page is delivered to visitors, keeping mobile loading fast and lean.'}
+                </p>
               </div>
-              <h3 className="font-display text-base font-bold text-[#14213D]">
-                {lang === 'fr' ? 'Architecture modulaire' : lang === 'es' ? 'Arquitectura modular' : 'Modular bundling'}
-              </h3>
-              <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
-                {lang === 'fr'
-                  ? 'Chaque page charge uniquement le code des fonctionnalités nécessaires, préservant des temps de chargement rapides sur mobile.'
-                  : lang === 'es'
-                  ? 'Cada página carga solo el código que necesita para mantener una velocidad excelente en móvil.'
-                  : 'Only the code needed for each page is delivered to visitors, keeping mobile loading fast and lean.'}
-              </p>
-            </div>
+            </RevealBlock>
 
-            <div className="rounded-2xl border border-[#E5EAF1] bg-white p-7 text-center space-y-3">
-              <div className="mx-auto h-11 w-11 rounded-xl bg-[#EFF6FF] flex items-center justify-center text-[#2563EB]">
-                <Sparkles className="h-5 w-5" />
+            <RevealBlock variant="depth" delayMs={180}>
+              <div className="relative overflow-hidden h-full rounded-2xl border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#0D121A] p-7 text-center space-y-3 transition-all duration-300 hover:-translate-y-1 hover:border-[#16B8A6]/60">
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
+                <div className="mx-auto h-11 w-11 rounded-xl bg-[#EFF6FF] dark:bg-[#16B8A6]/15 flex items-center justify-center text-[#2563EB] dark:text-[#2DD4BF]">
+                  <Sparkles className="h-5 w-5" />
+                </div>
+                <h3 className="font-display text-base font-bold text-[#14213D] dark:text-white">
+                  {lang === 'fr' ? 'Compatibilité universelle' : lang === 'es' ? 'Compatibilidad total' : 'Universal support'}
+                </h3>
+                <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400 leading-relaxed">
+                  {lang === 'fr'
+                    ? 'Vos scripts modernes sont préparés automatiquement pour un rendu fiable sur l’ensemble des navigateurs récents et anciens.'
+                    : lang === 'es'
+                    ? 'Tu sitio emplea estándares modernos adaptados para funcionar en todos los navegadores.'
+                    : 'Modern JavaScript is compiled cleanly so every interaction behaves consistently across all browsers.'}
+                </p>
               </div>
-              <h3 className="font-display text-base font-bold text-[#14213D]">
-                {lang === 'fr' ? 'Compatibilité universelle' : lang === 'es' ? 'Compatibilidad total' : 'Universal support'}
-              </h3>
-              <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
-                {lang === 'fr'
-                  ? 'Vos scripts modernes sont préparés automatiquement pour un rendu fiable sur l’ensemble des navigateurs récents et anciens.'
-                  : lang === 'es'
-                  ? 'Tu sitio emplea estándares modernos adaptados para funcionar en todos los navegadores.'
-                  : 'Modern JavaScript is compiled cleanly so every interaction behaves consistently across all browsers.'}
-              </p>
-            </div>
+            </RevealBlock>
           </div>
 
           {/* Bottom 2 centered cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-2xl mx-auto">
-            <div className="rounded-2xl border border-[#E5EAF1] bg-white px-6 py-5 flex items-center justify-center gap-3.5">
-              <span className="font-mono text-2xl font-extrabold italic tracking-tight text-[#475569]">
-                php
-              </span>
-              <div className="text-left">
-                <p className="font-display text-sm font-bold text-[#14213D]">PHP 8</p>
-                <p className="text-xs text-[#64748B]">
-                  {lang === 'fr' ? 'Socle serveur rapide et sécurisé' : lang === 'es' ? 'Base rápida y segura' : 'Fast, secure backend'}
-                </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-2xl mx-auto" style={{ perspective: '1400px' }}>
+            <RevealBlock variant="depth" delayMs={240}>
+              <div className="relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#0D121A] px-6 py-5 flex items-center justify-center gap-3.5 transition-all duration-300 hover:-translate-y-1 hover:border-[#16B8A6]/60">
+                <span className="font-mono text-2xl font-extrabold italic tracking-tight text-[#475569] dark:text-[#2DD4BF]">
+                  php
+                </span>
+                <div className="text-left">
+                  <p className="font-display text-sm font-bold text-[#14213D] dark:text-white">PHP 8</p>
+                  <p className="text-xs text-[#64748B] dark:text-slate-400">
+                    {lang === 'fr' ? 'Socle serveur rapide et sécurisé' : lang === 'es' ? 'Base rápida y segura' : 'Fast, secure backend'}
+                  </p>
+                </div>
               </div>
-            </div>
+            </RevealBlock>
 
-            <div className="rounded-2xl border border-[#E5EAF1] bg-white px-6 py-5 flex items-center justify-center gap-3.5">
-              <div className="h-9 w-9 rounded-lg bg-[#475569] text-white flex items-center justify-center">
-                <Code2 className="h-4 w-4" />
+            <RevealBlock variant="depth" delayMs={320}>
+              <div className="relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#0D121A] px-6 py-5 flex items-center justify-center gap-3.5 transition-all duration-300 hover:-translate-y-1 hover:border-[#16B8A6]/60">
+                <div className="h-9 w-9 rounded-lg bg-[#475569] dark:bg-[#16B8A6]/20 text-white dark:text-[#2DD4BF] flex items-center justify-center">
+                  <Code2 className="h-4 w-4" />
+                </div>
+                <div className="text-left">
+                  <p className="font-display text-sm font-bold text-[#14213D] dark:text-white">JavaScript moderne</p>
+                  <p className="text-xs text-[#64748B] dark:text-slate-400">
+                    {lang === 'fr' ? 'Interactions fluides & API CRM' : lang === 'es' ? 'Fluidez e integraciones CRM' : 'Smooth UX & CRM sync'}
+                  </p>
+                </div>
               </div>
-              <div className="text-left">
-                <p className="font-display text-sm font-bold text-[#14213D]">JavaScript moderne</p>
-                <p className="text-xs text-[#64748B]">
-                  {lang === 'fr' ? 'Interactions fluides & API CRM' : lang === 'es' ? 'Fluidez e integraciones CRM' : 'Smooth UX & CRM sync'}
-                </p>
-              </div>
-            </div>
+            </RevealBlock>
           </div>
         </div>
       </section>

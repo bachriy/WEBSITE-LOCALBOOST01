@@ -70,6 +70,7 @@ import {
   generateShortCode,
   buildDynamicQrUrl,
 } from './RealQrCode';
+import { RevealBlock } from './SectionMotion';
 
 interface SavedQrRecord {
   shortCode: string;
@@ -783,19 +784,21 @@ export function DynamicQrStudio({
 
   return (
     <div className="space-y-6">
-      <div className={`rounded-2xl border border-[#E5EAF1] bg-white ${compact ? 'p-5 sm:p-6' : 'p-6 sm:p-8 shadow-sm'}`}>
+      <RevealBlock variant="depth">
+      <div className={`relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0B0F16] ${compact ? 'p-5 sm:p-6' : 'p-6 sm:p-8 shadow-sm'}`}>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* LEFT: Builder Controls */}
           <div className="lg:col-span-7 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2.5">
                 {stepBadge && (
-                  <span className="inline-flex items-center rounded-md bg-[#14213D] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
+                  <span className="inline-flex items-center rounded-md bg-[#14213D] dark:bg-[#16B8A6] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white dark:text-[#0B1426]">
                     {stepBadge}
                   </span>
                 )}
                 <QrCode className="h-5 w-5 text-[#16B8A6]" />
-                <h2 className="font-display text-xl sm:text-2xl font-bold text-[#14213D]">
+                <h2 className="font-display text-xl sm:text-2xl font-bold text-[#14213D] dark:text-white">
                   {lang === 'fr'
                     ? 'Personnalisez votre QR Code'
                     : lang === 'es'
@@ -807,7 +810,7 @@ export function DynamicQrStudio({
                 <button
                   type="button"
                   onClick={handleResetNew}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5EAF1] px-2.5 py-1 text-xs font-semibold text-[#475569] hover:bg-[#F7F9FC]"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] px-2.5 py-1 text-xs font-semibold text-[#475569] dark:text-slate-300 hover:bg-[#F7F9FC] dark:hover:bg-white/10"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>{lang === 'fr' ? 'Nouveau QR' : lang === 'es' ? 'Nuevo QR' : 'New QR'}</span>
@@ -816,7 +819,7 @@ export function DynamicQrStudio({
             </div>
 
             {editingCode && (
-              <div className="rounded-xl border border-[#16B8A6]/40 bg-[#16B8A6]/10 px-3.5 py-2.5 text-xs text-[#0E7A6E] flex flex-wrap items-center justify-between gap-2">
+              <div className="rounded-xl border border-[#16B8A6]/40 bg-[#16B8A6]/10 px-3.5 py-2.5 text-xs text-[#0E7A6E] dark:text-[#2DD4BF] flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold">
                   {lang === 'fr'
                     ? `Mode édition dynamique (${editingCode}) — modifiez la destination sans réimprimer.`
@@ -830,7 +833,7 @@ export function DynamicQrStudio({
             {/* Deep Navy LocalBoost Service Icon Bar (8 primary + expandable +Plus) */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[#334155]">
+                <span className="text-xs font-semibold text-[#334155] dark:text-slate-300">
                   {lang === 'fr'
                     ? 'Choisissez un type de service QR'
                     : lang === 'es'
@@ -840,7 +843,7 @@ export function DynamicQrStudio({
                 <button
                   type="button"
                   onClick={() => setInfoModalService(activeService)}
-                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-[#0E7A6E] hover:bg-[#16B8A6]/10 transition-colors"
+                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-[#0E7A6E] dark:text-[#2DD4BF] hover:bg-[#16B8A6]/10 transition-colors"
                 >
                   <Info className="h-3.5 w-3.5" />
                   <span>
@@ -916,7 +919,7 @@ export function DynamicQrStudio({
                   </div>
                 )}
               </div>
-              <p className="text-[11px] text-[#64748B]">
+              <p className="text-[11px] text-[#64748B] dark:text-slate-400">
                 {lang === 'fr'
                   ? 'Cliquez sur n’importe quel service pour afficher sa fiche explicative LocalBoost et un aperçu scannable.'
                   : lang === 'es'
@@ -927,7 +930,7 @@ export function DynamicQrStudio({
 
             {/* Label */}
             <div>
-              <label className="block text-xs font-semibold text-[#334155] mb-1.5">
+              <label className="block text-xs font-semibold text-[#334155] dark:text-slate-300 mb-1.5">
                 {lang === 'fr' ? 'Nom du support (ex. Comptoir caisse)' : lang === 'es' ? 'Nombre del soporte' : 'QR Label (e.g. Counter Stand)'}
               </label>
               <input
@@ -936,15 +939,15 @@ export function DynamicQrStudio({
                 value={label}
                 onChange={(e) => setLabel(e.target.value)}
                 placeholder={lang === 'fr' ? 'Avis Google comptoir' : 'Counter review stand'}
-                className="w-full rounded-lg border border-[#E5EAF1] bg-[#F7F9FC] px-3.5 py-2.5 text-sm text-[#14213D] focus:border-[#16B8A6] focus:outline-none"
+                className="w-full rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] px-3.5 py-2.5 text-sm text-[#14213D] dark:text-white focus:border-[#16B8A6] focus:outline-none"
               />
             </div>
 
             {/* Smart Form per Service Type */}
             {preset === 'email' ? (
-              <div className="space-y-3 rounded-xl border border-[#E5EAF1] bg-[#F7F9FC] p-4">
+              <div className="space-y-3 rounded-xl border border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] p-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold text-[#334155] dark:text-slate-300 mb-1">
                     {lang === 'fr' ? 'Adresse e-mail destinataire' : lang === 'es' ? 'Correo destinatario' : 'Recipient email'}
                   </label>
                   <input
@@ -953,11 +956,11 @@ export function DynamicQrStudio({
                     value={emailTo}
                     onChange={(e) => setEmailTo(e.target.value)}
                     placeholder="contact@entreprise.fr"
-                    className="w-full rounded-lg border border-[#E5EAF1] bg-white px-3.5 py-2 text-sm text-[#14213D] focus:border-[#16B8A6] focus:outline-none"
+                    className="w-full rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#11161F] px-3.5 py-2 text-sm text-[#14213D] dark:text-white focus:border-[#16B8A6] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold text-[#334155] dark:text-slate-300 mb-1">
                     {lang === 'fr' ? 'Objet' : lang === 'es' ? 'Asunto' : 'Subject'}
                   </label>
                   <input
@@ -966,11 +969,11 @@ export function DynamicQrStudio({
                     value={emailSubject}
                     onChange={(e) => setEmailSubject(e.target.value)}
                     placeholder={lang === 'fr' ? 'Demande de devis' : lang === 'es' ? 'Solicitud de presupuesto' : 'Quote request'}
-                    className="w-full rounded-lg border border-[#E5EAF1] bg-white px-3.5 py-2 text-sm text-[#14213D] focus:border-[#16B8A6] focus:outline-none"
+                    className="w-full rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#11161F] px-3.5 py-2 text-sm text-[#14213D] dark:text-white focus:border-[#16B8A6] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold text-[#334155] dark:text-slate-300 mb-1">
                     {lang === 'fr' ? 'Message prérempli' : lang === 'es' ? 'Mensaje prellenado' : 'Pre-filled message'}
                   </label>
                   <textarea
@@ -979,14 +982,14 @@ export function DynamicQrStudio({
                     value={emailBody}
                     onChange={(e) => setEmailBody(e.target.value)}
                     placeholder={lang === 'fr' ? 'Bonjour, je souhaite...' : 'Hello, I would like...'}
-                    className="w-full rounded-lg border border-[#E5EAF1] bg-white px-3.5 py-2 text-sm text-[#14213D] focus:border-[#16B8A6] focus:outline-none resize-none"
+                    className="w-full rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#11161F] px-3.5 py-2 text-sm text-[#14213D] dark:text-white focus:border-[#16B8A6] focus:outline-none resize-none"
                   />
                 </div>
               </div>
             ) : preset === 'whatsapp' ? (
-              <div className="space-y-3 rounded-xl border border-[#E5EAF1] bg-[#F7F9FC] p-4">
+              <div className="space-y-3 rounded-xl border border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] p-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold text-[#334155] dark:text-slate-300 mb-1">
                     {lang === 'fr' ? 'Numéro WhatsApp (format international)' : lang === 'es' ? 'Número WhatsApp (internacional)' : 'WhatsApp number (international format)'}
                   </label>
                   <input
@@ -995,11 +998,11 @@ export function DynamicQrStudio({
                     value={waPhone}
                     onChange={(e) => setWaPhone(e.target.value)}
                     placeholder="+1 (512) 555-0148"
-                    className="w-full rounded-lg border border-[#E5EAF1] bg-white px-3.5 py-2 text-sm font-mono-data text-[#14213D] focus:border-[#16B8A6] focus:outline-none"
+                    className="w-full rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#11161F] px-3.5 py-2 text-sm font-mono-data text-[#14213D] dark:text-white focus:border-[#16B8A6] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold text-[#334155] dark:text-slate-300 mb-1">
                     {lang === 'fr' ? 'Message prérempli' : lang === 'es' ? 'Mensaje preescrito' : 'Pre-filled message'}
                   </label>
                   <textarea
@@ -1008,14 +1011,14 @@ export function DynamicQrStudio({
                     value={waMessage}
                     onChange={(e) => setWaMessage(e.target.value)}
                     placeholder={lang === 'fr' ? 'Bonjour !' : 'Hello!'}
-                    className="w-full rounded-lg border border-[#E5EAF1] bg-white px-3.5 py-2 text-sm text-[#14213D] focus:border-[#16B8A6] focus:outline-none resize-none"
+                    className="w-full rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#11161F] px-3.5 py-2 text-sm text-[#14213D] dark:text-white focus:border-[#16B8A6] focus:outline-none resize-none"
                   />
                 </div>
               </div>
             ) : preset === 'sms' ? (
-              <div className="space-y-3 rounded-xl border border-[#E5EAF1] bg-[#F7F9FC] p-4">
+              <div className="space-y-3 rounded-xl border border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] p-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold text-[#334155] dark:text-slate-300 mb-1">
                     {lang === 'fr' ? 'Numéro de téléphone' : lang === 'es' ? 'Número de teléfono' : 'Phone number'}
                   </label>
                   <input
@@ -1024,11 +1027,11 @@ export function DynamicQrStudio({
                     value={smsPhone}
                     onChange={(e) => setSmsPhone(e.target.value)}
                     placeholder="+1 (512) 555-0148"
-                    className="w-full rounded-lg border border-[#E5EAF1] bg-white px-3.5 py-2 text-sm font-mono-data text-[#14213D] focus:border-[#16B8A6] focus:outline-none"
+                    className="w-full rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#11161F] px-3.5 py-2 text-sm font-mono-data text-[#14213D] dark:text-white focus:border-[#16B8A6] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold text-[#334155] dark:text-slate-300 mb-1">
                     {lang === 'fr' ? 'Message SMS prérempli' : lang === 'es' ? 'Mensaje SMS' : 'SMS message'}
                   </label>
                   <textarea
@@ -1037,15 +1040,15 @@ export function DynamicQrStudio({
                     value={smsMessage}
                     onChange={(e) => setSmsMessage(e.target.value)}
                     placeholder={lang === 'fr' ? 'Pouvez-vous me rappeler ?' : 'Please call me back.'}
-                    className="w-full rounded-lg border border-[#E5EAF1] bg-white px-3.5 py-2 text-sm text-[#14213D] focus:border-[#16B8A6] focus:outline-none resize-none"
+                    className="w-full rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#11161F] px-3.5 py-2 text-sm text-[#14213D] dark:text-white focus:border-[#16B8A6] focus:outline-none resize-none"
                   />
                 </div>
               </div>
             ) : preset === 'location' ? (
-              <div className="space-y-3 rounded-xl border border-[#E5EAF1] bg-[#F7F9FC] p-4">
+              <div className="space-y-3 rounded-xl border border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] p-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-[#334155] mb-1">
+                    <label className="block text-xs font-semibold text-[#334155] dark:text-slate-300 mb-1">
                       {lang === 'fr' ? 'Latitude' : lang === 'es' ? 'Latitud' : 'Latitude'}
                     </label>
                     <input
@@ -1054,11 +1057,11 @@ export function DynamicQrStudio({
                       value={lat}
                       onChange={(e) => setLat(e.target.value)}
                       placeholder="30.267153"
-                      className="w-full rounded-lg border border-[#E5EAF1] bg-white px-3.5 py-2 text-sm font-mono-data text-[#14213D] focus:border-[#16B8A6] focus:outline-none"
+                      className="w-full rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#11161F] px-3.5 py-2 text-sm font-mono-data text-[#14213D] dark:text-white focus:border-[#16B8A6] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#334155] mb-1">
+                    <label className="block text-xs font-semibold text-[#334155] dark:text-slate-300 mb-1">
                       {lang === 'fr' ? 'Longitude' : lang === 'es' ? 'Longitud' : 'Longitude'}
                     </label>
                     <input
@@ -1067,7 +1070,7 @@ export function DynamicQrStudio({
                       value={lng}
                       onChange={(e) => setLng(e.target.value)}
                       placeholder="-97.743061"
-                      className="w-full rounded-lg border border-[#E5EAF1] bg-white px-3.5 py-2 text-sm font-mono-data text-[#14213D] focus:border-[#16B8A6] focus:outline-none"
+                      className="w-full rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#11161F] px-3.5 py-2 text-sm font-mono-data text-[#14213D] dark:text-white focus:border-[#16B8A6] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -1076,7 +1079,7 @@ export function DynamicQrStudio({
                     type="button"
                     disabled={locBusy}
                     onClick={handleUseMyLocation}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5EAF1] bg-white px-3 py-1.5 text-xs font-semibold text-[#14213D] hover:border-[#16B8A6] disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#11161F] px-3 py-1.5 text-xs font-semibold text-[#14213D] dark:text-white hover:border-[#16B8A6] disabled:opacity-60"
                   >
                     <LocateFixed className="h-3.5 w-3.5 text-[#16B8A6]" />
                     <span>
@@ -1093,7 +1096,7 @@ export function DynamicQrStudio({
                     href={effectivePayload}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#0E7A6E] hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#0E7A6E] dark:text-[#2DD4BF] hover:underline"
                   >
                     <span>{lang === 'fr' ? 'Ouvrir dans Google Maps' : lang === 'es' ? 'Abrir en Google Maps' : 'Open in Google Maps'}</span>
                     <ExternalLink className="h-3 w-3" />
@@ -1102,10 +1105,10 @@ export function DynamicQrStudio({
                 {locError && <p className="text-xs text-rose-600">{locError}</p>}
               </div>
             ) : preset === 'wifi' ? (
-              <div className="space-y-3 rounded-xl border border-[#E5EAF1] bg-[#F7F9FC] p-4">
+              <div className="space-y-3 rounded-xl border border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] p-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-[#334155] mb-1">
+                    <label className="block text-xs font-semibold text-[#334155] dark:text-slate-300 mb-1">
                       {lang === 'fr' ? 'Nom du réseau (SSID)' : lang === 'es' ? 'Nombre de red (SSID)' : 'Network name (SSID)'}
                     </label>
                     <input
@@ -1114,17 +1117,17 @@ export function DynamicQrStudio({
                       value={wifiSsid}
                       onChange={(e) => setWifiSsid(e.target.value)}
                       placeholder="ClientGuest"
-                      className="w-full rounded-lg border border-[#E5EAF1] bg-white px-3.5 py-2 text-sm text-[#14213D] focus:border-[#16B8A6] focus:outline-none"
+                      className="w-full rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#11161F] px-3.5 py-2 text-sm text-[#14213D] dark:text-white focus:border-[#16B8A6] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#334155] mb-1">
+                    <label className="block text-xs font-semibold text-[#334155] dark:text-slate-300 mb-1">
                       {lang === 'fr' ? 'Sécurité' : lang === 'es' ? 'Seguridad' : 'Encryption'}
                     </label>
                     <select
                       value={wifiSec}
                       onChange={(e) => setWifiSec(e.target.value as 'WPA' | 'WEP' | 'nopass')}
-                      className="w-full rounded-lg border border-[#E5EAF1] bg-white px-3.5 py-2 text-sm text-[#14213D] focus:border-[#16B8A6] focus:outline-none"
+                      className="w-full rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#11161F] px-3.5 py-2 text-sm text-[#14213D] dark:text-white focus:border-[#16B8A6] focus:outline-none"
                     >
                       <option value="WPA">WPA / WPA2</option>
                       <option value="WEP">WEP</option>
@@ -1134,7 +1137,7 @@ export function DynamicQrStudio({
                 </div>
                 {wifiSec !== 'nopass' && (
                   <div>
-                    <label className="block text-xs font-semibold text-[#334155] mb-1">
+                    <label className="block text-xs font-semibold text-[#334155] dark:text-slate-300 mb-1">
                       {lang === 'fr' ? 'Mot de passe Wi-Fi' : lang === 'es' ? 'Contraseña Wi-Fi' : 'Wi-Fi password'}
                     </label>
                     <input
@@ -1143,14 +1146,14 @@ export function DynamicQrStudio({
                       value={wifiPass}
                       onChange={(e) => setWifiPass(e.target.value)}
                       placeholder="Welcome2026"
-                      className="w-full rounded-lg border border-[#E5EAF1] bg-white px-3.5 py-2 text-sm font-mono-data text-[#14213D] focus:border-[#16B8A6] focus:outline-none"
+                      className="w-full rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#11161F] px-3.5 py-2 text-sm font-mono-data text-[#14213D] dark:text-white focus:border-[#16B8A6] focus:outline-none"
                     />
                   </div>
                 )}
               </div>
             ) : preset === 'text' ? (
               <div>
-                <label className="block text-xs font-semibold text-[#334155] mb-1.5">
+                <label className="block text-xs font-semibold text-[#334155] dark:text-slate-300 mb-1.5">
                   {lang === 'fr' ? 'Texte ou code promo à afficher' : lang === 'es' ? 'Texto o cupón a mostrar' : 'Text or promo code'}
                 </label>
                 <textarea
@@ -1159,12 +1162,12 @@ export function DynamicQrStudio({
                   value={plainText}
                   onChange={(e) => setPlainText(e.target.value)}
                   placeholder={activeService.placeholder}
-                  className="w-full rounded-lg border border-[#E5EAF1] bg-[#F7F9FC] px-3.5 py-2.5 text-sm text-[#14213D] focus:border-[#16B8A6] focus:outline-none resize-none"
+                  className="w-full rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] px-3.5 py-2.5 text-sm text-[#14213D] dark:text-white focus:border-[#16B8A6] focus:outline-none resize-none"
                 />
               </div>
             ) : (
               <div>
-                <label className="block text-xs font-semibold text-[#334155] mb-1.5">
+                <label className="block text-xs font-semibold text-[#334155] dark:text-slate-300 mb-1.5">
                   {isDynamicType
                     ? lang === 'fr'
                       ? 'Lien de destination (modifiable à tout moment)'
@@ -1181,7 +1184,7 @@ export function DynamicQrStudio({
                   value={destination}
                   onChange={(e) => setDestination(e.target.value)}
                   placeholder={activeService.placeholder}
-                  className="w-full rounded-lg border border-[#E5EAF1] bg-[#F7F9FC] px-3.5 py-2.5 text-sm font-mono-data text-[#14213D] focus:border-[#16B8A6] focus:outline-none"
+                  className="w-full rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] px-3.5 py-2.5 text-sm font-mono-data text-[#14213D] dark:text-white focus:border-[#16B8A6] focus:outline-none"
                 />
                 {isDynamicType && destination.trim().length > 0 && !safeHttpUrl && (
                   <p className="mt-1 text-xs text-rose-600">
@@ -1194,7 +1197,7 @@ export function DynamicQrStudio({
             )}
 
             {!isDynamicType && (
-              <p className="text-[11px] text-[#64748B]">
+              <p className="text-[11px] text-[#64748B] dark:text-slate-400">
                 {lang === 'fr'
                   ? 'Ce QR fonctionne directement hors ligne sans redirection serveur et s’exporte en PNG / SVG.'
                   : lang === 'es'
@@ -1205,11 +1208,11 @@ export function DynamicQrStudio({
 
             {/* Hex Color Field + Picker + Swatches */}
             <div className="space-y-2">
-              <label className="block text-xs font-semibold text-[#334155]">
+              <label className="block text-xs font-semibold text-[#334155] dark:text-slate-300">
                 {lang === 'fr' ? 'Couleur du QR code (code hexadécimal)' : lang === 'es' ? 'Color del QR (código HEX)' : 'QR Color (hex code)'}
               </label>
               <div className="flex flex-wrap items-center gap-3">
-                <div className="flex items-center gap-2 rounded-lg border border-[#E5EAF1] bg-[#F7F9FC] px-2.5 py-1.5">
+                <div className="flex items-center gap-2 rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] px-2.5 py-1.5">
                   <input
                     type="color"
                     value={color}
@@ -1225,7 +1228,7 @@ export function DynamicQrStudio({
                     spellCheck={false}
                     placeholder="#14213D"
                     aria-label={lang === 'fr' ? 'Code couleur hexadécimal' : 'Hex color code'}
-                    className="w-24 bg-transparent text-sm font-mono-data font-semibold text-[#14213D] focus:outline-none uppercase"
+                    className="w-24 bg-transparent text-sm font-mono-data font-semibold text-[#14213D] dark:text-white focus:outline-none uppercase"
                   />
                 </div>
 
@@ -1256,7 +1259,7 @@ export function DynamicQrStudio({
 
             {/* Center Logo Upload */}
             <div className="space-y-2">
-              <label className="block text-xs font-semibold text-[#334155]">
+              <label className="block text-xs font-semibold text-[#334155] dark:text-slate-300">
                 {lang === 'fr' ? 'Logo au centre (optionnel)' : lang === 'es' ? 'Logo en el centro (opcional)' : 'Center logo (optional)'}
               </label>
               <input
@@ -1270,7 +1273,7 @@ export function DynamicQrStudio({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#E5EAF1] bg-[#F7F9FC] px-3.5 py-2 text-xs font-semibold text-[#14213D] hover:border-[#16B8A6] transition-colors"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] px-3.5 py-2 text-xs font-semibold text-[#14213D] dark:text-white hover:border-[#16B8A6] transition-colors"
                 >
                   <Upload className="h-3.5 w-3.5 text-[#16B8A6]" />
                   <span>
@@ -1281,7 +1284,7 @@ export function DynamicQrStudio({
                 </button>
                 {logoDataUrl && (
                   <>
-                    <span className="text-xs text-[#64748B] truncate max-w-[180px]">{logoName}</span>
+                    <span className="text-xs text-[#64748B] dark:text-slate-400 truncate max-w-[180px]">{logoName}</span>
                     <button
                       type="button"
                       onClick={handleRemoveLogo}
@@ -1294,7 +1297,7 @@ export function DynamicQrStudio({
                 )}
               </div>
               {logoError && <p className="text-xs text-rose-600">{logoError}</p>}
-              <p className="text-[11px] text-[#64748B]">
+              <p className="text-[11px] text-[#64748B] dark:text-slate-400">
                 {lang === 'fr'
                   ? 'PNG, JPG, WebP ou SVG (max 2 Mo). Le logo est intégré directement dans l’aperçu et vos exports PNG/SVG avec correction d’erreur renforcée.'
                   : 'PNG, JPG, WebP, or SVG (max 2 MB). Embedded directly in the preview and PNG/SVG downloads with high error correction.'}
@@ -1341,13 +1344,13 @@ export function DynamicQrStudio({
 
           {/* RIGHT: Live Preview & PNG/SVG Downloads */}
           <div className="lg:col-span-5 flex flex-col items-center gap-4">
-            <div className="w-full rounded-2xl bg-[#F7F9FC] border border-[#E5EAF1] p-6 flex flex-col items-center text-center gap-3">
+            <div className="w-full rounded-2xl bg-[#F7F9FC] dark:bg-[#0D121A] border border-[#E5EAF1] dark:border-[#1F2735] p-6 flex flex-col items-center text-center gap-3">
               <div className="lb-keep-light rounded-2xl bg-white p-3 shadow-sm border border-[#E5EAF1]">
                 <RealQrCode value={previewValue} color={color} logoDataUrl={logoDataUrl} size={208} />
               </div>
 
               <div className="max-w-full space-y-1">
-                <p className="text-xs font-bold text-[#14213D] truncate">{label || businessName}</p>
+                <p className="text-xs font-bold text-[#14213D] dark:text-white truncate">{label || businessName}</p>
                 {activeShortUrl ? (
                   <div className="flex flex-col items-center gap-1.5">
                     <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
@@ -1358,7 +1361,7 @@ export function DynamicQrStudio({
                       <button
                         type="button"
                         onClick={() => handleCopyLink(editingCode!)}
-                        className="inline-flex items-center gap-1 rounded-md border border-[#E5EAF1] bg-white px-2.5 py-1 text-[11px] font-mono-data text-[#334155] hover:border-[#16B8A6]"
+                        className="inline-flex items-center gap-1 rounded-md border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#11161F] px-2.5 py-1 text-[11px] font-mono-data text-[#334155] dark:text-slate-200 hover:border-[#16B8A6]"
                       >
                         {copiedCode === editingCode ? (
                           <>
@@ -1376,7 +1379,7 @@ export function DynamicQrStudio({
                         href={activeShortUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-md border border-[#E5EAF1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0E7A6E] hover:border-[#16B8A6]"
+                        className="inline-flex items-center gap-1 rounded-md border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#11161F] px-2.5 py-1 text-[11px] font-semibold text-[#0E7A6E] dark:text-[#2DD4BF] hover:border-[#16B8A6]"
                       >
                         <span>{lang === 'fr' ? 'Tester' : 'Test'}</span>
                         <ExternalLink className="h-3 w-3" />
@@ -1384,7 +1387,7 @@ export function DynamicQrStudio({
                     </div>
                   </div>
                 ) : (
-                  <p className="text-[11px] text-[#64748B] truncate max-w-[260px] font-mono-data">
+                  <p className="text-[11px] text-[#64748B] dark:text-slate-400 truncate max-w-[260px] font-mono-data">
                     {effectivePayload || 'https://localboost.app'}
                   </p>
                 )}
@@ -1397,7 +1400,7 @@ export function DynamicQrStudio({
                 type="button"
                 disabled={exporting !== null}
                 onClick={() => handleDownload('png')}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#14213D] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1c2d52] transition-colors disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#14213D] dark:bg-[#16B8A6] px-4 py-2.5 text-xs font-semibold text-white dark:text-[#0B1426] hover:bg-[#1c2d52] dark:hover:bg-[#19ccb8] transition-colors disabled:opacity-60"
               >
                 <Download className="h-4 w-4" />
                 <span>{exporting === 'png' ? '...' : lang === 'fr' ? 'Télécharger PNG' : lang === 'es' ? 'Descargar PNG' : 'Download PNG'}</span>
@@ -1406,7 +1409,7 @@ export function DynamicQrStudio({
                 type="button"
                 disabled={exporting !== null}
                 onClick={() => handleDownload('svg')}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E5EAF1] bg-white px-4 py-2.5 text-xs font-semibold text-[#14213D] hover:bg-[#F7F9FC] transition-colors disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#0D121A] px-4 py-2.5 text-xs font-semibold text-[#14213D] dark:text-white hover:bg-[#F7F9FC] dark:hover:bg-white/10 transition-colors disabled:opacity-60"
               >
                 <Download className="h-4 w-4 text-[#16B8A6]" />
                 <span>{exporting === 'svg' ? '...' : lang === 'fr' ? 'Télécharger SVG' : lang === 'es' ? 'Descargar SVG' : 'Download SVG'}</span>
@@ -1415,16 +1418,19 @@ export function DynamicQrStudio({
           </div>
         </div>
       </div>
+      </RevealBlock>
 
       {/* Saved Dynamic QR Codes List (Authenticated users) */}
       {user && (
-        <div className="rounded-2xl border border-[#E5EAF1] bg-white p-6 space-y-4">
+        <RevealBlock variant="depth">
+        <div className="relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0B0F16] p-6 space-y-4">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="font-display text-base font-bold text-[#14213D]">
+              <h3 className="font-display text-base font-bold text-[#14213D] dark:text-white">
                 {lang === 'fr' ? 'Mes codes QR dynamiques' : lang === 'es' ? 'Mis códigos QR dinámicos' : 'My Dynamic QR Codes'}
               </h3>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-[#64748B] dark:text-slate-400">
                 {lang === 'fr'
                   ? 'Cliquez sur « Modifier » pour changer la destination d’un QR déjà imprimé et suivre ses scans.'
                   : 'Edit any destination anytime without reprinting and monitor scan counts.'}
@@ -1434,7 +1440,7 @@ export function DynamicQrStudio({
               type="button"
               onClick={() => void loadSavedQrs()}
               disabled={loadingList}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5EAF1] bg-[#F7F9FC] px-3 py-1.5 text-xs font-semibold text-[#334155] hover:border-[#16B8A6] disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] px-3 py-1.5 text-xs font-semibold text-[#334155] dark:text-slate-200 hover:border-[#16B8A6] disabled:opacity-60"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loadingList ? 'animate-spin' : ''}`} />
               <span>{lang === 'fr' ? 'Actualiser' : lang === 'es' ? 'Actualizar' : 'Refresh'}</span>
@@ -1442,7 +1448,7 @@ export function DynamicQrStudio({
           </div>
 
           {savedQrs.length === 0 ? (
-            <p className="text-sm text-[#64748B] py-4">
+            <p className="text-sm text-[#64748B] dark:text-slate-400 py-4">
               {loadingList
                 ? lang === 'fr' ? 'Chargement...' : 'Loading...'
                 : lang === 'fr'
@@ -1450,31 +1456,31 @@ export function DynamicQrStudio({
                 : 'No dynamic QR codes saved yet. Click "Create Dynamic QR" above to enable live redirects and scan tracking.'}
             </p>
           ) : (
-            <div className="divide-y divide-[#E5EAF1]">
+            <div className="divide-y divide-[#E5EAF1] dark:divide-[#1D232D]">
               {savedQrs.map((item) => {
                 const shortUrl = buildDynamicQrUrl(item.shortCode);
                 return (
                   <div key={item.shortCode} className="py-3.5 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <span
-                        className="h-3.5 w-3.5 rounded-full shrink-0 border border-black/10"
+                        className="h-3.5 w-3.5 rounded-full shrink-0 border border-black/10 dark:border-white/20"
                         style={{ backgroundColor: item.color }}
                       />
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="text-sm font-semibold text-[#14213D] truncate">{item.label}</p>
+                          <p className="text-sm font-semibold text-[#14213D] dark:text-white truncate">{item.label}</p>
                           {!item.isActive && (
-                            <span className="text-[11px] font-semibold text-amber-600">
+                            <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
                               {lang === 'fr' ? '(En pause)' : '(Paused)'}
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-[#64748B] font-mono-data truncate max-w-md">{item.destinationUrl}</p>
+                        <p className="text-xs text-[#64748B] dark:text-slate-400 font-mono-data truncate max-w-md">{item.destinationUrl}</p>
                       </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 shrink-0 tabular-nums">
-                      <span className="inline-flex items-center gap-1 rounded-lg bg-[#F7F9FC] border border-[#E5EAF1] px-2.5 py-1 text-xs font-mono-data font-semibold text-[#14213D]">
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-[#F7F9FC] dark:bg-[#0D121A] border border-[#E5EAF1] dark:border-[#1F2735] px-2.5 py-1 text-xs font-mono-data font-semibold text-[#14213D] dark:text-white">
                         <BarChart3 className="h-3.5 w-3.5 text-[#16B8A6]" />
                         <span>{item.scanCount}</span>
                       </span>
@@ -1482,7 +1488,7 @@ export function DynamicQrStudio({
                       <button
                         type="button"
                         onClick={() => handleEditRecord(item)}
-                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#E5EAF1] px-2.5 text-xs font-semibold text-[#14213D] hover:bg-[#F7F9FC]"
+                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] px-2.5 text-xs font-semibold text-[#14213D] dark:text-slate-200 hover:bg-[#F7F9FC] dark:hover:bg-white/10"
                         title={lang === 'fr' ? 'Modifier' : 'Edit'}
                       >
                         <Edit3 className="h-3.5 w-3.5" />
@@ -1492,7 +1498,7 @@ export function DynamicQrStudio({
                       <button
                         type="button"
                         onClick={() => handleCopyLink(item.shortCode)}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5EAF1] text-[#334155] hover:bg-[#F7F9FC]"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] text-[#334155] dark:text-slate-200 hover:bg-[#F7F9FC] dark:hover:bg-white/10"
                         title={lang === 'fr' ? 'Copier le lien court' : 'Copy short link'}
                       >
                         {copiedCode === item.shortCode ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
@@ -1502,7 +1508,7 @@ export function DynamicQrStudio({
                         href={shortUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5EAF1] text-[#0E7A6E] hover:bg-[#F7F9FC]"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] text-[#0E7A6E] dark:text-[#2DD4BF] hover:bg-[#F7F9FC] dark:hover:bg-white/10"
                         title={lang === 'fr' ? 'Tester la redirection' : 'Test redirect'}
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
@@ -1511,7 +1517,7 @@ export function DynamicQrStudio({
                       <button
                         type="button"
                         onClick={() => void handleToggleActive(item)}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5EAF1] text-[#334155] hover:bg-[#F7F9FC]"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] text-[#334155] dark:text-slate-200 hover:bg-[#F7F9FC] dark:hover:bg-white/10"
                         title={item.isActive ? (lang === 'fr' ? 'Mettre en pause' : 'Pause') : (lang === 'fr' ? 'Réactiver' : 'Resume')}
                       >
                         {item.isActive ? <PauseCircle className="h-3.5 w-3.5" /> : <PlayCircle className="h-3.5 w-3.5 text-emerald-500" />}
@@ -1520,7 +1526,7 @@ export function DynamicQrStudio({
                       <button
                         type="button"
                         onClick={() => void handleDelete(item)}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5EAF1] text-rose-600 hover:bg-rose-500/10"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] text-rose-600 dark:text-rose-400 hover:bg-rose-500/10"
                         title={lang === 'fr' ? 'Supprimer' : 'Delete'}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -1532,6 +1538,7 @@ export function DynamicQrStudio({
             </div>
           )}
         </div>
+        </RevealBlock>
       )}
 
       <QrServiceInfoModal

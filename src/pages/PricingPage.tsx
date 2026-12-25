@@ -20,7 +20,7 @@ import {
   PRICING_FAQS,
 } from '../data/pricingOverviewData';
 import { t } from '../data/translations';
-import { SectionBackdrop, SectionOrnament } from '../components/SectionMotion';
+import { RevealBlock, SectionBackdrop, SectionOrnament } from '../components/SectionMotion';
 
 interface PricingPageProps {
   lang: Lang;

@@ -49,6 +49,7 @@ import {
   normalizeSafeHttpUrl,
 } from '../RealQrCode';
 import { VCardPhonePreview } from './VCardPhonePreview';
+import { RevealBlock } from '../SectionMotion';
 
 interface VCardSavedRecord extends VCardData {
   shortCode: string;
@@ -416,18 +417,20 @@ export function VCardCreatorStudio({
   };
 
   const inputClass =
-    'w-full rounded-lg border border-[#E5EAF1] bg-[#F7F9FC] px-3.5 py-2.5 text-sm text-[#14213D] placeholder:text-[#94A3B8] focus:border-[#16B8A6] focus:outline-none';
+    'w-full rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] px-3.5 py-2.5 text-sm text-[#14213D] dark:text-white placeholder:text-[#94A3B8] focus:border-[#16B8A6] focus:outline-none';
 
   return (
     <div className="space-y-6">
       {/* ── ÉTAPE 1: CHOISISSEZ UN MODÈLE ── */}
-      <div className="rounded-2xl border border-[#E5EAF1] bg-white p-5 sm:p-6 space-y-4">
+      <RevealBlock variant="depth">
+      <div className="relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0B0F16] p-5 sm:p-6 space-y-4">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center rounded-md bg-[#14213D] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
+            <span className="inline-flex items-center rounded-md bg-[#14213D] dark:bg-[#16B8A6] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white dark:text-[#0B1426]">
               {lang === 'fr' ? 'Étape 1' : lang === 'es' ? 'Paso 1' : 'Step 1'}
             </span>
-            <h2 className="font-display text-lg font-bold text-[#14213D]">
+            <h2 className="font-display text-lg font-bold text-[#14213D] dark:text-white">
               {lang === 'fr'
                 ? 'Choisissez un modèle de carte'
                 : lang === 'es'
@@ -445,7 +448,7 @@ export function VCardCreatorStudio({
                 setPrimaryHexInput(fresh.primaryColor);
                 setSecondaryHexInput(fresh.secondaryColor);
               }}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#E5EAF1] px-2.5 py-1 text-xs font-semibold text-[#475569] hover:bg-[#F7F9FC]"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] px-2.5 py-1 text-xs font-semibold text-[#475569] dark:text-slate-300 hover:bg-[#F7F9FC] dark:hover:bg-white/10"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>{lang === 'fr' ? 'Nouvelle carte' : 'New card'}</span>
@@ -463,8 +466,8 @@ export function VCardCreatorStudio({
                 onClick={() => updateField('templateId', tpl.id)}
                 className={`group flex flex-col items-center gap-2 rounded-xl p-1.5 border-2 transition-all ${
                   active
-                    ? 'border-[#16B8A6] bg-[#16B8A6]/8 shadow-sm'
-                    : 'border-[#E5EAF1] bg-[#F7F9FC] hover:border-[#94A3B8]'
+                    ? 'border-[#16B8A6] bg-[#16B8A6]/10 shadow-sm'
+                    : 'border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] hover:border-[#16B8A6]/60'
                 }`}
               >
                 <VCardPhonePreview
@@ -482,7 +485,7 @@ export function VCardCreatorStudio({
                   >
                     {active && <span className="h-1.5 w-1.5 rounded-full bg-[#16B8A6]" />}
                   </span>
-                  <span className={`text-xs font-semibold ${active ? 'text-[#14213D]' : 'text-[#475569]'}`}>
+                  <span className={`text-xs font-semibold ${active ? 'text-[#14213D] dark:text-white' : 'text-[#475569] dark:text-slate-300'}`}>
                     {tpl.label[lang]}
                   </span>
                 </div>
@@ -491,14 +494,17 @@ export function VCardCreatorStudio({
           })}
         </div>
       </div>
+      </RevealBlock>
 
       {/* ── ÉTAPE 2: COMPLÉTEZ LA SAISIE DES DONNÉES VCARD ── */}
-      <div className="rounded-2xl border border-[#E5EAF1] bg-white p-5 sm:p-6 space-y-5">
+      <RevealBlock variant="depth" delayMs={80}>
+      <div className="relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0B0F16] p-5 sm:p-6 space-y-5">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex items-center rounded-md bg-[#14213D] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
+          <span className="inline-flex items-center rounded-md bg-[#14213D] dark:bg-[#16B8A6] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white dark:text-[#0B1426]">
             {lang === 'fr' ? 'Étape 2' : lang === 'es' ? 'Paso 2' : 'Step 2'}
           </span>
-          <h2 className="font-display text-lg font-bold text-[#14213D]">
+          <h2 className="font-display text-lg font-bold text-[#14213D] dark:text-white">
             {lang === 'fr'
               ? 'Complétez la saisie des données vCard'
               : lang === 'es'
@@ -513,7 +519,7 @@ export function VCardCreatorStudio({
             {/* Identity + Organization */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-3">
-                <p className="text-xs font-bold text-[#14213D]">
+                <p className="text-xs font-bold text-[#14213D] dark:text-white">
                   {lang === 'fr' ? 'Votre nom' : lang === 'es' ? 'Tu nombre' : 'Your name'}
                 </p>
                 <input
@@ -535,7 +541,7 @@ export function VCardCreatorStudio({
               </div>
 
               <div className="space-y-3">
-                <p className="text-xs font-bold text-[#14213D]">
+                <p className="text-xs font-bold text-[#14213D] dark:text-white">
                   {lang === 'fr' ? 'Organisation' : lang === 'es' ? 'Organización' : 'Organization'}
                 </p>
                 <input
@@ -560,7 +566,7 @@ export function VCardCreatorStudio({
             {/* Contacts + Address */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-3">
-                <p className="text-xs font-bold text-[#14213D]">
+                <p className="text-xs font-bold text-[#14213D] dark:text-white">
                   {lang === 'fr' ? 'Contacts' : lang === 'es' ? 'Contactos' : 'Contacts'}
                 </p>
                 <div className="grid grid-cols-2 gap-2.5">
@@ -608,7 +614,7 @@ export function VCardCreatorStudio({
               </div>
 
               <div className="space-y-3">
-                <p className="text-xs font-bold text-[#14213D]">
+                <p className="text-xs font-bold text-[#14213D] dark:text-white">
                   {lang === 'fr' ? 'Adresse' : lang === 'es' ? 'Dirección' : 'Address'}
                 </p>
                 <div className="grid grid-cols-2 gap-2.5">
@@ -660,7 +666,7 @@ export function VCardCreatorStudio({
 
             {/* Bio */}
             <div className="space-y-2">
-              <p className="text-xs font-bold text-[#14213D]">
+              <p className="text-xs font-bold text-[#14213D] dark:text-white">
                 {lang === 'fr' ? 'Description personnelle' : lang === 'es' ? 'Descripción personal' : 'Personal bio'}
               </p>
               <textarea
@@ -680,7 +686,7 @@ export function VCardCreatorStudio({
             {/* Photo Upload + Background Color / Gradient */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div className="space-y-2.5">
-                <p className="text-xs font-bold text-[#14213D]">
+                <p className="text-xs font-bold text-[#14213D] dark:text-white">
                   {lang === 'fr' ? 'Photo principale (optionnelle)' : lang === 'es' ? 'Foto principal' : 'Profile photo (optional)'}
                 </p>
                 <input
@@ -691,7 +697,7 @@ export function VCardCreatorStudio({
                   className="hidden"
                 />
                 <div className="flex items-center gap-3">
-                  <div className="h-14 w-14 rounded-xl border border-[#E5EAF1] bg-[#F7F9FC] overflow-hidden flex items-center justify-center shrink-0">
+                  <div className="h-14 w-14 rounded-xl border border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] overflow-hidden flex items-center justify-center shrink-0">
                     <img
                       src={data.photoDataUrl || VCARD_TEMPLATE_PORTRAITS[data.templateId]}
                       alt="Portrait"
@@ -711,7 +717,7 @@ export function VCardCreatorStudio({
                       <button
                         type="button"
                         onClick={() => updateField('photoDataUrl', null)}
-                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#E5EAF1] px-2.5 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-500/10"
+                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] px-2.5 py-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10"
                       >
                         <X className="h-3 w-3" />
                         <span>{lang === 'fr' ? 'Rétablir le modèle' : 'Reset template photo'}</span>
@@ -720,19 +726,19 @@ export function VCardCreatorStudio({
                   </div>
                 </div>
                 {photoError && <p className="text-xs text-rose-600">{photoError}</p>}
-                <p className="text-[11px] text-[#64748B]">
+                <p className="text-[11px] text-[#64748B] dark:text-slate-400">
                   {lang === 'fr'
                     ? 'PNG, JPG ou WebP (max 2 Mo). Un portrait studio est préchargé sur chaque modèle.'
                     : 'PNG, JPG, or WebP (max 2 MB). Each template includes a studio portrait preview.'}
                 </p>
 
                 {/* Brand Logo Badge Upload */}
-                <div className="pt-2 border-t border-[#E5EAF1] space-y-2">
+                <div className="pt-2 border-t border-[#E5EAF1] dark:border-[#1D232D] space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-bold text-[#14213D]">
+                    <p className="text-xs font-bold text-[#14213D] dark:text-white">
                       {lang === 'fr' ? 'Logo affiché sur la carte' : lang === 'es' ? 'Logo en la tarjeta' : 'Brand logo badge'}
                     </p>
-                    <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#475569] cursor-pointer">
+                    <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#475569] dark:text-slate-300 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={data.showBrandBadge !== false}
@@ -753,7 +759,7 @@ export function VCardCreatorStudio({
                     <button
                       type="button"
                       onClick={() => logoInputRef.current?.click()}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5EAF1] bg-[#F7F9FC] px-3 py-1.5 text-xs font-semibold text-[#14213D] hover:border-[#16B8A6]"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] px-3 py-1.5 text-xs font-semibold text-[#14213D] dark:text-white hover:border-[#16B8A6]"
                     >
                       <Upload className="h-3.5 w-3.5 text-[#16B8A6]" />
                       <span>
@@ -778,10 +784,10 @@ export function VCardCreatorStudio({
               </div>
 
               <div className="space-y-2.5">
-                <p className="text-xs font-bold text-[#14213D]">
+                <p className="text-xs font-bold text-[#14213D] dark:text-white">
                   {lang === 'fr' ? 'Contexte & couleur' : lang === 'es' ? 'Fondo y color' : 'Background & color'}
                 </p>
-                <div className="flex items-center gap-4 text-xs font-semibold text-[#334155]">
+                <div className="flex items-center gap-4 text-xs font-semibold text-[#334155] dark:text-slate-300">
                   <label className="inline-flex items-center gap-1.5 cursor-pointer">
                     <input
                       type="radio"
@@ -804,7 +810,7 @@ export function VCardCreatorStudio({
                   </label>
                 </div>
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <div className="flex items-center gap-2 rounded-lg border border-[#E5EAF1] bg-[#F7F9FC] px-2.5 py-1.5">
+                  <div className="flex items-center gap-2 rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] px-2.5 py-1.5">
                     <input
                       type="color"
                       value={data.primaryColor}
@@ -825,11 +831,11 @@ export function VCardCreatorStudio({
                           updateField('primaryColor', normalizeHexColor(e.target.value));
                         }
                       }}
-                      className="w-20 bg-transparent font-mono-data text-xs font-semibold text-[#14213D] uppercase focus:outline-none"
+                      className="w-20 bg-transparent font-mono-data text-xs font-semibold text-[#14213D] dark:text-white uppercase focus:outline-none"
                     />
                   </div>
                   {data.bgMode === 'gradient' && (
-                    <div className="flex items-center gap-2 rounded-lg border border-[#E5EAF1] bg-[#F7F9FC] px-2.5 py-1.5">
+                    <div className="flex items-center gap-2 rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] px-2.5 py-1.5">
                       <input
                         type="color"
                         value={data.secondaryColor}
@@ -850,7 +856,7 @@ export function VCardCreatorStudio({
                             updateField('secondaryColor', normalizeHexColor(e.target.value, '#16B8A6'));
                           }
                         }}
-                        className="w-20 bg-transparent font-mono-data text-xs font-semibold text-[#14213D] uppercase focus:outline-none"
+                        className="w-20 bg-transparent font-mono-data text-xs font-semibold text-[#14213D] dark:text-white uppercase focus:outline-none"
                       />
                     </div>
                   )}
@@ -861,7 +867,7 @@ export function VCardCreatorStudio({
             {/* Social Links + Font Family */}
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
               <div className="sm:col-span-8 space-y-2.5">
-                <p className="text-xs font-bold text-[#14213D]">
+                <p className="text-xs font-bold text-[#14213D] dark:text-white">
                   {lang === 'fr' ? 'Ajouter des liens vers les réseaux sociaux' : lang === 'es' ? 'Redes sociales' : 'Social media links'}
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -876,10 +882,10 @@ export function VCardCreatorStudio({
                         title={s.label}
                         className={`h-9 min-w-9 px-2 rounded-lg text-xs font-bold border transition-colors ${
                           selected
-                            ? 'bg-[#14213D] text-white border-[#14213D]'
+                            ? 'bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426] border-[#14213D] dark:border-[#16B8A6]'
                             : hasValue
-                            ? 'bg-[#16B8A6]/15 text-[#0E7A6E] border-[#16B8A6]'
-                            : 'bg-[#F7F9FC] text-[#475569] border-[#E5EAF1] hover:border-[#16B8A6]'
+                            ? 'bg-[#16B8A6]/15 text-[#0E7A6E] dark:text-[#2DD4BF] border-[#16B8A6]'
+                            : 'bg-[#F7F9FC] dark:bg-[#0D121A] text-[#475569] dark:text-slate-300 border-[#E5EAF1] dark:border-[#1F2735] hover:border-[#16B8A6]'
                         }`}
                       >
                         {s.short}
@@ -903,7 +909,7 @@ export function VCardCreatorStudio({
               </div>
 
               <div className="sm:col-span-4 space-y-2.5">
-                <p className="text-xs font-bold text-[#14213D]">
+                <p className="text-xs font-bold text-[#14213D] dark:text-white">
                   {lang === 'fr' ? 'Famille de polices' : lang === 'es' ? 'Tipografía' : 'Font family'}
                 </p>
                 <select
@@ -921,7 +927,7 @@ export function VCardCreatorStudio({
             </div>
 
             {/* Action Bar bridging seamlessly to Stage 3 QR */}
-            <div className="pt-3 border-t border-[#E5EAF1] flex flex-wrap items-center gap-3">
+            <div className="pt-3 border-t border-[#E5EAF1] dark:border-[#1D232D] flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() => void handleGoToStep3()}
@@ -943,7 +949,7 @@ export function VCardCreatorStudio({
                   type="button"
                   onClick={() => void handleSaveOnline()}
                   disabled={saving}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#14213D] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1c2d52] disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#14213D] dark:bg-[#16B8A6] px-4 py-2.5 text-xs font-semibold text-white dark:text-[#0B1426] hover:bg-[#1c2d52] dark:hover:bg-[#19ccb8] disabled:opacity-60"
                 >
                   <Save className="h-4 w-4" />
                   <span>
@@ -959,7 +965,7 @@ export function VCardCreatorStudio({
               <button
                 type="button"
                 onClick={() => downloadVcfFile(data)}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#E5EAF1] bg-white px-4 py-2.5 text-xs font-semibold text-[#14213D] hover:bg-[#F7F9FC]"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#0D121A] px-4 py-2.5 text-xs font-semibold text-[#14213D] dark:text-white hover:bg-[#F7F9FC] dark:hover:bg-white/10"
               >
                 <Download className="h-4 w-4 text-[#16B8A6]" />
                 <span>{lang === 'fr' ? 'Télécharger (.vcf)' : 'Download (.vcf)'}</span>
@@ -981,7 +987,7 @@ export function VCardCreatorStudio({
                 <button
                   type="button"
                   onClick={() => void handleCopy(editingCode)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5EAF1] bg-[#F7F9FC] px-2.5 py-1 text-[11px] font-mono-data text-[#334155] hover:border-[#16B8A6]"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] px-2.5 py-1 text-[11px] font-mono-data text-[#334155] dark:text-slate-200 hover:border-[#16B8A6]"
                 >
                   {copiedCode === editingCode ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
                   <span>?vcard={editingCode}</span>
@@ -990,7 +996,7 @@ export function VCardCreatorStudio({
                   href={buildPublicVCardUrl(editingCode)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5EAF1] bg-[#F7F9FC] px-2.5 py-1 text-[11px] font-semibold text-[#0E7A6E] hover:border-[#16B8A6]"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] px-2.5 py-1 text-[11px] font-semibold text-[#0E7A6E] dark:text-[#2DD4BF] hover:border-[#16B8A6]"
                 >
                   <span>{lang === 'fr' ? 'Ouvrir la carte' : 'Open card'}</span>
                   <ExternalLink className="h-3 w-3" />
@@ -1000,31 +1006,34 @@ export function VCardCreatorStudio({
           </div>
         </div>
       </div>
+      </RevealBlock>
 
       {/* SAVED ONLINE VCARDS LIST */}
       {user && savedCards.length > 0 && (
-        <div className="rounded-2xl border border-[#E5EAF1] bg-white p-6 space-y-4">
+        <RevealBlock variant="depth">
+        <div className="relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0B0F16] p-6 space-y-4">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
           <div className="flex items-center justify-between gap-2">
-            <h3 className="font-display text-base font-bold text-[#14213D]">
+            <h3 className="font-display text-base font-bold text-[#14213D] dark:text-white">
               {lang === 'fr' ? 'Mes cartes vCard enregistrées' : 'My Saved Digital Cards'}
             </h3>
             <button
               type="button"
               onClick={() => void loadSavedCards()}
               disabled={loadingList}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5EAF1] bg-[#F7F9FC] px-3 py-1.5 text-xs font-semibold text-[#334155]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] px-3 py-1.5 text-xs font-semibold text-[#334155] dark:text-slate-200"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loadingList ? 'animate-spin' : ''}`} />
               <span>{lang === 'fr' ? 'Actualiser' : 'Refresh'}</span>
             </button>
           </div>
 
-          <div className="divide-y divide-[#E5EAF1]">
+          <div className="divide-y divide-[#E5EAF1] dark:divide-[#1D232D]">
             {savedCards.map((item) => (
               <div key={item.shortCode} className="py-3 flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#14213D] truncate">{item.fullName}</p>
-                  <p className="text-xs text-[#64748B] truncate">
+                  <p className="text-sm font-semibold text-[#14213D] dark:text-white truncate">{item.fullName}</p>
+                  <p className="text-xs text-[#64748B] dark:text-slate-400 truncate">
                     {[item.jobTitle, item.company].filter(Boolean).join(' · ') || item.shortCode}
                   </p>
                 </div>
@@ -1032,7 +1041,7 @@ export function VCardCreatorStudio({
                   <button
                     type="button"
                     onClick={() => handleEditSaved(item)}
-                    className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#E5EAF1] px-2.5 text-xs font-semibold text-[#14213D] hover:bg-[#F7F9FC]"
+                    className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] px-2.5 text-xs font-semibold text-[#14213D] dark:text-slate-200 hover:bg-[#F7F9FC] dark:hover:bg-white/10"
                   >
                     <Edit3 className="h-3.5 w-3.5" />
                     <span>{lang === 'fr' ? 'Modifier' : 'Edit'}</span>
@@ -1041,7 +1050,7 @@ export function VCardCreatorStudio({
                     href={buildPublicVCardUrl(item.shortCode)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5EAF1] text-[#0E7A6E] hover:bg-[#F7F9FC]"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] text-[#0E7A6E] dark:text-[#2DD4BF] hover:bg-[#F7F9FC] dark:hover:bg-white/10"
                     title={lang === 'fr' ? 'Ouvrir' : 'Open'}
                   >
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -1049,7 +1058,7 @@ export function VCardCreatorStudio({
                   <button
                     type="button"
                     onClick={() => void handleDeleteSaved(item.shortCode)}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5EAF1] text-rose-600 hover:bg-rose-500/10"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] text-rose-600 dark:text-rose-400 hover:bg-rose-500/10"
                     title={lang === 'fr' ? 'Supprimer' : 'Delete'}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -1059,6 +1068,7 @@ export function VCardCreatorStudio({
             ))}
           </div>
         </div>
+        </RevealBlock>
       )}
     </div>
   );

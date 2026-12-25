@@ -11,6 +11,7 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import type { Lang } from '../types/site';
+import { RevealBlock } from './SectionMotion';
 
 const GRID_RANKS = [
   11, 8, 6, 4, 7, 9, 14,
@@ -46,8 +47,10 @@ export function GeoGridMockup({ lang, businessName }: { lang: Lang; businessName
   const top3Count = GRID_RANKS.filter((r) => r <= 3).length;
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#14213D] p-5 text-white shadow-xl">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/10">
+    <RevealBlock variant="depth">
+      <div className="relative overflow-hidden rounded-2xl border border-white/10 dark:border-[#18383d] bg-[#14213D] dark:bg-[#0B0F16] p-5 text-white shadow-xl">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/10">
         <div>
           <p className="text-xs text-slate-400">
             {lang === 'fr' ? 'Aperçu démo · Grille 7×7 (49 points)' : lang === 'es' ? 'Vista demo · Cuadrícula 7×7 (49 puntos)' : 'Demo Preview · 7×7 Geo-Grid (49 pins)'}
@@ -118,7 +121,8 @@ export function GeoGridMockup({ lang, businessName }: { lang: Lang; businessName
           </ul>
         </div>
       </div>
-    </div>
+      </div>
+    </RevealBlock>
   );
 }
 
@@ -132,50 +136,53 @@ export function AuditScoreMockup({ lang }: { lang: Lang }) {
   ];
 
   return (
-    <div className="rounded-2xl border border-[#E5EAF1] bg-white p-6 shadow-sm">
-      <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#E5EAF1]">
-        <div>
-          <p className="text-xs text-[#64748B]">
-            {lang === 'fr' ? 'Audit SEO local · Démo' : lang === 'es' ? 'Auditoría SEO local · Demo' : 'Local SEO Audit · Demo'}
-          </p>
-          <h4 className="font-display text-lg font-bold text-[#14213D]">
-            {lang === 'fr' ? '116 facteurs · 9 catégories' : lang === 'es' ? '116 factores · 9 categorías' : '116 factors · 9 categories'}
-          </h4>
+    <RevealBlock variant="depth" delayMs={60}>
+      <div className="relative h-full overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#0B0F16] p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#16B8A6]/60">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
+        <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#E5EAF1] dark:border-[#1D232D]">
+          <div>
+            <p className="text-xs text-[#64748B] dark:text-slate-400">
+              {lang === 'fr' ? 'Audit SEO local · Démo' : lang === 'es' ? 'Auditoría SEO local · Demo' : 'Local SEO Audit · Demo'}
+            </p>
+            <h4 className="font-display text-lg font-bold text-[#14213D] dark:text-white">
+              {lang === 'fr' ? '116 facteurs · 9 catégories' : lang === 'es' ? '116 factores · 9 categorías' : '116 factors · 9 categories'}
+            </h4>
+          </div>
+          <div className="text-right tabular-nums">
+            <span className="font-display text-3xl font-extrabold text-[#14213D] dark:text-white">72</span>
+            <span className="text-sm text-[#64748B] dark:text-slate-400">/100</span>
+          </div>
         </div>
-        <div className="text-right tabular-nums">
-          <span className="font-display text-3xl font-extrabold text-[#14213D]">72</span>
-          <span className="text-sm text-[#64748B]">/100</span>
-        </div>
-      </div>
 
-      <ul className="mt-4 divide-y divide-[#E5EAF1]">
-        {categories.map((cat) => (
-          <li key={cat.name.en} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-            <span className="flex items-center gap-2.5 text-[#202B3C]">
-              {cat.status === 'ok' ? (
-                <Check className="h-4 w-4 text-[#0E7A6E] shrink-0" />
-              ) : cat.status === 'fix' ? (
-                <X className="h-4 w-4 text-rose-600 shrink-0" />
-              ) : (
-                <AlertCircle className="h-4 w-4 text-amber-600 shrink-0" />
-              )}
-              <span>{cat.name[lang]}</span>
-            </span>
-            <span
-              className={`text-xs font-semibold shrink-0 ${
-                cat.status === 'ok' ? 'text-[#0E7A6E]' : cat.status === 'fix' ? 'text-rose-600' : 'text-amber-700'
-              }`}
-            >
-              {cat.status === 'ok'
-                ? 'OK'
-                : cat.status === 'fix'
-                ? lang === 'fr' ? 'À corriger' : lang === 'es' ? 'Corregir' : 'Fix first'
-                : lang === 'fr' ? 'À suivre' : lang === 'es' ? 'Revisar' : 'Monitor'}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
+        <ul className="mt-4 divide-y divide-[#E5EAF1] dark:divide-[#1D232D]">
+          {categories.map((cat) => (
+            <li key={cat.name.en} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+              <span className="flex items-center gap-2.5 text-[#202B3C] dark:text-slate-200">
+                {cat.status === 'ok' ? (
+                  <Check className="h-4 w-4 text-[#0E7A6E] dark:text-[#2DD4BF] shrink-0" />
+                ) : cat.status === 'fix' ? (
+                  <X className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0" />
+                ) : (
+                  <AlertCircle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                )}
+                <span>{cat.name[lang]}</span>
+              </span>
+              <span
+                className={`text-xs font-semibold shrink-0 ${
+                  cat.status === 'ok' ? 'text-[#0E7A6E] dark:text-[#2DD4BF]' : cat.status === 'fix' ? 'text-rose-600 dark:text-rose-400' : 'text-amber-700 dark:text-amber-400'
+                }`}
+              >
+                {cat.status === 'ok'
+                  ? 'OK'
+                  : cat.status === 'fix'
+                  ? lang === 'fr' ? 'À corriger' : lang === 'es' ? 'Corregir' : 'Fix first'
+                  : lang === 'fr' ? 'À suivre' : lang === 'es' ? 'Revisar' : 'Monitor'}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </RevealBlock>
   );
 }
 
@@ -188,8 +195,10 @@ export function AiVisibilityMockup({ lang }: { lang: Lang }) {
   ];
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#14213D] p-6 text-white">
-      <p className="text-xs text-slate-400">
+    <RevealBlock variant="depth" delayMs={140}>
+      <div className="relative h-full overflow-hidden rounded-2xl border border-white/10 dark:border-[#18383d] bg-[#14213D] dark:bg-[#0c1d21] p-6 text-white transition-all duration-300 hover:-translate-y-1 hover:border-[#16B8A6]/60">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
+        <p className="text-xs text-slate-400">
         {lang === 'fr' ? 'Visibilité IA (données démo)' : lang === 'es' ? 'Visibilidad IA (datos demo)' : 'AI Visibility Check (demo data)'}
       </p>
       <p className="mt-1 text-sm font-medium text-slate-200">
@@ -223,7 +232,8 @@ export function AiVisibilityMockup({ lang }: { lang: Lang }) {
         </span>
         <span className="font-mono-data font-bold text-[#16B8A6]">75% (3/4)</span>
       </div>
-    </div>
+      </div>
+    </RevealBlock>
   );
 }
 
@@ -231,89 +241,95 @@ export function AiAssistantActionMockup({ lang }: { lang: Lang }) {
   const [confirmed, setConfirmed] = useState(false);
 
   return (
-    <div className="rounded-2xl border border-[#E5EAF1] bg-white p-6 shadow-sm space-y-4">
-      <div className="flex items-center justify-between border-b border-[#E5EAF1] pb-3">
-        <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#14213D]">
-          <Sparkles className="h-4 w-4 text-[#16B8A6]" />
-          {lang === 'fr' ? 'Assistant IA · Action guidée (démo)' : lang === 'es' ? 'Asistente IA · Acción guiada (demo)' : 'AI Assistant · Guided Action (demo)'}
-        </span>
-      </div>
-
-      <div className="ml-auto max-w-[85%] rounded-xl bg-[#14213D] px-4 py-2.5 text-xs text-white">
-        {lang === 'fr'
-          ? 'Que dois-je corriger pour entrer dans le top 3 ?'
-          : lang === 'es'
-          ? '¿Qué debo priorizar para entrar al top 3?'
-          : 'What should I fix first to reach the top 3?'}
-      </div>
-
-      <div className="max-w-[92%] rounded-xl bg-[#F7F9FC] border border-[#E5EAF1] p-4 text-xs leading-relaxed text-[#202B3C]">
-        {lang === 'fr'
-          ? 'Votre concurrent #1 dispose de 2 catégories secondaires supplémentaires et publie 3 Google Posts par semaine. Je recommande d’ajouter les catégories manquantes puis de planifier 4 posts ce mois-ci.'
-          : lang === 'es'
-          ? 'Tu competidor #1 usa 2 categorías adicionales y publica 3 Google Posts por semana. Sugiero añadir categorías y programar 4 posts.'
-          : 'Your #1 local competitor lists 2 additional secondary categories and publishes 3 weekly Google Posts. I recommend adding those categories and scheduling 4 posts.'}
-
-        <div className="mt-3 pt-3 border-t border-[#E5EAF1] flex flex-wrap items-center justify-between gap-2">
-          <span className="font-semibold text-[#14213D]">
-            {lang === 'fr' ? 'Planifier 4 Google Posts' : lang === 'es' ? 'Programar 4 Google Posts' : 'Schedule 4 Google Posts'}
+    <RevealBlock variant="depth">
+      <div className="relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#0B0F16] p-6 shadow-sm space-y-4">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
+        <div className="flex items-center justify-between border-b border-[#E5EAF1] dark:border-[#1D232D] pb-3">
+          <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#14213D] dark:text-white">
+            <Sparkles className="h-4 w-4 text-[#16B8A6]" />
+            {lang === 'fr' ? 'Assistant IA · Action guidée (démo)' : lang === 'es' ? 'Asistente IA · Acción guiada (demo)' : 'AI Assistant · Guided Action (demo)'}
           </span>
-          {confirmed ? (
-            <span className="inline-flex items-center gap-1 text-[#0E7A6E] font-semibold">
-              <Check className="h-3.5 w-3.5" />
-              {lang === 'fr' ? 'Aperçu confirmé' : lang === 'es' ? 'Vista confirmada' : 'Preview queued'}
+        </div>
+
+        <div className="ml-auto max-w-[85%] rounded-xl bg-[#14213D] dark:bg-[#16B8A6]/15 border border-transparent dark:border-[#16B8A6]/30 px-4 py-2.5 text-xs text-white">
+          {lang === 'fr'
+            ? 'Que dois-je corriger pour entrer dans le top 3 ?'
+            : lang === 'es'
+            ? '¿Qué debo priorizar para entrar al top 3?'
+            : 'What should I fix first to reach the top 3?'}
+        </div>
+
+        <div className="max-w-[92%] rounded-xl bg-[#F7F9FC] dark:bg-[#0D121A] border border-[#E5EAF1] dark:border-[#1F2735] p-4 text-xs leading-relaxed text-[#202B3C] dark:text-slate-200">
+          {lang === 'fr'
+            ? 'Votre concurrent #1 dispose de 2 catégories secondaires supplémentaires et publie 3 Google Posts par semaine. Je recommande d’ajouter les catégories manquantes puis de planifier 4 posts ce mois-ci.'
+            : lang === 'es'
+            ? 'Tu competidor #1 usa 2 categorías adicionales y publica 3 Google Posts por semana. Sugiero añadir categorías y programar 4 posts.'
+            : 'Your #1 local competitor lists 2 additional secondary categories and publishes 3 weekly Google Posts. I recommend adding those categories and scheduling 4 posts.'}
+
+          <div className="mt-3 pt-3 border-t border-[#E5EAF1] dark:border-[#1F2735] flex flex-wrap items-center justify-between gap-2">
+            <span className="font-semibold text-[#14213D] dark:text-white">
+              {lang === 'fr' ? 'Planifier 4 Google Posts' : lang === 'es' ? 'Programar 4 Google Posts' : 'Schedule 4 Google Posts'}
             </span>
-          ) : (
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmed(true)}
-                className="rounded-md bg-[#16B8A6] px-3 py-1.5 text-xs font-semibold text-[#0B1426] hover:bg-[#19ccb8]"
-              >
-                {lang === 'fr' ? 'Confirmer' : lang === 'es' ? 'Confirmar' : 'Confirm'}
-              </button>
-            </div>
-          )}
+            {confirmed ? (
+              <span className="inline-flex items-center gap-1 text-[#0E7A6E] dark:text-[#2DD4BF] font-semibold">
+                <Check className="h-3.5 w-3.5" />
+                {lang === 'fr' ? 'Aperçu confirmé' : lang === 'es' ? 'Vista confirmada' : 'Preview queued'}
+              </span>
+            ) : (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setConfirmed(true)}
+                  className="rounded-md bg-[#16B8A6] px-3 py-1.5 text-xs font-semibold text-[#0B1426] hover:bg-[#19ccb8]"
+                >
+                  {lang === 'fr' ? 'Confirmer' : lang === 'es' ? 'Confirmar' : 'Confirm'}
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
-    </div>
+    </RevealBlock>
   );
 }
 
 export function ReviewSocialCardMockup({ lang }: { lang: Lang }) {
   return (
-    <div className="rounded-2xl border border-[#E5EAF1] bg-white p-6 shadow-sm">
-      <div className="flex items-center justify-between pb-3 border-b border-[#E5EAF1]">
-        <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#14213D]">
-          <MessageSquare className="h-4 w-4 text-[#16B8A6]" />
-          {lang === 'fr' ? 'Avis 5 étoiles → Visuel Réseaux' : lang === 'es' ? 'Reseña 5 estrellas → Post social' : '5-Star Review → Social Post'}
-        </span>
-        <span className="text-xs text-[#64748B]">Feed · Story</span>
-      </div>
-      <div className="mt-4 rounded-xl bg-[#14213D] p-5 text-white">
-        <div className="flex items-center gap-1 text-[#F4B942]">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Star key={i} className="h-4 w-4 fill-current" />
-          ))}
+    <RevealBlock variant="depth" delayMs={220}>
+      <div className="relative h-full overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#0B0F16] p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#16B8A6]/60">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
+        <div className="flex items-center justify-between pb-3 border-b border-[#E5EAF1] dark:border-[#1D232D]">
+          <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#14213D] dark:text-white">
+            <MessageSquare className="h-4 w-4 text-[#16B8A6]" />
+            {lang === 'fr' ? 'Avis 5 étoiles → Visuel Réseaux' : lang === 'es' ? 'Reseña 5 estrellas → Post social' : '5-Star Review → Social Post'}
+          </span>
+          <span className="text-xs text-[#64748B] dark:text-slate-400">Feed · Story</span>
         </div>
-        <p className="mt-3 text-sm leading-relaxed text-slate-100">
-          {lang === 'fr'
-            ? '« Accueil ponctuel, coupe impeccable et rappel SMS très pratique quand j’ai appelé entre deux rendez-vous. »'
-            : lang === 'es'
-            ? '“Atención puntual, corte impecable y SMS automático muy útil cuando llamé fuera de horario.”'
-            : '“On-time appointment, sharp cut, and the missed-call text back made booking effortless.”'}
-        </p>
-        <p className="mt-4 text-xs text-slate-400">
-          {lang === 'fr' ? 'Exemple démo · Google Review' : lang === 'es' ? 'Ejemplo demo · Google Review' : 'Demo example · Google Review'}
-        </p>
+        <div className="mt-4 rounded-xl bg-[#14213D] dark:bg-[#0c1d21] border border-transparent dark:border-[#18383d] p-5 text-white">
+          <div className="flex items-center gap-1 text-[#F4B942]">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Star key={i} className="h-4 w-4 fill-current" />
+            ))}
+          </div>
+          <p className="mt-3 text-sm leading-relaxed text-slate-100">
+            {lang === 'fr'
+              ? '« Accueil ponctuel, coupe impeccable et rappel SMS très pratique quand j’ai appelé entre deux rendez-vous. »'
+              : lang === 'es'
+              ? '“Atención puntual, corte impecable y SMS automático muy útil cuando llamé fuera de horario.”'
+              : '“On-time appointment, sharp cut, and the missed-call text back made booking effortless.”'}
+          </p>
+          <p className="mt-4 text-xs text-slate-400">
+            {lang === 'fr' ? 'Exemple démo · Google Review' : lang === 'es' ? 'Ejemplo demo · Google Review' : 'Demo example · Google Review'}
+          </p>
+        </div>
+        <div className="mt-3 flex items-center justify-between text-xs text-[#64748B] dark:text-slate-400">
+          <span className="inline-flex items-center gap-1.5">
+            <Calendar className="h-3.5 w-3.5 text-[#16B8A6]" />
+            {lang === 'fr' ? 'Réponse IA préparée automatiquement' : lang === 'es' ? 'Respuesta IA lista para publicar' : 'AI reply drafted automatically'}
+          </span>
+        </div>
       </div>
-      <div className="mt-3 flex items-center justify-between text-xs text-[#64748B]">
-        <span className="inline-flex items-center gap-1.5">
-          <Calendar className="h-3.5 w-3.5" />
-          {lang === 'fr' ? 'Réponse IA préparée automatiquement' : lang === 'es' ? 'Respuesta IA lista para publicar' : 'AI reply drafted automatically'}
-        </span>
-      </div>
-    </div>
+    </RevealBlock>
   );
 }
 
@@ -329,120 +345,123 @@ export function RoiCalculator({ lang }: { lang: Lang }) {
   const monthsCovered = (clientValue / systemCost).toFixed(1);
 
   return (
-    <div className="rounded-2xl border border-[#E5EAF1] bg-white p-6 sm:p-8 shadow-sm">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-6 border-b border-[#E5EAF1]">
-        <div>
-          <div className="flex items-center justify-between text-sm mb-2">
-            <label htmlFor="lb-ltv" className="font-medium text-[#334155]">
-              {lang === 'fr' ? 'Valeur moyenne d’un client (an)' : lang === 'es' ? 'Valor medio por cliente' : 'Average client value'}
-            </label>
-            <span className="font-mono-data font-bold text-[#14213D]">${clientValue.toLocaleString()}</span>
+    <RevealBlock variant="depth">
+      <div className="relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1F2735] bg-white dark:bg-[#0B0F16] p-6 sm:p-8 shadow-sm">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-6 border-b border-[#E5EAF1] dark:border-[#1D232D]">
+          <div>
+            <div className="flex items-center justify-between text-sm mb-2">
+              <label htmlFor="lb-ltv" className="font-medium text-[#334155] dark:text-slate-300">
+                {lang === 'fr' ? 'Valeur moyenne d’un client (an)' : lang === 'es' ? 'Valor medio por cliente' : 'Average client value'}
+              </label>
+              <span className="font-mono-data font-bold text-[#14213D] dark:text-white">${clientValue.toLocaleString()}</span>
+            </div>
+            <input
+              id="lb-ltv"
+              type="range"
+              min={200}
+              max={5000}
+              step={100}
+              value={clientValue}
+              onChange={(e) => setClientValue(Number(e.target.value))}
+              className="lb-slider w-full"
+            />
           </div>
-          <input
-            id="lb-ltv"
-            type="range"
-            min={200}
-            max={5000}
-            step={100}
-            value={clientValue}
-            onChange={(e) => setClientValue(Number(e.target.value))}
-            className="lb-slider w-full"
-          />
-        </div>
 
-        <div>
-          <div className="flex items-center justify-between text-sm mb-2">
-            <label htmlFor="lb-clients" className="font-medium text-[#334155]">
-              {lang === 'fr' ? 'Nouveaux clients / mois' : lang === 'es' ? 'Nuevos clientes / mes' : 'New clients per month'}
-            </label>
-            <span className="font-mono-data font-bold text-[#14213D]">{clientsPerMonth}</span>
-          </div>
-          <input
-            id="lb-clients"
-            type="range"
-            min={1}
-            max={15}
-            step={1}
-            value={clientsPerMonth}
-            onChange={(e) => setClientsPerMonth(Number(e.target.value))}
-            className="lb-slider w-full"
-          />
-        </div>
-      </div>
-
-      <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-xl bg-[#F7F9FC] p-4 border border-[#E5EAF1]">
-          <p className="text-xs text-[#64748B]">
-            {lang === 'fr' ? 'Revenu mensuel estimé' : lang === 'es' ? 'Ingresos mensuales estimados' : 'Est. monthly revenue'}
-          </p>
-          <p className="mt-1 font-display text-2xl font-extrabold text-[#14213D] tabular-nums">
-            ${monthlyRevenue.toLocaleString()}
-          </p>
-        </div>
-        <div className="rounded-xl bg-[#F7F9FC] p-4 border border-[#E5EAF1]">
-          <p className="text-xs text-[#64748B]">
-            {lang === 'fr' ? 'Forfait mensuel illustratif' : lang === 'es' ? 'Plan ilustrativo mensual' : 'Illustrative monthly plan'}
-          </p>
-          <p className="mt-1 font-display text-2xl font-extrabold text-[#14213D] tabular-nums">${systemCost}</p>
-        </div>
-        <div className="rounded-xl bg-[#F0FDFA] p-4 border border-[#16B8A6]/30">
-          <p className="text-xs text-[#0E7A6E]">
-            {lang === 'fr' ? 'Multiple illustratif' : lang === 'es' ? 'Múltiplo ilustrativo' : 'Illustrative return ratio'}
-          </p>
-          <p className="mt-1 font-display text-2xl font-extrabold text-[#0E7A6E] tabular-nums">{roiMultiple}×</p>
-        </div>
-      </div>
-
-      <div className="mt-6 space-y-3">
-        <div>
-          <div className="flex justify-between text-xs mb-1">
-            <span className="font-medium text-[#334155]">
-              {lang === 'fr' ? '12 mois de revenus additionnels' : lang === 'es' ? '12 meses de ingresos estimados' : 'One year of new revenue'}
-            </span>
-            <span className="font-mono-data font-bold text-[#0E7A6E]">${annualRevenue.toLocaleString()}</span>
-          </div>
-          <div className="h-2.5 w-full rounded-full bg-[#E5EAF1] overflow-hidden">
-            <div className="h-full rounded-full bg-[#16B8A6]" style={{ width: '100%' }} />
-          </div>
-        </div>
-        <div>
-          <div className="flex justify-between text-xs mb-1">
-            <span className="text-[#64748B]">
-              {lang === 'fr' ? '12 mois du système (référence)' : lang === 'es' ? '12 meses del sistema' : 'One year of system cost'}
-            </span>
-            <span className="font-mono-data text-[#475569]">${annualCost.toLocaleString()}</span>
-          </div>
-          <div className="h-2.5 w-full rounded-full bg-[#E5EAF1] overflow-hidden">
-            <div
-              className="h-full rounded-full bg-[#14213D]"
-              style={{ width: `${Math.min(100, Math.max(3, (annualCost / annualRevenue) * 100))}%` }}
+          <div>
+            <div className="flex items-center justify-between text-sm mb-2">
+              <label htmlFor="lb-clients" className="font-medium text-[#334155] dark:text-slate-300">
+                {lang === 'fr' ? 'Nouveaux clients / mois' : lang === 'es' ? 'Nuevos clientes / mes' : 'New clients per month'}
+              </label>
+              <span className="font-mono-data font-bold text-[#14213D] dark:text-white">{clientsPerMonth}</span>
+            </div>
+            <input
+              id="lb-clients"
+              type="range"
+              min={1}
+              max={15}
+              step={1}
+              value={clientsPerMonth}
+              onChange={(e) => setClientsPerMonth(Number(e.target.value))}
+              className="lb-slider w-full"
             />
           </div>
         </div>
-      </div>
 
-      <div className="mt-6 rounded-xl bg-[#14213D] p-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <TrendingUp className="h-5 w-5 text-[#16B8A6] shrink-0 mt-0.5" />
-          <p className="text-sm text-slate-200">
-            {lang === 'fr'
-              ? `Un seul nouveau client couvre environ ${monthsCovered} mois de système.`
-              : lang === 'es'
-              ? `Un solo cliente nuevo cubre aproximadamente ${monthsCovered} meses del sistema.`
-              : `One single new client covers roughly ${monthsCovered} months of the platform.`}
-          </p>
+        <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="rounded-xl bg-[#F7F9FC] dark:bg-[#0D121A] p-4 border border-[#E5EAF1] dark:border-[#1F2735]">
+            <p className="text-xs text-[#64748B] dark:text-slate-400">
+              {lang === 'fr' ? 'Revenu mensuel estimé' : lang === 'es' ? 'Ingresos mensuales estimados' : 'Est. monthly revenue'}
+            </p>
+            <p className="mt-1 font-display text-2xl font-extrabold text-[#14213D] dark:text-white tabular-nums">
+              ${monthlyRevenue.toLocaleString()}
+            </p>
+          </div>
+          <div className="rounded-xl bg-[#F7F9FC] dark:bg-[#0D121A] p-4 border border-[#E5EAF1] dark:border-[#1F2735]">
+            <p className="text-xs text-[#64748B] dark:text-slate-400">
+              {lang === 'fr' ? 'Forfait mensuel illustratif' : lang === 'es' ? 'Plan ilustrativo mensual' : 'Illustrative monthly plan'}
+            </p>
+            <p className="mt-1 font-display text-2xl font-extrabold text-[#14213D] dark:text-white tabular-nums">${systemCost}</p>
+          </div>
+          <div className="rounded-xl bg-[#F0FDFA] dark:bg-[#072220] p-4 border border-[#16B8A6]/30">
+            <p className="text-xs text-[#0E7A6E] dark:text-[#2DD4BF]">
+              {lang === 'fr' ? 'Multiple illustratif' : lang === 'es' ? 'Múltiplo ilustrativo' : 'Illustrative return ratio'}
+            </p>
+            <p className="mt-1 font-display text-2xl font-extrabold text-[#0E7A6E] dark:text-[#2DD4BF] tabular-nums">{roiMultiple}×</p>
+          </div>
         </div>
-        <div className="shrink-0">
-          <svg width="140" height="44" viewBox="0 0 140 44" aria-label="Ads vs Owned Rankings illustration">
-            <path d="M2 36 L40 24 L68 18 L68 38 L138 38" fill="none" stroke="#64748B" strokeWidth="2" strokeDasharray="3 3" />
-            <path d="M2 38 Q42 32 76 21 T138 6" fill="none" stroke="#16B8A6" strokeWidth="2.5" strokeLinecap="round" />
-            <line x1="68" y1="6" x2="68" y2="40" stroke="#F4B942" strokeWidth="1" strokeDasharray="2 2" />
-          </svg>
-          <p className="text-[10px] text-slate-400 text-right">
-            {lang === 'fr' ? 'Pub arrêtée vs SEO acquis' : lang === 'es' ? 'Anuncios vs SEO propio' : 'Paid Ads vs. Owned SEO'}
-          </p>
+
+        <div className="mt-6 space-y-3">
+          <div>
+            <div className="flex justify-between text-xs mb-1">
+              <span className="font-medium text-[#334155] dark:text-slate-300">
+                {lang === 'fr' ? '12 mois de revenus additionnels' : lang === 'es' ? '12 meses de ingresos estimados' : 'One year of new revenue'}
+              </span>
+              <span className="font-mono-data font-bold text-[#0E7A6E] dark:text-[#2DD4BF]">${annualRevenue.toLocaleString()}</span>
+            </div>
+            <div className="h-2.5 w-full rounded-full bg-[#E5EAF1] dark:bg-[#1F2735] overflow-hidden">
+              <div className="h-full rounded-full bg-gradient-to-r from-[#16B8A6] to-[#618EFF]" style={{ width: '100%' }} />
+            </div>
+          </div>
+          <div>
+            <div className="flex justify-between text-xs mb-1">
+              <span className="text-[#64748B] dark:text-slate-400">
+                {lang === 'fr' ? '12 mois du système (référence)' : lang === 'es' ? '12 meses del sistema' : 'One year of system cost'}
+              </span>
+              <span className="font-mono-data text-[#475569] dark:text-slate-300">${annualCost.toLocaleString()}</span>
+            </div>
+            <div className="h-2.5 w-full rounded-full bg-[#E5EAF1] dark:bg-[#1F2735] overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[#14213D] dark:bg-slate-400"
+                style={{ width: `${Math.min(100, Math.max(3, (annualCost / annualRevenue) * 100))}%` }}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-6 rounded-xl bg-[#14213D] dark:bg-[#0c1d21] border border-transparent dark:border-[#18383d] p-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <TrendingUp className="h-5 w-5 text-[#16B8A6] shrink-0 mt-0.5" />
+            <p className="text-sm text-slate-200">
+              {lang === 'fr'
+                ? `Un seul nouveau client couvre environ ${monthsCovered} mois de système.`
+                : lang === 'es'
+                ? `Un solo cliente nuevo cubre aproximadamente ${monthsCovered} meses del sistema.`
+                : `One single new client covers roughly ${monthsCovered} months of the platform.`}
+            </p>
+          </div>
+          <div className="shrink-0">
+            <svg width="140" height="44" viewBox="0 0 140 44" aria-label="Ads vs Owned Rankings illustration">
+              <path d="M2 36 L40 24 L68 18 L68 38 L138 38" fill="none" stroke="#64748B" strokeWidth="2" strokeDasharray="3 3" />
+              <path d="M2 38 Q42 32 76 21 T138 6" fill="none" stroke="#16B8A6" strokeWidth="2.5" strokeLinecap="round" />
+              <line x1="68" y1="6" x2="68" y2="40" stroke="#F4B942" strokeWidth="1" strokeDasharray="2 2" />
+            </svg>
+            <p className="text-[10px] text-slate-400 text-right">
+              {lang === 'fr' ? 'Pub arrêtée vs SEO acquis' : lang === 'es' ? 'Anuncios vs SEO propio' : 'Paid Ads vs. Owned SEO'}
+            </p>
+          </div>
         </div>
       </div>
-    </div>
+    </RevealBlock>
   );
 }

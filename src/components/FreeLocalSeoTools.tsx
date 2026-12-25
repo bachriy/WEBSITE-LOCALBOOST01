@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Copy, Check } from 'lucide-react';
 import type { Lang } from '../types/site';
 import { RealQrCode } from './RealQrCode';
+import { RevealBlock } from './SectionMotion';
 
 interface FreeLocalSeoToolsProps {
   lang: Lang;
@@ -135,25 +136,28 @@ export function FreeLocalSeoTools({ lang, initialToolId, embedded = false }: Fre
     setList(list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
   };
 
+  const inputCls =
+    'rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] px-3.5 py-2.5 text-sm text-[#14213D] dark:text-slate-100 placeholder:text-[#94A3B8] focus:border-[#16B8A6] focus:outline-none';
+
   return (
     <div className="space-y-6">
       {embedded && (
-        <div className="max-w-2xl">
-          <h2 className="font-display text-3xl font-extrabold tracking-tight text-[#14213D]">
+        <RevealBlock variant="slide-right" className="max-w-2xl">
+          <h2 className="font-display text-3xl font-extrabold tracking-tight text-[#14213D] dark:text-white">
             {lang === 'fr'
               ? 'Outils SEO locaux gratuits'
               : lang === 'es'
               ? 'Herramientas SEO locales gratuitas'
               : 'Free Local SEO Tools'}
           </h2>
-          <p className="mt-2 text-sm text-[#475569]">
+          <p className="mt-2 text-sm text-[#475569] dark:text-slate-300">
             {lang === 'fr'
               ? 'Ces 8 outils fonctionnent instantanément dans votre navigateur sans API externe.'
               : lang === 'es'
               ? 'Estas 8 herramientas funcionan en tu navegador sin necesidad de API externa.'
               : 'All 8 modular tools run locally in your browser with zero external API keys required.'}
           </p>
-        </div>
+        </RevealBlock>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -163,10 +167,10 @@ export function FreeLocalSeoTools({ lang, initialToolId, embedded = false }: Fre
               key={tool.id}
               type="button"
               onClick={() => setActiveTool(tool.id)}
-              className={`w-full rounded-xl px-4 py-3 text-left text-sm font-semibold border transition-colors ${
+              className={`w-full rounded-xl px-4 py-3 text-left text-sm font-semibold border transition-all duration-200 ${
                 activeTool === tool.id
-                  ? 'bg-[#14213D] text-white border-[#14213D]'
-                  : 'bg-white text-[#334155] border-[#E5EAF1] hover:border-[#16B8A6]'
+                  ? 'bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426] border-[#14213D] dark:border-[#16B8A6] shadow-md'
+                  : 'bg-white dark:bg-[#0B0F16] text-[#334155] dark:text-slate-200 border-[#E5EAF1] dark:border-[#1D232D] hover:border-[#16B8A6]'
               }`}
             >
               {tool.title[lang]}
@@ -174,16 +178,18 @@ export function FreeLocalSeoTools({ lang, initialToolId, embedded = false }: Fre
           ))}
         </div>
 
-        <div className="lg:col-span-8 rounded-2xl border border-[#E5EAF1] bg-white p-6 sm:p-8 shadow-sm">
+        <RevealBlock variant="depth" className="lg:col-span-8">
+        <div className="relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0B0F16] p-6 sm:p-8 shadow-sm">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
           {activeTool === 'checklist' && (
             <div>
-              <div className="flex items-center justify-between pb-4 border-b border-[#E5EAF1]">
-                <h3 className="font-display text-2xl font-bold text-[#14213D]">Local SEO Checklist</h3>
-                <span className="font-mono-data text-sm font-bold text-[#0E7A6E]">
+              <div className="flex items-center justify-between pb-4 border-b border-[#E5EAF1] dark:border-[#1D232D]">
+                <h3 className="font-display text-2xl font-bold text-[#14213D] dark:text-white">Local SEO Checklist</h3>
+                <span className="font-mono-data text-sm font-bold text-[#0E7A6E] dark:text-[#2DD4BF]">
                   {checkedSeo.length}/{SEO_CHECKLIST_ITEMS.length}
                 </span>
               </div>
-              <div className="mt-4 divide-y divide-[#E5EAF1]">
+              <div className="mt-4 divide-y divide-[#E5EAF1] dark:divide-[#1D232D]">
                 {SEO_CHECKLIST_ITEMS.map((item) => (
                   <label key={item} className="flex items-center gap-3 py-3 text-sm cursor-pointer">
                     <input
@@ -192,7 +198,7 @@ export function FreeLocalSeoTools({ lang, initialToolId, embedded = false }: Fre
                       onChange={() => toggleItem(checkedSeo, setCheckedSeo, item)}
                       className="h-4 w-4 accent-[#16B8A6]"
                     />
-                    <span className={checkedSeo.includes(item) ? 'line-through text-[#64748B]' : 'text-[#202B3C]'}>
+                    <span className={checkedSeo.includes(item) ? 'line-through text-[#64748B] dark:text-slate-500' : 'text-[#202B3C] dark:text-slate-200'}>
                       {item}
                     </span>
                   </label>
@@ -203,13 +209,13 @@ export function FreeLocalSeoTools({ lang, initialToolId, embedded = false }: Fre
 
           {activeTool === 'gbp-audit' && (
             <div>
-              <div className="flex items-center justify-between pb-4 border-b border-[#E5EAF1]">
-                <h3 className="font-display text-2xl font-bold text-[#14213D]">Google Business Profile Checklist</h3>
-                <span className="font-mono-data text-sm font-bold text-[#0E7A6E]">
+              <div className="flex items-center justify-between pb-4 border-b border-[#E5EAF1] dark:border-[#1D232D]">
+                <h3 className="font-display text-2xl font-bold text-[#14213D] dark:text-white">Google Business Profile Checklist</h3>
+                <span className="font-mono-data text-sm font-bold text-[#0E7A6E] dark:text-[#2DD4BF]">
                   {Math.round((checkedGbp.length / GBP_ITEMS.length) * 100)}%
                 </span>
               </div>
-              <div className="mt-4 divide-y divide-[#E5EAF1]">
+              <div className="mt-4 divide-y divide-[#E5EAF1] dark:divide-[#1D232D]">
                 {GBP_ITEMS.map((item) => (
                   <label key={item} className="flex items-center gap-3 py-3 text-sm cursor-pointer">
                     <input
@@ -218,7 +224,7 @@ export function FreeLocalSeoTools({ lang, initialToolId, embedded = false }: Fre
                       onChange={() => toggleItem(checkedGbp, setCheckedGbp, item)}
                       className="h-4 w-4 accent-[#16B8A6]"
                     />
-                    <span className="text-[#202B3C]">{item}</span>
+                    <span className="text-[#202B3C] dark:text-slate-200">{item}</span>
                   </label>
                 ))}
               </div>
@@ -227,16 +233,16 @@ export function FreeLocalSeoTools({ lang, initialToolId, embedded = false }: Fre
 
           {activeTool === 'keywords' && (
             <div className="space-y-5">
-              <h3 className="font-display text-2xl font-bold text-[#14213D]">Local Keyword Generator</h3>
+              <h3 className="font-display text-2xl font-bold text-[#14213D] dark:text-white">Local Keyword Generator</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <input value={kwService} onChange={(e) => setKwService(e.target.value)} placeholder="Service (e.g. Barber)" className="rounded-lg border border-[#E5EAF1] px-3.5 py-2.5 text-sm" />
-                <input value={kwCity} onChange={(e) => setKwCity(e.target.value)} placeholder="City (e.g. Austin)" className="rounded-lg border border-[#E5EAF1] px-3.5 py-2.5 text-sm" />
+                <input value={kwService} onChange={(e) => setKwService(e.target.value)} placeholder="Service (e.g. Barber)" className={inputCls} />
+                <input value={kwCity} onChange={(e) => setKwCity(e.target.value)} placeholder="City (e.g. Austin)" className={inputCls} />
               </div>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {generatedKeywords.map((kw) => (
-                  <li key={kw} className="flex items-center justify-between rounded-lg bg-[#F7F9FC] border border-[#E5EAF1] px-3.5 py-2 text-xs font-medium text-[#14213D]">
+                  <li key={kw} className="flex items-center justify-between rounded-lg bg-[#F7F9FC] dark:bg-[#0D121A] border border-[#E5EAF1] dark:border-[#1F2735] px-3.5 py-2 text-xs font-medium text-[#14213D] dark:text-slate-200">
                     <span>{kw}</span>
-                    <button type="button" onClick={() => copyText(kw, kw)} className="text-[#64748B] hover:text-[#0E7A6E]">
+                    <button type="button" onClick={() => copyText(kw, kw)} className="text-[#64748B] dark:text-slate-400 hover:text-[#0E7A6E] dark:hover:text-[#2DD4BF]">
                       {copied === kw ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                     </button>
                   </li>
@@ -247,23 +253,23 @@ export function FreeLocalSeoTools({ lang, initialToolId, embedded = false }: Fre
 
           {activeTool === 'review-link' && (
             <div className="space-y-5">
-              <h3 className="font-display text-2xl font-bold text-[#14213D]">Google Review Link Generator</h3>
+              <h3 className="font-display text-2xl font-bold text-[#14213D] dark:text-white">Google Review Link Generator</h3>
               <div>
-                <label className="block text-xs font-semibold text-[#334155] mb-1.5">Google Place ID</label>
+                <label className="block text-xs font-semibold text-[#334155] dark:text-slate-300 mb-1.5">Google Place ID</label>
                 <input
                   value={placeId}
                   onChange={(e) => setPlaceId(e.target.value)}
-                  className="w-full rounded-lg border border-[#E5EAF1] px-3.5 py-2.5 text-sm font-mono-data"
+                  className={`w-full font-mono-data ${inputCls}`}
                 />
               </div>
-              <div className="flex items-center gap-2 rounded-lg bg-[#F7F9FC] border border-[#E5EAF1] p-3 text-xs font-mono-data break-all">
+              <div className="flex items-center gap-2 rounded-lg bg-[#F7F9FC] dark:bg-[#0D121A] border border-[#E5EAF1] dark:border-[#1F2735] p-3 text-xs font-mono-data text-[#202B3C] dark:text-slate-200 break-all">
                 <span className="flex-1">{reviewUrl}</span>
-                <button type="button" onClick={() => copyText(reviewUrl, 'rev')} className="shrink-0 text-[#0E7A6E] font-semibold inline-flex items-center gap-1">
+                <button type="button" onClick={() => copyText(reviewUrl, 'rev')} className="shrink-0 text-[#0E7A6E] dark:text-[#2DD4BF] font-semibold inline-flex items-center gap-1">
                   {copied === 'rev' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                   Copy
                 </button>
               </div>
-              <div className="pt-2">
+              <div className="pt-2 inline-block lb-keep-light rounded-xl bg-white p-3 border border-[#E5EAF1]">
                 <RealQrCode value={reviewUrl} size={156} />
               </div>
             </div>
@@ -271,17 +277,17 @@ export function FreeLocalSeoTools({ lang, initialToolId, embedded = false }: Fre
 
           {activeTool === 'description' && (
             <div className="space-y-4">
-              <h3 className="font-display text-2xl font-bold text-[#14213D]">Business Description Generator</h3>
+              <h3 className="font-display text-2xl font-bold text-[#14213D] dark:text-white">Business Description Generator</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input value={bizName} onChange={(e) => setBizName(e.target.value)} placeholder="Business name" className="rounded-lg border border-[#E5EAF1] px-3.5 py-2 text-sm" />
-                <input value={bizArea} onChange={(e) => setBizArea(e.target.value)} placeholder="Neighborhood / City" className="rounded-lg border border-[#E5EAF1] px-3.5 py-2 text-sm" />
+                <input value={bizName} onChange={(e) => setBizName(e.target.value)} placeholder="Business name" className={inputCls} />
+                <input value={bizArea} onChange={(e) => setBizArea(e.target.value)} placeholder="Neighborhood / City" className={inputCls} />
               </div>
-              <input value={bizTrade} onChange={(e) => setBizTrade(e.target.value)} placeholder="Trade / Category" className="w-full rounded-lg border border-[#E5EAF1] px-3.5 py-2 text-sm" />
-              <input value={bizStrength} onChange={(e) => setBizStrength(e.target.value)} placeholder="Key strengths" className="w-full rounded-lg border border-[#E5EAF1] px-3.5 py-2 text-sm" />
-              <div className="rounded-xl bg-[#F7F9FC] border border-[#E5EAF1] p-4 text-sm leading-relaxed text-[#202B3C]">
+              <input value={bizTrade} onChange={(e) => setBizTrade(e.target.value)} placeholder="Trade / Category" className={`w-full ${inputCls}`} />
+              <input value={bizStrength} onChange={(e) => setBizStrength(e.target.value)} placeholder="Key strengths" className={`w-full ${inputCls}`} />
+              <div className="rounded-xl bg-[#F7F9FC] dark:bg-[#0D121A] border border-[#E5EAF1] dark:border-[#1F2735] p-4 text-sm leading-relaxed text-[#202B3C] dark:text-slate-200">
                 {generatedDesc}
               </div>
-              <button type="button" onClick={() => copyText(generatedDesc, 'desc')} className="inline-flex items-center gap-2 rounded-lg bg-[#14213D] px-4 py-2 text-xs font-semibold text-white">
+              <button type="button" onClick={() => copyText(generatedDesc, 'desc')} className="inline-flex items-center gap-2 rounded-lg bg-[#14213D] dark:bg-[#16B8A6] px-4 py-2 text-xs font-semibold text-white dark:text-[#0B1426] hover:bg-[#1c2d52] dark:hover:bg-[#19ccb8] transition-colors">
                 {copied === 'desc' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 <span>{copied === 'desc' ? 'Copied' : 'Copy Description'}</span>
               </button>
@@ -290,13 +296,13 @@ export function FreeLocalSeoTools({ lang, initialToolId, embedded = false }: Fre
 
           {activeTool === 'score' && (
             <div className="space-y-5">
-              <div className="flex items-center justify-between border-b border-[#E5EAF1] pb-4">
-                <h3 className="font-display text-2xl font-bold text-[#14213D]">Local SEO Score Calculator</h3>
-                <span className="font-display text-3xl font-extrabold text-[#0E7A6E] tabular-nums">{overallScore}/100</span>
+              <div className="flex items-center justify-between border-b border-[#E5EAF1] dark:border-[#1D232D] pb-4">
+                <h3 className="font-display text-2xl font-bold text-[#14213D] dark:text-white">Local SEO Score Calculator</h3>
+                <span className="font-display text-3xl font-extrabold text-[#0E7A6E] dark:text-[#2DD4BF] tabular-nums">{overallScore}/100</span>
               </div>
               {(Object.keys(scores) as Array<keyof typeof scores>).map((k) => (
                 <div key={k}>
-                  <div className="flex justify-between text-xs font-semibold mb-1.5 uppercase text-[#475569]">
+                  <div className="flex justify-between text-xs font-semibold mb-1.5 uppercase text-[#475569] dark:text-slate-300">
                     <span>{k}</span>
                     <span className="font-mono-data">{scores[k]}%</span>
                   </div>
@@ -315,19 +321,19 @@ export function FreeLocalSeoTools({ lang, initialToolId, embedded = false }: Fre
 
           {activeTool === 'nap' && (
             <div className="space-y-5">
-              <h3 className="font-display text-2xl font-bold text-[#14213D]">NAP Consistency Checker</h3>
+              <h3 className="font-display text-2xl font-bold text-[#14213D] dark:text-white">NAP Consistency Checker</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div className="space-y-2.5">
-                  <p className="font-semibold text-[#14213D]">Primary Website Record</p>
-                  <input value={napBase.name} onChange={(e) => setNapBase((p) => ({ ...p, name: e.target.value }))} className="w-full rounded-lg border border-[#E5EAF1] px-3 py-2 text-sm" />
-                  <input value={napBase.address} onChange={(e) => setNapBase((p) => ({ ...p, address: e.target.value }))} className="w-full rounded-lg border border-[#E5EAF1] px-3 py-2 text-sm" />
-                  <input value={napBase.phone} onChange={(e) => setNapBase((p) => ({ ...p, phone: e.target.value }))} className="w-full rounded-lg border border-[#E5EAF1] px-3 py-2 text-sm" />
+                  <p className="font-semibold text-[#14213D] dark:text-white">Primary Website Record</p>
+                  <input value={napBase.name} onChange={(e) => setNapBase((p) => ({ ...p, name: e.target.value }))} className={`w-full ${inputCls}`} />
+                  <input value={napBase.address} onChange={(e) => setNapBase((p) => ({ ...p, address: e.target.value }))} className={`w-full ${inputCls}`} />
+                  <input value={napBase.phone} onChange={(e) => setNapBase((p) => ({ ...p, phone: e.target.value }))} className={`w-full ${inputCls}`} />
                 </div>
                 <div className="space-y-2.5">
-                  <p className="font-semibold text-[#14213D]">Directory Listing Record</p>
-                  <input value={napDir.name} onChange={(e) => setNapDir((p) => ({ ...p, name: e.target.value }))} className="w-full rounded-lg border border-[#E5EAF1] px-3 py-2 text-sm" />
-                  <input value={napDir.address} onChange={(e) => setNapDir((p) => ({ ...p, address: e.target.value }))} className="w-full rounded-lg border border-[#E5EAF1] px-3 py-2 text-sm" />
-                  <input value={napDir.phone} onChange={(e) => setNapDir((p) => ({ ...p, phone: e.target.value }))} className="w-full rounded-lg border border-[#E5EAF1] px-3 py-2 text-sm" />
+                  <p className="font-semibold text-[#14213D] dark:text-white">Directory Listing Record</p>
+                  <input value={napDir.name} onChange={(e) => setNapDir((p) => ({ ...p, name: e.target.value }))} className={`w-full ${inputCls}`} />
+                  <input value={napDir.address} onChange={(e) => setNapDir((p) => ({ ...p, address: e.target.value }))} className={`w-full ${inputCls}`} />
+                  <input value={napDir.phone} onChange={(e) => setNapDir((p) => ({ ...p, phone: e.target.value }))} className={`w-full ${inputCls}`} />
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-3 text-xs font-semibold">
@@ -335,7 +341,9 @@ export function FreeLocalSeoTools({ lang, initialToolId, embedded = false }: Fre
                   <div
                     key={field}
                     className={`rounded-lg p-3 border text-center uppercase ${
-                      napMatches[field] ? 'bg-[#F0FDFA] border-[#16B8A6]/40 text-[#0E7A6E]' : 'bg-rose-50 border-rose-200 text-rose-700'
+                      napMatches[field]
+                        ? 'bg-[#F0FDFA] dark:bg-[#072220] border-[#16B8A6]/40 text-[#0E7A6E] dark:text-[#2DD4BF]'
+                        : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/50 text-rose-700 dark:text-rose-300'
                     }`}
                   >
                     {field}: {napMatches[field] ? 'Match' : 'Mismatch'}
@@ -347,18 +355,19 @@ export function FreeLocalSeoTools({ lang, initialToolId, embedded = false }: Fre
 
           {activeTool === 'schema' && (
             <div className="space-y-4">
-              <h3 className="font-display text-2xl font-bold text-[#14213D]">LocalBusiness Schema (JSON-LD)</h3>
-              <input value={schemaSite} onChange={(e) => setSchemaSite(e.target.value)} placeholder="https://example.com" className="w-full rounded-lg border border-[#E5EAF1] px-3.5 py-2 text-sm" />
-              <pre className="rounded-xl bg-[#0B1426] text-slate-200 p-4 text-xs font-mono-data overflow-x-auto leading-relaxed">
+              <h3 className="font-display text-2xl font-bold text-[#14213D] dark:text-white">LocalBusiness Schema (JSON-LD)</h3>
+              <input value={schemaSite} onChange={(e) => setSchemaSite(e.target.value)} placeholder="https://example.com" className={`w-full ${inputCls}`} />
+              <pre className="rounded-xl bg-[#0B1426] dark:bg-[#05080D] border border-white/10 text-slate-200 p-4 text-xs font-mono-data overflow-x-auto leading-relaxed">
                 {schemaJson}
               </pre>
-              <button type="button" onClick={() => copyText(schemaJson, 'schema')} className="inline-flex items-center gap-2 rounded-lg bg-[#14213D] px-4 py-2 text-xs font-semibold text-white">
+              <button type="button" onClick={() => copyText(schemaJson, 'schema')} className="inline-flex items-center gap-2 rounded-lg bg-[#14213D] dark:bg-[#16B8A6] px-4 py-2 text-xs font-semibold text-white dark:text-[#0B1426] hover:bg-[#1c2d52] dark:hover:bg-[#19ccb8] transition-colors">
                 {copied === 'schema' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 <span>{copied === 'schema' ? 'Copied JSON-LD' : 'Copy JSON-LD'}</span>
               </button>
             </div>
           )}
         </div>
+        </RevealBlock>
       </div>
     </div>
   );

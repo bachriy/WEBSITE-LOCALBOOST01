@@ -21,6 +21,7 @@ import {
   CompatibleEditorsSection,
   ModernWebTechSection,
 } from './WebsitesCraftShowcase';
+import { RevealBlock, SectionBackdrop } from './SectionMotion';
 
 interface WebsitesShowcaseSectionProps {
   lang: Lang;
@@ -641,49 +642,65 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
 
       {/* 1. COMMON FRUSTRATIONS */}
       <div className="space-y-8">
-        <div className="max-w-3xl">
-          <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D]">
+        <RevealBlock variant="slide-right" className="max-w-3xl">
+          <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D] dark:text-white">
             {lang === 'fr'
               ? 'Les 8 problèmes les plus fréquents des sites d’entreprises locales.'
               : lang === 'es'
               ? 'Los 8 problemas más habituales en webs de negocios locales.'
               : 'The 8 frustrations we hear most from local business owners.'}
           </h2>
-          <p className="mt-3 text-sm sm:text-base text-[#475569] leading-relaxed">
+          <p className="mt-3 text-sm sm:text-base text-[#475569] dark:text-slate-300 leading-relaxed">
             {lang === 'fr'
               ? 'Voici ce que nous corrigeons systématiquement avant la mise en ligne de chaque nouveau site LocalBoost.'
               : lang === 'es'
               ? 'Esto es lo que corregimos de serie antes de publicar cada nueva web LocalBoost.'
               : 'Every frustration below shaped the structure, conversion flow, and SEO foundation built into our websites.'}
           </p>
-        </div>
+        </RevealBlock>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {FRUSTRATIONS.map((item) => (
-            <div
+        <div
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"
+          style={{ perspective: '1400px' }}
+        >
+          {FRUSTRATIONS.map((item, idx) => (
+            <RevealBlock
               key={item.en}
-              className="rounded-xl border border-[#E5EAF1] bg-[#F0FDFA] p-5 flex flex-col gap-2"
+              variant="depth"
+              delayMs={idx * 70}
+              className="group relative overflow-hidden rounded-xl border border-[#E5EAF1] dark:border-[#1D232D] bg-[#F0FDFA] dark:bg-[#0B1219] p-5 flex flex-col gap-2 transition-all duration-300 hover:-translate-y-1 hover:border-[#16B8A6]/60 hover:shadow-[0_16px_36px_rgba(22,184,166,0.14)]"
             >
-              <span className="font-display text-2xl font-bold text-[#0E7A6E] leading-none" aria-hidden="true">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF] opacity-75 group-hover:opacity-100 transition-opacity"
+              />
+              <span className="font-display text-2xl font-bold text-[#0E7A6E] dark:text-[#2DD4BF] leading-none" aria-hidden="true">
                 «
               </span>
-              <p className="text-sm font-semibold text-[#14213D] leading-snug">{t(item, lang)}</p>
-            </div>
+              <p className="text-sm font-semibold text-[#14213D] dark:text-slate-100 leading-snug">{t(item, lang)}</p>
+            </RevealBlock>
           ))}
         </div>
       </div>
 
       {/* 2. EVERY COMPLAINT BECAME A FEATURE */}
-      <div className="rounded-2xl border border-[#E5EAF1] bg-white p-6 sm:p-10 space-y-8">
+      <RevealBlock
+        variant="depth"
+        className="relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0B0F16] p-6 sm:p-10 space-y-8"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]"
+        />
         <div className="max-w-2xl">
-          <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D]">
+          <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D] dark:text-white">
             {lang === 'fr'
               ? 'Chaque plainte est devenue une caractéristique.'
               : lang === 'es'
               ? 'Cada queja se convirtió en una función.'
               : 'Every complaint became a built-in feature.'}
           </h2>
-          <p className="mt-2.5 text-sm sm:text-base text-[#475569] leading-relaxed">
+          <p className="mt-2.5 text-sm sm:text-base text-[#475569] dark:text-slate-300 leading-relaxed">
             {lang === 'fr'
               ? 'Un site web pensé pour les questions concrètes que se posent réellement les dirigeants d’entreprises locales.'
               : lang === 'es'
@@ -692,28 +709,28 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
           </p>
         </div>
 
-        <div className="divide-y divide-[#E5EAF1]">
+        <div className="divide-y divide-[#E5EAF1] dark:divide-[#1D232D]">
           {COMPLAINT_TO_FEATURE.map((row) => (
             <div
               key={row.title.en}
-              className="py-5 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-start"
+              className="py-5 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-start rounded-lg transition-colors hover:bg-[#F7F9FC]/60 dark:hover:bg-white/[0.02]"
             >
               <div className="md:col-span-5 flex items-start gap-3">
                 <CheckCircle2 className="h-5 w-5 text-[#16B8A6] shrink-0 mt-0.5" />
-                <p className="text-xs sm:text-sm text-[#64748B] line-through decoration-[#0E7A6E]/60">
+                <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400 line-through decoration-[#0E7A6E]/60 dark:decoration-[#2DD4BF]/60">
                   {t(row.complaint, lang)}
                 </p>
               </div>
               <div className="md:col-span-7 space-y-1">
-                <h3 className="font-display text-base sm:text-lg font-bold text-[#14213D]">
+                <h3 className="font-display text-base sm:text-lg font-bold text-[#14213D] dark:text-white">
                   {t(row.title, lang)}
                 </h3>
-                <p className="text-sm text-[#475569] leading-relaxed">{t(row.detail, lang)}</p>
+                <p className="text-sm text-[#475569] dark:text-slate-300 leading-relaxed">{t(row.detail, lang)}</p>
               </div>
             </div>
           ))}
         </div>
-      </div>
+      </RevealBlock>
 
       {/* 2B. INTERACTIVE COLORS & BACKGROUNDS CUSTOMIZER */}
       <ColorCustomizerSection lang={lang} />
@@ -721,16 +738,16 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
       {/* 3. COMPLETE CATALOG: NEW ANIMATED STRUCTURE MODELS (01–13) + LOCAL TRADES */}
       <div className="space-y-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div className="max-w-3xl">
-            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D] text-balance">
+          <RevealBlock variant="slide-right" className="max-w-3xl">
+            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D] dark:text-white text-balance">
               {lang === 'fr'
                 ? 'Quelques modèles de notre bibliothèque de structures vivantes et colorées.'
                 : lang === 'es'
                 ? 'Algunos modelos de nuestra biblioteca de estructuras vivas y coloridas.'
                 : 'A selection from our library of vivid, animated website structures.'}
             </h2>
-          </div>
-          <div className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-white border border-[#E5EAF1] p-1 self-start shrink-0">
+          </RevealBlock>
+          <div className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-white dark:bg-[#0B0F16] border border-[#E5EAF1] dark:border-[#1D232D] p-1 self-start shrink-0">
             {[
               { id: 'all' as const, label: lang === 'fr' ? 'Toutes (13)' : 'All (13)' },
               { id: 'preserved' as const, label: lang === 'fr' ? 'Professions conservées (9)' : 'Preserved (9)' },
@@ -741,7 +758,7 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
                 type="button"
                 onClick={() => setStructureFilter(f.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
-                  structureFilter === f.id ? 'bg-[#16B8A6] text-[#0B1426]' : 'text-[#475569] hover:text-[#14213D]'
+                  structureFilter === f.id ? 'bg-[#16B8A6] text-[#0B1426]' : 'text-[#475569] dark:text-slate-300 hover:text-[#14213D] dark:hover:text-white'
                 }`}
               >
                 {f.label}
@@ -750,16 +767,19 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {visibleStructures.map((item) => {
+        <div
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+          style={{ perspective: '1400px' }}
+        >
+          {visibleStructures.map((item, idx) => {
               const isDarkCard = item.textHex === '#FFFFFF';
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => setActiveStructureModal(item.id)}
-                  className="group rounded-2xl border border-[#E5EAF1] overflow-hidden text-left transition-all duration-200 hover:-translate-y-1 hover:border-[#16B8A6] flex flex-col justify-between"
-                  style={{ backgroundColor: item.bgHex, color: item.textHex }}
+                  className="group rounded-2xl border border-[#E5EAF1] dark:border-[#1D232D] overflow-hidden text-left transition-all duration-300 hover:-translate-y-1.5 hover:border-[#16B8A6] hover:shadow-[0_22px_48px_rgba(20,33,61,0.16)] dark:hover:shadow-[0_22px_52px_rgba(0,0,0,0.65)] flex flex-col justify-between lb-depth-emerge"
+                  style={{ backgroundColor: item.bgHex, color: item.textHex, animationDelay: `${Math.min(idx, 8) * 70}ms` }}
                 >
                   <div>
                     <div className="relative aspect-[16/10] w-full overflow-hidden">
@@ -844,10 +864,16 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
         </div>
 
         {/* AI Design Style Transfer Feature Callout */}
-        <div className="rounded-2xl bg-[#0B1426] text-white border border-white/10 p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-5 space-y-4">
+        <RevealBlock
+          variant="depth"
+          className="relative overflow-hidden rounded-2xl bg-[#0B1426] text-white border border-white/10 p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+        >
+          <SectionBackdrop variant="dark" withBeams />
+          <div className="relative lg:col-span-5 space-y-4">
             <h3 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-balance">
-              AI Design Style Transfer
+              <span className="bg-gradient-to-r from-[#2DD4BF] via-[#618EFF] to-[#2DD4BF] bg-[length:200%_auto] bg-clip-text text-transparent lb-gradient-flow">
+                AI Design Style Transfer
+              </span>
             </h3>
             <p className="text-sm text-slate-300 leading-relaxed">
               {lang === 'fr'
@@ -873,11 +899,11 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
             </button>
           </div>
 
-          <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div className="relative lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-3">
             {STYLE_TRANSFER_DIMENSIONS.map((dim, idx) => (
               <div
                 key={dim.en}
-                className="rounded-xl bg-white/5 border border-white/10 p-4 space-y-1.5"
+                className="rounded-xl bg-white/5 border border-white/10 p-4 space-y-1.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#16B8A6]/50 hover:bg-white/[0.08]"
               >
                 <span className="font-mono text-[11px] font-semibold text-[#16B8A6] tabular-nums">
                   0{idx + 1}
@@ -888,7 +914,7 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
               </div>
             ))}
           </div>
-        </div>
+        </RevealBlock>
       </div>
 
       {/* 3B. COMPATIBLE PAGE BUILDERS & EDITORS */}
@@ -897,28 +923,28 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
       {/* 4. PRICING */}
       <div id="service-pricing" className="space-y-8 scroll-mt-24">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-          <div className="max-w-2xl">
-            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D]">
+          <RevealBlock variant="slide-right" className="max-w-2xl">
+            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D] dark:text-white">
               {lang === 'fr'
                 ? 'Des sites à plus de 3 500 $, accessibles en paiement mensuel.'
                 : lang === 'es'
                 ? 'Webs de más de $3,500, disponibles en pago mensual.'
                 : 'A $3,500+ website. Paid monthly with zero setup fee.'}
             </h2>
-            <p className="mt-2.5 text-sm text-[#475569] leading-relaxed">
+            <p className="mt-2.5 text-sm text-[#475569] dark:text-slate-300 leading-relaxed">
               {lang === 'fr'
                 ? 'Nous concevons d’abord votre site de A à Z, sans frais d’installation. Vous pouvez aussi l’acheter directement pour économiser jusqu’à 1 557 $.'
                 : lang === 'es'
                 ? 'Creamos tu web completa primero, sin cuota de alta. También puedes comprarla directamente y ahorrar hasta $1,557.'
                 : 'We build your site first with no upfront shock — or buy it outright and save up to $1,557.'}
             </p>
-          </div>
-          <div className="inline-flex rounded-xl bg-white border border-[#E5EAF1] p-1 self-start shrink-0">
+          </RevealBlock>
+          <div className="inline-flex rounded-xl bg-white dark:bg-[#0B0F16] border border-[#E5EAF1] dark:border-[#1D232D] p-1 self-start shrink-0">
             <button
               type="button"
               onClick={() => setWebBilling('monthly')}
               className={`px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
-                webBilling === 'monthly' ? 'bg-[#14213D] text-white' : 'text-[#475569] hover:text-[#14213D]'
+                webBilling === 'monthly' ? 'bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]' : 'text-[#475569] dark:text-slate-300 hover:text-[#14213D] dark:hover:text-white'
               }`}
             >
               {lang === 'fr' ? 'Paiement mensuel' : lang === 'es' ? 'Pago mensual' : 'Monthly'}
@@ -927,7 +953,7 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
               type="button"
               onClick={() => setWebBilling('buyout')}
               className={`px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
-                webBilling === 'buyout' ? 'bg-[#14213D] text-white' : 'text-[#475569] hover:text-[#14213D]'
+                webBilling === 'buyout' ? 'bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]' : 'text-[#475569] dark:text-slate-300 hover:text-[#14213D] dark:hover:text-white'
               }`}
             >
               {lang === 'fr'
@@ -939,19 +965,28 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {WEBSITE_PLANS.map((plan) => (
-            <div
+        <div
+          className="grid grid-cols-1 md:grid-cols-3 gap-6"
+          style={{ perspective: '1400px' }}
+        >
+          {WEBSITE_PLANS.map((plan, idx) => (
+            <RevealBlock
               key={plan.id}
-              className={`rounded-2xl border p-7 flex flex-col justify-between ${
+              variant="depth"
+              delayMs={idx * 130}
+              className={`relative overflow-hidden rounded-2xl border p-7 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl ${
                 plan.highlight
-                  ? 'bg-[#0B1426] text-white border-[#0B1426]'
-                  : 'bg-white text-[#202B3C] border-[#E5EAF1]'
+                  ? 'bg-[#0B1426] dark:bg-[#0c1d21] text-white border-[#16B8A6] shadow-xl'
+                  : 'bg-white dark:bg-[#0B0F16] text-[#202B3C] dark:text-slate-100 border-[#E5EAF1] dark:border-[#1D232D] hover:border-[#16B8A6]/60'
               }`}
             >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]"
+              />
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className={`font-display text-xl font-bold ${plan.highlight ? 'text-white' : 'text-[#14213D]'}`}>
+                  <h3 className={`font-display text-xl font-bold ${plan.highlight ? 'text-white' : 'text-[#14213D] dark:text-white'}`}>
                     {t(plan.name, lang)}
                   </h3>
                   {plan.highlight && (
@@ -960,7 +995,7 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
                     </span>
                   )}
                 </div>
-                <p className={`text-xs mt-1.5 leading-relaxed ${plan.highlight ? 'text-slate-300' : 'text-[#64748B]'}`}>
+                <p className={`text-xs mt-1.5 leading-relaxed ${plan.highlight ? 'text-slate-300' : 'text-[#64748B] dark:text-slate-400'}`}>
                   {t(plan.tagline, lang)}
                 </p>
 
@@ -968,12 +1003,12 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
                   <p className="font-display text-4xl font-extrabold tabular-nums">
                     ${webBilling === 'monthly' ? plan.monthly : plan.buyout.toLocaleString()}
                     {webBilling === 'monthly' && (
-                      <span className={`text-xs font-normal ml-1 ${plan.highlight ? 'text-slate-300' : 'text-[#64748B]'}`}>
+                      <span className={`text-xs font-normal ml-1 ${plan.highlight ? 'text-slate-300' : 'text-[#64748B] dark:text-slate-400'}`}>
                         {lang === 'fr' ? '/mois' : lang === 'es' ? '/mes' : '/mo'}
                       </span>
                     )}
                   </p>
-                  <p className={`mt-1 text-xs ${plan.highlight ? 'text-[#16B8A6]' : 'text-[#0E7A6E]'}`}>
+                  <p className={`mt-1 text-xs ${plan.highlight ? 'text-[#16B8A6]' : 'text-[#0E7A6E] dark:text-[#2DD4BF]'}`}>
                     {webBilling === 'monthly'
                       ? lang === 'fr'
                         ? `Ou achat unique : ${plan.buyout.toLocaleString()} $ (économisez ${plan.savings.toLocaleString()} $)`
@@ -988,7 +1023,7 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
                   </p>
                 </div>
 
-                <ul className={`mt-6 space-y-2.5 text-sm ${plan.highlight ? 'text-slate-200' : 'text-[#334155]'}`}>
+                <ul className={`mt-6 space-y-2.5 text-sm ${plan.highlight ? 'text-slate-200' : 'text-[#334155] dark:text-slate-300'}`}>
                   {plan.features.map((f) => (
                     <li key={f.en} className="flex items-start gap-2.5">
                       <Check className="h-4 w-4 text-[#16B8A6] shrink-0 mt-0.5" />
@@ -1016,7 +1051,7 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
               >
                 {t(plan.cta, lang)}
               </button>
-            </div>
+            </RevealBlock>
           ))}
         </div>
 
@@ -1029,15 +1064,22 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
         </p>
 
         {/* 8 SHARED INCLUSIONS */}
-        <div className="rounded-2xl border border-[#E5EAF1] bg-white p-6 sm:p-8 space-y-5">
-          <h3 className="font-display text-lg font-bold text-[#14213D]">
+        <RevealBlock
+          variant="depth"
+          className="relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0B0F16] p-6 sm:p-8 space-y-5"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]"
+          />
+          <h3 className="font-display text-lg font-bold text-[#14213D] dark:text-white">
             {lang === 'fr'
               ? 'Inclus dans chaque formule'
               : lang === 'es'
               ? 'Incluido en todos los planes'
               : 'Included with every website plan'}
           </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-sm text-[#334155]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-sm text-[#334155] dark:text-slate-300">
             {SHARED_INCLUSIONS.map((inc) => (
               <div key={inc.en} className="flex items-start gap-2.5">
                 <Check className="h-4 w-4 text-[#16B8A6] shrink-0 mt-0.5" />
@@ -1045,11 +1087,12 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
               </div>
             ))}
           </div>
-        </div>
+        </RevealBlock>
 
         {/* GUIDANCE CTA BAR */}
-        <div className="rounded-2xl bg-[#0B1426] text-white p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
+        <div className="relative overflow-hidden rounded-2xl bg-[#0B1426] text-white border border-white/10 p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <SectionBackdrop variant="dark" withBeams />
+          <div className="relative space-y-1">
             <h3 className="font-display text-lg font-bold text-white">
               {lang === 'fr'
                 ? 'Vous hésitez sur la formule adaptée ?'
@@ -1071,7 +1114,7 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
               onNavigate({ page: 'legal', legalId: 'contact' });
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="rounded-lg bg-[#16B8A6] px-5 py-2.5 text-xs font-bold text-[#0B1426] hover:bg-[#19ccb8] transition-colors shrink-0 self-start sm:self-auto whitespace-nowrap"
+            className="relative rounded-lg bg-[#16B8A6] px-5 py-2.5 text-xs font-bold text-[#0B1426] hover:bg-[#19ccb8] transition-all hover:-translate-y-0.5 shrink-0 self-start sm:self-auto whitespace-nowrap"
           >
             {lang === 'fr' ? 'Parler à l’équipe' : lang === 'es' ? 'Hablar con el equipo' : 'Book a Call'}
           </button>
@@ -1083,64 +1126,77 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
 
       {/* 5. ZERO-RISK PILLARS */}
       <div className="space-y-8">
-        <div className="max-w-2xl">
-          <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D]">
+        <RevealBlock variant="slide-right" className="max-w-2xl">
+          <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14213D] dark:text-white">
             {lang === 'fr'
               ? 'Vous ne prenez aucun risque. Nous assumons le lancement.'
               : lang === 'es'
               ? 'Sin riesgo inicial. Nosotros nos encargamos.'
               : 'Zero upfront risk. You stay in control.'}
           </h2>
-          <p className="mt-2.5 text-sm sm:text-base text-[#475569] leading-relaxed">
+          <p className="mt-2.5 text-sm sm:text-base text-[#475569] dark:text-slate-300 leading-relaxed">
             {lang === 'fr'
               ? 'Nous bâtissons votre site complet avant tout engagement long terme. S’il ne vous convient pas, vous arrêtez librement.'
               : lang === 'es'
               ? 'Creamos tu web completa antes de cualquier compromiso largo. Si no te encaja, puedes detenerlo.'
               : 'We design the complete site before asking for a big commitment, backed by transparent monthly terms.'}
           </p>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {ZERO_RISK_PILLARS.map((pillar) => {
+        </RevealBlock>
+        <div
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+          style={{ perspective: '1400px' }}
+        >
+          {ZERO_RISK_PILLARS.map((pillar, idx) => {
             const Icon = pillar.icon;
             return (
-              <div
+              <RevealBlock
                 key={pillar.title.en}
-                className="rounded-xl border border-[#E5EAF1] bg-[#F0FDFA] p-5 space-y-2.5"
+                variant="depth"
+                delayMs={idx * 110}
+                className="group relative overflow-hidden rounded-xl border border-[#E5EAF1] dark:border-[#1D232D] bg-[#F0FDFA] dark:bg-[#0B1219] p-5 space-y-2.5 transition-all duration-300 hover:-translate-y-1 hover:border-[#16B8A6]/60 hover:shadow-lg"
               >
-                <Icon className="h-5 w-5 text-[#0E7A6E]" />
-                <h3 className="font-display text-base font-bold text-[#14213D]">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF] opacity-80"
+                />
+                <Icon className="h-5 w-5 text-[#0E7A6E] dark:text-[#2DD4BF]" />
+                <h3 className="font-display text-base font-bold text-[#14213D] dark:text-white">
                   {t(pillar.title, lang)}
                 </h3>
-                <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#475569] dark:text-slate-300 leading-relaxed">
                   {t(pillar.desc, lang)}
                 </p>
-              </div>
+              </RevealBlock>
             );
           })}
         </div>
       </div>
 
       {/* 6. FINAL ROI BANNER */}
-      <div className="rounded-2xl bg-[#14213D] text-white px-6 py-12 sm:p-14 text-center space-y-5">
-        <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight max-w-2xl mx-auto leading-tight">
+      <RevealBlock
+        variant="depth"
+        className="relative overflow-hidden rounded-2xl bg-[#0B1426] border border-white/10 text-white px-6 py-12 sm:p-14 text-center space-y-5"
+      >
+        <SectionBackdrop variant="dark" withBeams />
+        <h2 className="relative font-display text-3xl sm:text-4xl font-extrabold tracking-tight max-w-2xl mx-auto leading-tight lb-headline-enter-right">
           {lang === 'fr'
             ? 'Un petit budget ne devrait jamais limiter vos grandes ambitions !'
             : lang === 'es'
             ? '¡Un presupuesto pequeño nunca debería limitar tus grandes ambiciones!'
             : 'A small budget should never limit your big ambitions!'}
         </h2>
-        <p className="text-sm sm:text-base text-slate-300 max-w-xl mx-auto leading-relaxed">
+        <p className="relative text-sm sm:text-base text-slate-300 max-w-xl mx-auto leading-relaxed">
           {lang === 'fr'
             ? 'Profitez de notre expertise en visibilité locale et en gestion des avis Google pour donner à votre entreprise un site web à la hauteur de son image.'
             : lang === 'es'
             ? 'Aprovecha nuestra experiencia en visibilidad local y gestión de reseñas de Google para darle a tu empresa un sitio web a la altura de su imagen.'
             : 'Take advantage of our expertise in local visibility and Google review management to give your business a website that matches its image.'}
         </p>
-        <div className="flex flex-wrap justify-center gap-3 pt-2">
+        <div className="relative flex flex-wrap justify-center gap-3 pt-2">
           <button
             type="button"
             onClick={() => onOpenAuth('signup', { source: 'service', serviceId: 'websites' })}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#16B8A6] px-6 py-3 text-sm font-bold text-[#0B1426] hover:bg-[#19ccb8] transition-colors"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#16B8A6] px-6 py-3 text-sm font-bold text-[#0B1426] hover:bg-[#19ccb8] transition-all hover:-translate-y-0.5 shadow-[0_0_28px_rgba(22,184,166,0.28)]"
           >
             <span>{lang === 'fr' ? 'Commencer dès aujourd’hui' : lang === 'es' ? 'Empezar hoy' : 'Get Started Today'}</span>
             <ArrowRight className="h-4 w-4" />
@@ -1156,14 +1212,14 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
             {lang === 'fr' ? 'Réserver un échange' : lang === 'es' ? 'Solicitar llamada' : 'Book a Call'}
           </button>
         </div>
-        <p className="text-xs text-slate-400">
+        <p className="relative text-xs text-slate-400">
           {lang === 'fr'
             ? 'Sans contrat · Prix garanti · Satisfait ou remboursé 30 jours'
             : lang === 'es'
             ? 'Sin contrato · Precio fijo · Garantía de 30 días'
             : 'No contract · Rate locked · 30-day money-back guarantee'}
         </p>
-      </div>
+      </RevealBlock>
 
       {activeStructureModal && (
         <StructureTemplatesPreview

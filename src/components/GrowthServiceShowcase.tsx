@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { Lang, RouteState } from '../types/site';
 import { ASSETS } from '../data/assets';
+import { RevealBlock } from './SectionMotion';
 
 interface CrmFullSuiteShowcaseProps {
   lang: Lang;
@@ -151,17 +152,19 @@ export function CrmFullSuiteShowcase({
   const activeMsg = messages[msgView];
 
   return (
-    <div className="rounded-2xl border border-[#E5EAF1] bg-white p-6 sm:p-8 shadow-sm">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-6 border-b border-[#E5EAF1]">
+    <RevealBlock variant="depth">
+    <div className="relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0B0F16] p-6 sm:p-8 shadow-sm">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-6 border-b border-[#E5EAF1] dark:border-[#1D232D]">
         <div className="max-w-2xl">
-          <h2 className="font-display text-xl sm:text-2xl font-bold text-[#14213D]">
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-[#14213D] dark:text-white">
             {lang === 'fr'
               ? 'Avis, messages, e-mails et réseaux sociaux au même endroit'
               : lang === 'es'
               ? 'Reseñas, mensajes, correos y redes en un solo lugar'
               : 'Reviews, messages, emails, and social media in one calm home'}
           </h2>
-          <p className="mt-1.5 text-sm text-[#64748B]">
+          <p className="mt-1.5 text-sm text-[#64748B] dark:text-slate-400">
             {lang === 'fr'
               ? 'Une présentation concrète et simple de ce que votre CRM fait gagner à votre entreprise chaque semaine — sans aucun détail technique inutile.'
               : lang === 'es'
@@ -170,7 +173,7 @@ export function CrmFullSuiteShowcase({
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-1.5 bg-[#F7F9FC] border border-[#E5EAF1] p-1 rounded-xl shrink-0">
+        <div className="flex flex-wrap gap-1.5 bg-[#F7F9FC] dark:bg-[#0D121A] border border-[#E5EAF1] dark:border-[#1F2735] p-1 rounded-xl shrink-0">
           {suiteTabs.map((tab) => {
             const Icon = tab.icon;
             return (
@@ -180,8 +183,8 @@ export function CrmFullSuiteShowcase({
                 onClick={() => setSuiteTab(tab.id)}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
                   suiteTab === tab.id
-                    ? 'bg-[#14213D] text-white'
-                    : 'text-[#475569] hover:text-[#14213D]'
+                    ? 'bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]'
+                    : 'text-[#475569] dark:text-slate-300 hover:text-[#14213D] dark:hover:text-white'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -202,8 +205,8 @@ export function CrmFullSuiteShowcase({
                 onClick={() => setReviewView('reply')}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap ${
                   reviewView === 'reply'
-                    ? 'bg-[#F0FDFA] border-[#16B8A6] text-[#0E7A6E]'
-                    : 'border-[#E5EAF1] text-[#475569] hover:text-[#14213D]'
+                    ? 'bg-[#F0FDFA] dark:bg-[#072220] border-[#16B8A6] text-[#0E7A6E] dark:text-[#2DD4BF]'
+                    : 'border-[#E5EAF1] dark:border-[#1F2735] text-[#475569] dark:text-slate-300 hover:text-[#14213D] dark:hover:text-white'
                 }`}
               >
                 <Star className="h-3.5 w-3.5" />
@@ -214,8 +217,8 @@ export function CrmFullSuiteShowcase({
                 onClick={() => setReviewView('visual')}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap ${
                   reviewView === 'visual'
-                    ? 'bg-[#F0FDFA] border-[#16B8A6] text-[#0E7A6E]'
-                    : 'border-[#E5EAF1] text-[#475569] hover:text-[#14213D]'
+                    ? 'bg-[#F0FDFA] dark:bg-[#072220] border-[#16B8A6] text-[#0E7A6E] dark:text-[#2DD4BF]'
+                    : 'border-[#E5EAF1] dark:border-[#1F2735] text-[#475569] dark:text-slate-300 hover:text-[#14213D] dark:hover:text-white'
                 }`}
               >
                 <ImageIcon className="h-3.5 w-3.5" />
@@ -226,8 +229,8 @@ export function CrmFullSuiteShowcase({
                 onClick={() => setReviewView('alert')}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap ${
                   reviewView === 'alert'
-                    ? 'bg-[#F0FDFA] border-[#16B8A6] text-[#0E7A6E]'
-                    : 'border-[#E5EAF1] text-[#475569] hover:text-[#14213D]'
+                    ? 'bg-[#F0FDFA] dark:bg-[#072220] border-[#16B8A6] text-[#0E7A6E] dark:text-[#2DD4BF]'
+                    : 'border-[#E5EAF1] dark:border-[#1F2735] text-[#475569] dark:text-slate-300 hover:text-[#14213D] dark:hover:text-white'
                 }`}
               >
                 <Bell className="h-3.5 w-3.5" />
@@ -237,14 +240,14 @@ export function CrmFullSuiteShowcase({
 
             {reviewView === 'reply' && (
               <div className="space-y-4">
-                <div className="rounded-xl bg-[#F7F9FC] border border-[#E5EAF1] p-5">
-                  <p className="text-xs font-semibold text-[#64748B]">
+                <div className="rounded-xl bg-[#F7F9FC] dark:bg-[#0D121A] border border-[#E5EAF1] dark:border-[#1F2735] p-5">
+                  <p className="text-xs font-semibold text-[#64748B] dark:text-slate-400">
                     Claire D. · {lang === 'fr' ? 'Avis Google · Hier' : lang === 'es' ? 'Reseña Google · Ayer' : 'Google Review · Yesterday'}
                   </p>
                   <p className="mt-1.5 text-amber-500 text-sm tracking-wide" aria-label="5 stars">
                     ★★★★★
                   </p>
-                  <p className="mt-2 text-sm text-[#202B3C] leading-relaxed">
+                  <p className="mt-2 text-sm text-[#202B3C] dark:text-slate-200 leading-relaxed">
                     {lang === 'fr'
                       ? '« Accueil adorable, intervention rapide et travail impeccable. Je recommande vivement à tout le quartier ! »'
                       : lang === 'es'
@@ -252,11 +255,11 @@ export function CrmFullSuiteShowcase({
                       : '“Warm welcome, fast visit, and spotless work. Happily recommending them to our whole neighborhood!”'}
                   </p>
                 </div>
-                <div className="rounded-xl bg-[#F0FDFA] border border-[#16B8A6]/30 p-5">
-                  <p className="text-xs font-semibold text-[#0E7A6E]">
+                <div className="rounded-xl bg-[#F0FDFA] dark:bg-[#072220] border border-[#16B8A6]/30 p-5">
+                  <p className="text-xs font-semibold text-[#0E7A6E] dark:text-[#2DD4BF]">
                     {lang === 'fr' ? 'Réponse prête à valider en un clic' : lang === 'es' ? 'Respuesta lista en un clic' : 'Warm reply ready to approve'}
                   </p>
-                  <p className="mt-2 text-sm text-[#202B3C] leading-relaxed">
+                  <p className="mt-2 text-sm text-[#202B3C] dark:text-slate-200 leading-relaxed">
                     {lang === 'fr'
                       ? '« Un grand merci Claire pour ce beau retour ! Toute l’équipe est ravie de vous avoir aidée. À très bientôt ! »'
                       : lang === 'es'
@@ -293,10 +296,10 @@ export function CrmFullSuiteShowcase({
             {reviewView === 'alert' && (
               <div className="space-y-4">
                 <div className="rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 p-5">
-                  <p className="text-xs font-semibold text-[#B45309]">
+                  <p className="text-xs font-semibold text-[#B45309] dark:text-amber-400">
                     {lang === 'fr' ? 'Alerte immédiate · Avis 2 étoiles détecté' : lang === 'es' ? 'Aviso inmediato · Reseña de 2 estrellas' : 'Instant alert · 2-star review received'}
                   </p>
-                  <p className="mt-2 text-sm text-[#202B3C] leading-relaxed">
+                  <p className="mt-2 text-sm text-[#202B3C] dark:text-slate-200 leading-relaxed">
                     {lang === 'fr'
                       ? '« Un peu d’attente au téléphone avant de confirmer mon créneau. »'
                       : lang === 'es'
@@ -304,11 +307,11 @@ export function CrmFullSuiteShowcase({
                       : '“Slightly long wait on the phone before confirming my time slot.”'}
                   </p>
                 </div>
-                <div className="rounded-xl bg-[#F7F9FC] border border-[#E5EAF1] p-5">
-                  <p className="text-xs font-semibold text-[#14213D]">
+                <div className="rounded-xl bg-[#F7F9FC] dark:bg-[#0D121A] border border-[#E5EAF1] dark:border-[#1F2735] p-5">
+                  <p className="text-xs font-semibold text-[#14213D] dark:text-white">
                     {lang === 'fr' ? 'Réponse apaisante suggérée' : lang === 'es' ? 'Respuesta serena sugerida' : 'Calm suggested response'}
                   </p>
-                  <p className="mt-2 text-sm text-[#475569] leading-relaxed">
+                  <p className="mt-2 text-sm text-[#475569] dark:text-slate-300 leading-relaxed">
                     {lang === 'fr'
                       ? '« Merci pour votre retour sincère. Nous sommes désolés pour cette attente et restons joignables pour organiser votre prochaine visite en priorité. »'
                       : lang === 'es'
@@ -334,7 +337,7 @@ export function CrmFullSuiteShowcase({
                   onNavigate({ page: 'pricing' });
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="rounded-lg border border-[#E5EAF1] px-4 py-2.5 text-xs font-semibold text-[#14213D] hover:bg-[#F7F9FC] transition-colors whitespace-nowrap"
+                className="rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] px-4 py-2.5 text-xs font-semibold text-[#14213D] dark:text-slate-200 hover:bg-[#F7F9FC] dark:hover:bg-white/10 transition-colors whitespace-nowrap"
               >
                 {lang === 'fr' ? 'Voir les formules' : lang === 'es' ? 'Ver planes' : 'See Plans'}
               </button>
@@ -362,8 +365,8 @@ export function CrmFullSuiteShowcase({
                 onClick={() => setMsgView('instagram')}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap ${
                   msgView === 'instagram'
-                    ? 'bg-[#F0FDFA] border-[#16B8A6] text-[#0E7A6E]'
-                    : 'border-[#E5EAF1] text-[#475569] hover:text-[#14213D]'
+                    ? 'bg-[#F0FDFA] dark:bg-[#072220] border-[#16B8A6] text-[#0E7A6E] dark:text-[#2DD4BF]'
+                    : 'border-[#E5EAF1] dark:border-[#1F2735] text-[#475569] dark:text-slate-300 hover:text-[#14213D] dark:hover:text-white'
                 }`}
               >
                 <MessageCircle className="h-3.5 w-3.5" />
@@ -374,8 +377,8 @@ export function CrmFullSuiteShowcase({
                 onClick={() => setMsgView('messenger')}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap ${
                   msgView === 'messenger'
-                    ? 'bg-[#F0FDFA] border-[#16B8A6] text-[#0E7A6E]'
-                    : 'border-[#E5EAF1] text-[#475569] hover:text-[#14213D]'
+                    ? 'bg-[#F0FDFA] dark:bg-[#072220] border-[#16B8A6] text-[#0E7A6E] dark:text-[#2DD4BF]'
+                    : 'border-[#E5EAF1] dark:border-[#1F2735] text-[#475569] dark:text-slate-300 hover:text-[#14213D] dark:hover:text-white'
                 }`}
               >
                 <MessageCircle className="h-3.5 w-3.5" />
@@ -386,8 +389,8 @@ export function CrmFullSuiteShowcase({
                 onClick={() => setMsgView('email')}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap ${
                   msgView === 'email'
-                    ? 'bg-[#F0FDFA] border-[#16B8A6] text-[#0E7A6E]'
-                    : 'border-[#E5EAF1] text-[#475569] hover:text-[#14213D]'
+                    ? 'bg-[#F0FDFA] dark:bg-[#072220] border-[#16B8A6] text-[#0E7A6E] dark:text-[#2DD4BF]'
+                    : 'border-[#E5EAF1] dark:border-[#1F2735] text-[#475569] dark:text-slate-300 hover:text-[#14213D] dark:hover:text-white'
                 }`}
               >
                 <Mail className="h-3.5 w-3.5" />
@@ -396,17 +399,17 @@ export function CrmFullSuiteShowcase({
             </div>
 
             <div className="space-y-4">
-              <div className="rounded-xl bg-[#F7F9FC] border border-[#E5EAF1] p-5">
-                <p className="text-xs font-semibold text-[#64748B]">
+              <div className="rounded-xl bg-[#F7F9FC] dark:bg-[#0D121A] border border-[#E5EAF1] dark:border-[#1F2735] p-5">
+                <p className="text-xs font-semibold text-[#64748B] dark:text-slate-400">
                   {activeMsg.channel} · {activeMsg.who}
                 </p>
-                <p className="mt-2 text-sm text-[#202B3C] leading-relaxed">{activeMsg.incoming}</p>
+                <p className="mt-2 text-sm text-[#202B3C] dark:text-slate-200 leading-relaxed">{activeMsg.incoming}</p>
               </div>
-              <div className="rounded-xl bg-[#F0FDFA] border border-[#16B8A6]/30 p-5">
-                <p className="text-xs font-semibold text-[#0E7A6E]">
+              <div className="rounded-xl bg-[#F0FDFA] dark:bg-[#072220] border border-[#16B8A6]/30 p-5">
+                <p className="text-xs font-semibold text-[#0E7A6E] dark:text-[#2DD4BF]">
                   {lang === 'fr' ? 'Réponse chaleureuse prête en 10 secondes' : lang === 'es' ? 'Respuesta lista en 10 segundos' : 'Warm reply ready in seconds'}
                 </p>
-                <p className="mt-2 text-sm text-[#202B3C] leading-relaxed">{activeMsg.reply}</p>
+                <p className="mt-2 text-sm text-[#202B3C] dark:text-slate-200 leading-relaxed">{activeMsg.reply}</p>
               </div>
             </div>
 
@@ -443,20 +446,20 @@ export function CrmFullSuiteShowcase({
                   key={wk.title}
                   type="button"
                   onClick={() => setSocialFocus(idx)}
-                  className={`text-left rounded-xl p-4 border transition-colors ${
+                  className={`text-left rounded-xl p-4 border transition-all duration-200 ${
                     socialFocus === idx
-                      ? 'bg-[#14213D] text-white border-[#14213D]'
-                      : 'bg-[#F7F9FC] text-[#202B3C] border-[#E5EAF1] hover:border-[#16B8A6]'
+                      ? 'bg-[#14213D] dark:bg-[#0c1d21] text-white border-[#14213D] dark:border-[#16B8A6]'
+                      : 'bg-[#F7F9FC] dark:bg-[#0D121A] text-[#202B3C] dark:text-slate-200 border-[#E5EAF1] dark:border-[#1F2735] hover:border-[#16B8A6]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-xs font-semibold">
-                    <span className={socialFocus === idx ? 'text-[#16B8A6]' : 'text-[#0E7A6E]'}>{wk.title}</span>
+                    <span className={socialFocus === idx ? 'text-[#16B8A6]' : 'text-[#0E7A6E] dark:text-[#2DD4BF]'}>{wk.title}</span>
                     {socialFocus === idx && <Check className="h-3.5 w-3.5 text-[#16B8A6]" />}
                   </div>
-                  <p className={`text-xs mt-1 ${socialFocus === idx ? 'text-slate-300' : 'text-[#64748B]'}`}>
+                  <p className={`text-xs mt-1 ${socialFocus === idx ? 'text-slate-300' : 'text-[#64748B] dark:text-slate-400'}`}>
                     {wk.network}
                   </p>
-                  <p className={`text-sm mt-2 leading-snug ${socialFocus === idx ? 'text-white' : 'text-[#202B3C]'}`}>
+                  <p className={`text-sm mt-2 leading-snug ${socialFocus === idx ? 'text-white' : 'text-[#202B3C] dark:text-slate-200'}`}>
                     {wk.idea}
                   </p>
                 </button>
@@ -464,8 +467,8 @@ export function CrmFullSuiteShowcase({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <p className="inline-flex items-center gap-1.5 text-xs text-[#64748B]">
-                <Globe className="h-3.5 w-3.5 text-[#0E7A6E]" />
+              <p className="inline-flex items-center gap-1.5 text-xs text-[#64748B] dark:text-slate-400">
+                <Globe className="h-3.5 w-3.5 text-[#0E7A6E] dark:text-[#2DD4BF]" />
                 <span>
                   {lang === 'fr'
                     ? 'Google · Facebook · Instagram · TikTok · LinkedIn · YouTube · X'
@@ -496,5 +499,6 @@ export function CrmFullSuiteShowcase({
         </div>
       )}
     </div>
+    </RevealBlock>
   );
 }

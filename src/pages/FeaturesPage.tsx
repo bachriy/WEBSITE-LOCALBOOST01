@@ -142,7 +142,7 @@ const CATEGORIES = [
 export function FeaturesPage({ lang, onNavigate, onOpenAuth }: FeaturesPageProps) {
   const gridReveal = useRevealOnScroll(0.1);
   return (
-    <div className="bg-[#F7F9FC] text-[#202B3C]">
+    <div className="bg-[#F7F9FC] dark:bg-[#05080D] text-[#202B3C] dark:text-slate-200">
       <section className="relative overflow-hidden bg-[#0B1426] text-white py-20 border-b border-white/10">
         <SectionBackdrop variant="dark" withBeams />
         <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
@@ -201,7 +201,7 @@ export function FeaturesPage({ lang, onNavigate, onOpenAuth }: FeaturesPageProps
         </div>
       </section>
 
-      <section ref={gridReveal.ref} className="relative overflow-hidden bg-[#F7F9FC]">
+      <section ref={gridReveal.ref} className="relative overflow-hidden bg-[#F7F9FC] dark:bg-[#05080D]">
         <SectionBackdrop variant="canvas" />
         <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-20">
           <div

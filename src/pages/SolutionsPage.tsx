@@ -18,7 +18,7 @@ export function SolutionsPage({ lang, initialSolutionId, onNavigate, onOpenAuth 
   const current = SOLUTIONS_DATA.find((s) => s.id === selectedId) ?? SOLUTIONS_DATA[0];
 
   return (
-    <div className="bg-[#F7F9FC] text-[#202B3C]">
+    <div className="bg-[#F7F9FC] dark:bg-[#05080D] text-[#202B3C] dark:text-slate-200">
       <section className="relative overflow-hidden bg-[#0B1426] text-white py-20 border-b border-white/10">
         <SectionBackdrop variant="dark" withBeams />
         <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
@@ -57,7 +57,7 @@ export function SolutionsPage({ lang, initialSolutionId, onNavigate, onOpenAuth 
         </div>
       </section>
 
-      <section className="relative overflow-hidden bg-[#F7F9FC]">
+      <section className="relative overflow-hidden bg-[#F7F9FC] dark:bg-[#05080D]">
         <SectionBackdrop variant="canvas" />
         <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -91,11 +91,11 @@ export function SolutionsPage({ lang, initialSolutionId, onNavigate, onOpenAuth 
               <h2 className="font-display text-3xl font-bold text-[#14213D] dark:text-white">{t(current.title, lang)}</h2>
               <p className="mt-4 text-base leading-relaxed text-[#475569] dark:text-slate-300">{t(current.description, lang)}</p>
 
-            <div className="mt-8 pt-6 border-t border-[#E5EAF1]">
-              <h3 className="text-sm font-bold text-[#14213D]">
+            <div className="mt-8 pt-6 border-t border-[#E5EAF1] dark:border-[#1D232D]">
+              <h3 className="text-sm font-bold text-[#14213D] dark:text-white">
                 {lang === 'fr' ? 'Priorités clés' : lang === 'es' ? 'Prioridades clave' : 'Key outcomes'}
               </h3>
-              <ul className="mt-4 space-y-3 text-sm text-[#334155]">
+              <ul className="mt-4 space-y-3 text-sm text-[#334155] dark:text-slate-300">
                 {current.recommended.map((rec) => (
                   <li key={rec.en} className="flex items-start gap-2.5">
                     <Check className="h-4 w-4 text-[#16B8A6] shrink-0 mt-0.5" />
@@ -105,8 +105,8 @@ export function SolutionsPage({ lang, initialSolutionId, onNavigate, onOpenAuth 
               </ul>
             </div>
 
-            <div className="mt-8 pt-6 border-t border-[#E5EAF1]">
-              <h3 className="text-sm font-bold text-[#14213D] mb-4">
+            <div className="mt-8 pt-6 border-t border-[#E5EAF1] dark:border-[#1D232D]">
+              <h3 className="text-sm font-bold text-[#14213D] dark:text-white mb-4">
                 {lang === 'fr' ? 'Services recommandés' : lang === 'es' ? 'Servicios recomendados' : 'Recommended services'}
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -120,10 +120,10 @@ export function SolutionsPage({ lang, initialSolutionId, onNavigate, onOpenAuth 
                         onNavigate({ page: 'service', serviceId: s.id });
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
-                      className="rounded-xl border border-[#E5EAF1] bg-[#F7F9FC] p-4 text-left hover:border-[#16B8A6] transition-colors"
+                      className="rounded-xl border border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] p-4 text-left hover:border-[#16B8A6] hover:-translate-y-0.5 transition-all"
                     >
                       <span className="font-mono-data text-xs text-[#16B8A6]">{s.order}</span>
-                      <p className="mt-1 text-sm font-bold text-[#14213D]">{t(s.navLabel, lang)}</p>
+                      <p className="mt-1 text-sm font-bold text-[#14213D] dark:text-white">{t(s.navLabel, lang)}</p>
                     </button>
                   );
                 })}
