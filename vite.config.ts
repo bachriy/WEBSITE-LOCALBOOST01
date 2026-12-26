@@ -127,7 +127,6 @@ export default defineConfig(() => {
           manualChunks(id) {
             if (!id.includes('node_modules')) return undefined;
             if (id.includes('/three/')) return 'vendor-three';
-            if (id.includes('/firebase/') || id.includes('/@firebase/')) return 'vendor-firebase';
             if (id.includes('/jszip/')) return 'vendor-jszip';
             if (id.includes('/qrcode/')) return 'vendor-qrcode';
             if (id.includes('/lucide-react/')) return 'vendor-icons';

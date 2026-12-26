@@ -35,6 +35,11 @@ import {
   SectionOrnament,
   useRevealOnScroll,
 } from './SectionMotion';
+import {
+  RANK_COLOR_TIERS,
+  buildUnifiedGeoGrid49,
+  getRankPinStyle,
+} from '../utils/geoGrid';
 
 type SeoTabId = 'manage' | 'optimize' | 'grow';
 type MockupKind =
@@ -1637,33 +1642,33 @@ const MAP_PINS: MapPinNode[] = [
 
 function LocalBoostMockHeader({ lang }: { lang: Lang }) {
   return (
-    <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0D1117]">
+    <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-[#E5EAF1] dark:border-[#1D232D] bg-[#0B1426] text-white">
       <div className="flex items-center gap-2 min-w-0">
-        <span className="inline-flex items-center gap-1.5 font-display text-xs font-extrabold text-[#14213D] dark:text-white shrink-0">
-          <span className="grid h-5 w-5 place-items-center rounded-md bg-[#14213D] dark:bg-[#16B8A6]/20">
-            <MapPin className="h-3 w-3 text-[#16B8A6]" />
+        <span className="inline-flex items-center gap-1.5 font-display text-xs font-extrabold text-white shrink-0">
+          <span className="grid h-5 w-5 place-items-center rounded-md bg-[#16B8A6]/20 border border-[#16B8A6]/30">
+            <MapPin className="h-3 w-3 text-[#2DD4BF]" />
           </span>
-          Local<span className="text-[#16B8A6]">Boost</span>
+          Local<span className="text-[#2DD4BF]">Boost</span>
         </span>
-        <span className="hidden sm:inline-flex items-center rounded bg-[#EEF2FF] dark:bg-[#1E293B] px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-[#3B6BFF] dark:text-[#8FB2FF]">
-          {lang === 'fr' ? 'DÉMO' : lang === 'es' ? 'DEMO' : 'LIVE'}
+        <span className="hidden sm:inline-flex items-center rounded bg-[#072220] border border-[#16B8A6]/35 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-[#2DD4BF]">
+          {lang === 'fr' ? 'APERÇU' : lang === 'es' ? 'VISTA' : 'PREVIEW'}
         </span>
-        <span className="hidden md:inline-flex items-center gap-1 rounded-full border border-[#E5EAF1] dark:border-[#242C38] bg-[#F8FAFC] dark:bg-[#141922] px-2.5 py-0.5 text-[10px] font-medium text-[#475569] dark:text-slate-300 truncate">
-          <span className="grid h-3.5 w-3.5 place-items-center rounded-full bg-[#14213D] text-[8px] font-bold text-white">L</span>
+        <span className="hidden md:inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 text-[10px] font-medium text-slate-200 truncate">
+          <span className="grid h-3.5 w-3.5 place-items-center rounded-full bg-[#16B8A6] text-[8px] font-extrabold text-[#0B1426]">L</span>
           <span>{lang === 'fr' ? 'Mon espace' : lang === 'es' ? 'Mi espacio' : 'Workspace'}</span>
           <ChevronDown className="h-2.5 w-2.5 opacity-60" />
         </span>
       </div>
-      <div className="flex items-center gap-2 text-[9px] font-semibold text-[#475569] dark:text-slate-300 shrink-0">
+      <div className="flex items-center gap-2 text-[9px] font-semibold text-slate-300 shrink-0">
         <span className="hidden sm:inline-flex items-center gap-1">
-          <Grid2x2 className="h-3 w-3 text-[#64748B]" />
+          <Grid2x2 className="h-3 w-3 text-[#2DD4BF]" />
           <span>{lang === 'fr' ? 'Outils Pro' : lang === 'es' ? 'Funciones Pro' : 'Pro features'}</span>
         </span>
         <span className="hidden sm:inline-flex items-center gap-1">
-          <Building2 className="h-3 w-3 text-[#64748B]" />
+          <Building2 className="h-3 w-3 text-[#2DD4BF]" />
           <span>{lang === 'fr' ? 'Fiches' : lang === 'es' ? 'Perfiles' : 'All profiles'}</span>
         </span>
-        <span className="grid h-5 w-5 place-items-center rounded-full bg-[#EEF2FF] dark:bg-[#1E293B] text-[#3B6BFF] dark:text-[#8FB2FF]">
+        <span className="grid h-5 w-5 place-items-center rounded-full bg-[#072220] border border-[#16B8A6]/35 text-[#2DD4BF]">
           <User className="h-3 w-3" />
         </span>
       </div>
@@ -1671,7 +1676,17 @@ function LocalBoostMockHeader({ lang }: { lang: Lang }) {
   );
 }
 
+const PREVIEW_RADIUS_STEPS = [1, 1.5, 2, 3, 5];
+
 function PositionMapPreview({ lang }: { lang: Lang }) {
+  const [selectedKw, setSelectedKw] = useState(2);
+  const [radiusIdx, setRadiusIdx] = useState(1); // 1.5 km default
+  const radiusKm = PREVIEW_RADIUS_STEPS[radiusIdx] ?? 1.5;
+  const radiusText =
+    lang === 'en'
+      ? `${Number.isInteger(radiusKm) ? radiusKm : radiusKm.toFixed(1)} km`
+      : `${(Number.isInteger(radiusKm) ? String(radiusKm) : radiusKm.toFixed(1)).replace('.', ',')} km`;
+
   const competitors = [
     { rank: 1, name: lang === 'fr' ? 'Concurrent 1' : lang === 'es' ? 'Competidor 1' : 'Competitor 1', img: ASSETS.phoneBusinessSalon, rating: '4.9' },
     { rank: 2, name: lang === 'fr' ? 'Concurrent 2' : lang === 'es' ? 'Competidor 2' : 'Competitor 2', img: ASSETS.phoneBusinessBistro, rating: '4.8' },
@@ -1679,15 +1694,18 @@ function PositionMapPreview({ lang }: { lang: Lang }) {
   ];
 
   const keywordLabel = lang === 'fr' ? 'Mot-clé' : lang === 'es' ? 'Palabra clave' : 'Keyword';
+  const grid = buildUnifiedGeoGrid49(`localboost-showcase-${selectedKw}`, radiusKm, 240, 178, 148);
+  const outLabel = lang === 'fr' ? 'Hors top 60' : lang === 'es' ? 'Fuera top 60' : 'Outside top 60';
+  const mapScale = 1.18 - (radiusIdx / (PREVIEW_RADIUS_STEPS.length - 1)) * 0.3;
 
   return (
-    <div className="grid grid-cols-12 min-h-[340px] sm:min-h-[370px]">
-      {/* Left sidebar */}
-      <div className="col-span-5 sm:col-span-5 border-r border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0D1117] p-2.5 sm:p-3 flex flex-col justify-between gap-2 text-[10px]">
+    <div className="grid grid-cols-12 min-h-[340px] sm:min-h-[380px]">
+      {/* Left sidebar — unified LocalBoost teal palette */}
+      <div className="col-span-5 sm:col-span-5 border-r border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0B1426] p-2.5 sm:p-3 flex flex-col justify-between gap-2 text-[10px]">
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-[9px] text-[#3B6BFF] dark:text-[#8FB2FF] font-semibold">
+          <div className="flex items-center justify-between text-[9px] text-[#0E7A6E] dark:text-[#2DD4BF] font-semibold">
             <span>← {lang === 'fr' ? 'Comprendre la carte ?' : lang === 'es' ? '¿Cómo leer el mapa?' : 'How to read map?'}</span>
-            <Eye className="h-3 w-3 text-[#94A3B8]" />
+            <Eye className="h-3 w-3 text-[#64748B]" />
           </div>
 
           <div>
@@ -1696,26 +1714,28 @@ function PositionMapPreview({ lang }: { lang: Lang }) {
             </p>
             <div className="flex flex-wrap gap-1">
               {[0, 1, 2, 3, 4, 5].map((i) => (
-                <span
+                <button
                   key={i}
-                  className={`rounded-full px-1.5 py-0.5 text-[8px] font-semibold border ${
-                    i === 2
-                      ? 'bg-[#3B6BFF] text-white border-[#3B6BFF]'
-                      : 'bg-[#F8FAFC] dark:bg-[#141922] text-[#3B6BFF] dark:text-[#8FB2FF] border-[#DCE4F7] dark:border-[#242C38]'
+                  type="button"
+                  onClick={() => setSelectedKw(i)}
+                  className={`rounded-full px-1.5 py-0.5 text-[8px] font-semibold border transition-colors ${
+                    i === selectedKw
+                      ? 'bg-[#0E7A6E] text-white border-[#0E7A6E]'
+                      : 'bg-[#F8FAFC] dark:bg-white/[0.04] text-[#0E7A6E] dark:text-[#2DD4BF] border-[#CCF2EC] dark:border-[#16B8A6]/30 hover:border-[#16B8A6]'
                   }`}
                 >
-                  {keywordLabel}
-                </span>
+                  {keywordLabel} {i + 1}
+                </button>
               ))}
             </div>
           </div>
 
           {/* Selected Business Card */}
-          <div className="rounded-lg border border-[#DCE4F7] dark:border-[#2A3342] bg-[#F8FAFF] dark:bg-[#121822] p-2 space-y-1.5">
+          <div className="rounded-lg border border-[#CCF2EC] dark:border-[#16B8A6]/30 bg-[#F4FBF9] dark:bg-[#072220]/60 p-2 space-y-1.5">
             <div className="flex items-start gap-2">
               <div className="shrink-0 text-center">
-                <p className="text-[8px] font-extrabold text-[#D97706] dark:text-amber-400">
-                  {lang === 'fr' ? 'Pos. 4' : lang === 'es' ? 'Pos. 4' : 'Rank 4'}
+                <p className="text-[8px] font-extrabold text-[#0E7A6E] dark:text-[#2DD4BF] tabular-nums">
+                  {lang === 'fr' ? `Moy. #${grid.avgRank}` : lang === 'es' ? `Prom. #${grid.avgRank}` : `Avg #${grid.avgRank}`}
                 </p>
                 <img
                   src={ASSETS.phoneBusinessSalon}
@@ -1728,34 +1748,40 @@ function PositionMapPreview({ lang }: { lang: Lang }) {
                   {lang === 'fr' ? 'Votre fiche Google' : lang === 'es' ? 'Tu perfil Google' : 'Business Profile'}
                 </p>
                 <div>
-                  <div className="flex items-center justify-between text-[8px] text-[#64748B] dark:text-slate-400">
-                    <span>{lang === 'fr' ? 'Visibilité' : lang === 'es' ? 'Visibilidad' : 'Visibility'}</span>
-                    <span className="font-bold text-[#10B981]">68%</span>
+                  <div className="flex items-center justify-between text-[8px] text-[#64748B] dark:text-slate-300 tabular-nums">
+                    <span>{lang === 'fr' ? 'Score local' : lang === 'es' ? 'Puntuación' : 'SEO Score'}</span>
+                    <span className="font-bold text-[#10B981]">{grid.seoScore}/100</span>
                   </div>
-                  <div className="mt-0.5 h-1.5 w-full rounded-full bg-[#E2E8F0] dark:bg-[#1E2532] overflow-hidden">
-                    <div className="h-full w-[68%] rounded-full bg-[#22C55E]" />
+                  <div className="mt-0.5 h-1.5 w-full rounded-full bg-[#E2E8F0] dark:bg-white/10 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#10B981] transition-all duration-300"
+                      style={{ width: `${grid.seoScore}%` }}
+                    />
                   </div>
                 </div>
                 <div>
-                  <div className="flex items-center justify-between text-[8px] text-[#64748B] dark:text-slate-400">
-                    <span>{lang === 'fr' ? 'Concurrence' : lang === 'es' ? 'Dificultad' : 'Difficulty'}</span>
-                    <span className="font-bold text-[#16A34A]">
-                      {lang === 'fr' ? 'FAIBLE' : lang === 'es' ? 'BAJA' : 'LOW'}
+                  <div className="flex items-center justify-between text-[8px] text-[#64748B] dark:text-slate-300 tabular-nums">
+                    <span>{lang === 'fr' ? 'Dans le top 3' : lang === 'es' ? 'En el top 3' : 'In top 3'}</span>
+                    <span className="font-bold text-[#0E7A6E] dark:text-[#2DD4BF]">
+                      {grid.top3Count}/49
                     </span>
                   </div>
-                  <div className="mt-0.5 h-1.5 w-full rounded-full bg-[#E2E8F0] dark:bg-[#1E2532] overflow-hidden">
-                    <div className="h-full w-[28%] rounded-full bg-[#22C55E]" />
+                  <div className="mt-0.5 h-1.5 w-full rounded-full bg-[#E2E8F0] dark:bg-white/10 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#16B8A6] transition-all duration-300"
+                      style={{ width: `${Math.round((grid.top3Count / 49) * 100)}%` }}
+                    />
                   </div>
                 </div>
               </div>
             </div>
-            <div className="flex items-center justify-between text-[8px] font-semibold text-[#3B6BFF] dark:text-[#8FB2FF]">
+            <div className="flex items-center justify-between text-[8px] font-semibold text-[#0E7A6E] dark:text-[#2DD4BF]">
               <span className="inline-flex items-center gap-0.5">
-                {lang === 'fr' ? 'Ouvrir sur Google' : lang === 'es' ? 'Abrir en Google' : 'Open in Google'}
+                {lang === 'fr' ? 'Ouvrir sur Google Maps' : lang === 'es' ? 'Abrir en Google Maps' : 'Open in Google Maps'}
                 <ArrowUpRight className="h-2.5 w-2.5" />
               </span>
             </div>
-            <div className="w-full rounded-md bg-[#3B6BFF] py-1 text-center text-[9px] font-bold text-white">
+            <div className="w-full rounded-md bg-[#16B8A6] py-1 text-center text-[9px] font-extrabold text-[#0B1426]">
               {lang === 'fr' ? 'Voir les tâches' : lang === 'es' ? 'Ver tareas' : 'Show tasks'}
             </div>
           </div>
@@ -1769,10 +1795,10 @@ function PositionMapPreview({ lang }: { lang: Lang }) {
               {competitors.map((comp) => (
                 <div
                   key={comp.rank}
-                  className="flex items-center gap-1.5 rounded-md border border-[#F1F5F9] dark:border-[#1D232D] bg-white dark:bg-[#11161F] p-1"
+                  className="flex items-center gap-1.5 rounded-md border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-white/[0.03] p-1"
                 >
                   <div className="shrink-0 text-center w-6">
-                    <p className="text-[7px] font-bold text-[#16A34A]">#{comp.rank}</p>
+                    <p className="text-[7px] font-bold text-[#10B981]">#{comp.rank}</p>
                     <img
                       src={comp.img}
                       alt=""
@@ -1799,91 +1825,151 @@ function PositionMapPreview({ lang }: { lang: Lang }) {
         </div>
       </div>
 
-      {/* Right geo-grid map */}
-      <div className="col-span-7 relative overflow-hidden bg-[#EEF3F0] dark:bg-[#0B1218]">
-        {/* Crisp stylized street/park background */}
-        <svg className="absolute inset-0 h-full w-full" viewBox="0 0 400 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <rect width="400" height="360" className="fill-[#EEF3F0] dark:fill-[#0F1720]" />
-          <path d="M-20 80 Q110 40 210 120 T420 90 L420 200 Q300 230 190 175 T-20 240 Z" className="fill-[#DDF0E1] dark:fill-[#11241D]" />
-          <path d="M40 260 Q140 210 260 280 T420 240 L420 370 L40 370 Z" className="fill-[#E3F2E6] dark:fill-[#0E1E19]" />
-          {/* Roads */}
-          <path d="M0 130 L400 180" className="stroke-white dark:stroke-[#1E293B]" strokeWidth="5" />
-          <path d="M120 0 L240 360" className="stroke-white dark:stroke-[#1E293B]" strokeWidth="4" />
-          <path d="M290 0 L170 360" className="stroke-white dark:stroke-[#1E293B]" strokeWidth="3.5" />
-          <path d="M0 280 Q200 240 400 295" className="stroke-white dark:stroke-[#1E293B]" strokeWidth="3" />
-          <path d="M30 0 Q190 140 370 40" className="stroke-white dark:stroke-[#1E293B]" strokeWidth="2.5" />
-          {/* Soft concentric visibility center */}
-          <circle cx="220" cy="205" r="78" fill="#22C55E" fillOpacity="0.16" />
-          <circle cx="220" cy="205" r="46" fill="#16A34A" fillOpacity="0.22" />
-          <circle cx="220" cy="205" r="24" fill="#15803D" fillOpacity="0.24" />
-        </svg>
-
-        {/* Top floating date / change pill */}
-        <div className="relative z-10 flex items-center justify-between p-2.5">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/95 dark:bg-[#0D1117]/92 border border-[#E5EAF1] dark:border-[#242C38] px-2.5 py-1 text-[8.5px] font-semibold text-[#14213D] dark:text-slate-100 shadow-sm">
-            <span className="text-[#16A34A] font-bold">↑ 1</span>
-            <span className="text-[#CBD5E1]">|</span>
-            <span className="inline-flex items-center gap-1 text-[#64748B] dark:text-slate-300">
-              <Clock className="h-2.5 w-2.5" />
-              {lang === 'fr' ? 'Aujourd’hui · 12:07' : lang === 'es' ? 'Hoy · 12:07' : 'Today · 12:07 PM'}
+      {/* Right geo-grid map — exact same light cartographic 49-point radial map as BusinessAuditModal */}
+      <div className="col-span-7 flex flex-col bg-white dark:bg-[#0A0C10]">
+        <div className="relative flex-1 bg-[#EBECE7] overflow-hidden lb-keep-light min-h-[280px]">
+          {/* Top-left Radius badge + Top-right status */}
+          <div className="absolute left-2.5 top-2.5 z-10 flex items-center gap-1.5">
+            <span className="rounded-lg border border-slate-200/90 bg-white/95 px-2 py-0.5 text-[9px] font-semibold text-[#14213D] shadow-sm tabular-nums">
+              {lang === 'fr' ? `Rayon de ${radiusText}` : lang === 'es' ? `Radio de ${radiusText}` : `${radiusText} radius`}
+            </span>
+            <span className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-[#16B8A6]/30 bg-[#E6F9F6]/95 px-2 py-0.5 text-[9px] font-bold text-[#0E7A6E] shadow-sm tabular-nums">
+              49/49 pts
             </span>
           </div>
-          <div className="flex flex-col gap-1.5">
-            <span className="grid h-6 w-6 place-items-center rounded-full bg-white dark:bg-[#0D1117] border border-[#E5EAF1] dark:border-[#242C38] text-[#3B6BFF] shadow-sm">
-              <Share2 className="h-3 w-3" />
+
+          <div className="absolute right-2.5 top-2.5 z-10 flex flex-col gap-1">
+            <span className="grid h-5 w-5 place-items-center rounded-md bg-white/95 border border-slate-200/90 text-[#0E7A6E] shadow-sm">
+              <Share2 className="h-2.5 w-2.5" />
             </span>
-            <span className="grid h-6 w-6 place-items-center rounded-full bg-[#3B6BFF] text-white shadow-sm">
-              <Settings className="h-3 w-3" />
+            <span className="grid h-5 w-5 place-items-center rounded-md bg-[#0E7A6E] text-white shadow-sm">
+              <Settings className="h-2.5 w-2.5" />
             </span>
-            <span className="grid h-6 w-6 place-items-center rounded-full bg-[#3B6BFF] text-white shadow-sm">
-              <TrendingUp className="h-3 w-3" />
+            <span className="grid h-5 w-5 place-items-center rounded-md bg-[#16B8A6] text-[#0B1426] shadow-sm">
+              <TrendingUp className="h-2.5 w-2.5" />
             </span>
           </div>
-        </div>
 
-        {/* Geo-grid ranking pins */}
-        <div className="absolute inset-0 pointer-events-none">
-          {MAP_PINS.map((pin, idx) => {
-            const isTop = pin.rank <= 3;
-            const bg = isTop
-              ? 'bg-[#2FB36D] border-[#249A5B]'
-              : pin.rank <= 6
-              ? 'bg-[#F07A3D] border-[#D9652B]'
-              : 'bg-[#E56A3B] border-[#C95428]';
-            const halo = isTop ? 'bg-[#22C55E]/15 border-[#22C55E]/25' : 'bg-[#F07A3D]/10 border-[#F07A3D]/20';
-            return (
-              <div
+          <svg
+            viewBox="0 0 480 356"
+            className="w-full h-full object-cover block"
+            role="img"
+            aria-label={lang === 'fr' ? 'Carte locale radiale en 49 points' : '49-point radial local map'}
+          >
+            <rect x="0" y="0" width="480" height="356" fill="#EBECE7" />
+            <g
+              style={{
+                transform: `translate(240px, 178px) scale(${mapScale}) translate(-240px, -178px)`,
+                transition: 'transform 320ms ease-out',
+              }}
+            >
+              <polygon points="-20,70 72,48 86,108 18,128" fill="#CDE5BF" />
+              <polygon points="365,24 468,18 482,92 382,102" fill="#CDE5BF" />
+              <polygon points="390,260 495,248 500,340 402,340" fill="#CDE5BF" />
+              <polygon points="18,265 95,250 112,315 26,332" fill="#CDE5BF" />
+              <path
+                d="M 278 -30 Q 252 95, 224 180 T 175 390"
+                fill="none"
+                stroke="#8AD0E6"
+                strokeWidth="20"
+                opacity="0.72"
+              />
+              <g stroke="#FFFFFF" strokeWidth="2.5" opacity="0.85">
+                <line x1="-40" y1="60" x2="520" y2="82" />
+                <line x1="-40" y1="125" x2="520" y2="148" />
+                <line x1="-40" y1="192" x2="520" y2="215" />
+                <line x1="-40" y1="262" x2="520" y2="282" />
+                <line x1="75" y1="-30" x2="55" y2="390" />
+                <line x1="150" y1="-30" x2="128" y2="390" />
+                <line x1="335" y1="-30" x2="355" y2="390" />
+                <line x1="412" y1="-30" x2="430" y2="390" />
+              </g>
+              <g stroke="#F8E7B9" strokeWidth="5.5" opacity="0.92">
+                <line x1="-40" y1="24" x2="520" y2="290" />
+                <line x1="-40" y1="305" x2="520" y2="132" />
+              </g>
+            </g>
+
+            {/* 4 concentric teal scan rings */}
+            {[0.28, 0.52, 0.76, 1.0].map((frac, idx) => (
+              <circle
                 key={idx}
-                className="absolute -translate-x-1/2 -translate-y-1/2"
-                style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
-              >
-                <span className={`absolute inset-0 -m-2.5 rounded-full border ${halo}`} />
-                <span
-                  className={`relative grid h-5 w-5 place-items-center rounded-full border text-[8.5px] font-extrabold text-white shadow-sm tabular-nums ${bg}`}
-                >
-                  {pin.rank}
-                </span>
-                {pin.delta && (
-                  <span
-                    className={`absolute -top-2 -right-2.5 rounded-full px-1 text-[7px] font-bold bg-white dark:bg-[#0D1117] border border-[#E5EAF1] dark:border-[#242C38] shadow-sm ${
-                      pin.delta.startsWith('+') ? 'text-[#16A34A]' : 'text-[#DC2626]'
-                    }`}
+                cx="240"
+                cy="178"
+                r={148 * frac}
+                fill="none"
+                stroke="#0E7A6E"
+                strokeOpacity="0.22"
+                strokeWidth="1.2"
+              />
+            ))}
+
+            {/* 49 numbered rank pins */}
+            {grid.points.map((pt) => {
+              const style = getRankPinStyle(pt.rank);
+              const isCenter = pt.ring === 0;
+              const r = isCenter ? 14 : 11.2;
+              return (
+                <g key={pt.id}>
+                  <circle
+                    cx={pt.cx}
+                    cy={pt.cy}
+                    r={r}
+                    fill={style.fill}
+                    stroke="#FFFFFF"
+                    strokeWidth="2"
+                  />
+                  <text
+                    x={pt.cx}
+                    y={pt.cy + 3.5}
+                    textAnchor="middle"
+                    fontSize={isCenter ? '11' : pt.rank > 60 ? '7.5' : '9.5'}
+                    fontWeight="800"
+                    fill={style.text}
+                    fontFamily="Manrope, system-ui, sans-serif"
                   >
-                    {pin.delta}
-                  </span>
-                )}
-              </div>
-            );
-          })}
+                    {pt.rank > 60 ? '60+' : pt.rank}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+
+          {/* Interactive radius zoom buttons */}
+          <div className="absolute right-2.5 bottom-2.5 z-10 flex flex-col overflow-hidden rounded-lg border border-slate-200/90 bg-white/95 shadow-sm text-[#14213D]">
+            <button
+              type="button"
+              onClick={() => setRadiusIdx((i) => Math.max(0, i - 1))}
+              disabled={radiusIdx === 0}
+              aria-label={lang === 'fr' ? 'Réduire le rayon' : 'Decrease radius'}
+              className="grid h-5 w-5 place-items-center border-b border-slate-200/80 hover:bg-slate-100 disabled:opacity-35"
+            >
+              <Plus className="h-3 w-3" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setRadiusIdx((i) => Math.min(PREVIEW_RADIUS_STEPS.length - 1, i + 1))}
+              disabled={radiusIdx === PREVIEW_RADIUS_STEPS.length - 1}
+              aria-label={lang === 'fr' ? 'Agrandir le rayon' : 'Increase radius'}
+              className="grid h-5 w-5 place-items-center hover:bg-slate-100 disabled:opacity-35"
+            >
+              <Minus className="h-3 w-3" />
+            </button>
+          </div>
         </div>
 
-        {/* Zoom controls */}
-        <div className="absolute right-2.5 bottom-2.5 z-10 flex flex-col overflow-hidden rounded-lg border border-[#E5EAF1] dark:border-[#242C38] bg-white dark:bg-[#0D1117] shadow-sm text-[#475569] dark:text-slate-300">
-          <span className="grid h-5 w-5 place-items-center border-b border-[#E5EAF1] dark:border-[#242C38]">
-            <Plus className="h-3 w-3" />
-          </span>
-          <span className="grid h-5 w-5 place-items-center">
-            <Minus className="h-3 w-3" />
+        {/* Unified 6-tier color legend footer */}
+        <div className="px-3 py-2 border-t border-[#E5EAF1] dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-[9px] text-[#475569] dark:text-slate-400">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            {RANK_COLOR_TIERS.map((tier) => (
+              <span key={tier.label} className="inline-flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: tier.color }} />
+                {tier.label === '60+' ? outLabel : tier.label}
+              </span>
+            ))}
+          </div>
+          <span className="font-semibold text-[#0E7A6E] dark:text-[#2DD4BF] tabular-nums">
+            {lang === 'fr' ? 'Moy.' : lang === 'es' ? 'Prom.' : 'Avg.'} #{grid.avgRank}
           </span>
         </div>
       </div>

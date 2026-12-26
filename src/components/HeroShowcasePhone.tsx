@@ -876,7 +876,17 @@ export function HeroShowcasePhone({ lang, businessName }: HeroShowcasePhoneProps
                             className="h-3.5 w-3.5 object-contain shrink-0"
                           />
                           <span className="truncate font-semibold text-[#14213D]">
-                            {lang === 'fr' ? 'barbier près de moi' : lang === 'es' ? 'barbería cerca' : 'barber near me'}
+                            {businessName?.trim()
+                              ? lang === 'fr'
+                                ? `${businessName.trim()} près de moi`
+                                : lang === 'es'
+                                ? `${businessName.trim()} cerca`
+                                : `${businessName.trim()} near me`
+                              : lang === 'fr'
+                              ? 'barbier près de moi'
+                              : lang === 'es'
+                              ? 'barbería cerca'
+                              : 'barber near me'}
                           </span>
                         </span>
                         <Mic className="h-3 w-3 text-[#64748B] shrink-0" />
@@ -980,7 +990,13 @@ export function HeroShowcasePhone({ lang, businessName }: HeroShowcasePhoneProps
                       <span className="flex items-center gap-1.5 min-w-0">
                         <Search className="h-3 w-3 text-[#64748B] shrink-0" />
                         <span className="truncate font-semibold text-[#14213D]">
-                          {lang === 'fr' ? 'barbier Paris' : lang === 'es' ? 'barbería Madrid' : 'barber downtown'}
+                          {businessName?.trim()
+                            ? businessName.trim()
+                            : lang === 'fr'
+                            ? 'barbier Paris'
+                            : lang === 'es'
+                            ? 'barbería Madrid'
+                            : 'barber downtown'}
                         </span>
                       </span>
                       <Mic className="h-3 w-3 text-[#64748B] shrink-0" />

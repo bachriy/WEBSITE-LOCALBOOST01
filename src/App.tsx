@@ -4,6 +4,7 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
 import { OfflineIndicator } from './components/pwa/OfflineIndicator';
+import { CookieConsentBanner } from './components/CookieBanner';
 import { pathToRoute, routeToPath } from './seo/seoConfig';
 import { usePageSeo } from './seo/usePageSeo';
 
@@ -273,6 +274,8 @@ export default function App() {
         onOpenCookiePrefs={() => setCookieOpen(true)}
       />
 
+      <CookieConsentBanner lang={lang} onCustomize={() => setCookieOpen(true)} />
+
       {cookieOpen && (
         <Suspense fallback={null}>
           <CookiePreferencesModal
@@ -291,6 +294,7 @@ export default function App() {
             initialMode={authModal.mode}
             selection={authModal.selection}
             onClose={() => setAuthModal((prev) => ({ ...prev, open: false }))}
+            onNavigate={navigate}
             onEnterDemoApp={(view) => {
               navigate({ page: 'demo-app', view });
               window.scrollTo({ top: 0, behavior: 'smooth' });

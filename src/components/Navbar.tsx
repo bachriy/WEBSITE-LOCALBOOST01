@@ -323,11 +323,13 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
           <button
             type="button"
             onClick={() => onOpenAuth('login')}
-            className={`text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
-              isDarkHero ? 'text-slate-200 hover:text-white' : 'text-[#334155] hover:text-[#14213D]'
+            className={`text-sm font-semibold whitespace-nowrap shrink-0 px-3 py-2 rounded-lg transition-colors ${
+              isDarkHero
+                ? 'text-slate-100 hover:bg-white/10 hover:text-white'
+                : 'text-[#14213D] hover:bg-[#F7F9FC]'
             }`}
           >
-            {t(UI_COPY.nav.login, lang)}
+            {lang === 'fr' ? 'Connexion' : lang === 'es' ? 'Iniciar sesión' : 'Sign In'}
           </button>
 
           <button
@@ -335,7 +337,7 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
             onClick={() => onOpenAuth('signup')}
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#16B8A6] px-4 py-2 text-sm font-semibold text-[#0B1426] hover:bg-[#19ccb8] transition-colors whitespace-nowrap shrink-0"
           >
-            {t(UI_COPY.nav.startFree, lang)}
+            {lang === 'fr' ? 'Inscription' : lang === 'es' ? 'Registrarse' : 'Sign Up'}
           </button>
         </div>
 
@@ -454,7 +456,7 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
                 }}
                 className="flex-1 rounded-lg border border-[#E5EAF1] px-4 py-2.5 text-sm font-semibold text-[#14213D]"
               >
-                {t(UI_COPY.nav.login, lang)}
+                {lang === 'fr' ? 'Connexion' : lang === 'es' ? 'Iniciar sesión' : 'Sign In'}
               </button>
               <button
                 type="button"
@@ -464,7 +466,7 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
                 }}
                 className="flex-1 rounded-lg bg-[#16B8A6] px-4 py-2.5 text-sm font-semibold text-[#0B1426]"
               >
-                {t(UI_COPY.nav.startFree, lang)}
+                {lang === 'fr' ? 'Inscription' : lang === 'es' ? 'Registrarse' : 'Sign Up'}
               </button>
             </div>
           </div>

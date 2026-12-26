@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, lazy, Suspense } from 'react';
 import {
   ArrowRight,
   Search,
@@ -7,6 +7,10 @@ import type { CheckoutSelection, Lang, RouteState } from '../types/site';
 import { ASSETS } from '../data/assets';
 import { UI_COPY, t } from '../data/translations';
 import { HeroShowcasePhone } from '../components/HeroShowcasePhone';
+
+const BusinessAuditModal = lazy(() =>
+  import('../components/BusinessAuditModal').then((m) => ({ default: m.BusinessAuditModal }))
+);
 import { ManagedSeoShowcase } from '../components/ManagedSeoShowcase';
 import { AudienceSpotlightBand } from '../components/AudienceSpotlightBand';
 import { ThreePillarsSection } from '../components/ThreePillarsSection';
@@ -27,6 +31,7 @@ interface HomePageProps {
 
 export function HomePage({ lang, onNavigate, onOpenAuth }: HomePageProps) {
   const [query, setQuery] = useState('');
+  const [auditOpen, setAuditOpen] = useState(false);
 
   const go = (r: RouteState) => {
     onNavigate(r);
@@ -35,8 +40,7 @@ export function HomePage({ lang, onNavigate, onOpenAuth }: HomePageProps) {
 
   const handleScanSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const el = document.getElementById('managed-seo-showcase');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    setAuditOpen(true);
   };
 
   return (
@@ -150,15 +154,8 @@ export function HomePage({ lang, onNavigate, onOpenAuth }: HomePageProps) {
               <div className="flex flex-wrap items-center gap-5 pt-1 text-sm">
                 <button
                   type="button"
-                  onClick={() => onOpenAuth('signup')}
-                  className="font-semibold text-white underline underline-offset-4 decoration-[#16B8A6] hover:text-[#16B8A6] transition-colors"
-                >
-                  {t(UI_COPY.nav.startFree, lang)}
-                </button>
-                <button
-                  type="button"
                   onClick={() => go({ page: 'features' })}
-                  className="text-slate-300 hover:text-white transition-colors"
+                  className="font-semibold text-white underline underline-offset-4 decoration-[#16B8A6] hover:text-[#16B8A6] transition-colors"
                 >
                   {t(UI_COPY.hero.secondaryCta, lang)}
                 </button>
@@ -224,6 +221,19 @@ export function HomePage({ lang, onNavigate, onOpenAuth }: HomePageProps) {
         onNavigate={onNavigate}
         onOpenAuth={onOpenAuth}
       />
+
+      {auditOpen && (
+        <Suspense fallback={null}>
+          <BusinessAuditModal
+            open={auditOpen}
+            lang={lang}
+            initialQuery={query}
+            onClose={() => setAuditOpen(false)}
+            onQueryChange={setQuery}
+            onOpenAuth={onOpenAuth}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

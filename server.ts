@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express, { type Request, type Response } from 'express';
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { GoogleGenAI } from '@google/genai';
@@ -87,32 +88,251 @@ const ttsRateBuckets = new Map<string, number[]>();
 // Lightweight in-memory rate limit per IP to prevent abuse (15 scans / 10 min).
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_MAX_REQUESTS = 15;
+const MAX_TRACKED_IPS = 2000;
 const rateBuckets = new Map<string, number[]>();
 
-function isTtsRateLimited(ip: string): boolean {
+// Intrusion protection: global API burst cap, CAPTCHA cap, temporary cooldowns, and HMAC secret.
+const GLOBAL_API_MAX = 120;
+const CAPTCHA_MAX = 25;
+const AUDIT_MAX = 20;
+const AUTH_MAX = 30;
+const BAN_DURATION_MS = 10 * 60 * 1000;
+const globalApiBuckets = new Map<string, number[]>();
+const captchaBuckets = new Map<string, number[]>();
+const auditBuckets = new Map<string, number[]>();
+const authBuckets = new Map<string, number[]>();
+const bannedIps = new Map<string, number>();
+const usedCaptchaNonces = new Map<string, number>();
+const CAPTCHA_SECRET = process.env.CAPTCHA_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
+const SESSION_SECRET = process.env.SESSION_SECRET?.trim() || CAPTCHA_SECRET;
+const SESSION_COOKIE_NAME = 'lb_session';
+const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const USERS_DATA_DIR = path.resolve(process.cwd(), 'data');
+const USERS_DATA_FILE = path.join(USERS_DATA_DIR, 'localboost-users.json');
+
+interface StoredAccount {
+  uid: string;
+  email: string;
+  displayName: string;
+  role: 'client' | 'admin';
+  credits: number;
+  salt: string;
+  passwordHash: string;
+  createdAt: string;
+}
+
+function readAccounts(): StoredAccount[] {
+  try {
+    if (!fs.existsSync(USERS_DATA_FILE)) return [];
+    const raw = fs.readFileSync(USERS_DATA_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as StoredAccount[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeAccounts(accounts: StoredAccount[]) {
+  try {
+    fs.mkdirSync(USERS_DATA_DIR, { recursive: true });
+    fs.writeFileSync(USERS_DATA_FILE, JSON.stringify(accounts, null, 2), 'utf8');
+  } catch (err) {
+    console.error('Failed to persist local accounts:', err instanceof Error ? err.message : String(err));
+  }
+}
+
+function hashPassword(password: string, saltHex: string): string {
+  return crypto.scryptSync(password, Buffer.from(saltHex, 'hex'), 64).toString('hex');
+}
+
+function signSession(payloadB64: string): string {
+  return crypto.createHmac('sha256', SESSION_SECRET).update(payloadB64).digest('base64url');
+}
+
+function createSessionToken(uid: string): string {
+  const payloadB64 = Buffer.from(
+    JSON.stringify({ uid, exp: Date.now() + SESSION_TTL_MS })
+  ).toString('base64url');
+  return `${payloadB64}.${signSession(payloadB64)}`;
+}
+
+function parseSessionToken(token: string | undefined): { uid: string } | null {
+  if (!token) return null;
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [payloadB64, sig] = parts;
+  const expected = signSession(payloadB64);
+  if (!safeEqualStr(sig, expected)) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as {
+      uid?: unknown;
+      exp?: unknown;
+    };
+    if (typeof parsed.uid !== 'string' || typeof parsed.exp !== 'number') return null;
+    if (Date.now() > parsed.exp) return null;
+    return { uid: parsed.uid };
+  } catch {
+    return null;
+  }
+}
+
+function extractCookie(req: Request, name: string): string | undefined {
+  const header = req.headers.cookie;
+  if (!header) return undefined;
+  for (const part of header.split(';')) {
+    const [k, ...rest] = part.trim().split('=');
+    if (k === name) return decodeURIComponent(rest.join('='));
+  }
+  return undefined;
+}
+
+function getAuthenticatedAccount(req: Request): StoredAccount | null {
+  const authHeader = req.headers.authorization;
+  const bearer = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : undefined;
+  const cookieToken = extractCookie(req, SESSION_COOKIE_NAME);
+  const session = parseSessionToken(bearer || cookieToken);
+  if (!session) return null;
+  const accounts = readAccounts();
+  return accounts.find((a) => a.uid === session.uid) || null;
+}
+
+function setSessionCookie(req: Request, res: Response, token: string) {
+  const isSecure = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  const sameSite = isSecure ? 'None; Secure' : 'Lax';
+  const maxAgeSec = Math.floor(SESSION_TTL_MS / 1000);
+  res.setHeader(
+    'Set-Cookie',
+    `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; HttpOnly; Max-Age=${maxAgeSec}; SameSite=${sameSite}`
+  );
+}
+
+function clearSessionCookie(req: Request, res: Response) {
+  const isSecure = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  const sameSite = isSecure ? 'None; Secure' : 'Lax';
+  res.setHeader(
+    'Set-Cookie',
+    `${SESSION_COOKIE_NAME}=; Path=/; HttpOnly; Max-Age=0; SameSite=${sameSite}`
+  );
+}
+
+function verifyCaptchaProofToken(proof: string, clientIp: string): boolean {
+  const parts = proof.split('.');
+  if (parts.length !== 2) return false;
+  const [payloadB64, providedSig] = parts;
+  if (!safeEqualStr(providedSig, signPayload(payloadB64))) return false;
+  try {
+    const payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as {
+      ip?: string;
+      e?: number;
+    };
+    const expectedIpHash = crypto.createHash('sha256').update(clientIp).digest('base64url').slice(0, 16);
+    return Boolean(payload.ip && payload.e && Date.now() <= payload.e && safeEqualStr(payload.ip, expectedIpHash));
+  } catch {
+    return false;
+  }
+}
+
+function publicAccount(a: StoredAccount) {
+  return {
+    uid: a.uid,
+    email: a.email,
+    displayName: a.displayName,
+    role: a.role,
+    credits: a.credits,
+    emailVerified: true,
+    photoURL: null,
+  };
+}
+const CAPTCHA_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const PROBE_PATH_RE =
+  /(\/\.(env|git|aws|ssh|htaccess)|\/(wp-admin|wp-login|phpmyadmin|xmlrpc\.php|server-status|actuator)\b|\.\.(\/|%2f|%5c)|\0|\.(sql|bak|ini|swp)$)/i;
+
+function boundedSet<K, V>(map: Map<K, V>, key: K, value: V, maxSize = MAX_TRACKED_IPS) {
+  if (map.size >= maxSize && !map.has(key)) {
+    const oldest = map.keys().next().value;
+    if (oldest !== undefined) map.delete(oldest);
+  }
+  map.set(key, value);
+}
+
+function checkBucket(map: Map<string, number[]>, ip: string, maxReq: number, windowMs = RATE_WINDOW_MS): boolean {
   const now = Date.now();
-  const prev = ttsRateBuckets.get(ip) || [];
-  const recent = prev.filter((ts) => now - ts < RATE_WINDOW_MS);
-  if (recent.length >= TTS_RATE_MAX) {
-    ttsRateBuckets.set(ip, recent);
+  const prev = map.get(ip) || [];
+  const recent = prev.filter((ts) => now - ts < windowMs);
+  if (recent.length >= maxReq) {
+    boundedSet(map, ip, recent);
     return true;
   }
   recent.push(now);
-  ttsRateBuckets.set(ip, recent);
+  boundedSet(map, ip, recent);
   return false;
 }
 
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const prev = rateBuckets.get(ip) || [];
-  const recent = prev.filter((ts) => now - ts < RATE_WINDOW_MS);
-  if (recent.length >= RATE_MAX_REQUESTS) {
-    rateBuckets.set(ip, recent);
-    return true;
+function isBannedIp(ip: string): boolean {
+  const until = bannedIps.get(ip);
+  if (!until) return false;
+  if (Date.now() > until) {
+    bannedIps.delete(ip);
+    return false;
   }
-  recent.push(now);
-  rateBuckets.set(ip, recent);
-  return false;
+  return true;
+}
+
+function banIpTemporarily(ip: string) {
+  boundedSet(bannedIps, ip, Date.now() + BAN_DURATION_MS);
+}
+
+function pruneNonces() {
+  const now = Date.now();
+  for (const [nonce, exp] of usedCaptchaNonces) {
+    if (now > exp) usedCaptchaNonces.delete(nonce);
+  }
+}
+
+function signPayload(payloadB64: string): string {
+  return crypto.createHmac('sha256', CAPTCHA_SECRET).update(payloadB64).digest('base64url');
+}
+
+function safeEqualStr(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+function buildCaptchaSvg(code: string): string {
+  const width = 148;
+  const height = 44;
+  const lines = Array.from({ length: 4 }, (_, i) => {
+    const y1 = 6 + crypto.randomInt(0, height - 12);
+    const y2 = 6 + crypto.randomInt(0, height - 12);
+    const stroke = i % 2 === 0 ? '#0E7A6E' : '#64748B';
+    return `<path d="M0 ${y1} Q ${width / 2} ${crypto.randomInt(2, height - 2)} ${width} ${y2}" fill="none" stroke="${stroke}" stroke-opacity="0.35" stroke-width="1.4"/>`;
+  }).join('');
+  const dots = Array.from({ length: 20 }, () => {
+    const cx = crypto.randomInt(4, width - 4);
+    const cy = crypto.randomInt(4, height - 4);
+    return `<circle cx="${cx}" cy="${cy}" r="1.1" fill="#0B1426" fill-opacity="0.22"/>`;
+  }).join('');
+  const chars = code
+    .split('')
+    .map((ch, i) => {
+      const x = 18 + i * 26;
+      const y = 28 + crypto.randomInt(-4, 5);
+      const rot = crypto.randomInt(-18, 19);
+      const fill = i % 2 === 0 ? '#0B1426' : '#0E7A6E';
+      return `<text x="${x}" y="${y}" fill="${fill}" font-family="monospace" font-size="22" font-weight="800" transform="rotate(${rot} ${x} ${y})">${ch}</text>`;
+    })
+    .join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="#EEF2F6"/>${lines}${dots}${chars}</svg>`;
+}
+
+function isTtsRateLimited(ip: string): boolean {
+  return checkBucket(ttsRateBuckets, ip, TTS_RATE_MAX);
+}
+
+function isRateLimited(ip: string): boolean {
+  return checkBucket(rateBuckets, ip, RATE_MAX_REQUESTS);
 }
 
 function cleanField(value: unknown, maxLen: number): string {
@@ -216,15 +436,347 @@ async function startServer() {
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
   app.use((req, res, next) => {
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self), payment=()');
+    res.setHeader('X-DNS-Prefetch-Control', 'off');
+    res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
     if (process.env.NODE_ENV === 'production' && (req.secure || req.headers['x-forwarded-proto'] === 'https')) {
       res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     }
+
+    // Block obvious automated scanner / traversal probes
+    const rawUrl = req.originalUrl || req.url || '';
+    if (PROBE_PATH_RE.test(rawUrl)) {
+      banIpTemporarily(clientIp);
+      res.status(403).end('Forbidden');
+      return;
+    }
+
+    // Protect API surface with temporary bans, global rate limits, and same-origin mutation checks
+    if (req.path.startsWith('/api/')) {
+      if (isBannedIp(clientIp)) {
+        res.setHeader('Retry-After', String(Math.ceil(BAN_DURATION_MS / 1000)));
+        res.status(429).json({ error: 'Too many requests. Access temporarily paused.' });
+        return;
+      }
+      if (checkBucket(globalApiBuckets, clientIp, GLOBAL_API_MAX)) {
+        banIpTemporarily(clientIp);
+        res.status(429).json({ error: 'Rate limit exceeded. Please try again later.' });
+        return;
+      }
+      if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
+        const origin = req.headers.origin;
+        const hostHeader = (req.headers['x-forwarded-host'] || req.headers.host || '').toString().split(',')[0].trim();
+        if (origin && hostHeader) {
+          try {
+            const originHost = new URL(origin).host;
+            const isLocal = /^localhost(:\d+)?$|^127\.0\.0\.1(:\d+)?$/.test(originHost);
+            if (originHost !== hostHeader && !isLocal) {
+              res.status(403).json({ error: 'Cross-origin request blocked.' });
+              return;
+            }
+          } catch {
+            res.status(403).json({ error: 'Invalid Origin header.' });
+            return;
+          }
+        }
+      }
+    }
+
     next();
   });
   app.use(express.json({ limit: '16mb' }));
+
+  // Built-in HMAC-signed single-use SVG CAPTCHA (zero external API keys needed)
+  app.get('/api/captcha/challenge', (req: Request, res: Response) => {
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (checkBucket(captchaBuckets, clientIp, CAPTCHA_MAX)) {
+      res.status(429).json({ error: 'Too many CAPTCHA requests. Please wait a moment.' });
+      return;
+    }
+
+    let code = '';
+    for (let i = 0; i < 5; i += 1) {
+      code += CAPTCHA_ALPHABET[crypto.randomInt(0, CAPTCHA_ALPHABET.length)];
+    }
+    const nonce = crypto.randomBytes(12).toString('base64url');
+    const exp = Date.now() + 3 * 60 * 1000;
+    const answerHash = crypto.createHmac('sha256', CAPTCHA_SECRET).update(`${nonce}:${code}`).digest('base64url');
+    const payloadB64 = Buffer.from(JSON.stringify({ n: nonce, h: answerHash, e: exp })).toString('base64url');
+    const sig = signPayload(payloadB64);
+
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      token: `${payloadB64}.${sig}`,
+      svg: buildCaptchaSvg(code),
+    });
+  });
+
+  app.post('/api/captcha/verify', (req: Request, res: Response) => {
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (checkBucket(captchaBuckets, clientIp, CAPTCHA_MAX)) {
+      res.status(429).json({ ok: false, error: 'Too many verification attempts.' });
+      return;
+    }
+
+    const token = cleanField(req.body?.token, 512);
+    const answer = cleanField(req.body?.answer, 12).toUpperCase();
+    const parts = token.split('.');
+    if (parts.length !== 2 || answer.length < 4) {
+      res.status(400).json({ ok: false, error: 'Invalid CAPTCHA payload.' });
+      return;
+    }
+
+    const [payloadB64, providedSig] = parts;
+    const expectedSig = signPayload(payloadB64);
+    if (!safeEqualStr(providedSig, expectedSig)) {
+      res.status(400).json({ ok: false, error: 'Invalid CAPTCHA signature.' });
+      return;
+    }
+
+    let payload: { n?: string; h?: string; e?: number };
+    try {
+      payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as {
+        n?: string;
+        h?: string;
+        e?: number;
+      };
+    } catch {
+      res.status(400).json({ ok: false, error: 'Malformed CAPTCHA token.' });
+      return;
+    }
+
+    pruneNonces();
+    if (!payload.n || !payload.h || !payload.e || Date.now() > payload.e || usedCaptchaNonces.has(payload.n)) {
+      res.status(400).json({ ok: false, error: 'CAPTCHA expired or already used.' });
+      return;
+    }
+
+    const expectedAnswerHash = crypto
+      .createHmac('sha256', CAPTCHA_SECRET)
+      .update(`${payload.n}:${answer}`)
+      .digest('base64url');
+    if (!safeEqualStr(payload.h, expectedAnswerHash)) {
+      res.status(400).json({ ok: false, error: 'Incorrect CAPTCHA code.' });
+      return;
+    }
+
+    boundedSet(usedCaptchaNonces, payload.n, payload.e);
+    const proofPayload = Buffer.from(
+      JSON.stringify({
+        ip: crypto.createHash('sha256').update(clientIp).digest('base64url').slice(0, 16),
+        e: Date.now() + 5 * 60 * 1000,
+      })
+    ).toString('base64url');
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ ok: true, proof: `${proofPayload}.${signPayload(proofPayload)}` });
+  });
+
+  // Protected diagnostic authorization: verifies CAPTCHA proof + IP binding + per-IP rate limit
+  app.post('/api/audit/authorize', (req: Request, res: Response) => {
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (checkBucket(auditBuckets, clientIp, AUDIT_MAX)) {
+      res.status(429).json({ ok: false, error: 'Too many diagnostic requests. Please wait a few minutes.' });
+      return;
+    }
+
+    const proof = cleanField(req.body?.proof, 512);
+    const query = cleanField(req.body?.query, 120);
+    if (!query) {
+      res.status(400).json({ ok: false, error: 'Please enter a business or project name.' });
+      return;
+    }
+
+    const parts = proof.split('.');
+    if (parts.length !== 2) {
+      res.status(403).json({ ok: false, error: 'Human verification required.' });
+      return;
+    }
+
+    const [payloadB64, providedSig] = parts;
+    const expectedSig = signPayload(payloadB64);
+    if (!safeEqualStr(providedSig, expectedSig)) {
+      res.status(403).json({ ok: false, error: 'Invalid verification proof.' });
+      return;
+    }
+
+    let payload: { ip?: string; e?: number };
+    try {
+      payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as {
+        ip?: string;
+        e?: number;
+      };
+    } catch {
+      res.status(403).json({ ok: false, error: 'Malformed verification proof.' });
+      return;
+    }
+
+    const expectedIpHash = crypto.createHash('sha256').update(clientIp).digest('base64url').slice(0, 16);
+    if (!payload.ip || !payload.e || Date.now() > payload.e || !safeEqualStr(payload.ip, expectedIpHash)) {
+      res.status(403).json({ ok: false, error: 'Verification expired. Please complete CAPTCHA again.' });
+      return;
+    }
+
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      ok: true,
+      query,
+      expiresAt: payload.e,
+    });
+  });
+
+  // ── Built-in Local Authentication (Zero Firebase) ─────────────────────────
+  app.get('/api/auth/me', (req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const acc = getAuthenticatedAccount(req);
+    res.json({ user: acc ? publicAccount(acc) : null });
+  });
+
+  app.post('/api/auth/signup', (req: Request, res: Response) => {
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (checkBucket(authBuckets, clientIp, AUTH_MAX)) {
+      res.status(429).json({ ok: false, code: 'auth/too-many-requests', error: 'Too many attempts.' });
+      return;
+    }
+
+    const email = cleanField(req.body?.email, 160).toLowerCase();
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const rawName = cleanField(req.body?.displayName, 80);
+    const captchaProof = cleanField(req.body?.captchaProof, 512);
+
+    if (!verifyCaptchaProofToken(captchaProof, clientIp)) {
+      res.status(403).json({ ok: false, code: 'auth/captcha-required', error: 'Human verification required.' });
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      res.status(400).json({ ok: false, code: 'auth/invalid-email', error: 'Invalid email address.' });
+      return;
+    }
+    const strongPw =
+      password.length >= 8 &&
+      password.length <= 128 &&
+      /[a-z]/.test(password) &&
+      /[A-Z]/.test(password) &&
+      /\d/.test(password) &&
+      /[!@#$%&+\-?]/.test(password);
+    if (!strongPw) {
+      res.status(400).json({ ok: false, code: 'auth/weak-password', error: 'Password does not meet security rules.' });
+      return;
+    }
+
+    const accounts = readAccounts();
+    if (accounts.some((a) => a.email === email)) {
+      res.status(409).json({ ok: false, code: 'auth/email-already-in-use', error: 'Email already registered.' });
+      return;
+    }
+
+    const salt = crypto.randomBytes(16).toString('hex');
+    const account: StoredAccount = {
+      uid: `lb_${crypto.randomBytes(12).toString('hex')}`,
+      email,
+      displayName: rawName || email.split('@')[0] || 'LocalBoost User',
+      role: 'client',
+      credits: 60,
+      salt,
+      passwordHash: hashPassword(password, salt),
+      createdAt: new Date().toISOString(),
+    };
+    accounts.push(account);
+    writeAccounts(accounts);
+
+    const token = createSessionToken(account.uid);
+    setSessionCookie(req, res, token);
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(201).json({ ok: true, token, user: publicAccount(account) });
+  });
+
+  app.post('/api/auth/login', (req: Request, res: Response) => {
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (checkBucket(authBuckets, clientIp, AUTH_MAX)) {
+      res.status(429).json({ ok: false, code: 'auth/too-many-requests', error: 'Too many attempts.' });
+      return;
+    }
+
+    const email = cleanField(req.body?.email, 160).toLowerCase();
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const captchaProof = cleanField(req.body?.captchaProof, 512);
+
+    if (!verifyCaptchaProofToken(captchaProof, clientIp)) {
+      res.status(403).json({ ok: false, code: 'auth/captcha-required', error: 'Human verification required.' });
+      return;
+    }
+
+    const accounts = readAccounts();
+    const account = accounts.find((a) => a.email === email);
+    if (!account) {
+      // Constant-ish work to deter timing-based email probing
+      hashPassword(password || 'placeholder', '00'.repeat(16));
+      res.status(401).json({ ok: false, code: 'auth/invalid-credential', error: 'Incorrect email or password.' });
+      return;
+    }
+
+    const candidateHash = hashPassword(password, account.salt);
+    if (!safeEqualStr(candidateHash, account.passwordHash)) {
+      res.status(401).json({ ok: false, code: 'auth/invalid-credential', error: 'Incorrect email or password.' });
+      return;
+    }
+
+    const token = createSessionToken(account.uid);
+    setSessionCookie(req, res, token);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ ok: true, token, user: publicAccount(account) });
+  });
+
+  app.post('/api/auth/logout', (req: Request, res: Response) => {
+    clearSessionCookie(req, res);
+    res.json({ ok: true });
+  });
+
+  app.post('/api/auth/reset-password', (req: Request, res: Response) => {
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (checkBucket(authBuckets, clientIp, AUTH_MAX)) {
+      res.status(429).json({ ok: false, code: 'auth/too-many-requests', error: 'Too many attempts.' });
+      return;
+    }
+    const email = cleanField(req.body?.email, 160).toLowerCase();
+    const captchaProof = cleanField(req.body?.captchaProof, 512);
+    if (!verifyCaptchaProofToken(captchaProof, clientIp)) {
+      res.status(403).json({ ok: false, code: 'auth/captcha-required', error: 'Human verification required.' });
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      res.status(400).json({ ok: false, code: 'auth/invalid-email', error: 'Invalid email address.' });
+      return;
+    }
+    // Neutral response prevents account enumeration
+    res.json({ ok: true });
+  });
+
+  app.patch('/api/auth/profile', (req: Request, res: Response) => {
+    const current = getAuthenticatedAccount(req);
+    if (!current) {
+      res.status(401).json({ ok: false, error: 'Authentication required.' });
+      return;
+    }
+    const accounts = readAccounts();
+    const idx = accounts.findIndex((a) => a.uid === current.uid);
+    if (idx === -1) {
+      res.status(404).json({ ok: false, error: 'Account not found.' });
+      return;
+    }
+    if (typeof req.body?.displayName === 'string') {
+      const cleanName = cleanField(req.body.displayName, 80);
+      if (cleanName) accounts[idx].displayName = cleanName;
+    }
+    if (typeof req.body?.credits === 'number' && Number.isFinite(req.body.credits)) {
+      accounts[idx].credits = Math.max(0, Math.min(5000, Math.round(req.body.credits)));
+    }
+    writeAccounts(accounts);
+    res.json({ ok: true, user: publicAccount(accounts[idx]) });
+  });
 
   app.post('/api/scan-card', async (req: Request, res: Response) => {
     const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
@@ -963,6 +1515,300 @@ async function startServer() {
       const msg = err instanceof Error ? err.message : 'Section regeneration failed.';
       console.error('WB regenerate-section error:', msg);
       res.status(502).json({ error: 'Could not regenerate this section right now. Please try again.' });
+    }
+  });
+
+  // ── Live Local Business Audit (Gemini + Google Maps Grounding) ──
+  const auditRateBuckets = new Map<string, number[]>();
+  const AUDIT_RATE_MAX = 15;
+
+  const isAuditRateLimited = (ip: string): boolean => {
+    const now = Date.now();
+    const prev = auditRateBuckets.get(ip) || [];
+    const recent = prev.filter((ts) => now - ts < RATE_WINDOW_MS);
+    if (recent.length >= AUDIT_RATE_MAX) {
+      auditRateBuckets.set(ip, recent);
+      return true;
+    }
+    recent.push(now);
+    auditRateBuckets.set(ip, recent);
+    return false;
+  };
+
+  const mapsQuotaCooldown = new Map<string, number>();
+
+  app.post('/api/audit-business', async (req: Request, res: Response) => {
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (isAuditRateLimited(clientIp)) {
+      res.status(429).json({
+        error: 'Too many audit requests. Please wait a few minutes and try again.',
+      });
+      return;
+    }
+
+    const body = req.body as {
+      query?: unknown;
+      lang?: unknown;
+      latitude?: unknown;
+      longitude?: unknown;
+    } | undefined;
+
+    const query = cleanField(body?.query, 160);
+    if (query.length < 2) {
+      res.status(400).json({ error: 'Please enter a business name (at least 2 characters).' });
+      return;
+    }
+
+    const rawLang = typeof body?.lang === 'string' ? body.lang.trim().toLowerCase() : 'en';
+    const lang: Lang = rawLang === 'fr' || rawLang === 'es' ? rawLang : 'en';
+
+    const apiKey = process.env.GEMINI_API_KEY?.trim();
+    if (!apiKey) {
+      res.status(503).json({
+        error:
+          lang === 'fr'
+            ? 'Le service d’analyse en direct n’est pas encore activé sur ce serveur. Ajoutez la clé API serveur dans Settings > Secrets puis réessayez.'
+            : lang === 'es'
+            ? 'El servicio de análisis en vivo aún no está activado en este servidor. Añade la clave API del servidor en Settings > Secrets y vuelve a intentarlo.'
+            : 'The live audit service is not enabled on this server yet. Add your server API key in Settings > Secrets and try again.',
+      });
+      return;
+    }
+
+    const latRaw = typeof body?.latitude === 'number' && Number.isFinite(body.latitude) && body.latitude >= -90 && body.latitude <= 90 ? body.latitude : undefined;
+    const lngRaw = typeof body?.longitude === 'number' && Number.isFinite(body.longitude) && body.longitude >= -180 && body.longitude <= 180 ? body.longitude : undefined;
+
+    const mapsTool: { type: 'google_maps'; latitude?: number; longitude?: number } = {
+      type: 'google_maps',
+    };
+    if (latRaw !== undefined && lngRaw !== undefined) {
+      mapsTool.latitude = latRaw;
+      mapsTool.longitude = lngRaw;
+    }
+
+    const langName = lang === 'fr' ? 'French' : lang === 'es' ? 'Spanish' : 'English';
+    const keyTag = apiKey.slice(-6);
+
+    try {
+      const aiFast = new GoogleGenAI({
+        apiKey,
+        httpOptions: {
+          headers: { 'User-Agent': 'aistudio-build' },
+          retryOptions: { attempts: 1 },
+        },
+      });
+
+      let reportMarkdown = '';
+      let grounded = true;
+      let notice = '';
+      const placesByUrl = new Map<
+        string,
+        { name?: string; url: string; reviewSnippets?: string[] }
+      >();
+
+      const skipMapsUntil = mapsQuotaCooldown.get(keyTag) || 0;
+      const inCooldown = Date.now() < skipMapsUntil;
+
+      try {
+        if (inCooldown) {
+          throw Object.assign(new Error('429 quota cooldown active'), { status: 429 });
+        }
+
+        const interaction = await aiFast.interactions.create({
+          model: 'gemini-helium',
+          store: false,
+          system_instruction: [
+            `You are LocalBoost's senior local SEO & Google Business Profile auditor. Always respond in ${langName}.`,
+            'Use Google Maps grounding strictly. Never fabricate ratings, review counts, addresses, phone numbers, websites, opening hours, or facts not returned by Google Maps.',
+            'If a field is not available from Google Maps, explicitly note that it is not visible rather than guessing.',
+            'If no matching business is found or the query is ambiguous (e.g. multiple locations), state that clearly and ask the user to add the city.',
+            'Format your answer cleanly in Markdown using concise ## section headings and bullet points.',
+          ].join(' '),
+          input: [
+            `Perform a concise, actionable local SEO & Google Business Profile diagnostic for: "${query}".`,
+            `Structure the Markdown report in ${langName} with these 4 exact sections:`,
+            '## 1. Google Maps Profile Summary (name, category, address, rating & review count if visible, website/hours status if visible)',
+            '## 2. Visible Strengths (grounded strictly in what Google Maps shows)',
+            '## 3. Priority Improvement Opportunities (reviews momentum, replies, local keywords, photos, completeness, conversion links)',
+            '## 4. 3 Quick Wins for the Next 30 Days (concrete, numbered steps)',
+          ].join('\n'),
+          tools: [mapsTool],
+        });
+
+        reportMarkdown = (interaction.output_text || '').trim();
+
+        const extractReviewText = (rawSnippets: unknown): string[] => {
+          if (!Array.isArray(rawSnippets)) return [];
+          const out: string[] = [];
+          for (const item of rawSnippets) {
+            if (typeof item === 'string' && item.trim()) {
+              out.push(item.trim().slice(0, 240));
+            } else if (item && typeof item === 'object') {
+              const obj = item as { text?: unknown; content?: unknown; snippet?: unknown };
+              const candidate =
+                typeof obj.text === 'string'
+                  ? obj.text
+                  : typeof obj.snippet === 'string'
+                  ? obj.snippet
+                  : typeof obj.content === 'string'
+                  ? obj.content
+                  : '';
+              if (candidate.trim()) out.push(candidate.trim().slice(0, 240));
+            }
+            if (out.length >= 3) break;
+          }
+          return out;
+        };
+
+        const steps = (interaction.steps ?? []) as Array<Record<string, unknown>>;
+        for (const step of steps) {
+          if (step.type === 'google_maps_result' && Array.isArray(step.result)) {
+            for (const resEntry of step.result as Array<Record<string, unknown>>) {
+              const places = Array.isArray(resEntry?.places)
+                ? (resEntry.places as Array<Record<string, unknown>>)
+                : [];
+              for (const place of places) {
+                const safeUrl = cleanSafeUrl(place.url, 500);
+                if (!safeUrl) continue;
+                const snippets = extractReviewText(place.review_snippets);
+                placesByUrl.set(safeUrl, {
+                  name: cleanField(place.name, 140) || undefined,
+                  url: safeUrl,
+                  ...(snippets.length > 0 ? { reviewSnippets: snippets } : {}),
+                });
+              }
+            }
+          } else if (step.type === 'model_output' && Array.isArray(step.content)) {
+            for (const block of step.content as Array<Record<string, unknown>>) {
+              if (block.type === 'text' && Array.isArray(block.annotations)) {
+                for (const ann of block.annotations as Array<Record<string, unknown>>) {
+                  const safeUrl = cleanSafeUrl(ann.url, 500);
+                  if (!safeUrl || placesByUrl.has(safeUrl)) continue;
+                  if (ann.type === 'place_citation') {
+                    const snippets = extractReviewText(ann.review_snippets);
+                    placesByUrl.set(safeUrl, {
+                      name: cleanField(ann.name, 140) || undefined,
+                      url: safeUrl,
+                      ...(snippets.length > 0 ? { reviewSnippets: snippets } : {}),
+                    });
+                  } else if (ann.type === 'url_citation') {
+                    placesByUrl.set(safeUrl, {
+                      name: cleanField(ann.title, 140) || undefined,
+                      url: safeUrl,
+                    });
+                  }
+                }
+              }
+            }
+          }
+        }
+      } catch (mapsErr) {
+        const mapsErrMsg = mapsErr instanceof Error ? mapsErr.message : String(mapsErr);
+        const mapsErrStatus = (mapsErr as { status?: number })?.status;
+        const isQuota = mapsErrStatus === 429 || /429|quota|rate[- ]limit|too_many_requests/i.test(mapsErrMsg);
+        if (!inCooldown) {
+          console.warn('Audit google_maps grounding unavailable, falling back to checklist mode:', mapsErrStatus, mapsErrMsg);
+        }
+
+        if (!isQuota) {
+          throw mapsErr;
+        }
+
+        mapsQuotaCooldown.set(keyTag, Date.now() + 2 * 60 * 1000);
+        grounded = false;
+        notice =
+          lang === 'fr'
+            ? 'Quota de recherche Google Maps en direct atteint sur cette clé API. Voici un plan d’audit personnalisé sans données fictives (ainsi qu’un lien direct pour ouvrir la fiche sur Google Maps). Passez sur une clé avec facturation activée pour l’extraction automatique des avis et infos.'
+            : lang === 'es'
+            ? 'Se alcanzó la cuota de Google Maps en vivo para esta clave API. Aquí tienes un plan de auditoría personalizado sin datos ficticios y un enlace directo a Google Maps. Activa la facturación en tu clave para extraer reseñas y datos automáticamente.'
+            : 'Live Google Maps grounding quota has been reached on the current API key. Below is a tailored audit checklist (with no fabricated listing data) plus a direct link to open the listing on Google Maps. Switch to a billed API key to pull live ratings and reviews automatically.';
+
+        const section1Heading =
+          lang === 'fr'
+            ? '1. Points essentiels à vérifier sur Google Maps'
+            : lang === 'es'
+            ? '1. Puntos esenciales a revisar en Google Maps'
+            : '1. Essential Points to Check on Google Maps';
+        const section2Heading =
+          lang === 'fr'
+            ? '2. Leviers de croissance prioritaires'
+            : lang === 'es'
+            ? '2. Palancas de crecimiento prioritarias'
+            : '2. Priority Growth Levers';
+        const section3Heading =
+          lang === 'fr'
+            ? '3. 3 actions rapides pour les 30 prochains jours'
+            : lang === 'es'
+            ? '3. 3 acciones rápidas para los próximos 30 días'
+            : '3. 3 Quick Wins for the Next 30 Days';
+
+        const fallbackInteraction = await aiFast.interactions.create({
+          model: 'gemini-helium',
+          store: false,
+          system_instruction: [
+            `You are LocalBoost's senior local SEO & Google Business Profile advisor. Always respond strictly in ${langName}, including all section headings.`,
+            'CRITICAL: You do NOT have live Google Maps data for this request. NEVER invent, guess, or mention any ratings, review counts, addresses, phone numbers, websites, opening hours, categories you are not told, or fake reviews.',
+            'Instead, provide a practical, tailored local SEO verification checklist and 30-day growth plan specifically framed around the business name/location query provided by the user.',
+            'Format cleanly in Markdown using concise ## section headings and bullet points.',
+          ].join(' '),
+          input: [
+            `Create a tailored, practical Google Business Profile audit checklist and 30-day local SEO action plan in ${langName} for the business query: "${query}".`,
+            'Do NOT fabricate any factual listing details (no fake ratings, no fake addresses, no fake reviews).',
+            'Use these 3 exact sections:',
+            `## ${section1Heading} (primary/secondary categories, NAP consistency, hours, photos, description, booking/WhatsApp links, services)`,
+            `## ${section2Heading} (review collection cadence, answering every review, Google Posts, local keyword alignment, website conversion)`,
+            `## ${section3Heading} (concrete, numbered steps tailored to the business type/city implied by the query)`,
+          ].join('\n'),
+          generation_config: { thinking_level: 'low' },
+        });
+
+        reportMarkdown = (fallbackInteraction.output_text || '').trim();
+        const mapsSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+        placesByUrl.set(mapsSearchUrl, {
+          name: query,
+          url: mapsSearchUrl,
+        });
+      }
+
+      if (!reportMarkdown) {
+        res.status(502).json({
+          error:
+            lang === 'fr'
+              ? 'Aucun rapport n’a pu être généré pour cet établissement. Essayez d’ajouter la ville.'
+              : lang === 'es'
+              ? 'No se pudo generar un informe para este negocio. Prueba añadiendo la ciudad.'
+              : 'Could not generate a report for this business. Try adding the city.',
+        });
+        return;
+      }
+
+      res.json({
+        query,
+        lang,
+        grounded,
+        ...(notice ? { notice } : {}),
+        reportMarkdown,
+        places: Array.from(placesByUrl.values()).slice(0, 8),
+        generatedAt: new Date().toISOString(),
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Audit failed.';
+      const status = (err as { status?: number })?.status;
+      console.error('Audit business API error:', status, msg);
+      const isQuota = status === 429 || /429|quota|rate[- ]limit|too_many_requests/i.test(msg);
+      res.status(isQuota ? 429 : 502).json({
+        error: isQuota
+          ? lang === 'fr'
+            ? 'Le quota de la clé Gemini API actuelle est épuisé. Sélectionnez une autre clé ou activez la facturation dans Google AI Studio.'
+            : lang === 'es'
+            ? 'Se ha agotado la cuota de la clave Gemini API actual. Selecciona otra clave o activa la facturación en Google AI Studio.'
+            : 'The current Gemini API key quota is exhausted. Select another key or enable billing in Google AI Studio.'
+          : lang === 'fr'
+          ? 'Impossible d’effectuer l’analyse Google Maps pour le moment. Réessayez dans un instant.'
+          : lang === 'es'
+          ? 'No se pudo completar el análisis de Google Maps en este momento. Inténtalo en unos instantes.'
+          : 'Could not complete the Google Maps audit right now. Please try again in a moment.',
+      });
     }
   });
 

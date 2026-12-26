@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { MapPin, Radar, Coins, CheckCircle2, RotateCcw, Crosshair } from 'lucide-react';
 import type { Lang } from '../../types/site';
+import { RANK_COLOR_TIERS, getRankPinStyle } from '../../utils/geoGrid';
 
 interface GeoRadialScannerProps {
   lang: Lang;
@@ -28,10 +29,8 @@ function formatDistance(km: number): string {
   return km < 1 ? `${Math.round(km * 1000)} m` : `${km} km`;
 }
 
-function rankColors(rank: number): { fill: string; text: string; label: string } {
-  if (rank <= 3) return { fill: '#10B981', text: '#052E16', label: 'Top 3' };
-  if (rank <= 7) return { fill: '#F4B942', text: '#14213D', label: '#4–7' };
-  return { fill: '#64748B', text: '#FFFFFF', label: '#8+' };
+function rankColors(rank: number): { fill: string; text: string } {
+  return getRankPinStyle(rank);
 }
 
 // Compute a clean radial grid with exact ring geometry (visually capped density for clarity at 7+ rings)
@@ -178,49 +177,54 @@ export function GeoRadialScanner({
           </div>
         </div>
 
-        {/* SVG Stylized City Grid + Concentric Rings */}
-        <div className="relative flex-1 min-h-[410px] sm:min-h-[460px] bg-[#0B1426] overflow-hidden select-none">
+        {/* Light Cartographic SVG Map + Concentric Rings (harmonized with website modal & showcase) */}
+        <div className="relative flex-1 min-h-[410px] sm:min-h-[460px] bg-[#EBECE7] overflow-hidden select-none lb-keep-light">
+          <div className="absolute left-3 top-3 z-10 rounded-lg border border-slate-200/90 bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[#14213D] shadow-sm tabular-nums">
+            {lang === 'fr'
+              ? `Rayon de ${formatDistance(totalRadiusKm)}`
+              : lang === 'es'
+              ? `Radio de ${formatDistance(totalRadiusKm)}`
+              : `${formatDistance(totalRadiusKm)} radius`}
+          </div>
+
           <svg
             viewBox="0 0 600 460"
             className="w-full h-full block"
             role="img"
             aria-label={copy.headline}
           >
-            <defs>
-              <radialGradient id="lbMapGlow" cx="50%" cy="50%" r="52%">
-                <stop offset="0%" stopColor="#16B8A6" stopOpacity="0.16" />
-                <stop offset="65%" stopColor="#0E7A6E" stopOpacity="0.05" />
-                <stop offset="100%" stopColor="#070E1C" stopOpacity="0" />
-              </radialGradient>
-            </defs>
-
-            {/* Subtle background & urban street blocks */}
-            <rect x="0" y="0" width="600" height="460" fill="#0B1426" />
-            <g stroke="#1C2D4A" strokeWidth="1" opacity="0.65">
-              {Array.from({ length: 13 }).map((_, i) => (
-                <line key={`v-${i}`} x1={i * 50} y1="0" x2={i * 50} y2="460" />
-              ))}
-              {Array.from({ length: 10 }).map((_, i) => (
-                <line key={`h-${i}`} x1="0" y1={i * 50} x2="600" y2={i * 50} />
-              ))}
-            </g>
-            {/* Diagonal arterial avenues */}
-            <g stroke="#243A5E" strokeWidth="2.5" opacity="0.7">
-              <line x1="0" y1="360" x2="600" y2="95" />
-              <line x1="110" y1="0" x2="460" y2="460" />
-              <line x1="0" y1="140" x2="600" y2="305" strokeWidth="1.5" />
-            </g>
-            {/* Soft river / green park hint */}
+            <rect x="0" y="0" width="600" height="460" fill="#EBECE7" />
+            {/* Parks */}
+            <polygon points="-20,90 95,62 115,140 25,165" fill="#CDE5BF" />
+            <polygon points="455,30 585,22 602,118 475,132" fill="#CDE5BF" />
+            <polygon points="485,335 615,320 622,445 502,445" fill="#CDE5BF" />
+            <polygon points="22,340 120,322 142,408 32,428" fill="#CDE5BF" />
+            {/* River */}
             <path
-              d="M -20 420 Q 170 320, 320 355 T 620 265"
+              d="M 348 -40 Q 315 120, 280 232 T 218 500"
               fill="none"
-              stroke="#123044"
-              strokeWidth="16"
-              opacity="0.7"
+              stroke="#8AD0E6"
+              strokeWidth="26"
+              opacity="0.72"
             />
-            <rect x="0" y="0" width="600" height="460" fill="url(#lbMapGlow)" />
+            {/* Secondary streets */}
+            <g stroke="#FFFFFF" strokeWidth="3" opacity="0.88">
+              <line x1="-40" y1="78" x2="640" y2="106" />
+              <line x1="-40" y1="162" x2="640" y2="192" />
+              <line x1="-40" y1="248" x2="640" y2="278" />
+              <line x1="-40" y1="338" x2="640" y2="364" />
+              <line x1="94" y1="-40" x2="68" y2="500" />
+              <line x1="188" y1="-40" x2="160" y2="500" />
+              <line x1="418" y1="-40" x2="444" y2="500" />
+              <line x1="515" y1="-40" x2="538" y2="500" />
+            </g>
+            {/* Main avenues */}
+            <g stroke="#F8E7B9" strokeWidth="7" opacity="0.92">
+              <line x1="-40" y1="32" x2="640" y2="375" />
+              <line x1="-40" y1="395" x2="640" y2="170" />
+            </g>
 
-            {/* Concentric ring guides */}
+            {/* Concentric teal ring guides */}
             {Array.from({ length: rings }).map((_, idx) => {
               const r = idx + 1;
               const radiusPx = (r / rings) * 185;
@@ -231,10 +235,9 @@ export function GeoRadialScanner({
                   cy="230"
                   r={radiusPx}
                   fill="none"
-                  stroke={hasScanned ? '#10B981' : '#16B8A6'}
-                  strokeOpacity={hasScanned ? 0.28 : 0.22}
-                  strokeWidth="1.1"
-                  strokeDasharray="4 4"
+                  stroke="#0E7A6E"
+                  strokeOpacity="0.24"
+                  strokeWidth="1.25"
                 />
               );
             })}
@@ -246,7 +249,7 @@ export function GeoRadialScanner({
               const isSelected = pt.id === selectedId;
               const isCenter = pt.ring === 0;
               const styled = rankColors(pt.rank);
-              const baseR = isCenter ? 14 : hasScanned ? 11 : 7;
+              const baseR = isCenter ? 14 : hasScanned ? 11.5 : 8;
 
               return (
                 <g
@@ -258,19 +261,19 @@ export function GeoRadialScanner({
                     <circle
                       cx={cx}
                       cy={cy}
-                      r={baseR + 6}
+                      r={baseR + 5}
                       fill="none"
-                      stroke="#FFFFFF"
-                      strokeWidth="1.8"
-                      strokeOpacity="0.85"
+                      stroke="#0B1426"
+                      strokeWidth="2"
+                      strokeOpacity="0.65"
                     />
                   )}
                   <circle
                     cx={cx}
                     cy={cy}
                     r={baseR}
-                    fill={hasScanned ? styled.fill : isCenter ? '#F4B942' : '#16B8A6'}
-                    stroke="#070E1C"
+                    fill={hasScanned ? styled.fill : isCenter ? '#0E7A6E' : '#16B8A6'}
+                    stroke="#FFFFFF"
                     strokeWidth="2"
                   />
                   {hasScanned ? (
@@ -278,15 +281,15 @@ export function GeoRadialScanner({
                       x={cx}
                       y={cy + 3.5}
                       textAnchor="middle"
-                      fontSize={isCenter ? '10' : '8.5'}
-                      fontWeight="700"
-                      fontFamily="JetBrains Mono, monospace"
+                      fontSize={isCenter ? '11' : pt.rank > 60 ? '8' : '9.5'}
+                      fontWeight="800"
+                      fontFamily="Manrope, system-ui, sans-serif"
                       fill={styled.text}
                     >
-                      {pt.rank}
+                      {pt.rank > 60 ? '60+' : pt.rank}
                     </text>
                   ) : isCenter ? (
-                    <circle cx={cx} cy={cy} r="4" fill="#0B1426" />
+                    <circle cx={cx} cy={cy} r="3.5" fill="#FFFFFF" />
                   ) : null}
                 </g>
               );
@@ -294,43 +297,44 @@ export function GeoRadialScanner({
           </svg>
 
           {/* Bottom-left compact node inspector */}
-          <div className="absolute bottom-3 left-3 right-3 sm:right-auto sm:min-w-[240px] rounded-xl border border-white/12 bg-[#070E1C]/90 backdrop-blur-md px-3.5 py-2.5 text-white">
+          <div className="absolute bottom-3 left-3 right-3 sm:right-auto sm:min-w-[235px] rounded-xl border border-slate-200/90 bg-white/95 backdrop-blur-md px-3.5 py-2.5 text-[#14213D] shadow-sm">
             <div className="flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-300">
-                <Crosshair className="h-3.5 w-3.5 text-[#16B8A6]" />
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#14213D]">
+                <Crosshair className="h-3.5 w-3.5 text-[#0E7A6E]" />
                 {selectedPoint.ring === 0 ? copy.centerLabel : `${copy.ringLabel} ${selectedPoint.ring}`}
               </span>
-              <span className="font-mono-data text-[11px] text-slate-300">
+              <span className="font-mono-data text-[11px] text-[#64748B]">
                 {formatDistance(selectedPoint.distKm)}
               </span>
             </div>
             {hasScanned && (
               <div className="mt-1 flex items-center justify-between text-xs tabular-nums">
-                <span className="text-slate-400">
+                <span className="text-[#64748B]">
                   {lang === 'fr' ? 'Position estimée' : lang === 'es' ? 'Posición estimada' : 'Estimated rank'}
                 </span>
-                <span className="font-mono-data font-bold text-emerald-400">#{selectedPoint.rank}</span>
+                <span className="font-mono-data font-bold text-[#0E7A6E]">#{selectedPoint.rank}</span>
               </div>
             )}
           </div>
 
-          {/* Bottom-right legend */}
-          <div className="hidden sm:flex absolute bottom-3 right-3 items-center gap-3 rounded-lg border border-white/10 bg-[#070E1C]/88 px-3 py-2 text-[11px] text-slate-300">
+          {/* Bottom-right unified 6-tier legend */}
+          <div className="hidden sm:flex absolute bottom-3 right-3 flex-wrap items-center gap-2.5 rounded-lg border border-slate-200/90 bg-white/95 px-3 py-2 text-[10px] font-medium text-[#475569] shadow-sm">
             {hasScanned ? (
-              <>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#10B981]" /> #1–3
+              RANK_COLOR_TIERS.map((tier) => (
+                <span key={tier.label} className="inline-flex items-center gap-1">
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: tier.color }} />
+                  {tier.label === '60+'
+                    ? lang === 'fr'
+                      ? 'Hors top 60'
+                      : lang === 'es'
+                      ? 'Fuera top 60'
+                      : 'Outside top 60'
+                    : tier.label}
                 </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#F4B942]" /> #4–7
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#64748B]" /> #8+
-                </span>
-              </>
+              ))
             ) : (
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#F4B942]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#0E7A6E]" />
                 {lang === 'fr' ? 'Centre' : lang === 'es' ? 'Centro' : 'Center'}
                 <span className="ml-2 h-2.5 w-2.5 rounded-full bg-[#16B8A6]" />
                 {lang === 'fr' ? 'Points à scanner' : lang === 'es' ? 'Puntos a escanear' : 'Scan points'}
