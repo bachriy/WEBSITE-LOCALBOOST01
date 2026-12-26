@@ -33,20 +33,40 @@ type PlanFamily = 'website' | 'saas';
 type BillingCycle = 'monthly' | 'quarterly' | 'annual' | 'buyout';
 
 const COPY = {
-  panelTagline: {
-    fr: 'Simplifiez votre SEO local grâce à des actions guidées qui vous font gagner du temps.',
-    en: 'Simplify your local SEO with guided actions that save you time every week.',
-    es: 'Simplifica tu SEO local con acciones guiadas que te ahorran tiempo.',
+  panelEyebrowLogin: {
+    fr: 'ESPACE LOCALBOOST',
+    en: 'LOCALBOOST WORKSPACE',
+    es: 'ESPACIO LOCALBOOST',
+  },
+  panelTaglineLogin: {
+    fr: 'Pilotez vos positions Google Maps, vos avis 5 étoiles, vos appels et vos clients au même endroit.',
+    en: 'Track your Google Maps rankings, 5-star reviews, calls, and clients in one place.',
+    es: 'Controla tus posiciones en Google Maps, reseñas de 5 estrellas, llamadas y clientes en un solo lugar.',
+  },
+  panelEyebrowSignup: {
+    fr: 'CROISSANCE LOCALE',
+    en: 'LAUNCH & GROW LOCALLY',
+    es: 'CRECIMIENTO LOCAL',
+  },
+  panelTaglineSignup: {
+    fr: 'Transformez les recherches locales en rendez-vous réguliers et avis 5 étoiles dès le premier jour.',
+    en: 'Turn local searches into steady bookings and verified 5-star reviews from day one.',
+    es: 'Convierte búsquedas locales en reservas constantes y reseñas de 5 estrellas desde el primer día.',
+  },
+  panelAltLogin: {
+    fr: 'Carte locale interactive avec repères lumineux pour le suivi SEO',
+    en: 'Illuminated local map view representing LocalBoost workspace rankings',
+    es: 'Mapa local iluminado del panel LocalBoost',
+  },
+  panelAltSignup: {
+    fr: 'Commerçante locale souriante consultant son téléphone dans son établissement',
+    en: 'Smiling local business owner inside her storefront checking her phone',
+    es: 'Propietaria de negocio local sonriendo con su teléfono en su establecimiento',
   },
   loginTitle: {
     fr: 'Se connecter',
     en: 'Sign In',
     es: 'Iniciar sesión',
-  },
-  signupTitle: {
-    fr: 'Démarrez votre essai gratuit de 14 jours',
-    en: 'Start your 14-day free trial',
-    es: 'Comienza tu prueba gratuita de 14 días',
   },
   planTitle: {
     en: 'Select your plan',
@@ -292,148 +312,43 @@ function mapAuthError(code: string | undefined, lang: Lang): string {
   }
 }
 
-function LocalBoostVisualPanel({ lang }: { lang: Lang }) {
+const LOGIN_PANEL_VISUAL = '/src/assets/images/login_panel_visual_1798302405699.jpg';
+const SIGNUP_PANEL_VISUAL = '/src/assets/images/signup_panel_visual_v2_1798302421444.jpg';
+
+function LocalBoostVisualPanel({ lang, mode }: { lang: Lang; mode: 'login' | 'signup' }) {
+  const isLogin = mode === 'login';
+  const imageSrc = isLogin ? LOGIN_PANEL_VISUAL : SIGNUP_PANEL_VISUAL;
+  const imageAlt = isLogin ? COPY.panelAltLogin[lang] : COPY.panelAltSignup[lang];
+  const eyebrow = isLogin ? COPY.panelEyebrowLogin[lang] : COPY.panelEyebrowSignup[lang];
+  const tagline = isLogin ? COPY.panelTaglineLogin[lang] : COPY.panelTaglineSignup[lang];
+
   return (
-    <div className="relative hidden md:flex flex-col items-center justify-center bg-gradient-to-br from-[#34D8C4] via-[#16B8A6] to-[#0E7A6E] p-9 text-[#071D1B] overflow-hidden select-none">
-      <div
-        className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-white/20 blur-3xl"
-        aria-hidden="true"
+    <div className="relative hidden md:flex flex-col justify-end min-h-[520px] bg-[#07111F] overflow-hidden select-none">
+      <img
+        key={mode}
+        src={imageSrc}
+        alt={imageAlt}
+        referrerPolicy="no-referrer"
+        className={`absolute inset-0 h-full w-full object-cover ${
+          isLogin ? 'object-center' : 'object-[center_30%]'
+        }`}
       />
       <div
-        className="pointer-events-none absolute -bottom-28 -right-24 h-72 w-72 rounded-full bg-[#064E46]/35 blur-3xl"
+        className={`pointer-events-none absolute inset-0 ${
+          isLogin
+            ? 'bg-gradient-to-b from-[#07111F]/10 via-[#07111F]/15 to-[#060D1A]/92'
+            : 'bg-gradient-to-b from-[#07111F]/10 via-[#07111F]/22 to-[#060D1A]/92'
+        }`}
         aria-hidden="true"
       />
-
-      <div className="relative w-full max-w-[330px]">
-        <svg
-          viewBox="0 0 360 280"
-          className="w-full h-auto drop-shadow-[0_18px_36px_rgba(7,29,27,0.18)]"
-          aria-hidden="true"
-        >
-          <circle
-            cx="195"
-            cy="126"
-            r="92"
-            fill="none"
-            stroke="#FFFFFF"
-            strokeOpacity="0.45"
-            strokeWidth="2"
-            strokeDasharray="4 6"
-          />
-          <rect
-            x="110"
-            y="84"
-            width="174"
-            height="122"
-            rx="14"
-            fill="#FFFFFF"
-            fillOpacity="0.24"
-          />
-          <rect x="100" y="72" width="184" height="122" rx="14" fill="#FFFFFF" />
-          <line x1="116" y1="92" x2="268" y2="92" stroke="#E2E8F0" strokeWidth="1.5" />
-          <line x1="116" y1="126" x2="268" y2="126" stroke="#F1F5F9" strokeWidth="1.5" />
-          <line x1="116" y1="160" x2="268" y2="160" stroke="#F1F5F9" strokeWidth="1.5" />
-          <path
-            d="M116 144 C138 148, 152 124, 174 134 C196 144, 210 112, 232 122 C248 128, 256 116, 268 106 L268 172 L116 172 Z"
-            fill="#16B8A6"
-            fillOpacity="0.14"
-          />
-          <path
-            d="M116 144 C138 148, 152 124, 174 134 C196 144, 210 112, 232 122 C248 128, 256 116, 268 106"
-            fill="none"
-            stroke="#0E7A6E"
-            strokeWidth="2.8"
-            strokeLinecap="round"
-          />
-          <path
-            d="M116 164 C144 160, 168 168, 196 154 C222 142, 244 150, 268 136"
-            fill="none"
-            stroke="#94A3B8"
-            strokeOpacity="0.45"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-          />
-          <circle cx="196" cy="130" r="7" fill="#16B8A6" fillOpacity="0.24" />
-          <circle cx="196" cy="130" r="3.8" fill="#0E7A6E" stroke="#FFFFFF" strokeWidth="1.6" />
-          <rect x="116" y="176" width="22" height="6" rx="3" fill="#CBD5E1" />
-          <path d="M196 181 L204 175 L210 179 L218 172" fill="none" stroke="#10B981" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-
-          <g>
-            <rect x="44" y="54" width="102" height="82" rx="12" fill="#FFFFFF" />
-            {[16, 26, 22, 34, 30, 44].map((h, i) => (
-              <rect
-                key={i}
-                x={58 + i * 12}
-                y={122 - h}
-                width="7"
-                height={h}
-                rx="3"
-                fill={i >= 4 ? '#16B8A6' : '#CBD5E1'}
-              />
-            ))}
-            <path
-              d="M58 94 L76 80 L94 86 L124 66"
-              fill="none"
-              stroke="#10B981"
-              strokeWidth="2.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M115 66 L125 65 L122 75"
-              fill="none"
-              stroke="#10B981"
-              strokeWidth="2.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </g>
-
-          <g>
-            <rect x="206" y="28" width="40" height="40" rx="11" fill="#FFFFFF" />
-            <path
-              d="M216 53 L224 44 L229 48 L236 39"
-              fill="none"
-              stroke="#10B981"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M231 39 L237 39 L236 45"
-              fill="none"
-              stroke="#10B981"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </g>
-
-          <g>
-            <rect x="292" y="102" width="38" height="38" rx="10" fill="#FFFFFF" />
-            <rect x="302" y="122" width="4.5" height="9" rx="1.5" fill="#16B8A6" />
-            <rect x="309" y="117" width="4.5" height="14" rx="1.5" fill="#0E7A6E" />
-            <rect x="316" y="113" width="4.5" height="18" rx="1.5" fill="#10B981" />
-          </g>
-
-          <g>
-            <rect x="166" y="204" width="128" height="22" rx="7" fill="#FFFFFF" fillOpacity="0.95" />
-            <rect x="176" y="212" width="58" height="6" rx="3" fill="#E2E8F0" />
-            <path d="M250 218 L256 211 L262 217 L268 209 L275 215" fill="none" stroke="#10B981" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-
-            <rect x="166" y="232" width="128" height="22" rx="7" fill="#FFFFFF" fillOpacity="0.9" />
-            <rect x="176" y="240" width="46" height="6" rx="3" fill="#E2E8F0" />
-            <path d="M250 245 L257 239 L263 246 L270 238 L276 243" fill="none" stroke="#0E7A6E" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-          </g>
-
-          <path d="M312 68 L315 76 L323 79 L315 82 L312 90 L309 82 L301 79 L309 76 Z" fill="#FFFFFF" fillOpacity="0.72" />
-          <path d="M68 176 L70 182 L76 184 L70 186 L68 192 L66 186 L60 184 L66 182 Z" fill="#FFFFFF" fillOpacity="0.65" />
-        </svg>
+      <div className="relative z-10 px-8 pb-8 pt-16 text-left">
+        <p className="text-[11px] font-bold tracking-[0.18em] uppercase text-[#2DD4BF] mb-2">
+          {eyebrow}
+        </p>
+        <p className="max-w-[330px] text-[17px] font-semibold leading-snug text-white drop-shadow-sm">
+          {tagline}
+        </p>
       </div>
-
-      <p className="relative mt-6 max-w-[300px] text-center text-[15px] font-semibold leading-snug text-[#062421]">
-        {COPY.panelTagline[lang]}
-      </p>
     </div>
   );
 }
@@ -976,10 +891,10 @@ export function AuthModal({
           <X className="h-4 w-4" />
         </button>
 
-        <LocalBoostVisualPanel lang={lang} />
+        <LocalBoostVisualPanel lang={lang} mode={authTab} />
 
-        <div className="flex flex-col justify-center px-6 py-7 sm:px-9 sm:py-8 max-h-[92vh] overflow-y-auto">
-          <div className="mx-auto w-full max-w-[330px] space-y-4">
+        <div className="flex flex-col px-6 py-7 sm:px-9 sm:py-8 max-h-[92vh] overflow-y-auto">
+          <div className="mx-auto my-auto w-full max-w-[330px] space-y-4">
             <div className="flex justify-center">
               <div className="hidden dark:block">
                 <BrandLogo variant="light" />
@@ -1010,13 +925,11 @@ export function AuthModal({
               </div>
             )}
 
-            <h2
-              className={`font-display text-[22px] sm:text-2xl font-extrabold leading-tight tracking-tight text-[#14213D] dark:text-white ${
-                authTab === 'login' ? 'text-center' : ''
-              }`}
-            >
-              {authTab === 'signup' ? COPY.signupTitle[lang] : COPY.loginTitle[lang]}
-            </h2>
+            {authTab === 'login' && (
+              <h2 className="font-display text-[22px] sm:text-2xl font-extrabold leading-tight tracking-tight text-[#14213D] dark:text-white text-center">
+                {COPY.loginTitle[lang]}
+              </h2>
+            )}
 
             {user ? (
               <div className="space-y-3 pt-1">
