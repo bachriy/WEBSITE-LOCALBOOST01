@@ -1,8 +1,4 @@
 import type { LegalPageId, LocalizedText } from '../types/site';
-import { BLOG_ARTICLES_PART_1 } from './blogArticlesPart1';
-import { BLOG_ARTICLES_PART_2 } from './blogArticlesPart2';
-import { BLOG_ARTICLES_CRM } from './blogArticlesCrm';
-import { BLOG_ARTICLES_GROWTH } from './blogArticlesGrowth';
 
 export interface SolutionItem {
   id: string;
@@ -384,13 +380,6 @@ export interface BlogArticle {
   toc: LocalizedText[];
   body: LocalizedText[];
 }
-
-export const BLOG_ARTICLES: BlogArticle[] = [
-  ...BLOG_ARTICLES_GROWTH,
-  ...BLOG_ARTICLES_CRM,
-  ...BLOG_ARTICLES_PART_1,
-  ...BLOG_ARTICLES_PART_2,
-];
 
 export interface LegalDocument {
   id: LegalPageId;

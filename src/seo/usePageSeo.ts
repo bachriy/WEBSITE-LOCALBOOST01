@@ -1,8 +1,6 @@
 import { useEffect } from 'react';
 import type { Lang, RouteState } from '../types/site';
-import { BLOG_ARTICLES } from '../data/contentData';
 import { getServiceById } from '../data/servicesData';
-import { PRICING_FAQS } from '../data/pricingOverviewData';
 import { UI_COPY, t } from '../data/translations';
 import { getPageSeo } from './seoConfig';
 
@@ -32,11 +30,57 @@ function upsertLink(rel: string, href: string, hreflang?: string) {
 
 export function usePageSeo(route: RouteState, lang: Lang, overrideNoIndex = false) {
   useEffect(() => {
+    let cancelled = false;
     const origin =
       typeof window !== 'undefined' ? window.location.origin : 'https://localboost.app';
     const seo = getPageSeo(route, lang, origin);
 
-    // Enrich client-side JSON-LD with live FAQPage & Article image details
+    const applySeo = (enrichedLd: Array<Record<string, unknown>>) => {
+      if (cancelled) return;
+      document.documentElement.lang = lang;
+      document.title = seo.title;
+
+      upsertMeta('name', 'description', seo.description);
+      upsertMeta('name', 'robots', overrideNoIndex ? 'noindex, nofollow' : seo.robots);
+      upsertMeta('name', 'author', 'LocalBoost');
+
+      upsertMeta('property', 'og:site_name', 'LocalBoost');
+      upsertMeta('property', 'og:type', seo.ogType);
+      upsertMeta('property', 'og:title', seo.title);
+      upsertMeta('property', 'og:description', seo.description);
+      upsertMeta('property', 'og:url', seo.canonicalUrl);
+      upsertMeta('property', 'og:locale', seo.locale);
+      upsertMeta('property', 'og:image', seo.ogImage);
+      upsertMeta('property', 'og:image:alt', seo.ogImageAlt);
+
+      upsertMeta('name', 'twitter:card', 'summary_large_image');
+      upsertMeta('name', 'twitter:title', seo.title);
+      upsertMeta('name', 'twitter:description', seo.description);
+      upsertMeta('name', 'twitter:image', seo.ogImage);
+
+      document.head
+        .querySelectorAll('meta[property="og:locale:alternate"]')
+        .forEach((n) => n.remove());
+      seo.alternateLocales.forEach((loc) => {
+        const m = document.createElement('meta');
+        m.setAttribute('property', 'og:locale:alternate');
+        m.setAttribute('content', loc);
+        document.head.appendChild(m);
+      });
+
+      upsertLink('canonical', seo.canonicalUrl);
+      seo.hreflangs.forEach((h) => upsertLink('alternate', h.href, h.lang));
+
+      let ldEl = document.getElementById('lb-jsonld') as HTMLScriptElement | null;
+      if (!ldEl) {
+        ldEl = document.createElement('script');
+        ldEl.id = 'lb-jsonld';
+        ldEl.type = 'application/ld+json';
+        document.head.appendChild(ldEl);
+      }
+      ldEl.textContent = JSON.stringify(enrichedLd);
+    };
+
     const enrichedLd = [...seo.jsonLd];
     if (route.page === 'home') {
       enrichedLd.push({
@@ -51,19 +95,30 @@ export function usePageSeo(route: RouteState, lang: Lang, overrideNoIndex = fals
           },
         })),
       });
+      applySeo(enrichedLd);
     } else if (route.page === 'pricing') {
-      enrichedLd.push({
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        mainEntity: PRICING_FAQS.map((faq) => ({
-          '@type': 'Question',
-          name: t(faq.q, lang),
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: t(faq.a, lang),
-          },
-        })),
-      });
+      applySeo(enrichedLd);
+      import('../data/pricingOverviewData')
+        .then(({ PRICING_FAQS }) => {
+          applySeo([
+            ...enrichedLd,
+            {
+              '@context': 'https://schema.org',
+              '@type': 'FAQPage',
+              mainEntity: PRICING_FAQS.map((faq) => ({
+                '@type': 'Question',
+                name: t(faq.q, lang),
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: t(faq.a, lang),
+                },
+              })),
+            },
+          ]);
+        })
+        .catch(() => {
+          // ignore
+        });
     } else if (route.page === 'service') {
       const svc = getServiceById(route.serviceId);
       if (svc.faqs?.length) {
@@ -80,62 +135,34 @@ export function usePageSeo(route: RouteState, lang: Lang, overrideNoIndex = fals
           })),
         });
       }
+      applySeo(enrichedLd);
     } else if (route.page === 'blog' && route.articleSlug) {
-      const article = BLOG_ARTICLES.find((a) => a.slug === route.articleSlug);
-      if (article && article.image) {
-        const absImg = article.image.startsWith('http')
-          ? article.image
-          : `${origin}${article.image.startsWith('/') ? '' : '/'}${article.image}`;
-        seo.ogImage = absImg;
-        const idx = enrichedLd.findIndex((item) => item['@type'] === 'Article');
-        if (idx >= 0) {
-          enrichedLd[idx] = { ...enrichedLd[idx], image: absImg };
-        }
-      }
+      applySeo(enrichedLd);
+      import('../data/blogArticles')
+        .then(({ BLOG_ARTICLES }) => {
+          const article = BLOG_ARTICLES.find((a) => a.slug === route.articleSlug);
+          if (article && article.image) {
+            const absImg = article.image.startsWith('http')
+              ? article.image
+              : `${origin}${article.image.startsWith('/') ? '' : '/'}${article.image}`;
+            seo.ogImage = absImg;
+            const nextLd = [...enrichedLd];
+            const idx = nextLd.findIndex((item) => item['@type'] === 'Article');
+            if (idx >= 0) {
+              nextLd[idx] = { ...nextLd[idx], image: absImg };
+            }
+            applySeo(nextLd);
+          }
+        })
+        .catch(() => {
+          // ignore
+        });
+    } else {
+      applySeo(enrichedLd);
     }
 
-    document.documentElement.lang = lang;
-    document.title = seo.title;
-
-    upsertMeta('name', 'description', seo.description);
-    upsertMeta('name', 'robots', overrideNoIndex ? 'noindex, nofollow' : seo.robots);
-    upsertMeta('name', 'author', 'LocalBoost');
-
-    upsertMeta('property', 'og:site_name', 'LocalBoost');
-    upsertMeta('property', 'og:type', seo.ogType);
-    upsertMeta('property', 'og:title', seo.title);
-    upsertMeta('property', 'og:description', seo.description);
-    upsertMeta('property', 'og:url', seo.canonicalUrl);
-    upsertMeta('property', 'og:locale', seo.locale);
-    upsertMeta('property', 'og:image', seo.ogImage);
-    upsertMeta('property', 'og:image:alt', seo.ogImageAlt);
-
-    upsertMeta('name', 'twitter:card', 'summary_large_image');
-    upsertMeta('name', 'twitter:title', seo.title);
-    upsertMeta('name', 'twitter:description', seo.description);
-    upsertMeta('name', 'twitter:image', seo.ogImage);
-
-    // Refresh og:locale:alternate tags cleanly
-    document.head
-      .querySelectorAll('meta[property="og:locale:alternate"]')
-      .forEach((n) => n.remove());
-    seo.alternateLocales.forEach((loc) => {
-      const m = document.createElement('meta');
-      m.setAttribute('property', 'og:locale:alternate');
-      m.setAttribute('content', loc);
-      document.head.appendChild(m);
-    });
-
-    upsertLink('canonical', seo.canonicalUrl);
-    seo.hreflangs.forEach((h) => upsertLink('alternate', h.href, h.lang));
-
-    let ldEl = document.getElementById('lb-jsonld') as HTMLScriptElement | null;
-    if (!ldEl) {
-      ldEl = document.createElement('script');
-      ldEl.id = 'lb-jsonld';
-      ldEl.type = 'application/ld+json';
-      document.head.appendChild(ldEl);
-    }
-    ldEl.textContent = JSON.stringify(enrichedLd);
+    return () => {
+      cancelled = true;
+    };
   }, [route, lang, overrideNoIndex]);
 }

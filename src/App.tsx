@@ -1,23 +1,61 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import type { CheckoutSelection, Lang, RouteState } from './types/site';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
-import { CookiePreferencesModal } from './components/CookieBanner';
-import { AuthModal } from './components/AuthModal';
 import { HomePage } from './pages/HomePage';
-import { ServiceDetailPage } from './pages/ServiceDetailPage';
-import { FeaturesPage } from './pages/FeaturesPage';
-import { SolutionsPage } from './pages/SolutionsPage';
-import { PricingPage } from './pages/PricingPage';
-import { ToolsPage } from './pages/ToolsPage';
-import { BlogPage } from './pages/BlogPage';
-import { LegalPage } from './pages/LegalPage';
-import { DemoAppPage } from './pages/DemoAppPage';
-import { QrRedirectPage } from './pages/QrRedirectPage';
-import { VCardPublicPage } from './pages/VCardPublicPage';
 import { OfflineIndicator } from './components/pwa/OfflineIndicator';
 import { pathToRoute, routeToPath } from './seo/seoConfig';
 import { usePageSeo } from './seo/usePageSeo';
+
+const ServiceDetailPage = lazy(() =>
+  import('./pages/ServiceDetailPage').then((m) => ({ default: m.ServiceDetailPage }))
+);
+const FeaturesPage = lazy(() =>
+  import('./pages/FeaturesPage').then((m) => ({ default: m.FeaturesPage }))
+);
+const SolutionsPage = lazy(() =>
+  import('./pages/SolutionsPage').then((m) => ({ default: m.SolutionsPage }))
+);
+const PricingPage = lazy(() =>
+  import('./pages/PricingPage').then((m) => ({ default: m.PricingPage }))
+);
+const ToolsPage = lazy(() =>
+  import('./pages/ToolsPage').then((m) => ({ default: m.ToolsPage }))
+);
+const BlogPage = lazy(() =>
+  import('./pages/BlogPage').then((m) => ({ default: m.BlogPage }))
+);
+const LegalPage = lazy(() =>
+  import('./pages/LegalPage').then((m) => ({ default: m.LegalPage }))
+);
+const DemoAppPage = lazy(() =>
+  import('./pages/DemoAppPage').then((m) => ({ default: m.DemoAppPage }))
+);
+const QrRedirectPage = lazy(() =>
+  import('./pages/QrRedirectPage').then((m) => ({ default: m.QrRedirectPage }))
+);
+const VCardPublicPage = lazy(() =>
+  import('./pages/VCardPublicPage').then((m) => ({ default: m.VCardPublicPage }))
+);
+const CookiePreferencesModal = lazy(() =>
+  import('./components/CookieBanner').then((m) => ({ default: m.CookiePreferencesModal }))
+);
+const AuthModal = lazy(() =>
+  import('./components/AuthModal').then((m) => ({ default: m.AuthModal }))
+);
+
+function PageFallback() {
+  return (
+    <div
+      className="min-h-[60vh] flex items-center justify-center bg-[#F7F9FC]"
+      role="status"
+      aria-live="polite"
+    >
+      <div className="h-8 w-8 rounded-full border-2 border-[#16B8A6]/30 border-t-[#16B8A6] animate-spin" />
+      <span className="sr-only">Loading…</span>
+    </div>
+  );
+}
 
 export default function App() {
   const [lang, setLang] = useState<Lang>(() => {
@@ -119,43 +157,47 @@ export default function App() {
 
   if (qrRedirectCode) {
     return (
-      <QrRedirectPage
-        lang={lang}
-        shortCode={qrRedirectCode}
-        onExit={() => {
-          setQrRedirectCode(null);
-          try {
-            window.history.replaceState({}, '', '/');
-          } catch {
-            // ignore
-          }
-          setRouteState({ page: 'home' });
-        }}
-      />
+      <Suspense fallback={<PageFallback />}>
+        <QrRedirectPage
+          lang={lang}
+          shortCode={qrRedirectCode}
+          onExit={() => {
+            setQrRedirectCode(null);
+            try {
+              window.history.replaceState({}, '', '/');
+            } catch {
+              // ignore
+            }
+            setRouteState({ page: 'home' });
+          }}
+        />
+      </Suspense>
     );
   }
 
   if (vcardPublicCode) {
     return (
-      <VCardPublicPage
-        lang={lang}
-        shortCode={vcardPublicCode}
-        onExit={() => {
-          setVcardPublicCode(null);
-          try {
-            window.history.replaceState({}, '', '/');
-          } catch {
-            // ignore
-          }
-          setRouteState({ page: 'home' });
-        }}
-      />
+      <Suspense fallback={<PageFallback />}>
+        <VCardPublicPage
+          lang={lang}
+          shortCode={vcardPublicCode}
+          onExit={() => {
+            setVcardPublicCode(null);
+            try {
+              window.history.replaceState({}, '', '/');
+            } catch {
+              // ignore
+            }
+            setRouteState({ page: 'home' });
+          }}
+        />
+      </Suspense>
     );
   }
 
   if (route.page === 'demo-app') {
     return (
-      <>
+      <Suspense fallback={<PageFallback />}>
         <DemoAppPage
           lang={lang}
           initialView="client"
@@ -165,7 +207,7 @@ export default function App() {
           onLangChange={setLang}
         />
         <OfflineIndicator lang={lang} />
-      </>
+      </Suspense>
     );
   }
 
@@ -182,42 +224,45 @@ export default function App() {
       />
 
       <main className="flex-1">
-        {route.page === 'home' && (
+        {route.page === 'home' ? (
           <HomePage lang={lang} onNavigate={navigate} onOpenAuth={openAuth} />
-        )}
-        {route.page === 'service' &&
-          (route.serviceId === 'qr-codes' || route.serviceId === 'vcard' ? (
-            <ToolsPage lang={lang} initialToolId={route.serviceId} onOpenAuth={openAuth} />
-          ) : (
-            <ServiceDetailPage
-              lang={lang}
-              serviceId={route.serviceId}
-              onNavigate={navigate}
-              onOpenAuth={openAuth}
-            />
-          ))}
-        {route.page === 'features' && (
-          <FeaturesPage lang={lang} onNavigate={navigate} onOpenAuth={openAuth} />
-        )}
-        {route.page === 'solutions' && (
-          <SolutionsPage
-            lang={lang}
-            initialSolutionId={route.solutionId}
-            onNavigate={navigate}
-            onOpenAuth={openAuth}
-          />
-        )}
-        {route.page === 'pricing' && (
-          <PricingPage lang={lang} onNavigate={navigate} onOpenAuth={openAuth} />
-        )}
-        {route.page === 'tools' && (
-          <ToolsPage lang={lang} initialToolId={route.toolId} onOpenAuth={openAuth} />
-        )}
-        {route.page === 'blog' && (
-          <BlogPage lang={lang} initialSlug={route.articleSlug} onNavigate={navigate} />
-        )}
-        {route.page === 'legal' && (
-          <LegalPage lang={lang} legalId={route.legalId} onNavigate={navigate} />
+        ) : (
+          <Suspense fallback={<PageFallback />}>
+            {route.page === 'service' &&
+              (route.serviceId === 'qr-codes' || route.serviceId === 'vcard' ? (
+                <ToolsPage lang={lang} initialToolId={route.serviceId} onOpenAuth={openAuth} />
+              ) : (
+                <ServiceDetailPage
+                  lang={lang}
+                  serviceId={route.serviceId}
+                  onNavigate={navigate}
+                  onOpenAuth={openAuth}
+                />
+              ))}
+            {route.page === 'features' && (
+              <FeaturesPage lang={lang} onNavigate={navigate} onOpenAuth={openAuth} />
+            )}
+            {route.page === 'solutions' && (
+              <SolutionsPage
+                lang={lang}
+                initialSolutionId={route.solutionId}
+                onNavigate={navigate}
+                onOpenAuth={openAuth}
+              />
+            )}
+            {route.page === 'pricing' && (
+              <PricingPage lang={lang} onNavigate={navigate} onOpenAuth={openAuth} />
+            )}
+            {route.page === 'tools' && (
+              <ToolsPage lang={lang} initialToolId={route.toolId} onOpenAuth={openAuth} />
+            )}
+            {route.page === 'blog' && (
+              <BlogPage lang={lang} initialSlug={route.articleSlug} onNavigate={navigate} />
+            )}
+            {route.page === 'legal' && (
+              <LegalPage lang={lang} legalId={route.legalId} onNavigate={navigate} />
+            )}
+          </Suspense>
         )}
       </main>
 
@@ -228,23 +273,31 @@ export default function App() {
         onOpenCookiePrefs={() => setCookieOpen(true)}
       />
 
-      <CookiePreferencesModal
-        lang={lang}
-        open={cookieOpen}
-        onClose={() => setCookieOpen(false)}
-      />
+      {cookieOpen && (
+        <Suspense fallback={null}>
+          <CookiePreferencesModal
+            lang={lang}
+            open={cookieOpen}
+            onClose={() => setCookieOpen(false)}
+          />
+        </Suspense>
+      )}
 
-      <AuthModal
-        lang={lang}
-        open={authModal.open}
-        initialMode={authModal.mode}
-        selection={authModal.selection}
-        onClose={() => setAuthModal((prev) => ({ ...prev, open: false }))}
-        onEnterDemoApp={(view) => {
-          navigate({ page: 'demo-app', view });
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-      />
+      {authModal.open && (
+        <Suspense fallback={null}>
+          <AuthModal
+            lang={lang}
+            open={authModal.open}
+            initialMode={authModal.mode}
+            selection={authModal.selection}
+            onClose={() => setAuthModal((prev) => ({ ...prev, open: false }))}
+            onEnterDemoApp={(view) => {
+              navigate({ page: 'demo-app', view });
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        </Suspense>
+      )}
       <OfflineIndicator lang={lang} />
     </div>
   );

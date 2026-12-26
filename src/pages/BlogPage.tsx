@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Calendar, Clock, Search } from 'lucide-react';
 import type { Lang, RouteState, ServiceId } from '../types/site';
-import { BLOG_ARTICLES, type BlogArticle } from '../data/contentData';
+import { BLOG_ARTICLES, type BlogArticle } from '../data/blogArticles';
 import { t } from '../data/translations';
 import { SectionBackdrop, SectionOrnament } from '../components/SectionMotion';
 

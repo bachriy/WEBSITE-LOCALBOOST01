@@ -214,6 +214,16 @@ function getWebsiteAiClient(): GoogleGenAI | null {
 async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
+  app.disable('x-powered-by');
+  app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+    if (process.env.NODE_ENV === 'production' && (req.secure || req.headers['x-forwarded-proto'] === 'https')) {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+    next();
+  });
   app.use(express.json({ limit: '16mb' }));
 
   app.post('/api/scan-card', async (req: Request, res: Response) => {
@@ -992,7 +1002,21 @@ async function startServer() {
       ? fs.readFileSync(indexHtmlPath, 'utf-8')
       : '';
     if (fs.existsSync(distPath)) {
-      app.use(express.static(distPath, { index: false }));
+      app.use(
+        express.static(distPath, {
+          index: false,
+          setHeaders(res, filePath) {
+            const normalized = filePath.replace(/\\/g, '/');
+            if (normalized.includes('/assets/') && !normalized.includes('/assets/aistudio/')) {
+              res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+            } else if (/\.(png|jpg|jpeg|webp|svg|ico|woff2?)$/i.test(normalized)) {
+              res.setHeader('Cache-Control', 'public, max-age=604800');
+            } else if (/\.html$/i.test(normalized)) {
+              res.setHeader('Cache-Control', 'no-cache');
+            }
+          },
+        })
+      );
       app.get('*', (req, res) => {
         if (!cachedHtml) {
           res.sendFile(indexHtmlPath);
@@ -1006,6 +1030,7 @@ async function startServer() {
         if (hasUtilityParam) {
           seo.robots = 'noindex, nofollow';
         }
+        res.setHeader('Cache-Control', 'no-cache');
         res.type('text/html; charset=utf-8').send(injectSeoIntoHtml(cachedHtml, seo, lang));
       });
     }

@@ -43,10 +43,13 @@ export function HomePage({ lang, onNavigate, onOpenAuth }: HomePageProps) {
     <div className="bg-[#F7F9FC] text-[#202B3C]">
       {/* HERO SECTION (Refreshed twilight urban grid showcase) */}
       <section className="relative bg-[#070E1C] text-white overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-28 bg-cover bg-center"
-          style={{ backgroundImage: `url(${ASSETS.heroAtlasBg})` }}
+        <img
+          src={ASSETS.heroAtlasBg}
+          alt=""
           aria-hidden="true"
+          decoding="async"
+          fetchPriority="high"
+          className="absolute inset-0 h-full w-full object-cover opacity-28 pointer-events-none select-none"
         />
         <div
           className="absolute inset-0 bg-gradient-to-r from-[#070E1C]/96 via-[#0B1426]/86 to-[#0B1426]/74"
@@ -131,6 +134,7 @@ export function HomePage({ lang, onNavigate, onOpenAuth }: HomePageProps) {
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder={t(UI_COPY.hero.searchPlaceholder, lang)}
+                    aria-label={t(UI_COPY.hero.searchPlaceholder, lang)}
                     className="w-full rounded-lg border border-white/15 bg-white/10 pl-10 pr-4 py-3 text-sm text-white placeholder:text-slate-400 focus:border-[#16B8A6] focus:bg-white/15 focus:outline-none"
                   />
                 </div>
