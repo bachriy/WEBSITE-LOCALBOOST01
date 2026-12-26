@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { doc, getDoc, updateDoc, increment, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, updateDoc, increment, serverTimestamp, db } from '../lib/localStore';
 import { ArrowRight, ExternalLink, QrCode, AlertTriangle } from 'lucide-react';
 import type { Lang } from '../types/site';
-import { db } from '../lib/firebase';
 import { BrandLogo } from '../components/BrandLogo';
 import { normalizeSafeHttpUrl } from '../components/RealQrCode';
 

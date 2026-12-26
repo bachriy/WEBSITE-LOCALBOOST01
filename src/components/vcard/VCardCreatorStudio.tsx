@@ -25,7 +25,11 @@ import {
   deleteDoc,
   serverTimestamp,
   type Timestamp,
-} from 'firebase/firestore';
+  db,
+  clampText,
+  handleFirestoreError,
+  OperationType,
+} from '../../lib/localStore';
 import type { Lang } from '../../types/site';
 import {
   VCARD_FONT_OPTIONS,
@@ -41,7 +45,6 @@ import {
   type VCardTemplateId,
 } from '../../types/vcard';
 import { useAuth } from '../../context/AuthContext';
-import { db, clampText, handleFirestoreError, OperationType } from '../../lib/firebase';
 import {
   generateShortCode,
   isValidHexColor,

@@ -7,10 +7,12 @@ import {
   serverTimestamp,
   limit,
   query,
-} from 'firebase/firestore';
+  db,
+  handleFirestoreError,
+  OperationType,
+} from '../../lib/localStore';
 import { ShieldCheck, Lock, CheckCircle2, RefreshCw } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { db, handleFirestoreError, OperationType } from '../../lib/firebase';
 import { SECTION_2_SUITE_MODULES } from '../../types/crm';
 import { crmInputClass, crmLabelClass } from './CrmShared';
 

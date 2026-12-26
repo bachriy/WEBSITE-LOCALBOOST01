@@ -48,7 +48,11 @@ import {
   updateDoc,
   serverTimestamp,
   type Timestamp,
-} from 'firebase/firestore';
+  db,
+  clampText,
+  handleFirestoreError,
+  OperationType,
+} from '../lib/localStore';
 import type { Lang, RouteState } from '../types/site';
 import { BrandLogo } from '../components/BrandLogo';
 import { AuditScoreMockup, AiVisibilityMockup } from '../components/InteractiveMockups';
@@ -74,7 +78,6 @@ import {
 } from '../components/platform/AccountModules';
 import { UI_COPY, t } from '../data/translations';
 import { useAuth } from '../context/AuthContext';
-import { db, clampText, handleFirestoreError, OperationType } from '../lib/firebase';
 import { VCardCreatorStudio, type VCardToQrPayload } from '../components/vcard/VCardCreatorStudio';
 import { DynamicQrStudio } from '../components/DynamicQrStudio';
 import { FieldServiceCrmApp } from '../components/crm/FieldServiceCrmApp';

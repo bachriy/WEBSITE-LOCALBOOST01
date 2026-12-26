@@ -14,9 +14,12 @@ import {
   deleteField,
   serverTimestamp,
   type Timestamp,
-} from 'firebase/firestore';
+  db,
+  clampText,
+  handleFirestoreError,
+  OperationType,
+} from '../../lib/localStore';
 import { useAuth } from '../../context/AuthContext';
-import { db, clampText, handleFirestoreError, OperationType } from '../../lib/firebase';
 import {
   type CrmCustomer,
   type CrmLead,

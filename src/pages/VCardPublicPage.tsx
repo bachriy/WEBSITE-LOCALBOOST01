@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, db } from '../lib/localStore';
 import { AlertTriangle, CreditCard } from 'lucide-react';
 import type { Lang } from '../types/site';
 import type { VCardData, VCardFontFamily, VCardSocialKey, VCardTemplateId } from '../types/vcard';
-import { db } from '../lib/firebase';
 import { BrandLogo } from '../components/BrandLogo';
 import { VCardPhonePreview } from '../components/vcard/VCardPhonePreview';
 

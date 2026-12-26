@@ -48,10 +48,13 @@ import {
   deleteDoc,
   serverTimestamp,
   type Timestamp,
-} from 'firebase/firestore';
+  db,
+  clampText,
+  handleFirestoreError,
+  OperationType,
+} from '../lib/localStore';
 import type { Lang } from '../types/site';
 import { useAuth } from '../context/AuthContext';
-import { db, clampText, handleFirestoreError, OperationType } from '../lib/firebase';
 import {
   QR_SERVICE_TYPES,
   getQrServiceType,
@@ -199,6 +202,7 @@ function getDefaultContent(preset: QrServiceTypeId, businessName: string): strin
     case 'sms':
       return 'sms:+15125550148';
     case 'text':
+    default:
       return businessName;
   }
 }

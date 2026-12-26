@@ -24,7 +24,10 @@ import {
   deleteDoc,
   addDoc,
   serverTimestamp,
-} from 'firebase/firestore';
+  db,
+  handleFirestoreError,
+  OperationType,
+} from '../../lib/localStore';
 import type { Lang } from '../../types/site';
 import type {
   WbExportFormat,
@@ -32,7 +35,6 @@ import type {
   WebsiteProject,
 } from '../../types/websiteBuilder';
 import { WB_INDUSTRY_TEMPLATES } from '../../data/websiteTemplates';
-import { db, handleFirestoreError, OperationType } from '../../lib/firebase';
 import { useAuth } from '../../context/AuthContext';
 import { WebsiteWizardModal } from './WebsiteWizardModal';
 import { WebsiteVisualEditor } from './WebsiteVisualEditor';

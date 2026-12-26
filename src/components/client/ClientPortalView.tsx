@@ -24,7 +24,7 @@ import {
   Users,
   MapPin,
 } from 'lucide-react';
-import type { User } from 'firebase/auth';
+import type { AppUser as User } from '../../context/AuthContext';
 import type { Lang, RouteState } from '../../types/site';
 import { BrandLogo } from '../BrandLogo';
 import { UI_COPY, t } from '../../data/translations';
