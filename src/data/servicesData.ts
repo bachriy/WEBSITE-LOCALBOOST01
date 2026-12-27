@@ -252,7 +252,19 @@ export const SERVICES_DATA: ServiceData[] = [
     faqs: [
       {
         q: { en: 'Can I turn off extra modules I do not need?', fr: 'Puis-je masquer les modules inutiles ?', es: '¿Puedo ocultar módulos extra?' },
-        a: { en: 'Yes. The home space stays focused on reviews, customers, calls, and posts until extra modules are enabled.', fr: 'Oui. L’accueil reste centré sur l’essentiel.', es: 'Sí, el inicio permanece simple y enfocado.' },
+        a: { en: 'Yes. The home space stays focused on reviews, customers, calls, and posts until extra modules are enabled.', fr: 'Oui. L’accueil reste centré sur l’essentiel tant que les modules avancés ne sont pas activés.', es: 'Sí, el inicio permanece simple y enfocado.' },
+      },
+      {
+        q: { en: 'Does the CRM work on mobile and offline?', fr: 'Le CRM fonctionne-t-il sur téléphone et hors ligne ?', es: '¿Funciona el CRM en móvil y sin conexión?' },
+        a: { en: 'Yes. Install LocalBoost as a PWA on iPhone, Android, or desktop with real-time sync and offline caching that sends updates automatically when signal returns.', fr: 'Oui. Installez LocalBoost comme une vraie application (PWA) sur iPhone, Android et ordinateur avec synchro temps réel et cache hors ligne.', es: 'Sí. Instala LocalBoost como PWA en móvil y escritorio con sincronización en tiempo real y caché sin conexión.' },
+      },
+      {
+        q: { en: 'Are photos from the ID & business card scanner saved?', fr: 'Les photos du scan de carte sont-elles enregistrées ?', es: '¿Se guardan las fotos del escáner de tarjetas?' },
+        a: { en: 'Never. Free local OCR runs strictly inside your browser, and optional AI server scanning discards images immediately while ignoring sensitive ID numbers.', fr: 'Jamais. La lecture locale gratuite reste sur votre appareil, et la lecture IA serveur supprime l’image immédiatement sans extraire les numéros d’identité.', es: 'Nunca. El OCR local se ejecuta en tu navegador y la IA de servidor elimina la imagen de inmediato.' },
+      },
+      {
+        q: { en: 'What is live right now vs. ready for external APIs?', fr: 'Qu’est-ce qui fonctionne dès maintenant vs. à connecter ?', es: '¿Qué funciona ahora y qué requiere conexión API?' },
+        a: { en: 'All CRM workflows, OCR, 8-voice browser previews, review cards, AI replies, 5★ social graphics, and planning tools work live today. Carrier phone lines, live Meta/WhatsApp webhooks, and voice cloning connect when external keys are activated.', fr: 'Tout l’espace CRM, l’OCR, les 8 voix en test navigateur, cartes d’avis, réponses IA, visuels 5★ et planning fonctionnent immédiatement. La téléphonie opérateur, les webhooks officiels Meta/WhatsApp et le clonage vocal s’activent dès le branchement API.', es: 'Todo el CRM, OCR, voces de prueba, tarjetas, respuestas IA y calendario funcionan hoy; telefonía real y webhooks oficiales se activan al conectar las API.' },
       },
       {
         q: { en: 'Which plan includes CRM & TOOLS and Smart Tasks?', fr: 'Quel forfait inclut CRM & TOOLS et les tâches intelligentes ?', es: '¿Qué plan incluye CRM & TOOLS y tareas inteligentes?' },

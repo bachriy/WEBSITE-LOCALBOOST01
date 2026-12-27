@@ -21,6 +21,7 @@ import { FreeLocalSeoTools } from '../components/FreeLocalSeoTools';
 import { PricingSection } from '../components/PricingSection';
 import { SeoPillarsMapSection } from '../components/SeoPillarsMapSection';
 import { GoogleMapsPin3D } from '../components/GoogleMapsPin3D';
+import { CrmShowcaseSections } from '../components/CrmShowcaseSections';
 import googleMapsHeroBg from '../assets/images/google_maps_hero_bg_1798397011720.jpg';
 
 interface ServiceDetailPageProps {
@@ -35,8 +36,8 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
   const [commTab, setCommTab] = useState<'voice' | 'tracking' | 'missed' | 'dms'>('voice');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  // Interactive CRM demo state
-  const [crmLeads, setCrmLeads] = useState([
+  // Interactive CRM demo state (fallback preview when a service lacks an image)
+  const [crmLeads] = useState([
     { id: 1, name: 'Sarah Miller', source: 'Google Maps', service: 'HVAC Tune-Up', stage: 0 },
     { id: 2, name: 'David Brooks', source: 'Missed-Call SMS', service: 'Water Heater Repair', stage: 1 },
     { id: 3, name: 'Sofia Navarro', source: 'QR Stand', service: 'Home Cleaning', stage: 2 },
@@ -110,12 +111,6 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
     { en: 'Booked', fr: 'Réservé', es: 'Reservado' },
     { en: 'Completed · Review Sent', fr: 'Terminé · Avis envoyé', es: 'Completado · Reseña' },
   ];
-
-  const moveLead = (id: number) => {
-    setCrmLeads((prev) =>
-      prev.map((lead) => (lead.id === id ? { ...lead, stage: (lead.stage + 1) % 4 } : lead))
-    );
-  };
 
   const filteredFeatures = service.features;
 
@@ -193,7 +188,14 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
       )}
 
       {/* HERO */}
-      {serviceId === 'local-seo-gmb' ? (
+      {serviceId === 'crm' ? (
+        <CrmShowcaseSections
+          lang={lang}
+          onNavigate={onNavigate}
+          onOpenAuth={onOpenAuth}
+          onScrollToPricing={handleScrollToPricing}
+        />
+      ) : serviceId === 'local-seo-gmb' ? (
         <section className="relative flex min-h-[calc(100vh-64px)] w-full flex-col items-center justify-center overflow-hidden bg-[#05080D] text-white">
           <img
             src={googleMapsHeroBg}
@@ -398,6 +400,7 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
       )}
 
       {/* BESPOKE INTERACTIVE MODULE PER SERVICE */}
+      {serviceId !== 'crm' && (
       <section className="relative overflow-hidden bg-[#F7F9FC] dark:bg-[#05080D]">
         <SectionBackdrop variant="canvas" />
         <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16">
@@ -468,67 +471,6 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
-              </div>
-            </div>
-          </RevealBlock>
-        )}
-
-        {serviceId === 'crm' && (
-          <RevealBlock variant="depth">
-            <div className="relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0B0F16] p-6 sm:p-8 shadow-sm">
-              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-[#E5EAF1] dark:border-[#1D232D]">
-                <div>
-                  <h2 className="font-display text-xl font-bold text-[#14213D] dark:text-white">
-                  {lang === 'fr'
-                    ? 'Essayez votre suivi de demandes en un clic'
-                    : lang === 'es'
-                      ? 'Prueba el seguimiento de solicitudes en un clic'
-                      : 'See how smoothly every customer moves forward'}
-                </h2>
-                <p className="text-xs text-[#64748B] dark:text-slate-400">
-                  {lang === 'fr'
-                    ? 'Cliquez sur une carte client pour la faire avancer d’une étape à l’autre — de la première demande jusqu’à l’avis 5 étoiles.'
-                    : lang === 'es'
-                      ? 'Pulsa cualquier tarjeta para avanzar un paso — desde la primera llamada hasta la reseña de 5 estrellas.'
-                      : 'Click any customer card to advance it — from first inquiry all the way to a completed job and five-star review.'}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={handleScrollToPricing}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#14213D] dark:bg-[#16B8A6] px-4 py-2 text-xs font-semibold text-white dark:text-[#0B1426] hover:bg-[#1E3158] dark:hover:bg-[#19ccb8] transition-colors shrink-0"
-              >
-                <span>
-                  {lang === 'fr' ? 'Voir nos tarifs' : lang === 'es' ? 'Ver precios' : 'View Pricing'}
-                </span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {stages.map((st, idx) => (
-                <div key={st.en} className="rounded-xl bg-[#F7F9FC] dark:bg-[#0D121A] border border-[#E5EAF1] dark:border-[#1F2735] p-3.5 min-h-[160px]">
-                  <div className="flex items-center justify-between text-xs font-semibold text-[#14213D] dark:text-white mb-3">
-                    <span>{t(st, lang)}</span>
-                    <span className="font-mono-data text-[#64748B] dark:text-slate-400">{crmLeads.filter((l) => l.stage === idx).length}</span>
-                  </div>
-                  <div className="space-y-2">
-                    {crmLeads
-                      .filter((l) => l.stage === idx)
-                      .map((lead) => (
-                        <button
-                          key={lead.id}
-                          type="button"
-                          onClick={() => moveLead(lead.id)}
-                          className="w-full rounded-lg bg-white dark:bg-[#11161F] border border-[#E5EAF1] dark:border-[#242D3D] p-3 text-left hover:border-[#16B8A6] transition-all hover:-translate-y-0.5"
-                        >
-                          <p className="text-xs font-bold text-[#14213D] dark:text-white">{lead.name}</p>
-                          <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-0.5">{lead.service} · {lead.source}</p>
-                        </button>
-                      ))}
-                  </div>
-                </div>
-              ))}
               </div>
             </div>
           </RevealBlock>
@@ -658,9 +600,10 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
         )}
         </div>
       </section>
+      )}
 
       {/* FULL FEATURE LIST */}
-      {serviceId !== 'websites' && serviceId !== 'local-seo-gmb' && (
+      {serviceId !== 'websites' && serviceId !== 'local-seo-gmb' && serviceId !== 'crm' && (
       <section className="relative overflow-hidden bg-white dark:bg-[#000000] border-y border-[#E5EAF1] dark:border-[#1D232D]">
         <SectionBackdrop variant="white" />
         <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16 lg:py-20">
@@ -712,7 +655,7 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
       )}
 
       {/* ROADMAP */}
-      {serviceId !== 'local-seo-gmb' && (
+      {serviceId !== 'local-seo-gmb' && serviceId !== 'crm' && (
       <section className="relative overflow-hidden bg-[#F7F9FC] dark:bg-[#05080D] border-b border-[#E5EAF1] dark:border-[#1D232D]">
         <SectionBackdrop variant="canvas" />
         <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16 lg:py-20">
@@ -749,7 +692,7 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
       )}
 
       {/* FAQ */}
-      <section className={`mx-auto max-w-3xl px-5 sm:px-6 pb-20 ${serviceId === 'local-seo-gmb' ? 'pt-12' : 'pt-16'}`}>
+      <section className={`mx-auto max-w-3xl px-5 sm:px-6 pb-20 ${serviceId === 'local-seo-gmb' || serviceId === 'crm' ? 'pt-12' : 'pt-16'}`}>
         <RevealBlock variant="slide-right">
           <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#14213D] dark:text-white mb-6">FAQ</h2>
         </RevealBlock>
