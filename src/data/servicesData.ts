@@ -70,6 +70,14 @@ export const SERVICES_DATA: ServiceData[] = [
         q: { en: 'How fast can I start collecting Google reviews?', fr: 'En combien de temps puis-je récolter des avis ?', es: '¿Qué tan rápido puedo empezar?' },
         a: { en: 'Immediately — generate your direct review link and printable QR code in under 2 minutes.', fr: 'Immédiatement — créez votre lien d’avis et QR code en moins de 2 minutes.', es: 'De inmediato: genera tu enlace y código QR en menos de 2 minutos.' },
       },
+      {
+        q: { en: 'What volume of posts, photos, and review requests is included in Growth?', fr: 'Quels volumes d’avis, posts et photos inclut le forfait Growth ?', es: '¿Qué volumen de reseñas, posts y fotos incluye Growth?' },
+        a: { en: 'Growth includes 300 5-star review requests/mo, 300 past-customer reactivation invites/mo, 3 auto-published Google Posts/week, and 3 photo/video updates/week.', fr: 'Growth inclut 300 demandes d’avis/mois, 300 relances d’anciens clients/mois, 3 Google Posts publiés/semaine et 3 ajouts de photos ou vidéos/semaine.', es: 'Growth incluye 300 solicitudes de reseñas/mes, 300 reactivaciones/mes, 3 Google Posts/semana y 3 fotos o vídeos/semana.' },
+      },
+      {
+        q: { en: 'Does LocalBoost protect my profile against unwanted edits?', fr: 'LocalBoost protège-t-il ma fiche contre les modifications suspectes ?', es: '¿LocalBoost protege mi ficha ante cambios no autorizados?' },
+        a: { en: 'Yes — 24/7 GMB profile protection monitors hours, phone, and address nonstop and sends instant WhatsApp alerts.', fr: 'Oui — la protection GMB 24/7 surveille horaires, téléphone et adresse en continu et envoie une alerte WhatsApp immédiate.', es: 'Sí — la protección GMB 24/7 vigila horarios, teléfono y dirección y envía alertas inmediatas por WhatsApp.' },
+      },
     ],
   },
   {
@@ -125,6 +133,10 @@ export const SERVICES_DATA: ServiceData[] = [
       {
         q: { en: 'Do I own my website code?', fr: 'Suis-je propriétaire de mon site ?', es: '¿Soy dueño de mi código web?' },
         a: { en: 'Yes. Export clean static HTML, WordPress/Elementor packages, or source ZIP anytime.', fr: 'Oui. Exportez le code HTML statique, WordPress ou sources à tout moment.', es: 'Sí. Exporta HTML limpio, WordPress o código fuente cuando quieras.' },
+      },
+      {
+        q: { en: 'Are Schema markup and review widgets included?', fr: 'Les balises Schema et widgets d’avis sont-ils inclus ?', es: '¿Incluye etiquetas Schema y widgets de reseñas?' },
+        a: { en: 'Yes — Pro and WEB SITES builds include JSON-LD Schema markup, live 5-star review widgets, and SEO/GEO/AEO foundations.', fr: 'Oui — Pro et les sites WEB SITES intègrent le générateur Schema JSON-LD, les widgets d’avis 5 étoiles et les bases SEO/GEO/AEO.', es: 'Sí — Pro y los sitios WEB SITES incluyen Schema JSON-LD, widgets de reseñas 5 estrellas y bases SEO/GEO/AEO.' },
       },
     ],
   },
@@ -182,6 +194,10 @@ export const SERVICES_DATA: ServiceData[] = [
         q: { en: 'Can I preview the AI voices before activating?', fr: 'Puis-je écouter les voix avant activation ?', es: '¿Puedo probar las voces antes?' },
         a: { en: 'Yes, test live voice previews directly in the Voice AI Studio when the server API key is configured.', fr: 'Oui, écoutez les voix directement dans le studio IA Vocale.', es: 'Sí, escucha las voces directamente en el estudio.' },
       },
+      {
+        q: { en: 'Which plans include missed-call SMS vs. AI voice receptionist?', fr: 'Quel forfait inclut le rappel SMS et quel forfait l’accueil vocal IA ?', es: '¿Qué plan incluye SMS automático y cuál la recepción de voz IA?' },
+        a: { en: 'Missed-call SMS recovery and alerts are included in Growth, while the 24/7 AI voice receptionist & instant call summaries are included in Pro.', fr: 'Le rappel SMS sur appel manqué est inclus dès Growth, tandis que l’accueil vocal IA 24/7 et les résumés d’appels font partie du forfait Pro.', es: 'El SMS por llamada perdida se incluye en Growth, y la recepcionista de voz IA 24/7 con resúmenes de llamadas se incluye en Pro.' },
+      },
     ],
   },
   {
@@ -238,6 +254,10 @@ export const SERVICES_DATA: ServiceData[] = [
         q: { en: 'Can I turn off extra modules I do not need?', fr: 'Puis-je masquer les modules inutiles ?', es: '¿Puedo ocultar módulos extra?' },
         a: { en: 'Yes. The home space stays focused on reviews, customers, calls, and posts until extra modules are enabled.', fr: 'Oui. L’accueil reste centré sur l’essentiel.', es: 'Sí, el inicio permanece simple y enfocado.' },
       },
+      {
+        q: { en: 'Which plan includes CRM & TOOLS and Smart Tasks?', fr: 'Quel forfait inclut CRM & TOOLS et les tâches intelligentes ?', es: '¿Qué plan incluye CRM & TOOLS y tareas inteligentes?' },
+        a: { en: 'Both CRM & TOOLS (including caller lookup, Maps links, and card scanner workflows) and prioritized Smart Tasks are included in the Pro plan.', fr: 'CRM & TOOLS (fiches appelants, itinéraires Maps, scanner de cartes) ainsi que les tâches intelligentes sont inclus dans le forfait Pro.', es: 'Tanto CRM & TOOLS (llamadas, enlaces Maps y escáner) como las tareas inteligentes están incluidos en el plan Pro.' },
+      },
     ],
   },
   {
@@ -291,6 +311,10 @@ export const SERVICES_DATA: ServiceData[] = [
       {
         q: { en: 'Is the basic card scanner free?', fr: 'Le scanner de base est-il gratuit ?', es: '¿El escáner básico es gratis?' },
         a: { en: 'Yes, browser-based Tesseract OCR runs locally with zero cost.', fr: 'Oui, l’OCR navigateur est gratuit et local.', es: 'Sí, el OCR del navegador es gratuito.' },
+      },
+      {
+        q: { en: 'Can scanned contacts be saved straight into CRM & TOOLS?', fr: 'Les cartes scannées s’enregistrent-elles dans CRM & TOOLS ?', es: '¿Se guardan los contactos directamente en CRM & TOOLS?' },
+        a: { en: 'Yes — review extracted fields (name, phone, WhatsApp, email, website, socials) and save straight to your CRM or vCard in one click.', fr: 'Oui — vérifiez les champs détectés (nom, téléphone, WhatsApp, email, site, réseaux) et enregistrez-les en un clic dans le CRM ou en vCard.', es: 'Sí — revisa los campos detectados y guárdalos en un clic dentro de tu CRM o como vCard.' },
       },
     ],
   },
@@ -346,6 +370,10 @@ export const SERVICES_DATA: ServiceData[] = [
         q: { en: 'Can I change a dynamic QR link later?', fr: 'Puis-je modifier le lien après impression ?', es: '¿Puedo cambiar el enlace después?' },
         a: { en: 'Yes, edit the destination URL inside the QR studio without changing the printed code.', fr: 'Oui, changez la destination sans réimprimer.', es: 'Sí, actualiza la URL sin reimprimir.' },
       },
+      {
+        q: { en: 'Are Dynamic QR Codes included in the Free plan?', fr: 'Les codes QR dynamiques sont-ils inclus dans le forfait Gratuit ?', es: '¿Los códigos QR dinámicos están en el plan Gratis?' },
+        a: { en: 'Yes — create 17 custom QR code types with brand colors, center logos, and PNG/SVG export for free with no credit card required.', fr: 'Oui — créez 17 types de QR personnalisés avec logo, couleurs et export PNG/SVG gratuitement sans carte bancaire.', es: 'Sí — crea 17 tipos de QR personalizados con logo, colores y descarga PNG/SVG gratis sin tarjeta.' },
+      },
     ],
   },
   {
@@ -399,6 +427,10 @@ export const SERVICES_DATA: ServiceData[] = [
       {
         q: { en: 'Does the other person need an app to save my vCard?', fr: 'Le destinataire doit-il installer une app ?', es: '¿Necesitan instalar alguna app?' },
         a: { en: 'No — scanning the QR opens your card directly in the browser with one-tap contact saving.', fr: 'Non — le QR ouvre la fiche dans le navigateur avec ajout en 1 clic.', es: 'No: se abre en el navegador y se guarda al instante.' },
+      },
+      {
+        q: { en: 'Is the Digital vCard studio free to use?', fr: 'Le studio vCard digitale est-il gratuit ?', es: '¿El estudio vCard digital es gratuito?' },
+        a: { en: 'Yes — design your digital vCard with 5 editorial templates, .vcf export, and paired QR code inside our Free plan with no credit card required.', fr: 'Oui — créez votre vCard digitale avec 5 modèles éditoriaux, export .vcf et QR code associé dans l’offre Gratuite sans carte bancaire.', es: 'Sí — diseña tu vCard con 5 plantillas, archivo .vcf y QR vinculado gratis dentro del plan Gratis sin tarjeta.' },
       },
     ],
   },

@@ -168,35 +168,83 @@ export const UI_COPY = {
     ],
     faqs: [
       {
-        q: { en: 'What plans are available?', fr: 'Quels forfaits sont proposés ?', es: '¿Qué planes están disponibles?' },
+        q: { en: 'What plans and prices are available?', fr: 'Quels forfaits et tarifs sont proposés ?', es: '¿Qué planes y precios están disponibles?' },
         a: {
-          en: 'We offer three clear plans: Free, Growth (with full Google Business Profile optimization, geo-grid, reviews & protection), and Pro (adding Websites, Schema, widgets, CRM & tools, directory automation, and AI voice).',
-          fr: 'Nous proposons trois formules claires : Gratuit, Growth (optimisation complète Google Business, grille géo-locale, avis et protection 24/7) et Pro (Sites web, Schema, widgets, CRM et outils, annuaires automatiques et accueil vocal IA).',
-          es: 'Ofrecemos tres planes claros: Gratis, Growth (optimización completa de Google Business, mapa geo, reseñas y protección 24/7) y Pro (Sitios web, Schema, widgets, CRM y herramientas, directorios automáticos y voz IA).',
+          en: 'We offer three simple plans: Free ($0/mo), Growth ($169/mo monthly, $139/mo quarterly, or $127/mo annual), and Pro ($237/mo monthly, $199/mo quarterly, or $189/mo annual).',
+          fr: 'Nous proposons trois forfaits clairs : Gratuit (0 $/mois), Growth (169 $/mois mensuel, 139 $/mois trimestriel ou 127 $/mois annuel) et Pro (237 $/mois mensuel, 199 $/mois trimestriel ou 189 $/mois annuel).',
+          es: 'Ofrecemos tres planes claros: Gratis ($0/mes), Growth ($169/mes mensual, $139/mes trimestral o $127/mes anual) y Pro ($237/mes mensual, $199/mes trimestral o $189/mes anual).',
         },
       },
       {
-        q: { en: 'Can I cancel or change my plan anytime?', fr: 'Puis-je changer ou résilier à tout moment ?', es: '¿Puedo cambiar o cancelar cuando quiera?' },
+        q: { en: 'What happened to the former Starter plan?', fr: 'Qu’est devenu l’ancien forfait Starter ?', es: '¿Qué pasó con el antiguo plan Starter?' },
         a: {
-          en: 'Yes. You can add or remove locations and cancel before the next billing renewal with zero lock-in.',
-          fr: 'Oui. Vous pouvez ajouter ou retirer des fiches et résilier avant le prochain renouvellement, sans engagement.',
-          es: 'Sí. Puedes añadir o quitar ubicaciones y cancelar antes de la próxima renovación sin permanencia.',
+          en: 'Everything previously included in Starter has been moved directly into our Growth plan — including GMB creation and optimization, 116-factor weekly audits, 49-point geo-grids, review automation, Google Posts/Photos, AI visibility, and 24/7 WhatsApp protection.',
+          fr: 'Tout ce qui était inclus dans l’ancien forfait Starter a été transféré intégralement dans le forfait Growth : création et optimisation de fiche GMB, audit 116 facteurs, grille 49 points, avis automatisés, Google Posts/Photos, visibilité IA et protection WhatsApp 24/7.',
+          es: 'Todo lo incluido en el antiguo plan Starter se trasladó al plan Growth: creación y optimización GMB, auditoría semanal de 116 factores, mapa geo de 49 puntos, reseñas automáticas, Google Posts/Fotos, visibilidad IA y protección WhatsApp 24/7.',
         },
       },
       {
-        q: { en: 'Are the QR code and vCard tools really free?', fr: 'Les outils QR code et vCard sont-ils vraiment gratuits ?', es: '¿Las herramientas QR y vCard son realmente gratis?' },
+        q: { en: 'What is included in the Free plan?', fr: 'Que comprend exactement le forfait Gratuit ?', es: '¿Qué incluye exactamente el plan Gratis?' },
         a: {
-          en: 'Yes. Our Free plan includes dynamic QR codes, digital vCards, 8 local business utilities, and an initial Google Business Profile audit with no credit card required.',
-          fr: 'Oui. L’offre Gratuite inclut les codes QR dynamiques, la vCard digitale, 8 outils gratuits et un audit initial Google Business sans carte bancaire.',
-          es: 'Sí. El plan Gratis incluye códigos QR dinámicos, vCard digital, 8 herramientas gratuitas y una auditoría inicial sin tarjeta.',
+          en: 'Dynamic QR codes, digital vCards, 8 free local SEO tools for your business, an initial Google Business Profile audit, and an interactive client portal preview — with no credit card required.',
+          fr: 'Les codes QR dynamiques, la vCard digitale, 8 outils gratuits pour votre activité locale, un audit initial de votre fiche Google Business et un aperçu interactif du portail client — sans carte bancaire.',
+          es: 'Códigos QR dinámicos, vCard digital, 8 herramientas gratuitas para tu negocio local, auditoría inicial de tu ficha Google Business y vista previa interactiva del portal cliente — sin tarjeta de crédito.',
         },
       },
       {
-        q: { en: 'How do automatic directory submissions work?', fr: 'Comment fonctionne l’inscription automatique dans les annuaires ?', es: '¿Cómo funciona la inscripción automática en directorios?' },
+        q: { en: 'How do the 116-factor audit and 49-point geo-grid work?', fr: 'Comment fonctionnent l’audit 116 facteurs et la grille 49 points ?', es: '¿Cómo funcionan la auditoría de 116 factores y el mapa de 49 puntos?' },
         a: {
-          en: 'LocalBoost progressively boosts your presence across top local directories (20 at 1 month, 45 at 3 months, 120 at 12 months), with regular updates and verification checks.',
-          fr: 'LocalBoost renforce progressivement votre présence sur les meilleurs annuaires locaux (20 à 1 mois, 45 à 3 mois, 120 à 12 mois) avec mises à jour et vérifications régulières.',
-          es: 'LocalBoost impulsa tu presencia en los mejores directorios locales (20 al mes 1, 45 a los 3 meses, 120 a los 12 meses) con actualizaciones y revisiones regulares.',
+          en: 'Every week, LocalBoost checks 116 local ranking signals (categories, hours, attributes, media, NAP consistency) and maps your exact Google Maps position street by street across a 49-point grid with a custom adjustable radius.',
+          fr: 'Chaque semaine, LocalBoost contrôle 116 critères locaux (catégories, horaires, attributs, médias, cohérence NAP) et cartographie votre position exacte sur Google Maps rue par rue via une grille de 49 points à rayon personnalisé.',
+          es: 'Cada semana LocalBoost analiza 116 señales locales (categorías, horarios, atributos, medios, NAP) y muestra tu posición real en Google Maps calle por calle en una cuadrícula de 49 puntos con radio ajustable.',
+        },
+      },
+      {
+        q: { en: 'How many review requests, Google Posts, and Photos are included?', fr: 'Combien de demandes d’avis, Google Posts et Photos sont inclus ?', es: '¿Cuántas reseñas, Google Posts y Fotos se incluyen?' },
+        a: {
+          en: 'Growth includes 300 automated 5-star review requests/mo, 300 past-customer reactivation invites/mo (SMS/email), 3 auto-published Google Posts/week, and 3 photo or video clip uploads/week — plus brand-tone review replies with optional auto-send.',
+          fr: 'Growth inclut 300 demandes d’avis 5 étoiles/mois, 300 relances d’anciens clients/mois (SMS/e-mail), 3 Google Posts publiés automatiquement/semaine et 3 ajouts de photos ou clips vidéo/semaine — avec réponses aux avis adaptées à votre ton.',
+          es: 'Growth incluye 300 solicitudes de reseñas 5 estrellas/mes, 300 reactivaciones de clientes/mes (SMS/email), 3 Google Posts automáticos/semana y 3 fotos o vídeos/semana — además de respuestas personalizadas con tu tono.',
+        },
+      },
+      {
+        q: { en: 'Do you track visibility in ChatGPT, Claude, Perplexity, and Gemini?', fr: 'Suivez-vous la visibilité sur ChatGPT, Claude, Perplexity et Gemini ?', es: '¿Miden la visibilidad en ChatGPT, Claude, Perplexity y Gemini?' },
+        a: {
+          en: 'Yes. Both Growth and Pro monitor whether major AI assistants recommend your business when local customers ask for your services, and highlight the citations, reviews, and schema signals needed to improve.',
+          fr: 'Oui. Growth et Pro suivent la présence de votre entreprise dans les recommandations de ChatGPT, Claude, Perplexity et Gemini et vous indiquent les signaux (avis, annuaires, balises Schema) à renforcer.',
+          es: 'Sí. Growth y Pro monitorizan si los principales asistentes IA recomiendan tu negocio en tu zona e indican qué señales (reseñas, directorios y Schema) reforzar.',
+        },
+      },
+      {
+        q: { en: 'How does 24/7 GMB profile protection work?', fr: 'Comment fonctionne la protection de fiche GMB 24/7 ?', es: '¿Cómo funciona la protección de ficha GMB 24/7?' },
+        a: {
+          en: 'We monitor your Google Business Profile nonstop for unauthorized edits to your phone number, opening hours, or address and alert you immediately via WhatsApp so you can correct issues fast.',
+          fr: 'Nous surveillons votre fiche Google Business en continu afin de détecter toute modification non autorisée (téléphone, horaires, adresse) et vous envoyons une alerte WhatsApp immédiate pour corriger vite.',
+          es: 'Vigilamos tu ficha de Google Business sin pausa ante cambios no autorizados en teléfono, horarios o dirección y te avisamos al instante por WhatsApp para corregirlo rápido.',
+        },
+      },
+      {
+        q: { en: 'How do automatic directory submissions and annual verification work?', fr: 'Comment fonctionnent les annuaires automatiques et les vérifications annuelles ?', es: '¿Cómo funcionan los directorios automáticos y las verificaciones anuales?' },
+        a: {
+          en: 'In Pro, LocalBoost progressively boosts your presence across top local directories (20 at 1 month, 45 at 3 months, 120 at 12 months) and continuously compares your phone number and address against published records to flag any discrepancy.',
+          fr: 'Dans Pro, LocalBoost inscrit progressivement votre entreprise sur les meilleurs annuaires locaux (20 à 1 mois, 45 à 3 mois, 120 à 12 mois) et compare régulièrement votre téléphone et adresse avec les données publiées pour signaler tout écart.',
+          es: 'En Pro, LocalBoost impulsa progresivamente tu presencia en los mejores directorios locales (20 al mes 1, 45 a los 3 meses, 120 a los 12 meses) y compara continuamente tu teléfono y dirección con los datos publicados.',
+        },
+      },
+      {
+        q: { en: 'What extra features come with the Pro plan?', fr: 'Quelles fonctionnalités supplémentaires inclut le forfait Pro ?', es: '¿Qué funciones adicionales incluye el plan Pro?' },
+        a: {
+          en: 'Pro includes everything in Growth plus WEB SITES, the Schema markup generator, website review widgets, review-to-social publishing, CRM & TOOLS (with card scanner), smart tasks, automatic directory submissions, ongoing annual verification checks, and the 24/7 AI voice receptionist with call summaries.',
+          fr: 'Pro inclut tout Growth plus les sites web (WEB SITES), le générateur de balises Schema, les widgets d’avis pour sites web, la publication d’avis sur les réseaux sociaux, CRM & TOOLS (avec scanner de cartes), les tâches intelligentes, les annuaires automatiques, les vérifications annuelles et l’accueil vocal IA avec résumés d’appels.',
+          es: 'Pro incluye todo Growth más sitios web (WEB SITES), generador Schema, widgets de reseñas, publicación de reseñas en redes sociales, CRM & TOOLS (con escáner), tareas inteligentes, directorios automáticos, verificaciones anuales y recepción de voz IA con resúmenes.',
+        },
+      },
+      {
+        q: { en: 'Can I add or remove locations and cancel anytime?', fr: 'Puis-je ajouter ou retirer des fiches et résilier à tout moment ?', es: '¿Puedo añadir o retirar ubicaciones y cancelar cuando quiera?' },
+        a: {
+          en: 'Yes. You can scale locations up or down anytime and pause or cancel your subscription prior to the next renewal cycle directly from your workspace with zero long-term lock-in.',
+          fr: 'Oui. Ajustez librement le nombre de fiches selon votre activité et suspendez ou résiliez votre abonnement avant le prochain renouvellement directement depuis votre espace, sans engagement.',
+          es: 'Sí. Ajusta el número de ubicaciones cuando lo necesites y pausa o cancela tu suscripción antes del siguiente ciclo de renovación sin permanencia.',
         },
       },
     ],

@@ -20,8 +20,8 @@ import {
   FaqSection,
   FinalCtaSection,
   RoiSection,
-  TestimonialsSection,
 } from '../components/HomeSections';
+import { GrowthMethodSection } from '../components/GrowthMethodSection';
 
 interface HomePageProps {
   lang: Lang;
@@ -204,8 +204,8 @@ export function HomePage({ lang, onNavigate, onOpenAuth }: HomePageProps) {
         onOpenAuth={onOpenAuth}
       />
 
-      {/* ILLUSTRATIVE TESTIMONIALS */}
-      <TestimonialsSection lang={lang} />
+      {/* 5-STEP GROWTH METHOD */}
+      <GrowthMethodSection lang={lang} onNavigate={onNavigate} />
 
       {/* FAQ */}
       <FaqSection lang={lang} />

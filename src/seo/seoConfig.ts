@@ -2,7 +2,7 @@ import type { Lang, LegalPageId, LocalizedText, RouteState, ServiceId } from '..
 
 export const SITE_NAME = 'LocalBoost';
 export const DEFAULT_OG_IMAGE = '/pwa-512x512.png';
-export const SITE_UPDATED_AT = '2026-12-25';
+export const SITE_UPDATED_AT = '2026-12-27';
 
 export const SUPPORTED_LANGS: readonly Lang[] = ['en', 'fr', 'es'] as const;
 
@@ -53,308 +53,383 @@ export interface SeoArticleEntry {
 }
 
 /**
- * Pure metadata catalog for all 20 guides so Node (server.ts) can emit
+ * Pure metadata catalog for all 25 plan-service guides so Node (server.ts) can emit
  * sitemap.xml, llms.txt, and SSR meta tags without importing Vite image assets.
  */
 export const SEO_ARTICLES: readonly SeoArticleEntry[] = [
   {
-    slug: 'reputation-5-etoiles-avis-clients',
+    slug: 'dynamic-qr-codes-local-business',
+    date: '2026-12-27',
+    category: { en: 'QR Codes', fr: 'Codes QR', es: 'Códigos QR' },
+    title: {
+      en: 'Dynamic QR Codes for Local Businesses: Complete Guide',
+      fr: 'Codes QR dynamiques pour pros locaux : guide complet',
+      es: 'Códigos QR dinámicos para negocios locales: guía',
+    },
+    description: {
+      en: 'Create editable, branded dynamic QR codes for Google reviews, menus, Wi-Fi, and bookings without ever reprinting signs or table cards.',
+      fr: 'Créez des codes QR dynamiques modifiables pour avis Google, menus, Wi-Fi et rendez-vous sans jamais réimprimer vos supports en boutique.',
+      es: 'Crea códigos QR dinámicos editables para reseñas Google, menús, Wi-Fi y reservas sin tener que reimprimir carteles ni tarjetas de mesa.',
+    },
+  },
+  {
+    slug: 'digital-vcard-business-cards',
+    date: '2026-12-27',
+    category: { en: 'vCard', fr: 'vCard', es: 'vCard' },
+    title: {
+      en: 'Digital vCards: Modern Business Cards That Convert',
+      fr: 'Cartes de visite digitales vCard : guide pratique',
+      es: 'vCards digitales: tarjetas que convierten contactos',
+    },
+    description: {
+      en: 'Replace forgotten paper business cards with a sleek digital vCard featuring one-tap contact save, WhatsApp, Google Maps, and a paired QR code.',
+      fr: 'Remplacez les cartes papier oubliées par une vCard digitale élégante avec ajout contact en un clic, WhatsApp, Google Maps et QR code associé.',
+      es: 'Sustituye las tarjetas de papel por una vCard digital con guardado en un toque, WhatsApp, Google Maps y código QR vinculado para tus clientes.',
+    },
+  },
+  {
+    slug: 'free-local-seo-tools-guide',
+    date: '2026-12-26',
+    category: { en: 'Free Tools', fr: 'Outils gratuits', es: 'Herramientas gratis' },
+    title: {
+      en: '8 Free Local SEO Tools Every Business Should Use',
+      fr: '8 outils SEO locaux gratuits pour votre entreprise',
+      es: '8 herramientas SEO locales gratis para tu negocio',
+    },
+    description: {
+      en: 'Explore 8 free browser-based LocalBoost utilities to audit NAP consistency, build review links, check keywords, and generate schema markup fast.',
+      fr: 'Découvrez 8 outils gratuits LocalBoost pour vérifier votre cohérence NAP, créer des liens d’avis, analyser vos mots-clés et générer du schema.',
+      es: 'Descubre 8 herramientas gratuitas de LocalBoost para revisar NAP, crear enlaces de reseña, validar palabras clave y generar marcado schema.',
+    },
+  },
+  {
+    slug: 'initial-google-business-profile-audit',
+    date: '2026-12-26',
+    category: { en: 'Local SEO', fr: 'SEO Local', es: 'SEO Local' },
+    title: {
+      en: 'Initial Google Business Profile Audit: What to Fix',
+      fr: 'Audit initial Google Business : les points à corriger',
+      es: 'Auditoría inicial de Google Business: qué revisar',
+    },
+    description: {
+      en: 'Run your initial Google Business Profile audit free to spot missing categories, broken links, weak photos, and local ranking gaps in minutes.',
+      fr: 'Lancez votre audit initial Google Business gratuit pour repérer catégories manquantes, liens cassés, photos faibles et freins locaux vite.',
+      es: 'Realiza tu auditoría inicial gratis de Google Business para detectar categorías ausentes, enlaces rotos y oportunidades de mejora en minutos.',
+    },
+  },
+  {
+    slug: 'interactive-client-portal-preview',
+    date: '2026-12-26',
+    category: { en: 'Free Tools', fr: 'Outils gratuits', es: 'Herramientas gratis' },
+    title: {
+      en: 'Inside the Interactive LocalBoost Client Portal Preview',
+      fr: 'Aperçu portail client interactif LocalBoost : guide',
+      es: 'Vista previa del portal cliente interactivo',
+    },
+    description: {
+      en: 'Explore rankings, reviews, QR codes, websites, and CRM workflows inside the interactive client portal preview before upgrading a single dollar.',
+      fr: 'Testez suivi Maps, avis, codes QR, sites web et CRM dans l’aperçu interactif du portail client LocalBoost avant de souscrire un forfait.',
+      es: 'Explora posiciones, reseñas, códigos QR, webs y CRM dentro de la vista previa interactiva del portal cliente antes de elegir tu plan.',
+    },
+  },
+  {
+    slug: 'gmb-profile-creation-optimization',
+    date: '2026-12-25',
+    category: { en: 'Local SEO', fr: 'SEO Local', es: 'SEO Local' },
+    title: {
+      en: 'Google Business Profile Creation & Optimization Guide',
+      fr: 'Création et optimisation de fiche GMB : guide complet',
+      es: 'Creación y optimización de ficha GMB: guía completa',
+    },
+    description: {
+      en: 'Launch a verified Google Business Profile or optimize your existing GMB listing to attract higher-intent local calls, visits, and quote requests.',
+      fr: 'Créez une fiche Google Business validée ou optimisez votre fiche GMB existante pour capter davantage d’appels, visites et devis locaux.',
+      es: 'Crea una ficha Google Business verificada u optimiza tu perfil GMB actual para atraer más llamadas, visitas y presupuestos en tu zona.',
+    },
+  },
+  {
+    slug: 'google-maps-116-factor-audit',
+    date: '2026-12-25',
+    category: { en: 'Local SEO', fr: 'SEO Local', es: 'SEO Local' },
+    title: {
+      en: '116-Factor Google Maps Audit & Weekly Fixes Explained',
+      fr: 'Audit 116 facteurs & correctifs hebdo : explications',
+      es: 'Auditoría de 116 factores y mejoras semanales',
+    },
+    description: {
+      en: 'Understand how automated 116-factor audits and weekly fixes uncover hidden Google Maps ranking issues before competitors overtake your zone.',
+      fr: 'Découvrez comment l’audit hebdomadaire sur 116 facteurs et ses correctifs détectent les freins Google Maps avant vos concurrents locaux.',
+      es: 'Descubre cómo la auditoría semanal de 116 factores y sus correcciones detectan frenos en Google Maps antes de que te superen otros negocios.',
+    },
+  },
+  {
+    slug: '49-point-geo-grid-rank-tracking',
+    date: '2026-12-24',
+    category: { en: 'Local SEO', fr: 'SEO Local', es: 'SEO Local' },
+    title: {
+      en: '49-Point Local Geo-Grid Tracking With Custom Radius',
+      fr: 'Grille géographique 49 points & rayon personnalisé',
+      es: 'Mapa geo-local de 49 puntos con radio personalizado',
+    },
+    description: {
+      en: 'See your true Google Maps ranking street by street using a 49-point geo-grid with adjustable custom radius instead of misleading single averages.',
+      fr: 'Visualisez votre vraie position Google Maps rue par rue grâce à une grille de 49 points à rayon personnalisé plutôt qu’une moyenne trompeuse.',
+      es: 'Consulta tu posición real en Google Maps calle por calle con un mapa geo de 49 puntos y radio ajustable en lugar de promedios engañosos.',
+    },
+  },
+  {
+    slug: 'automated-5-star-review-requests-reactivation',
+    date: '2026-12-24',
+    category: { en: 'Reviews & Reputation', fr: 'Avis & Réputation', es: 'Reseñas y Reputación' },
+    title: {
+      en: 'Automated 5-Star Review Requests & Client Reactivation',
+      fr: 'Avis 5 étoiles auto & relance anciens clients (300/m)',
+      es: 'Reseñas 5 estrellas y reactivación de clientes (300)',
+    },
+    description: {
+      en: 'Send up to 300 monthly automated review requests and 300 past-customer reactivation invites by SMS or email to grow Google ratings steadily.',
+      fr: 'Envoyez jusqu’à 300 demandes d’avis et 300 relances d’anciens clients par mois (SMS/e-mail) pour booster durablement votre note Google.',
+      es: 'Envía hasta 300 solicitudes de reseñas y 300 reactivaciones de clientes previos al mes por SMS o email para elevar tu puntuación en Google.',
+    },
+  },
+  {
+    slug: 'missed-call-sms-recovery-alerts',
     date: '2026-12-23',
-    category: { en: 'Reviews & Reputation', fr: 'Avis & Réputation', es: 'Reseñas y Reputación' },
+    category: { en: 'Voice & Calls', fr: 'Voix & Appels', es: 'Voz y Llamadas' },
     title: {
-      en: '5-Star Google Reviews: Win Local Clients Fast',
-      fr: 'Avis 5 étoiles Google : convaincre vos clients locaux',
-      es: 'Reseñas 5 estrellas: gana clientes locales',
+      en: 'Missed-Call SMS Recovery & Alerts for Local Teams',
+      fr: 'Rappel SMS sur appel manqué & alertes : guide complet',
+      es: 'SMS por llamada perdida y alertas instantáneas',
     },
     description: {
-      en: 'Learn how a steady weekly flow of recent 5-star Google reviews builds instant trust and brings more calls before customers contact competitors.',
-      fr: 'Découvrez comment un flux régulier d’avis Google 5 étoiles rassure vos prospects et déclenche davantage d’appels locaux chaque semaine.',
-      es: 'Aprende cómo un flujo semanal de reseñas Google de 5 estrellas genera confianza inmediata y atrae más llamadas locales.',
+      en: 'Stop losing urgent local callers to competitors by triggering instant missed-call text-back SMS replies and real-time team alerts automatically.',
+      fr: 'Retenez chaque appelant urgent grâce au rappel SMS automatique dès un appel manqué et aux alertes en temps réel pour votre équipe.',
+      es: 'Evita perder llamadas urgentes enviando un SMS automático inmediato ante cada llamada perdida junto con alertas para todo tu equipo.',
     },
   },
   {
-    slug: 'transformer-avis-clients-en-posts',
+    slug: 'google-posts-automation-3-per-week',
+    date: '2026-12-23',
+    category: { en: 'Local SEO', fr: 'SEO Local', es: 'SEO Local' },
+    title: {
+      en: 'Google Posts Auto-Publishing: 3 Weekly Updates Guide',
+      fr: 'Google Posts automatisés (3/semaine) : guide SEO',
+      es: 'Google Posts automáticos (3/semana): guía local',
+    },
+    description: {
+      en: 'Keep your Google Business Profile active year-round with AI-drafted, scheduled, and auto-published Google Posts published 3 times every week.',
+      fr: 'Gardez votre fiche Google Business active toute l’année avec 3 Google Posts rédigés, planifiés et publiés automatiquement chaque semaine.',
+      es: 'Mantén activa tu ficha Google Business todo el año con 3 Google Posts creados, programados y publicados automáticamente cada semana.',
+    },
+  },
+  {
+    slug: 'google-photos-video-updates-maps',
+    date: '2026-12-22',
+    category: { en: 'Local SEO', fr: 'SEO Local', es: 'SEO Local' },
+    title: {
+      en: 'Google Photos & Video Clip Updates: 3/Week Playbook',
+      fr: 'Google Photos & clips vidéo (3/semaine) : guide Maps',
+      es: 'Fotos y clips de vídeo en Google Maps (3/semana)',
+    },
+    description: {
+      en: 'Lift Google Maps trust and clicks by uploading 3 authentic photos or short video clips every week to showcase real work, teams, and locations.',
+      fr: 'Augmentez confiance et clics sur Google Maps en ajoutant 3 photos ou courtes vidéos chaque semaine pour montrer votre équipe et vos chantiers.',
+      es: 'Aumenta confianza y clics en Google Maps publicando 3 fotos o vídeos cortos cada semana para mostrar tu trabajo real, equipo e instalaciones.',
+    },
+  },
+  {
+    slug: 'automated-review-replies-manager',
     date: '2026-12-22',
     category: { en: 'Reviews & Reputation', fr: 'Avis & Réputation', es: 'Reseñas y Reputación' },
     title: {
-      en: 'Turn 5-Star Reviews into Social Media Posts',
-      fr: 'Transformer vos avis 5 étoiles en posts réseaux',
-      es: 'Convierte reseñas 5 estrellas en posts sociales',
+      en: 'Automated Review Replies & Centralized Review Manager',
+      fr: 'Réponses auto aux avis & gestionnaire centralisé',
+      es: 'Respuestas automáticas y gestor central de reseñas',
     },
     description: {
-      en: 'Repurpose authentic 5-star customer reviews into branded Instagram, Facebook, and Google visuals that drive local bookings effortlessly.',
-      fr: 'Transformez vos avis clients 5 étoiles en visuels soignés pour Instagram, Facebook et Google afin de multiplier les demandes locales.',
-      es: 'Convierte reseñas reales en imágenes listas para Instagram, Facebook y Google que generan confianza y nuevas reservas.',
+      en: 'Reply to every Google review in your authentic brand tone with optional auto-send, expert response support, and one calm centralized review inbox.',
+      fr: 'Répondez à chaque avis Google avec votre propre ton (envoi auto optionnel), conseils dédiés et boîte centralisée pour piloter votre réputation.',
+      es: 'Responde cada reseña en Google con el tono de tu marca, envío automático opcional, soporte experto y una bandeja centralizada para tu equipo.',
     },
   },
   {
-    slug: 'repondre-vite-messages-instagram-messenger',
+    slug: 'ai-visibility-chatgpt-claude-perplexity-gemini',
     date: '2026-12-21',
-    category: { en: 'Reviews & Reputation', fr: 'Avis & Réputation', es: 'Reseñas y Reputación' },
+    category: { en: 'AI Search', fr: 'Recherche IA', es: 'Búsqueda IA' },
     title: {
-      en: 'Reply Faster to Instagram & Messenger Leads',
-      fr: 'Répondre vite sur Instagram, Messenger & SMS',
-      es: 'Responde rápido en Instagram y Messenger',
+      en: 'AI Visibility: Rank in ChatGPT, Claude & Gemini',
+      fr: 'Visibilité IA : ChatGPT, Claude, Perplexity & Gemini',
+      es: 'Visibilidad IA: ChatGPT, Claude, Perplexity y Gemini',
     },
     description: {
-      en: 'Stop losing eager local customers across Instagram DMs, Facebook Messenger, and texts by centralizing replies inside one calm inbox.',
-      fr: 'Ne perdez plus de clients locaux sur Instagram, Messenger ou SMS en centralisant et accélérant vos réponses dans une seule boîte.',
-      es: 'Evita perder clientes locales en Instagram, Messenger y SMS respondiendo desde una única bandeja unificada y ágil.',
+      en: 'Track and strengthen whether ChatGPT, Claude, Perplexity, and Gemini recommend your business when local customers ask AI for trusted providers.',
+      fr: 'Suivez et renforcez la présence de votre entreprise dans les réponses de ChatGPT, Claude, Perplexity et Gemini pour capter la recherche IA.',
+      es: 'Mide y refuerza si ChatGPT, Claude, Perplexity y Gemini recomiendan tu negocio cuando los clientes locales buscan servicios con IA.',
     },
   },
   {
-    slug: 'emails-suivi-fideliser-clients-locaux',
+    slug: 'google-maps-search-ranking-competitor-tracking',
+    date: '2026-12-21',
+    category: { en: 'Local SEO', fr: 'SEO Local', es: 'SEO Local' },
+    title: {
+      en: 'Google Maps, Search Rankings & Competitor Tracking',
+      fr: 'Suivi Google Maps, Recherche, stats & concurrents',
+      es: 'Seguimiento Maps, Búsqueda, datos y competidores',
+    },
+    description: {
+      en: 'Track Google Maps and organic Search rankings alongside live performance stats and competitor activity so every local marketing move pays off.',
+      fr: 'Suivez vos positions Google Maps et Recherche, vos statistiques en direct et les actions concurrentes pour piloter votre croissance locale.',
+      es: 'Controla tus posiciones en Google Maps y Búsqueda junto a estadísticas en vivo y movimientos de la competencia para tomar mejores decisiones.',
+    },
+  },
+  {
+    slug: 'gmb-profile-protection-whatsapp-alerts',
     date: '2026-12-20',
-    category: { en: 'Reviews & Reputation', fr: 'Avis & Réputation', es: 'Reseñas y Reputación' },
+    category: { en: 'Local SEO', fr: 'SEO Local', es: 'SEO Local' },
     title: {
-      en: 'Follow-Up Emails That Bring Local Clients Back',
-      fr: 'E-mails de suivi pour fidéliser vos clients locaux',
-      es: 'Correos de seguimiento que fidelizan clientes',
+      en: '24/7 GMB Profile Protection & Instant WhatsApp Alerts',
+      fr: 'Protection fiche GMB 24/7 & alertes WhatsApp',
+      es: 'Protección ficha GMB 24/7 y alertas por WhatsApp',
     },
     description: {
-      en: 'Simple automated follow-up emails help local businesses earn repeat bookings, referrals, and lasting loyalty without manual chasing.',
-      fr: 'Des e-mails de suivi simples et automatisés font revenir vos anciens clients et stimulent les recommandations locales sans relance manuelle.',
-      es: 'Correos de seguimiento automáticos y sencillos que generan reservas repetidas, recomendaciones y fidelidad local duradera.',
+      en: 'Defend your Google Business Profile 24/7 against unauthorized edits to hours, phone, or address with instant WhatsApp alerts you can fix fast.',
+      fr: 'Protégez votre fiche Google Business 24/7 contre les modifications non autorisées grâce aux alertes WhatsApp instantanées sur mobile.',
+      es: 'Protege tu ficha de Google Business 24/7 frente a cambios no autorizados en horarios, teléfono o dirección con alertas inmediatas por WhatsApp.',
     },
   },
   {
-    slug: 'planifier-publications-reseaux-sociaux',
+    slug: 'local-citations-reports-management',
+    date: '2026-12-20',
+    category: { en: 'Local SEO', fr: 'SEO Local', es: 'SEO Local' },
+    title: {
+      en: 'Local Citations, Report Manager & Flexible Locations',
+      fr: 'Citations locales, rapports & gestion multi-fiches',
+      es: 'Citaciones locales, informes y gestión flexible',
+    },
+    description: {
+      en: 'Manage local citations, share clear monthly progress reports, access affiliate info, and add or remove locations anytime with zero lock-in.',
+      fr: 'Pilotez vos citations locales, partagez des rapports mensuels clairs, accédez à l’affiliation et ajustez vos fiches librement sans engagement.',
+      es: 'Gestiona citaciones locales, comparte informes mensuales claros, accede al programa de referidos y ajusta tus ubicaciones sin permanencia.',
+    },
+  },
+  {
+    slug: 'local-seo-conversion-websites',
     date: '2026-12-19',
-    category: { en: 'Reviews & Reputation', fr: 'Avis & Réputation', es: 'Reseñas y Reputación' },
+    category: { en: 'WEB SITES', fr: 'WEB SITES', es: 'WEB SITES' },
     title: {
-      en: 'Plan a Month of Local Social Posts in Minutes',
-      fr: 'Planifier un mois de posts sociaux rapidement',
-      es: 'Planifica un mes de redes sociales locales',
+      en: 'WEB SITES: Conversion Sites for Local SEO & AI Search',
+      fr: 'WEB SITES : sites locaux pensés SEO, GEO & devis',
+      es: 'WEB SITES: webs locales para SEO, IA y presupuestos',
     },
     description: {
-      en: 'Schedule an entire month of Google Posts, Instagram updates, and Facebook content in one focused session with LocalBoost.',
-      fr: 'Programmez un mois complet de publications Google Posts, Instagram et Facebook en une seule session simple et sereine.',
-      es: 'Programa un mes entero de Google Posts, Instagram y Facebook en una sola sesión tranquila para mantener tu marca activa.',
+      en: 'Launch fast, mobile-first local websites engineered for SEO, GEO, and AEO with click-to-call, quote forms, reviews, and clean WhatsApp routing.',
+      fr: 'Lancez un site web local rapide, conçu SEO/GEO/AEO avec clic-appel, formulaires devis, avis vérifiés et intégration WhatsApp directe.',
+      es: 'Lanza una web local rápida diseñada para SEO, GEO y AEO con llamada directa, formularios de presupuesto, reseñas e integración WhatsApp.',
     },
   },
   {
-    slug: 'garder-comptes-sociaux-coherents',
+    slug: 'schema-markup-generator-local-seo',
+    date: '2026-12-19',
+    category: { en: 'WEB SITES', fr: 'WEB SITES', es: 'WEB SITES' },
+    title: {
+      en: 'Schema Markup Generator: JSON-LD Guide for Local SEO',
+      fr: 'Générateur de balises Schema JSON-LD : guide local',
+      es: 'Generador de etiquetas Schema JSON-LD para SEO local',
+    },
+    description: {
+      en: 'Generate clean LocalBusiness, Service, FAQ, and Review JSON-LD schema markup so Google and AI search engines understand your business cleanly.',
+      fr: 'Créez des données structurées JSON-LD valides (LocalBusiness, Services, FAQ, Avis) pour aider Google et les IA à recommander votre entreprise.',
+      es: 'Genera código JSON-LD válido (LocalBusiness, Servicios, FAQ y Reseñas) para que Google y los buscadores IA entiendan mejor tu negocio.',
+    },
+  },
+  {
+    slug: 'website-review-widgets-conversions',
     date: '2026-12-18',
     category: { en: 'Reviews & Reputation', fr: 'Avis & Réputation', es: 'Reseñas y Reputación' },
     title: {
-      en: 'Keep Local Social Profiles Tidy & Consistent',
-      fr: 'Garder des profils sociaux locaux cohérents',
-      es: 'Mantén tus perfiles sociales coherentes',
+      en: 'Website Review Widgets: Turn Visitors Into Calls',
+      fr: 'Widgets d’avis pour sites web : convertir plus',
+      es: 'Widgets de reseñas en tu web para convertir más',
     },
     description: {
-      en: 'Align hours, branding, links, and NAP details across every social profile so customers and AI search engines trust your business.',
-      fr: 'Harmonisez horaires, identité, liens et coordonnées sur tous vos réseaux sociaux pour renforcer votre crédibilité locale et IA.',
-      es: 'Alinea horarios, marca, enlaces y datos NAP en todos tus perfiles sociales para mejorar tu confianza local y en buscadores IA.',
+      en: 'Embed live Google 5-star review carousels, badges, and trust walls directly on your website pages to lift quote requests and booking conversions.',
+      fr: 'Intégrez des carrousels et badges d’avis Google 5 étoiles en direct sur votre site web pour rassurer instantanément et augmenter vos devis.',
+      es: 'Inserta carruseles e insignias de reseñas Google 5 estrellas en tu sitio web para reforzar la confianza y aumentar tus solicitudes de reserva.',
     },
   },
   {
-    slug: 'replace-sticky-notes-and-scattered-texts-with-calm-crm',
-    date: '2026-12-22',
-    category: { en: 'Customer Management', fr: 'Gestion clients', es: 'Gestión de clientes' },
-    title: {
-      en: 'Replace Sticky Notes with a Simple Local CRM',
-      fr: 'Remplacer post-it et SMS par un CRM simple',
-      es: 'Sustituye notas sueltas por un CRM local simple',
-    },
-    description: {
-      en: 'Organize every client contact, call note, address, and reminder in one calm CRM built for busy tradespeople and local owners.',
-      fr: 'Centralisez chaque contact, adresse, note d’appel et rappel dans un CRM clair pensé pour les artisans et dirigeants locaux.',
-      es: 'Centraliza cada cliente, dirección, nota de llamada y recordatorio en un CRM claro creado para negocios locales ocupados.',
-    },
-  },
-  {
-    slug: 'smooth-team-scheduling-without-endless-phone-tag',
-    date: '2026-12-21',
-    category: { en: 'Customer Management', fr: 'Gestion clients', es: 'Gestión de clientes' },
-    title: {
-      en: 'Clear Team Scheduling Without Phone Tag',
-      fr: 'Planning d’équipe clair sans appels incessants',
-      es: 'Agenda de equipo clara sin llamadas eternas',
-    },
-    description: {
-      en: 'Give field crews calm mornings with shared visual job calendars, clear addresses, and automatic customer appointment reminders.',
-      fr: 'Offrez à vos équipes des matinées sereines grâce à un planning partagé, des fiches claires et des rappels de rendez-vous automatiques.',
-      es: 'Da mañanas organizadas a tu equipo con calendarios compartidos, direcciones claras y recordatorios automáticos de citas.',
-    },
-  },
-  {
-    slug: 'clear-quotes-faster-approvals-and-calmer-invoicing',
-    date: '2026-12-20',
-    category: { en: 'Customer Management', fr: 'Gestion clients', es: 'Gestión de clientes' },
-    title: {
-      en: 'Clear Quotes, Fast Approvals & Easy Invoicing',
-      fr: 'Devis clairs, validations rapides et facturation',
-      es: 'Presupuestos claros y facturación sencilla',
-    },
-    description: {
-      en: 'Send clean, mobile-friendly local quotes that win faster approvals and transition smoothly into invoicing with zero evening paperwork.',
-      fr: 'Envoyez des devis clairs et lisibles sur mobile pour obtenir des validations rapides et facturer sereinement sans paperasse le soir.',
-      es: 'Envía presupuestos claros desde el móvil para lograr aprobaciones rápidas y facturar sin papeleo al final del día.',
-    },
-  },
-  {
-    slug: 'google-maps-top-3-checklist-2026',
-    date: '2026-12-10',
-    category: { en: 'Local SEO Guides', fr: 'Guides SEO local', es: 'Guías SEO local' },
-    title: {
-      en: 'Google Maps Top 3 Checklist for Local Pros (2026)',
-      fr: 'Checklist Top 3 Google Maps pour pros locaux',
-      es: 'Checklist Top 3 en Google Maps (2026)',
-    },
-    description: {
-      en: 'Step-by-step checklist covering GBP categories, weekly posts, fresh photos, steady reviews, NAP consistency, and geo-grid tracking.',
-      fr: 'Méthode concrète : catégories Google Business Profile, posts hebdomadaires, photos, avis réguliers, cohérence NAP et grille 49 pts.',
-      es: 'Guía paso a paso: categorías de Google Business Profile, posts semanales, fotos, reseñas constantes, NAP y mapa de posiciones.',
-    },
-  },
-  {
-    slug: 'ai-search-visibility-local-businesses',
-    date: '2026-12-04',
-    category: { en: 'Local SEO Guides', fr: 'Guides SEO local', es: 'Guías SEO local' },
-    title: {
-      en: 'AI Search Visibility (GEO) for Local Businesses',
-      fr: 'Visibilité IA (GEO) pour entreprises locales',
-      es: 'Visibilidad en búsquedas IA (GEO) local',
-    },
-    description: {
-      en: 'Prepare your business to be recommended by ChatGPT, Gemini, Claude, and Perplexity with structured data, reviews, and entity signals.',
-      fr: 'Préparez votre entreprise à être recommandée par ChatGPT, Gemini, Claude et Perplexity grâce aux données structurées et aux avis.',
-      es: 'Prepara tu negocio local para aparecer en ChatGPT, Gemini, Claude y Perplexity con datos estructurados, reseñas y autoridad.',
-    },
-  },
-  {
-    slug: 'automated-review-reactivation-playbook',
-    date: '2026-11-28',
-    category: { en: 'Local SEO Guides', fr: 'Guides SEO local', es: 'Guías SEO local' },
-    title: {
-      en: 'Automated Google Review Reactivation Playbook',
-      fr: 'Guide de réactivation des avis Google',
-      es: 'Guía para reactivar reseñas de Google',
-    },
-    description: {
-      en: 'Turn satisfied past clients into steady 5-star Google reviews politely with smart SMS and email reactivation sequences.',
-      fr: 'Transformez vos anciens clients satisfaits en avis Google 5 étoiles grâce à des séquences SMS et e-mail douces et efficaces.',
-      es: 'Convierte clientes satisfechos en reseñas Google de 5 estrellas de forma natural con secuencias amables por SMS y correo.',
-    },
-  },
-  {
-    slug: 'missed-call-text-back-roi',
-    date: '2026-11-19',
-    category: { en: 'Local SEO Guides', fr: 'Guides SEO local', es: 'Guías SEO local' },
-    title: {
-      en: 'Missed-Call Text Back ROI for Local Trades',
-      fr: 'ROI du SMS d’appel manqué pour artisans locaux',
-      es: 'ROI del SMS de llamada perdida en locales',
-    },
-    description: {
-      en: 'See why instant missed-call SMS recovery captures high-intent leads before callers move on to the next Google Maps listing.',
-      fr: 'Comprenez pourquoi le rappel SMS instantané sur appel manqué récupère des prospects chauds avant qu’ils n’appellent un concurrent.',
-      es: 'Descubre cómo el SMS inmediato tras una llamada perdida salva clientes listos para reservar antes de que llamen a la competencia.',
-    },
-  },
-  {
-    slug: 'home-services-local-seo-leads-playbook',
-    date: '2026-12-16',
-    category: { en: 'Local SEO Guides', fr: 'Guides SEO local', es: 'Guías SEO local' },
-    title: {
-      en: 'Home Services Local SEO & Lead Playbook',
-      fr: 'SEO local pour artisans & services à domicile',
-      es: 'Playbook SEO local para servicios del hogar',
-    },
-    description: {
-      en: 'How plumbers, HVAC, electricians, and roofers combine Google Maps visibility, reviews, and rapid follow-up to book more jobs.',
-      fr: 'Comment plombiers, chauffagistes, électriciens et couvreurs associent Google Maps, avis et suivi rapide pour remplir leur planning.',
-      es: 'Cómo fontaneros, electricistas y técnicos combinan Google Maps, reseñas y respuesta rápida para conseguir más trabajos locales.',
-    },
-  },
-  {
-    slug: 'ai-voice-receptionist-24-7-local-businesses',
-    date: '2026-12-22',
-    category: { en: 'AI Voice & Calls', fr: 'IA Vocale & Appels', es: 'IA de Voz y Llamadas' },
-    title: {
-      en: '24/7 AI Voice Receptionist for Local Businesses',
-      fr: 'Accueil vocal IA 24/7 pour entreprises locales',
-      es: 'Recepcionista de voz IA 24/7 para negocios',
-    },
-    description: {
-      en: 'Answer every inbound call warmly while on a job site or after hours, qualify requests, and book appointments automatically.',
-      fr: 'Accueillez chaque appel chaleureusement pendant vos interventions ou hors horaires, qualifiez la demande et prenez rendez-vous.',
-      es: 'Atiende cada llamada con naturalidad cuando estás trabajando o cerrado, cualifica solicitudes y agenda citas automáticamente.',
-    },
-  },
-  {
-    slug: 'natural-studio-voices-vs-robotic-ivr',
-    date: '2026-12-21',
-    category: { en: 'AI Voice & Calls', fr: 'IA Vocale & Appels', es: 'IA de Voz y Llamadas' },
-    title: {
-      en: 'Natural AI Voices vs. Robotic IVR Menus',
-      fr: 'Voix IA naturelles face aux serveurs robotiques',
-      es: 'Voces IA naturales frente a menús robóticos',
-    },
-    description: {
-      en: 'Why warm, lifelike AI studio voices earn caller trust in the first three seconds compared to frustrating keypad IVR menus.',
-      fr: 'Pourquoi une voix IA naturelle et chaleureuse rassure vos appelants en trois secondes face aux serveurs vocaux rigides.',
-      es: 'Por qué una voz IA natural y cercana gana la confianza del cliente en tres segundos frente a los menús telefónicos robóticos.',
-    },
-  },
-  {
-    slug: 'choosing-llm-model-voice-ai-cost-control',
-    date: '2026-12-20',
-    category: { en: 'AI Voice & Calls', fr: 'IA Vocale & Appels', es: 'IA de Voz y Llamadas' },
-    title: {
-      en: 'Save Hours Every Week with Routine Call AI',
-      fr: 'Gagner des heures en automatisant vos appels',
-      es: 'Ahorra horas automatizando llamadas rutinarias',
-    },
-    description: {
-      en: 'How busy local owners delegate routine pricing, hours, and booking calls to reliable AI assistants with predictable costs.',
-      fr: 'Comment les dirigeants locaux délèguent horaires, questions fréquentes et prises de rendez-vous à l’IA vocale sans surprise.',
-      es: 'Cómo los negocios locales delegan preguntas frecuentes, horarios y reservas a un asistente de voz IA con costes controlados.',
-    },
-  },
-  {
-    slug: 'embed-voice-ai-widget-on-your-website',
-    date: '2026-12-19',
-    category: { en: 'AI Voice & Calls', fr: 'IA Vocale & Appels', es: 'IA de Voz y Llamadas' },
-    title: {
-      en: 'Add a Voice AI Call Button to Your Website',
-      fr: 'Bouton d’appel IA intégré sur votre site web',
-      es: 'Añade un botón de llamada IA en tu web',
-    },
-    description: {
-      en: 'Turn passive website visitors into real conversations and booked jobs with a clean, mobile-friendly click-to-talk call widget.',
-      fr: 'Transformez vos visiteurs web en véritables conversations et rendez-vous grâce à un bouton d’appel IA clair et responsive.',
-      es: 'Convierte visitantes web en conversaciones reales y citas confirmadas mediante un widget de llamada IA sencillo y móvil.',
-    },
-  },
-  {
-    slug: 'in-call-actions-appointments-sms-crm-automation',
+    slug: 'review-to-social-media-publishing',
     date: '2026-12-18',
-    category: { en: 'AI Voice & Calls', fr: 'IA Vocale & Appels', es: 'IA de Voz y Llamadas' },
+    category: { en: 'Reviews & Reputation', fr: 'Avis & Réputation', es: 'Reseñas y Reputación' },
     title: {
-      en: 'Instant Call Summaries, Bookings & CRM Sync',
-      fr: 'Résumés d’appels, rendez-vous & synchro CRM',
-      es: 'Resúmenes de llamadas, citas y CRM automático',
+      en: 'Review-to-Social Publishing: Turn 5★ Praise Into Posts',
+      fr: 'Publication d’avis sur les réseaux sociaux : guide',
+      es: 'Publicación de reseñas en redes sociales: guía',
     },
     description: {
-      en: 'Automatically log call transcripts, send confirmation SMS messages, and create CRM leads the moment every phone call ends.',
-      fr: 'Générez automatiquement un résumé d’appel, envoyez un SMS de confirmation et créez la fiche prospect dans votre CRM.',
-      es: 'Registra resúmenes al instante, envía confirmaciones por SMS y crea prospectos en tu CRM en cuanto termina cada llamada.',
+      en: 'Automatically turn your best 5-star Google reviews into polished branded graphics ready to publish across Instagram, Facebook, and Google Posts.',
+      fr: 'Transformez automatiquement vos meilleurs avis 5 étoiles en visuels élégants prêts à publier sur Instagram, Facebook et Google Posts.',
+      es: 'Convierte automáticamente tus mejores reseñas de 5 estrellas en imágenes listas para publicar en Instagram, Facebook y Google Posts.',
     },
   },
   {
-    slug: 'voice-cloning-consent-ethics-local-brands',
+    slug: 'crm-tools-local-business-guide',
     date: '2026-12-17',
-    category: { en: 'AI Voice & Calls', fr: 'IA Vocale & Appels', es: 'IA de Voz y Llamadas' },
+    category: { en: 'CRM & TOOLS', fr: 'CRM & TOOLS', es: 'CRM & TOOLS' },
     title: {
-      en: 'Ethical Voice Cloning for Authentic Local Brands',
-      fr: 'Clonage vocal éthique pour marques locales',
-      es: 'Clonación de voz ética para marcas locales',
+      en: 'CRM & TOOLS: Simple Client Tracking & Card Scanner',
+      fr: 'CRM & TOOLS : suivi clients et scanner de cartes',
+      es: 'CRM & TOOLS: gestión de clientes y escáner OCR',
     },
     description: {
-      en: 'Keep your authentic brand voice consistent across calls while following clear consent, privacy, and transparency best practices.',
-      fr: 'Préservez votre identité vocale authentique au téléphone tout en respectant le consentement et la confidentialité de vos clients.',
-      es: 'Conserva la identidad auténtica de tu voz en cada llamada respetando el consentimiento, la privacidad y la transparencia.',
+      en: 'Organize calls, Google Maps addresses, follow-up reminders, business card OCR scans, and review workflows inside one calm CRM & TOOLS workspace.',
+      fr: 'Centralisez appels, adresses Google Maps, relances, scan OCR de cartes de visite et demandes d’avis dans un espace CRM & TOOLS épuré.',
+      es: 'Organiza llamadas, direcciones en Maps, recordatorios, escáner OCR de tarjetas y reseñas dentro de un espacio CRM & TOOLS claro y sencillo.',
+    },
+  },
+  {
+    slug: 'smart-tasks-local-growth',
+    date: '2026-12-17',
+    category: { en: 'CRM & TOOLS', fr: 'CRM & TOOLS', es: 'CRM & TOOLS' },
+    title: {
+      en: 'Smart Tasks: Weekly Action Lists for Local Visibility',
+      fr: 'Tâches intelligentes : actions hebdo SEO local',
+      es: 'Tareas inteligentes: acciones semanales de SEO local',
+    },
+    description: {
+      en: 'Focus on the highest-impact local SEO steps each week with prioritized Smart Tasks that turn complex data into simple, checkable checklists.',
+      fr: 'Concentrez-vous chaque semaine sur les actions SEO locales les plus rentables grâce aux tâches intelligentes priorisées et simples à valider.',
+      es: 'Enfócate cada semana en las acciones locales de mayor impacto gracias a tareas inteligentes priorizadas fáciles de completar.',
+    },
+  },
+  {
+    slug: 'automatic-directory-submissions-annual-verification',
+    date: '2026-12-16',
+    category: { en: 'Local SEO', fr: 'SEO Local', es: 'SEO Local' },
+    title: {
+      en: 'Automatic Directory Submissions & Annual Checks',
+      fr: 'Annuaires automatiques (20→120) & vérifications',
+      es: 'Directorios automáticos (20→120) y control anual',
+    },
+    description: {
+      en: 'See how LocalBoost boosts your business across 20, 45, and 120 top directories with ongoing annual verification checks for Google Maps and AI.',
+      fr: 'Découvrez comment LocalBoost inscrit votre entreprise sur 20, 45 puis 120 annuaires avec vérifications annuelles continues pour Maps et les IA.',
+      es: 'Descubre cómo LocalBoost te registra en 20, 45 y 120 directorios con verificaciones anuales continuas para fortalecer Google Maps e IA.',
+    },
+  },
+  {
+    slug: 'ai-voice-receptionist-call-summaries',
+    date: '2026-12-16',
+    category: { en: 'Voice & Calls', fr: 'Voix & Appels', es: 'Voz y Llamadas' },
+    title: {
+      en: 'AI Voice Receptionist & Instant Call Summaries Guide',
+      fr: 'Accueil vocal par IA et résumés d’appels : guide',
+      es: 'Recepción de voz por IA y resúmenes de llamadas',
+    },
+    description: {
+      en: 'Answer every inbound call 24/7 with a natural multilingual AI voice receptionist that captures caller details and delivers instant call summaries.',
+      fr: 'Répondez à chaque appel 24/7 grâce à un accueil vocal IA naturel et multilingue qui qualifie la demande et livre des résumés instantanés.',
+      es: 'Atiende cada llamada 24/7 con una recepcionista de voz IA natural y multilingüe que recoge datos y envía resúmenes instantáneos.',
     },
   },
 ];
@@ -816,9 +891,8 @@ export function getPageSeo(route: RouteState, lang: Lang, rawOrigin: string): Co
         url: canonicalUrl,
         itemListElement: [
           { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'USD' },
-          { '@type': 'Offer', name: 'Starter', price: '97', priceCurrency: 'USD' },
-          { '@type': 'Offer', name: 'Growth', price: '124', priceCurrency: 'USD' },
-          { '@type': 'Offer', name: 'Pro', price: '169', priceCurrency: 'USD' },
+          { '@type': 'Offer', name: 'Growth', price: '127', priceCurrency: 'USD' },
+          { '@type': 'Offer', name: 'Pro', price: '189', priceCurrency: 'USD' },
         ],
       },
       buildBreadcrumb(origin, [
@@ -829,16 +903,16 @@ export function getPageSeo(route: RouteState, lang: Lang, rawOrigin: string): Co
   } else if (route.page === 'tools') {
     title =
       lang === 'fr'
-        ? '10 outils SEO locaux, QR codes & vCard gratuits | LocalBoost'
+        ? '8 outils SEO locaux, QR codes & vCard gratuits | LocalBoost'
         : lang === 'es'
-        ? '10 herramientas SEO, QR y vCard gratis | LocalBoost'
-        : '10 Free Local SEO, QR Code & vCard Tools | LocalBoost';
+        ? '8 herramientas SEO, QR y vCard gratis | LocalBoost'
+        : '8 Free Local SEO, QR Code & vCard Tools | LocalBoost';
     description =
       lang === 'fr'
-        ? 'Utilisez nos 10 outils gratuits directement dans votre navigateur : SEO local, codes QR dynamiques, cartes vCard numériques et générateurs.'
+        ? 'Utilisez nos 8 outils gratuits, codes QR dynamiques et cartes vCard numériques directement dans votre navigateur sans carte bancaire.'
         : lang === 'es'
-        ? 'Usa nuestras 10 herramientas gratis en el navegador: SEO local, códigos QR dinámicos, tarjetas vCard digitales y generadores prácticos.'
-        : 'Use 10 free browser-based tools including local SEO helpers, dynamic QR code generator, and digital vCard creator with instant downloads.';
+        ? 'Usa nuestras 8 herramientas gratis, códigos QR dinámicos y tarjetas vCard digitales directamente en tu navegador sin tarjeta.'
+        : 'Use 8 free local SEO tools plus dynamic QR code and digital vCard studios directly in your browser with no credit card required.';
     jsonLd.push(
       {
         '@context': 'https://schema.org',
@@ -898,10 +972,10 @@ export function getPageSeo(route: RouteState, lang: Lang, rawOrigin: string): Co
           : 'Local SEO, Reviews & AI Growth Blog | LocalBoost';
       description =
         lang === 'fr'
-          ? '20 guides pratiques sur Google Maps, les avis 5 étoiles, la visibilité IA (GEO), l’accueil vocal IA et la gestion client locale.'
+          ? '25 guides SEO couvrant chaque service des forfaits Gratuit, Growth et Pro : Google Maps, avis, IA vocale, WEB SITES et CRM & TOOLS.'
           : lang === 'es'
-          ? '20 guías prácticas sobre Google Maps, reseñas 5 estrellas, visibilidad IA (GEO), voz IA y gestión de clientes locales.'
-          : '20 practical guides covering Google Maps rankings, 5-star reviews, AI search visibility (GEO), AI voice receptionists, and local CRM.';
+          ? '25 guías SEO sobre cada servicio de los planes Gratis, Growth y Pro: Google Maps, reseñas, IA de voz, WEB SITES y CRM & TOOLS.'
+          : '25 SEO guides covering every service in our Free, Growth, and Pro plans: Google Maps, reviews, AI search, WEB SITES, CRM & AI voice.';
       jsonLd.push(
         {
           '@context': 'https://schema.org',
@@ -1072,8 +1146,8 @@ export function buildLlmsTxt(rawOrigin: string): string {
 - [Features](${origin}/features): 8 capability suites covering audits, geo-grids, AI search visibility, reviews, websites, voice AI, and CRM.
 - [Pricing](${origin}/pricing): Transparent SaaS plans — Free ($0), Growth ($169/mo, $139/mo quarterly, $127/mo annual), Pro ($237/mo, $199/mo quarterly, $189/mo annual) — plus monthly WEB SITES bundles.
 - [Solutions by Industry](${origin}/solutions): Tailored stacks for Home Services, Local Businesses, SEO Agencies, Consultants, Multi-location Brands, Restaurants, Hotels, Professional Services, and Retail.
-- [Free Tools](${origin}/tools): 10 free browser-based tools including local SEO utilities, dynamic QR code generator, and digital vCard creator.
-- [Blog & Practical Guides](${origin}/blog): 20 guides on Google Maps, reviews, AI search (GEO), AI voice receptionists, and local CRM.
+- [Free Tools](${origin}/tools): 8 free browser-based local SEO utilities plus dynamic QR code generator and digital vCard creator.
+- [Blog & Practical Guides](${origin}/blog): 25 SEO guides covering every service included in our Free, Growth, and Pro plans.
 - [Contact](${origin}/legal/contact): Reach the LocalBoost team.
 
 ## Services

@@ -8,7 +8,6 @@ import {
   MapPin,
   PhoneCall,
   QrCode,
-  Quote,
   ScanLine,
   Sparkles,
   Users,
@@ -216,77 +215,6 @@ export function RoiSection({ lang }: { lang: Lang }) {
           >
             <RoiCalculator lang={lang} />
           </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function TestimonialsSection({ lang }: { lang: Lang }) {
-  const { ref, visible } = useRevealOnScroll(0.18);
-
-  const titleParts =
-    lang === 'fr'
-      ? { before: 'Scénarios d’impact', highlight: 'illustratifs' }
-      : lang === 'es'
-      ? { before: 'Escenarios ilustrativos', highlight: 'de impacto' }
-      : { before: 'Illustrative', highlight: 'customer outcomes' };
-
-  return (
-    <section ref={ref} className="relative overflow-hidden bg-white border-y border-[#E5EAF1]">
-      <SectionBackdrop variant="white" withBeams />
-      <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-20">
-        <div className="max-w-2xl">
-          <SectionOrnament visible={visible} />
-          <AnimatedSplitTitle
-            before={titleParts.before}
-            highlight={titleParts.highlight}
-            visible={visible}
-          />
-          <p className="mt-2.5 text-xs text-[#64748B]">{t(UI_COPY.home.testimonialsDisclaimer, lang)}</p>
-        </div>
-        <div
-          className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6"
-          style={{ perspective: '1400px' }}
-        >
-          {UI_COPY.home.testimonials.map((item, idx) => {
-            const accent = CARD_ACCENTS[idx % CARD_ACCENTS.length];
-            const delayMs = 120 + idx * 190;
-            return (
-              <blockquote
-                key={item.meta.en}
-                style={{ animationDelay: `${delayMs}ms` }}
-                className={`group relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1D232D] bg-[#F7F9FC] dark:bg-[#0B0F16] p-6 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_22px_50px_rgba(20,33,61,0.12)] dark:hover:shadow-[0_22px_55px_rgba(0,0,0,0.65)] ${accent.hoverBorder} ${
-                  visible ? 'lb-depth-emerge' : 'opacity-0'
-                }`}
-              >
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 h-[2px]"
-                >
-                  <div className={`h-full w-full bg-gradient-to-r ${accent.bar} opacity-75`} />
-                </div>
-                <div
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full ${accent.glow} blur-3xl opacity-55`}
-                />
-                <div className="relative">
-                  <span
-                    className={`mb-4 inline-grid h-9 w-9 place-items-center rounded-xl border ${accent.badge}`}
-                  >
-                    <Quote className="h-4 w-4" />
-                  </span>
-                  <p className="text-sm leading-relaxed text-[#202B3C] dark:text-slate-200">
-                    “{t(item.quote, lang)}”
-                  </p>
-                </div>
-                <footer className="relative mt-5 pt-4 border-t border-[#E5EAF1] dark:border-[#1D232D] text-xs">
-                  <p className="font-semibold text-[#14213D] dark:text-white">{t(item.author, lang)}</p>
-                  <p className="text-[#64748B] dark:text-slate-400 mt-0.5">{t(item.meta, lang)}</p>
-                </footer>
-              </blockquote>
-            );
-          })}
         </div>
       </div>
     </section>

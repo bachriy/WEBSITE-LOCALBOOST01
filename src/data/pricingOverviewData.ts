@@ -346,19 +346,67 @@ export const BUSINESS_SCENARIOS: BusinessScenario[] = [
 
 export const PRICING_FAQS: Array<{ q: LocalizedText; a: LocalizedText }> = [
   {
-    q: { en: 'What are the exact plans now?', fr: 'Quels sont les forfaits disponibles ?', es: '¿Cuáles son los planes disponibles?' },
+    q: { en: 'What are the exact plans and prices now?', fr: 'Quels sont les forfaits et tarifs exacts ?', es: '¿Cuáles son los planes y precios exactos?' },
     a: {
-      en: 'Three plans only: Free, Growth (includes everything from the former Starter plan), and Pro (includes everything in Growth plus Websites, Schema, widgets, social publishing, CRM & tools, smart tasks, automatic directories, annual verification checks, and AI voice receptionist).',
-      fr: 'Trois forfaits uniquement : Gratuit, Growth (inclut tout l’ancien Starter) et Pro (inclut tout Growth plus Sites web, générateur Schema, widgets d’avis, publication réseaux sociaux, CRM et outils, tâches intelligentes, inscription automatique dans les annuaires, vérifications annuelles et accueil vocal IA).',
-      es: 'Solo tres planes: Gratis, Growth (incluye todo el antiguo Starter) y Pro (incluye todo Growth más Sitios web, Schema, widgets de reseñas, redes sociales, CRM y herramientas, tareas inteligentes, directorios automáticos, verificaciones anuales y recepción IA).',
+      en: 'There are three plans: Free ($0/mo), Growth ($169/mo monthly, $139/mo quarterly [$417], or $127/mo annual [$1,524]), and Pro ($237/mo monthly, $199/mo quarterly [$597], or $189/mo annual [$2,268]).',
+      fr: 'Il existe trois forfaits : Gratuit (0 $/mois), Growth (169 $/mois mensuel, 139 $/mois trimestriel [417 $] ou 127 $/mois annuel [1 524 $]) et Pro (237 $/mois mensuel, 199 $/mois trimestriel [597 $] ou 189 $/mois annuel [2 268 $]).',
+      es: 'Hay tres planes: Gratis ($0/mes), Growth ($169/mes mensual, $139/mes trimestral [$417] o $127/mes anual [$1,524]) y Pro ($237/mes mensual, $199/mes trimestral [$597] o $189/mes anual [$2,268]).',
     },
   },
   {
-    q: { en: 'Can I add or remove locations anytime?', fr: 'Puis-je ajouter ou retirer des fiches à tout moment ?', es: '¿Puedo añadir o quitar ubicaciones?' },
+    q: { en: 'Does Growth include everything from the old Starter plan?', fr: 'Le forfait Growth inclut-il tout l’ancien Starter ?', es: '¿El plan Growth incluye todo el antiguo Starter?' },
     a: {
-      en: 'Yes, scale up or down flexibly with zero long-term contract.',
-      fr: 'Oui, ajustez librement vos fiches sans engagement longue durée.',
-      es: 'Sí, ajusta tus ubicaciones sin permanencia.',
+      en: 'Yes. Every single former Starter feature is now part of Growth — including GMB creation & optimization, 116-factor weekly audit, 49-point geo-grid + custom radius, 300/mo reviews & reactivation, 3/wk Google Posts & Photos, AI visibility, competitor tracking, and 24/7 GMB WhatsApp protection.',
+      fr: 'Oui. Toutes les fonctionnalités de l’ancien Starter sont intégrées dans Growth : création et optimisation GMB, audit 116 facteurs hebdo, grille 49 points + rayon personnalisé, 300 demandes d’avis et 300 relances/mois, 3 Google Posts et Photos/semaine, visibilité IA, suivi concurrents et protection GMB 24/7 WhatsApp.',
+      es: 'Sí. Todas las funciones del antiguo Starter están en Growth: creación y optimización GMB, auditoría semanal de 116 factores, mapa geo de 49 puntos + radio, 300 reseñas y 300 reactivaciones/mes, 3 Google Posts y Fotos/semana, visibilidad IA y protección WhatsApp 24/7.',
+    },
+  },
+  {
+    q: { en: 'What is added when upgrading from Growth to Pro?', fr: 'Qu’apporte le passage de Growth à Pro ?', es: '¿Qué añade pasar de Growth a Pro?' },
+    a: {
+      en: 'Pro includes everything in Growth plus WEB SITES, Schema markup generator, website review widgets, review-to-social publishing, CRM & TOOLS, smart tasks, automatic directory submissions (20 → 45 → 120), ongoing annual verification checks, and 24/7 AI voice receptionist with call summaries.',
+      fr: 'Pro inclut tout Growth plus WEB SITES, générateur de balises Schema, widgets d’avis pour sites web, publication d’avis sur les réseaux sociaux, CRM & TOOLS, tâches intelligentes, inscription automatique dans les annuaires (20 → 45 → 120), vérifications continues annuelles et accueil vocal IA 24/7 avec résumés d’appels.',
+      es: 'Pro incluye todo Growth más WEB SITES, generador Schema, widgets de reseñas, publicación en redes sociales, CRM & TOOLS, tareas inteligentes, directorios automáticos (20 → 45 → 120), verificaciones anuales continuas y recepción de voz IA 24/7 con resúmenes.',
+    },
+  },
+  {
+    q: { en: 'Do I need a credit card for the Free plan?', fr: 'Faut-il une carte bancaire pour le forfait Gratuit ?', es: '¿Se necesita tarjeta para el plan Gratis?' },
+    a: {
+      en: 'No. Free gives instant access to Dynamic QR Codes, Digital vCard, 8 free local SEO tools, an initial Google Business Profile audit, and the interactive client portal preview with zero credit card required.',
+      fr: 'Non. Le forfait Gratuit donne un accès immédiat aux codes QR dynamiques, à la vCard digitale, aux 8 outils SEO locaux gratuits, à l’audit initial Google Business et à l’aperçu interactif du portail client sans carte bancaire.',
+      es: 'No. El plan Gratis ofrece acceso inmediato a códigos QR dinámicos, vCard digital, 8 herramientas SEO gratis, auditoría inicial de Google Business y vista previa del portal cliente sin tarjeta.',
+    },
+  },
+  {
+    q: { en: 'How do automatic directory submissions and annual checks work?', fr: 'Comment fonctionnent les annuaires automatiques et vérifications annuelles ?', es: '¿Cómo funcionan los directorios automáticos y las revisiones anuales?' },
+    a: {
+      en: 'LocalBoost progressively boosts your listing across 20 directories at 1 month, 45 at 3 months, and 120 at 12 months. Ongoing annual checks compare your live phone number and address against published directory records and flag any mismatch.',
+      fr: 'LocalBoost renforce progressivement votre présence sur 20 annuaires à 1 mois, 45 à 3 mois et 120 à 12 mois. Les vérifications annuelles comparent ensuite votre téléphone et adresse avec les données enregistrées et signalent tout écart.',
+      es: 'LocalBoost impulsa tu presencia en 20 directorios al mes 1, 45 a los 3 meses y 120 a los 12 meses. Las revisiones anuales comparan tu teléfono y dirección con los registros publicados para detectar discrepancias.',
+    },
+  },
+  {
+    q: { en: 'Can I get a standalone WEB SITES package without Pro?', fr: 'Puis-je choisir une formule WEB SITES séparément ?', es: '¿Puedo contratar WEB SITES por separado?' },
+    a: {
+      en: 'Yes. Standalone WEB SITES plans start at $139/mo (Essential 15 pages), $189/mo (PRO SEO 20 pages), and $249/mo (Signature 3D 40 pages) with zero setup fee, unlimited revisions in 48 business hours, and full ownership after 24 months or via direct buyout.',
+      fr: 'Oui. Les sites seuls démarrent à 139 $/mois (Essentiel 15 pages), 189 $/mois (PRO SEO 20 pages) et 249 $/mois (Signature 3D 40 pages) avec 0 $ de frais d’installation, retouches sous 48h ouvrables et propriété acquise après 24 mois ou achat unique.',
+      es: 'Sí. Los planes WEB SITES independientes empiezan en $139/mes (Esencial 15 págs.), $189/mes (PRO SEO 20 págs.) y $249/mes (Signature 3D 40 págs.) sin alta, cambios en 48h y propiedad a los 24 meses.',
+    },
+  },
+  {
+    q: { en: 'Can I add or remove locations anytime?', fr: 'Puis-je ajouter ou retirer des fiches à tout moment ?', es: '¿Puedo añadir o quitar ubicaciones cuando quiera?' },
+    a: {
+      en: 'Yes. Scale your active business locations up or down flexibly with zero long-term contract.',
+      fr: 'Oui. Ajustez librement le nombre de fiches actives selon votre croissance, sans engagement longue durée.',
+      es: 'Sí. Ajusta tus ubicaciones activas con total flexibilidad y sin permanencia.',
+    },
+  },
+  {
+    q: { en: 'How do cancellation and switching billing cycles work?', fr: 'Comment fonctionnent la résiliation et le changement de facturation ?', es: '¿Cómo funcionan la cancelación y el cambio de ciclo?' },
+    a: {
+      en: 'You can switch between monthly, quarterly, and annual billing or cancel prior to your next renewal directly inside your workspace. No real billing charges occur in this local preview environment.',
+      fr: 'Vous pouvez passer librement du mensuel au trimestriel ou à l’annuel, ou résilier avant le prochain renouvellement depuis votre espace. Aucun paiement réel n’est déclenché dans cet environnement d’aperçu.',
+      es: 'Puedes cambiar entre facturación mensual, trimestral o anual, o cancelar antes de la renovación desde tu panel. No se realizan cobros reales en este entorno de vista previa.',
     },
   },
 ];
