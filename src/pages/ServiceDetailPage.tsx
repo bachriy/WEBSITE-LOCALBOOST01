@@ -13,19 +13,15 @@ import {
 import type { CheckoutSelection, Lang, RouteState, ServiceId } from '../types/site';
 import { getServiceById, SERVICES_DATA } from '../data/servicesData';
 import { t } from '../data/translations';
-import {
-  GeoGridMockup,
-  AuditScoreMockup,
-  AiVisibilityMockup,
-  ReviewSocialCardMockup,
-  RoiCalculator,
-} from '../components/InteractiveMockups';
 import { DynamicQrStudio } from '../components/DynamicQrStudio';
 import { VCardCreatorStudio, type VCardToQrPayload } from '../components/vcard/VCardCreatorStudio';
 import { WebsitesShowcaseSection } from '../components/WebsitesShowcaseSection';
 import { RevealBlock, SectionBackdrop, SectionOrnament } from '../components/SectionMotion';
 import { FreeLocalSeoTools } from '../components/FreeLocalSeoTools';
 import { PricingSection } from '../components/PricingSection';
+import { SeoPillarsMapSection } from '../components/SeoPillarsMapSection';
+import { GoogleMapsPin3D } from '../components/GoogleMapsPin3D';
+import googleMapsHeroBg from '../assets/images/google_maps_hero_bg_1798397011720.jpg';
 
 interface ServiceDetailPageProps {
   lang: Lang;
@@ -36,7 +32,6 @@ interface ServiceDetailPageProps {
 
 export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: ServiceDetailPageProps) {
   const service = getServiceById(serviceId);
-  const [seoFilter, setSeoFilter] = useState<'all' | 'visibility' | 'reviews'>('all');
   const [commTab, setCommTab] = useState<'voice' | 'tracking' | 'missed' | 'dms'>('voice');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
@@ -122,10 +117,7 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
     );
   };
 
-  const filteredFeatures =
-    serviceId === 'local-seo-gmb' && seoFilter !== 'all'
-      ? service.features.filter((f) => f.group === seoFilter)
-      : service.features;
+  const filteredFeatures = service.features;
 
   const commPanels = {
     voice: {
@@ -164,41 +156,91 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
 
   return (
     <div className="bg-[#F7F9FC] dark:bg-[#05080D] text-[#202B3C] dark:text-slate-200">
-      {/* SERVICE SWITCHER BAR */}
-      <div className="bg-white dark:bg-[#0B0F16] border-b border-[#E5EAF1] dark:border-[#1D232D]">
-        <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-3 flex items-center gap-2 overflow-x-auto">
-          <button
-            type="button"
-            onClick={() => {
-              onNavigate({ page: 'home' });
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#64748B] dark:text-slate-400 hover:text-[#14213D] dark:hover:text-white whitespace-nowrap shrink-0 mr-2"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>{lang === 'fr' ? 'Accueil' : lang === 'es' ? 'Inicio' : 'Home'}</span>
-          </button>
-          {SERVICES_DATA.map((item) => (
+      {/* SERVICE SWITCHER BAR (removed on Local SEO & Reviews) */}
+      {serviceId !== 'local-seo-gmb' && (
+        <div className="bg-white dark:bg-[#0B0F16] border-b border-[#E5EAF1] dark:border-[#1D232D]">
+          <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-3 flex items-center gap-2 overflow-x-auto">
             <button
-              key={item.id}
               type="button"
               onClick={() => {
-                onNavigate({ page: 'service', serviceId: item.id });
+                onNavigate({ page: 'home' });
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
-                item.id === serviceId
-                  ? 'bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]'
-                  : 'text-[#475569] dark:text-slate-300 hover:bg-[#F7F9FC] dark:hover:bg-white/10 hover:text-[#14213D] dark:hover:text-white'
-              }`}
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#64748B] dark:text-slate-400 hover:text-[#14213D] dark:hover:text-white whitespace-nowrap shrink-0 mr-2"
             >
-              {t(item.navLabel, lang)}
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>{lang === 'fr' ? 'Accueil' : lang === 'es' ? 'Inicio' : 'Home'}</span>
             </button>
-          ))}
+            {SERVICES_DATA.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  onNavigate({ page: 'service', serviceId: item.id });
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                  item.id === serviceId
+                    ? 'bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]'
+                    : 'text-[#475569] dark:text-slate-300 hover:bg-[#F7F9FC] dark:hover:bg-white/10 hover:text-[#14213D] dark:hover:text-white'
+                }`}
+              >
+                {t(item.navLabel, lang)}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* HERO */}
+      {serviceId === 'local-seo-gmb' ? (
+        <section className="relative flex min-h-[calc(100vh-64px)] w-full flex-col items-center justify-center overflow-hidden bg-[#05080D] text-white">
+          <img
+            src={googleMapsHeroBg}
+            alt={
+              lang === 'fr'
+                ? 'Illustration cartographique Google Maps'
+                : lang === 'es'
+                ? 'Ilustración de mapa Google Maps'
+                : 'Google Maps visual illustration'
+            }
+            referrerPolicy="no-referrer"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover object-center pointer-events-none select-none"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#05080D]/65 via-[#05080D]/28 to-[#05080D]/80"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(22,184,166,0.14)_0%,rgba(5,8,13,0)_58%)]"
+          />
+
+          <div className="relative z-10 mx-auto flex w-full max-w-[1240px] flex-col items-center justify-center px-5 sm:px-6 lg:px-8 py-12 text-center">
+            <h1
+              className="font-display font-extrabold tracking-tight leading-[1.05] text-white text-balance drop-shadow-[0_6px_28px_rgba(0,0,0,0.65)]"
+              style={{ fontSize: 'clamp(2.4rem, 5.2vw, 4.4rem)' }}
+            >
+              {t(service.headline, lang)}
+            </h1>
+            <div className="mt-4 sm:mt-6 w-full max-w-[540px] h-[340px] sm:h-[400px] lg:h-[430px]">
+              <GoogleMapsPin3D
+                className="h-full w-full"
+                ariaLabel={
+                  lang === 'fr'
+                    ? 'Épingle 3D Google Maps interactive'
+                    : lang === 'es'
+                    ? 'Pin 3D interactivo de Google Maps'
+                    : 'Interactive 3D Google Maps pin'
+                }
+              />
+            </div>
+          </div>
+        </section>
+      ) : (
       <section className="relative overflow-hidden bg-[#0B1426] text-white">
         <SectionBackdrop variant="dark" withBeams />
         <div
@@ -348,25 +390,19 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
           )}
         </div>
       </section>
+      )}
+
+      {/* MOVED 6-PILLAR SEO, LOCAL & AI SEARCH MAP ON LOCAL SEO & REVIEWS */}
+      {serviceId === 'local-seo-gmb' && (
+        <SeoPillarsMapSection lang={lang} onNavigate={onNavigate} />
+      )}
 
       {/* BESPOKE INTERACTIVE MODULE PER SERVICE */}
       <section className="relative overflow-hidden bg-[#F7F9FC] dark:bg-[#05080D]">
         <SectionBackdrop variant="canvas" />
         <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16">
         {serviceId === 'local-seo-gmb' && (
-          <div className="space-y-12">
-            <div className="space-y-8">
-              <GeoGridMockup lang={lang} />
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <AuditScoreMockup lang={lang} />
-                <AiVisibilityMockup lang={lang} />
-                <ReviewSocialCardMockup lang={lang} />
-              </div>
-            </div>
-            <div className="pt-8 border-t border-[#E5EAF1] dark:border-[#1D232D]">
-              <FreeLocalSeoTools lang={lang} embedded />
-            </div>
-          </div>
+          <FreeLocalSeoTools lang={lang} embedded />
         )}
 
         {serviceId === 'websites' && (
@@ -624,7 +660,7 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
       </section>
 
       {/* FULL FEATURE LIST */}
-      {serviceId !== 'websites' && (
+      {serviceId !== 'websites' && serviceId !== 'local-seo-gmb' && (
       <section className="relative overflow-hidden bg-white dark:bg-[#000000] border-y border-[#E5EAF1] dark:border-[#1D232D]">
         <SectionBackdrop variant="white" />
         <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16 lg:py-20">
@@ -634,32 +670,6 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
                 {lang === 'fr' ? 'Tout ce qui est inclus dans ce service' : lang === 'es' ? 'Todo lo incluido en este servicio' : 'Complete feature breakdown'}
               </h2>
             </RevealBlock>
-
-            {serviceId === 'local-seo-gmb' && (
-              <div className="flex gap-1.5 bg-[#F7F9FC] dark:bg-[#0D121A] border border-[#E5EAF1] dark:border-[#1F2735] p-1 rounded-xl">
-                <button
-                  type="button"
-                  onClick={() => setSeoFilter('all')}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${seoFilter === 'all' ? 'bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]' : 'text-[#475569] dark:text-slate-300 hover:text-[#14213D] dark:hover:text-white'}`}
-                >
-                  {lang === 'fr' ? 'Tout (12)' : lang === 'es' ? 'Todo (12)' : 'All (12)'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSeoFilter('visibility')}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${seoFilter === 'visibility' ? 'bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]' : 'text-[#475569] dark:text-slate-300 hover:text-[#14213D] dark:hover:text-white'}`}
-                >
-                  {lang === 'fr' ? '1.1 SEO & GMB' : '1.1 SEO & GMB'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSeoFilter('reviews')}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${seoFilter === 'reviews' ? 'bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]' : 'text-[#475569] dark:text-slate-300 hover:text-[#14213D] dark:hover:text-white'}`}
-                >
-                  {lang === 'fr' ? '1.2 Avis' : lang === 'es' ? '1.2 Reseñas' : '1.2 Reviews'}
-                </button>
-              </div>
-            )}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" style={{ perspective: '1400px' }}>
@@ -702,6 +712,7 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
       )}
 
       {/* ROADMAP */}
+      {serviceId !== 'local-seo-gmb' && (
       <section className="relative overflow-hidden bg-[#F7F9FC] dark:bg-[#05080D] border-b border-[#E5EAF1] dark:border-[#1D232D]">
         <SectionBackdrop variant="canvas" />
         <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16 lg:py-20">
@@ -730,15 +741,11 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
           </div>
         </div>
       </section>
+      )}
 
-      {/* OPTIONAL ROI BLOCK ON LOCAL SEO */}
+      {/* PRICING ON LOCAL SEO */}
       {serviceId === 'local-seo-gmb' && (
-        <>
-          <section className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16">
-            <RoiCalculator lang={lang} />
-          </section>
-          <PricingSection lang={lang} onNavigate={onNavigate} onOpenAuth={onOpenAuth} />
-        </>
+        <PricingSection lang={lang} onNavigate={onNavigate} onOpenAuth={onOpenAuth} />
       )}
 
       {/* FAQ */}

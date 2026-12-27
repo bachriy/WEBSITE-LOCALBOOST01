@@ -22,7 +22,6 @@ import {
   RoiSection,
 } from '../components/HomeSections';
 import { GrowthMethodSection } from '../components/GrowthMethodSection';
-import { SeoPillarsMapSection } from '../components/SeoPillarsMapSection';
 
 interface HomePageProps {
   lang: Lang;
@@ -207,9 +206,6 @@ export function HomePage({ lang, onNavigate, onOpenAuth }: HomePageProps) {
 
       {/* 5-STEP GROWTH METHOD */}
       <GrowthMethodSection lang={lang} onNavigate={onNavigate} />
-
-      {/* 6-PILLAR SEO, LOCAL & AI SEARCH (GEO) MAP */}
-      <SeoPillarsMapSection lang={lang} onNavigate={onNavigate} />
 
       {/* FAQ */}
       <FaqSection lang={lang} />

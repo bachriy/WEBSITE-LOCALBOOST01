@@ -9,9 +9,9 @@ export const SERVICES_DATA: ServiceData[] = [
     shortTitle: { en: 'Google Maps & Reviews', fr: 'Google Maps & Avis', es: 'Google Maps y Reseñas' },
     kicker: { en: 'Service 01 · Local Visibility', fr: 'Service 01 · Visibilité locale', es: 'Servicio 01 · Visibilidad local' },
     headline: {
-      en: 'Rank Higher on Google Maps & Automate 5-Star Reviews',
-      fr: 'Grimpez sur Google Maps et automatisez vos avis 5 étoiles',
-      es: 'Posiciónate en Google Maps y automatiza reseñas 5 estrellas',
+      en: 'Rank Higher on Google Maps',
+      fr: 'Grimpez sur Google Maps',
+      es: 'Sube en Google Maps',
     },
     subheadline: {
       en: 'Audit 116 local factors, track 49-point geo-grids, publish weekly Google Posts, and reply to every review faster.',
