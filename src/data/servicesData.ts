@@ -75,7 +75,7 @@ export const SERVICES_DATA: ServiceData[] = [
   {
     id: 'websites',
     order: '02',
-    navLabel: { en: 'Conversion Websites', fr: 'Sites Web PRO & 3D', es: 'Sitios Web PRO y 3D' },
+    navLabel: { en: 'WEB SITES', fr: 'WEB SITES', es: 'WEB SITES' },
     shortTitle: { en: 'SEO & 3D Websites', fr: 'Sites Web SEO & 3D', es: 'Webs SEO y 3D' },
     kicker: { en: 'Service 02 · Web Studio', fr: 'Service 02 · Studio Web', es: 'Servicio 02 · Estudio Web' },
     headline: {
@@ -187,7 +187,7 @@ export const SERVICES_DATA: ServiceData[] = [
   {
     id: 'crm',
     order: '04',
-    navLabel: { en: 'Field Service CRM', fr: 'CRM Terrain', es: 'CRM de Campo' },
+    navLabel: { en: 'CRM & TOOLS', fr: 'CRM & TOOLS', es: 'CRM & TOOLS' },
     shortTitle: { en: 'Local Business CRM', fr: 'CRM Pros Locaux', es: 'CRM Local' },
     kicker: { en: 'Service 04 · Operations', fr: 'Service 04 · Gestion', es: 'Servicio 04 · Operaciones' },
     headline: {

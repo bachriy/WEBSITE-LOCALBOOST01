@@ -608,9 +608,9 @@ export function DemoAppPage({
     {
       title: { en: 'LocalBoost Services', fr: 'Services LocalBoost', es: 'Servicios LocalBoost' },
       items: [
-        { id: 'websites', icon: Globe, label: { en: 'PRO & 3D Sites', fr: 'Sites web PRO', es: 'Webs PRO y 3D' } },
+        { id: 'websites', icon: Globe, label: { en: 'WEB SITES', fr: 'WEB SITES', es: 'WEB SITES' } },
         { id: 'ai-voice', icon: PhoneCall, label: { en: 'AI Voice', fr: 'IA Vocale (Voice AI)', es: 'Voz IA' } },
-        { id: 'crm', icon: UserPlus, label: { en: 'Field Service CRM', fr: 'CRM Terrain', es: 'CRM Campo' } },
+        { id: 'crm', icon: UserPlus, label: { en: 'CRM & TOOLS', fr: 'CRM & TOOLS', es: 'CRM & TOOLS' } },
         { id: 'card-scanner', icon: ScanLine, label: { en: 'Card Scanner', fr: 'Cartes de visite', es: 'Escáner tarjetas' } },
         { id: 'vcard-creator', icon: IdCard, label: { en: 'vCard Creator', fr: 'Créateur vCard', es: 'Creador vCard' } },
         { id: 'qr-codes', icon: QrCode, label: { en: 'Dynamic QR Codes', fr: 'Codes QR', es: 'Códigos QR' } },

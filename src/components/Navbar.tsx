@@ -62,33 +62,35 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const FREE_TOOLS_ITEMS = [
-    {
-      id: 'checklist',
-      label: { en: 'Local SEO Tools (8)', fr: 'Outils SEO Locaux (8)', es: 'Herramientas SEO (8)' },
-      desc: {
-        en: 'Checklists, keyword ideas, review link generator, score calculator, NAP & schema tools.',
-        fr: 'Checklists, mots-clés, lien d’avis Google, calculateur SEO, NAP et schema JSON-LD.',
-        es: 'Checklists, palabras clave, enlace de reseñas, puntuación SEO, NAP y schema.',
-      },
-    },
+  const HIDDEN_SERVICE_IDS = ['card-scanner', 'qr-codes', 'vcard'];
+  const NAV_SERVICES = SERVICES_DATA.filter((service) => !HIDDEN_SERVICE_IDS.includes(service.id));
+
+  const getServiceItem = (id: 'qr-codes' | 'card-scanner' | 'vcard') =>
+    SERVICES_DATA.find((service) => service.id === id)!;
+
+  const FREE_TOOLS_ITEMS: Array<{
+    id: 'qr-codes' | 'card-scanner' | 'vcard';
+    label: { en: string; fr: string; es: string };
+    desc: { en: string; fr: string; es: string };
+    route: RouteState;
+  }> = [
     {
       id: 'qr-codes',
-      label: { en: 'QR Codes', fr: 'Codes QR', es: 'Códigos QR' },
-      desc: {
-        en: 'Editable dynamic QR codes with your logo & colors for reviews, menus, Wi-Fi and bookings.',
-        fr: 'Codes QR dynamiques modifiables avec logo et couleurs pour avis, menus, Wi-Fi et RDV.',
-        es: 'Códigos QR dinámicos con tu logo y colores para reseñas, menús, Wi-Fi y reservas.',
-      },
+      label: getServiceItem('qr-codes').navLabel,
+      desc: getServiceItem('qr-codes').subheadline,
+      route: { page: 'tools', toolId: 'qr-codes' },
+    },
+    {
+      id: 'card-scanner',
+      label: getServiceItem('card-scanner').navLabel,
+      desc: getServiceItem('card-scanner').subheadline,
+      route: { page: 'service', serviceId: 'card-scanner' },
     },
     {
       id: 'vcard',
-      label: { en: 'vCard', fr: 'vCard', es: 'vCard' },
-      desc: {
-        en: 'Digital business cards with 5 portrait templates, one-tap save and QR code pairing.',
-        fr: 'Cartes de visite digitales avec 5 modèles, ajout en un clic et code QR associé.',
-        es: 'Tarjetas de visita digitales con 5 plantillas, guardado rápido y QR integrado.',
-      },
+      label: getServiceItem('vcard').navLabel,
+      desc: getServiceItem('vcard').subheadline,
+      route: { page: 'tools', toolId: 'vcard' },
     },
   ];
 
@@ -138,7 +140,7 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
             {servicesOpen && (
               <div className="absolute left-0 top-full mt-3 w-[560px] rounded-xl border border-[#E5EAF1] bg-white p-3 shadow-xl text-[#202B3C] animate-fade-up">
                 <div className="grid grid-cols-2 gap-1">
-                  {SERVICES_DATA.map((service) => (
+                  {NAV_SERVICES.map((service) => (
                     <button
                       key={service.id}
                       type="button"
@@ -229,9 +231,10 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
                     <button
                       key={item.id}
                       type="button"
-                      onClick={() => navGo({ page: 'tools', toolId: item.id })}
+                      onClick={() => navGo(item.route)}
                       className={`group flex w-full flex-col items-start rounded-lg px-3.5 py-3 text-left transition-colors hover:bg-[#F7F9FC] ${
-                        route.page === 'tools' && (route.toolId === item.id || (!route.toolId && item.id === 'checklist'))
+                        (route.page === 'tools' && route.toolId === item.id) ||
+                        (route.page === 'service' && route.serviceId === item.id)
                           ? 'bg-[#F0FDFA]'
                           : ''
                       }`}
@@ -397,7 +400,7 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
             <div>
               <p className="text-xs font-semibold text-[#64748B] mb-2">{t(UI_COPY.nav.services, lang)}</p>
               <div className="grid grid-cols-1 gap-1">
-                {SERVICES_DATA.map((service) => (
+                {NAV_SERVICES.map((service) => (
                   <button
                     key={service.id}
                     type="button"
@@ -420,7 +423,7 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => navGo({ page: 'tools', toolId: item.id })}
+                    onClick={() => navGo(item.route)}
                     className="flex items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium text-[#14213D] hover:bg-[#F7F9FC]"
                   >
                     <span>{t(item.label, lang)}</span>

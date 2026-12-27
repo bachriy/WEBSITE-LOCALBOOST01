@@ -84,9 +84,9 @@ const COPY = {
     es: '2. Cuenta',
   },
   websiteTab: {
-    en: 'PRO & 3D Websites',
-    fr: 'Sites Web PRO & 3D',
-    es: 'Webs PRO y 3D',
+    en: 'WEB SITES',
+    fr: 'WEB SITES',
+    es: 'WEB SITES',
   },
   saasTab: {
     en: 'LocalBoost Platform',

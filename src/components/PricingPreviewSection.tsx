@@ -3,6 +3,7 @@ import { ArrowRight, Check, Sparkles } from 'lucide-react';
 import type { CheckoutSelection, Lang, RouteState } from '../types/site';
 import { PRICING_TIERS } from '../data/contentData';
 import { UI_COPY, t } from '../data/translations';
+import { FeatureInfoTooltip } from './FeatureInfoTooltip';
 
 interface PricingPreviewSectionProps {
   lang: Lang;
@@ -185,12 +186,14 @@ export function PricingPreviewSection({
 
         {/* 3D perspective stage for staggered depth reveal */}
         <div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5"
+          className="grid grid-cols-1 md:grid-cols-3 gap-6"
           style={{ perspective: '1400px' }}
         >
           {PRICING_TIERS.map((tier, idx) => {
-            const base = tier[billing];
-            const perUnit = Math.round(base * discountFactor);
+            const cycleMonths = billing === 'annual' ? 12 : billing === 'quarterly' ? 3 : 1;
+            const totalForCycle = Math.round(tier[billing] * discountFactor);
+            const perMonth = Math.round(totalForCycle / cycleMonths);
+            const showStrike = tier.id !== 'free' && perMonth < tier.monthly;
             const accent = TIER_ACCENTS[idx] || TIER_ACCENTS[0];
             const staggerDelayMs = 100 + idx * 170;
 
@@ -247,8 +250,17 @@ export function PricingPreviewSection({
                     {t(tier.audience, lang)}
                   </p>
 
-                  <div className="mt-5 flex items-baseline gap-1 tabular-nums">
-                    <span className="font-display text-3xl font-extrabold">${perUnit}</span>
+                  <div className="mt-5 flex items-baseline gap-1.5 tabular-nums">
+                    {showStrike && (
+                      <span
+                        className={`text-sm line-through ${
+                          tier.highlight ? 'text-slate-400' : 'text-[#94A3B8]'
+                        }`}
+                      >
+                        ${tier.monthly}
+                      </span>
+                    )}
+                    <span className="font-display text-3xl font-extrabold">${perMonth}</span>
                     <span
                       className={`text-xs ${
                         tier.highlight ? 'text-slate-300' : 'text-[#64748B] dark:text-slate-400'
@@ -257,6 +269,27 @@ export function PricingPreviewSection({
                       {lang === 'fr' ? '/mois' : lang === 'es' ? '/mes' : '/mo'}
                     </span>
                   </div>
+
+                  {tier.id !== 'free' && billing !== 'monthly' && (
+                    <p
+                      className={`mt-0.5 text-[11px] tabular-nums ${
+                        tier.highlight ? 'text-[#5EEAD4]' : 'text-[#0E7A6E] dark:text-[#2DD4BF]'
+                      }`}
+                    >
+                      {billing === 'annual'
+                        ? lang === 'fr'
+                          ? `Facturé ${totalForCycle.toLocaleString()} $/an`
+                          : lang === 'es'
+                          ? `Facturado $${totalForCycle.toLocaleString()}/año`
+                          : `Billed $${totalForCycle.toLocaleString()}/yr`
+                        : lang === 'fr'
+                        ? `Facturé ${totalForCycle.toLocaleString()} $/trim.`
+                        : lang === 'es'
+                        ? `Facturado $${totalForCycle.toLocaleString()}/trim.`
+                        : `Billed $${totalForCycle.toLocaleString()}/qtr`}
+                      {locations > 1 ? ` · ×${locations}` : ''}
+                    </p>
+                  )}
 
                   <p
                     className={`mt-1 text-[11px] ${
@@ -291,7 +324,16 @@ export function PricingPreviewSection({
                     {tier.features.map((f) => (
                       <li key={f.en} className="flex items-start gap-2">
                         <Check className="h-3.5 w-3.5 text-[#16B8A6] shrink-0 mt-0.5" />
-                        <span>{t(f, lang)}</span>
+                        <span className="inline-flex flex-wrap items-center gap-1.5 leading-snug">
+                          <span>{t(f, lang)}</span>
+                          {f.info && (
+                            <FeatureInfoTooltip
+                              text={t(f.info, lang)}
+                              label={t(f, lang)}
+                              dark={Boolean(tier.highlight)}
+                            />
+                          )}
+                        </span>
                       </li>
                     ))}
                   </ul>

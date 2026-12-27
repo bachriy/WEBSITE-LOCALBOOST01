@@ -377,11 +377,11 @@ export const SEO_SERVICE_META: Record<
     },
   },
   websites: {
-    name: { en: 'PRO & 3D Local Websites', fr: 'Sites Web PRO & 3D', es: 'Webs PRO y 3D' },
+    name: { en: 'WEB SITES', fr: 'WEB SITES', es: 'WEB SITES' },
     title: {
-      en: 'PRO & 3D Local SEO Websites | LocalBoost',
-      fr: 'Sites Web PRO & 3D SEO/GEO/AEO | LocalBoost',
-      es: 'Sitios Web PRO y 3D SEO/GEO/AEO | LocalBoost',
+      en: 'WEB SITES | LocalBoost',
+      fr: 'WEB SITES | LocalBoost',
+      es: 'WEB SITES | LocalBoost',
     },
     description: {
       en: 'High-converting 20 to 40-page websites built for SEO, GEO, and AEO from day one with click-to-call, quote forms, and optional 3D.',
@@ -1070,7 +1070,7 @@ export function buildLlmsTxt(rawOrigin: string): string {
 ## Key Pages
 - [Home](${origin}/): Overview of the LocalBoost local visibility, trust, and conversion platform.
 - [Features](${origin}/features): 8 capability suites covering audits, geo-grids, AI search visibility, reviews, websites, voice AI, and CRM.
-- [Pricing](${origin}/pricing): Transparent SaaS plans — Free ($0), Starter ($97/mo), Growth ($124/mo), Pro ($169/mo) — plus monthly SEO/GEO website bundles.
+- [Pricing](${origin}/pricing): Transparent SaaS plans — Free ($0), Growth ($169/mo, $139/mo quarterly, $127/mo annual), Pro ($237/mo, $199/mo quarterly, $189/mo annual) — plus monthly WEB SITES bundles.
 - [Solutions by Industry](${origin}/solutions): Tailored stacks for Home Services, Local Businesses, SEO Agencies, Consultants, Multi-location Brands, Restaurants, Hotels, Professional Services, and Retail.
 - [Free Tools](${origin}/tools): 10 free browser-based tools including local SEO utilities, dynamic QR code generator, and digital vCard creator.
 - [Blog & Practical Guides](${origin}/blog): 20 guides on Google Maps, reviews, AI search (GEO), AI voice receptionists, and local CRM.

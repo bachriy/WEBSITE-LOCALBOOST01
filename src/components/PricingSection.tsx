@@ -4,6 +4,7 @@ import type { CheckoutSelection, Lang, RouteState } from '../types/site';
 import { PRICING_TIERS, WEBSITE_PLANS } from '../data/contentData';
 import { t } from '../data/translations';
 import { RevealBlock, SectionBackdrop } from './SectionMotion';
+import { FeatureInfoTooltip } from './FeatureInfoTooltip';
 
 interface PricingSectionProps {
   lang: Lang;
@@ -87,7 +88,7 @@ export function PricingSection({ lang, onNavigate, onOpenAuth }: PricingSectionP
       </section>
 
       <section className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5" style={{ perspective: '1400px' }}>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6" style={{ perspective: '1400px' }}>
           {PRICING_TIERS.map((tier, idx) => {
             const perUnit = Math.round(tier[billing] * discountFactor);
             const total = perUnit * (tier.id === 'free' ? 1 : locations);
@@ -153,7 +154,16 @@ export function PricingSection({ lang, onNavigate, onOpenAuth }: PricingSectionP
                     {tier.features.map((f) => (
                       <li key={f.en} className="flex items-start gap-2">
                         <Check className="h-3.5 w-3.5 text-[#16B8A6] shrink-0 mt-0.5" />
-                        <span>{t(f, lang)}</span>
+                        <span className="inline-flex flex-wrap items-center gap-1.5 leading-snug">
+                          <span>{t(f, lang)}</span>
+                          {f.info && (
+                            <FeatureInfoTooltip
+                              text={t(f.info, lang)}
+                              label={t(f, lang)}
+                              dark={Boolean(tier.highlight)}
+                            />
+                          )}
+                        </span>
                       </li>
                     ))}
                   </ul>

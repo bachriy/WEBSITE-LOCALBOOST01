@@ -97,14 +97,6 @@ export function CoreServicesSection({ lang, onNavigate }: CoreServicesSectionPro
               {t(UI_COPY.home.servicesSub, lang)}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => go({ page: 'features' })}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#14213D] dark:text-slate-200 hover:text-[#16B8A6] dark:hover:text-[#2DD4BF] whitespace-nowrap shrink-0 transition-colors"
-          >
-            {t(UI_COPY.hero.secondaryCta, lang)}
-            <ArrowRight className="h-4 w-4" />
-          </button>
         </div>
 
         <div

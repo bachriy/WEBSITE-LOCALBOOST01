@@ -386,16 +386,16 @@ export function PricingPage({ lang, onNavigate, onOpenAuth }: PricingPageProps) 
                     {lang === 'fr' ? 'Fonctionnalité' : lang === 'es' ? 'Qué obtienes' : 'What you get'}
                   </th>
                   <th className="py-4 px-4 text-center text-xs sm:text-sm font-bold text-[#0B1426] dark:text-white">
-                    {lang === 'fr' ? 'Local SEO & Avis' : lang === 'es' ? 'SEO Local y Reseñas' : 'Local SEO & Reviews'}
+                    {lang === 'fr' ? 'Growth (Mensuel)' : lang === 'es' ? 'Growth (Mensual)' : 'Growth (Monthly)'}
                   </th>
                   <th className="py-4 px-4 text-center text-xs sm:text-sm font-bold text-[#0B1426] dark:text-white">
-                    {lang === 'fr' ? 'Sites Web' : lang === 'es' ? 'Webs' : 'Websites'}
+                    WEB SITES
                   </th>
                   <th className="py-4 px-4 text-center text-xs sm:text-sm font-bold bg-[#0E7A6E] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]">
-                    {lang === 'fr' ? 'Growth + Site Web' : lang === 'es' ? 'Growth + Web' : 'Growth + Website'}
+                    {lang === 'fr' ? 'Growth (Annuel)' : lang === 'es' ? 'Growth (Anual)' : 'Growth (Annual)'}
                   </th>
                   <th className="py-4 px-4 text-center text-xs sm:text-sm font-bold text-[#0B1426] dark:text-white">
-                    {lang === 'fr' ? 'Pro Multi-Sites' : lang === 'es' ? 'Pro Multi-Sede' : 'Pro Multi-Site'}
+                    {lang === 'fr' ? 'Pro (Annuel)' : lang === 'es' ? 'Pro (Anual)' : 'Pro (Annual)'}
                   </th>
                 </tr>
               </thead>
@@ -418,16 +418,16 @@ export function PricingPage({ lang, onNavigate, onOpenAuth }: PricingPageProps) 
                     {lang === 'fr' ? 'Tarif mensuel' : lang === 'es' ? 'Precio mensual' : 'Price'}
                   </td>
                   <td className="py-4 px-4 text-center text-[#0B1426] dark:text-white">
-                    {lang === 'fr' ? 'Dès $97/mois' : lang === 'es' ? 'Desde $97/mes' : 'From $97/mo'}
+                    {lang === 'fr' ? '169 $/mois' : lang === 'es' ? '$169/mes' : '$169/mo'}
                   </td>
                   <td className="py-4 px-4 text-center text-[#0B1426] dark:text-white">
-                    {lang === 'fr' ? 'Dès $139/mois' : lang === 'es' ? 'Desde $139/mes' : 'From $139/mo'}
+                    {lang === 'fr' ? 'Dès 139 $/mois' : lang === 'es' ? 'Desde $139/mes' : 'From $139/mo'}
                   </td>
                   <td className="py-4 px-4 text-center bg-[#EBF7F5] dark:bg-[#072220] text-[#0E7A6E] dark:text-[#16B8A6]">
-                    {lang === 'fr' ? '$283/mois' : lang === 'es' ? '$283/mes' : '$283/mo'}
+                    {lang === 'fr' ? '127 $/mois (an)' : lang === 'es' ? '$127/mes (anual)' : '$127/mo (yr)'}
                   </td>
                   <td className="py-4 px-4 text-center text-[#0B1426] dark:text-white">
-                    {lang === 'fr' ? '$169/mois' : lang === 'es' ? '$169/mes' : '$169/mo'}
+                    {lang === 'fr' ? 'Dès 189 $/mois' : lang === 'es' ? 'Desde $189/mes' : 'From $189/mo'}
                   </td>
                 </tr>
               </tbody>

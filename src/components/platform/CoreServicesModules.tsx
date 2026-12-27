@@ -39,7 +39,7 @@ export function WebsitesServiceView({ lang, businessName, onAction }: ServicePro
         <div className="flex items-center gap-2">
           <Globe className="h-4 w-4 text-[#16B8A6]" />
           <h2 className="font-display text-lg font-bold text-[#14213D]">
-            {lang === 'fr' ? 'Sites web PRO & 3D' : 'PRO & 3D Websites'}
+            WEB SITES
           </h2>
         </div>
         <div className="rounded-xl border border-[#E5EAF1] bg-[#F7F9FC] p-4 space-y-2 text-xs tabular-nums">

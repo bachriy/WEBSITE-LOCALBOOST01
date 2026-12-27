@@ -111,11 +111,6 @@ export function HomePage({ lang, onNavigate, onOpenAuth }: HomePageProps) {
                   {t(UI_COPY.hero.ratingBadge, lang)}
                 </span>
               </div>
-              {t(UI_COPY.hero.eyebrow, lang) && (
-                <p className="text-xs font-medium tracking-wide text-[#16B8A6]">
-                  {t(UI_COPY.hero.eyebrow, lang)}
-                </p>
-              )}
               <h1
                 className="font-display font-extrabold tracking-tight text-white leading-[1.08]"
                 style={{ fontSize: 'clamp(2.25rem, 4.4vw, 3.85rem)' }}
