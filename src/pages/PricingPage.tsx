@@ -1,25 +1,13 @@
 import { useState } from 'react';
-import {
-  ArrowDown,
-  ArrowRight,
-  Check,
-  Minus,
-  Plus,
-  ShieldCheck,
-  Cpu,
-  Globe,
-  BarChart3,
-} from 'lucide-react';
+import { ArrowRight, Check, Minus, Plus, PlugZap } from 'lucide-react';
 import type { CheckoutSelection, Lang, RouteState } from '../types/site';
-import {
-  BUSINESS_SCENARIOS,
-  COMPARISON_MATRIX,
-  OVERVIEW_PACKAGES,
-  PACKAGE_BREAKDOWNS,
-  PLATFORM_HIGHLIGHTS,
-  PRICING_FAQS,
-} from '../data/pricingOverviewData';
+import { PRICING_TIERS, WEBSITE_PLANS } from '../data/contentData';
+import { PRICING_FAQS } from '../data/pricingOverviewData';
+import { CRM_CHAPTERS, CRM_INTEGRATION_PARTNERS } from '../data/crmServicesGuideData';
+import { CRM_ARTICLE_SLUG_BY_SERVICE_NUM } from '../data/crmBlogArticles';
 import { t } from '../data/translations';
+import { CrmProPricingSection } from '../components/CrmProPricingSection';
+import { FeatureInfoTooltip } from '../components/FeatureInfoTooltip';
 import { RevealBlock, SectionBackdrop, SectionOrnament } from '../components/SectionMotion';
 
 interface PricingPageProps {
@@ -28,493 +16,785 @@ interface PricingPageProps {
   onOpenAuth: (mode: 'login' | 'signup', selection?: CheckoutSelection) => void;
 }
 
-const HIGHLIGHT_ICONS = [BarChart3, Cpu, ShieldCheck, Globe];
+type LocalSeoBilling = 'monthly' | 'quarterly' | 'annual';
 
-function renderMatrixCell(value: string | boolean) {
-  if (value === true) {
-    return (
-      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#16B8A6]/15 text-[#0E7A6E] dark:text-[#2dd4bf]">
-        <Check className="h-3.5 w-3.5" aria-label="Included" />
-      </span>
-    );
-  }
-  if (value === false) {
-    return <span className="text-[#94A3B8]" aria-label="Not included">—</span>;
-  }
-  return <span className="text-xs font-medium text-[#334155] dark:text-slate-300 tabular-nums">{value}</span>;
-}
+const FREE_TOOL_ITEMS = [
+  {
+    id: 'qr',
+    title: { en: 'Dynamic QR Codes', fr: 'Codes QR dynamiques', es: 'Códigos QR dinámicos' },
+    desc: {
+      en: 'Editable links for Google reviews, menus, and flyers with live scan counts.',
+      fr: 'Liens modifiables pour avis Google, menus et flyers avec suivi des scans.',
+      es: 'Enlaces editables para reseñas Google, menús y folletos con conteo de escaneos.',
+    },
+    route: { page: 'service', serviceId: 'qr-codes' } as RouteState,
+  },
+  {
+    id: 'vcard',
+    title: { en: 'Digital vCard', fr: 'Carte vCard digitale', es: 'vCard digital' },
+    desc: {
+      en: 'Share your contact details instantly with .vcf export and paired QR code.',
+      fr: 'Partagez vos coordonnées en un scan avec export .vcf et QR code associé.',
+      es: 'Comparte tu contacto al instante con exportación .vcf y código QR.',
+    },
+    route: { page: 'service', serviceId: 'vcard' } as RouteState,
+  },
+  {
+    id: 'seo-tools',
+    title: { en: '8 Free Local SEO Tools', fr: '8 outils SEO locaux gratuits', es: '8 herramientas SEO gratis' },
+    desc: {
+      en: 'Browser-based utilities for schema checks, review links, snippets, and audits.',
+      fr: 'Utilitaires immédiats dans le navigateur pour liens d’avis, balises et audits.',
+      es: 'Utilidades rápidas en el navegador para enlaces de reseñas, Schema y auditorías.',
+    },
+    route: { page: 'tools' } as RouteState,
+  },
+  {
+    id: 'gbp-audit',
+    title: { en: 'Initial GBP Audit & Preview', fr: 'Audit initial Google Business', es: 'Auditoría inicial Google Business' },
+    desc: {
+      en: 'Baseline Google Business Profile check plus interactive workspace preview.',
+      fr: 'État des lieux de votre fiche Google Business et aperçu interactif du portail.',
+      es: 'Revisión inicial de tu ficha de Google Business y vista previa interactiva.',
+    },
+    route: { page: 'service', serviceId: 'local-seo-gmb' } as RouteState,
+  },
+];
 
 export function PricingPage({ lang, onNavigate, onOpenAuth }: PricingPageProps) {
+  const [seoBilling, setSeoBilling] = useState<LocalSeoBilling>('annual');
+  const [locations, setLocations] = useState(1);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  const scrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+  const totalServices = CRM_CHAPTERS.reduce((sum, ch) => sum + ch.services.length, 0);
+  const growthTier = PRICING_TIERS.find((tier) => tier.id === 'growth') ?? PRICING_TIERS[1];
+  const freeTier = PRICING_TIERS.find((tier) => tier.id === 'free') ?? PRICING_TIERS[0];
+
+  const discountFactor = locations >= 11 ? 0.65 : locations >= 6 ? 0.72 : locations >= 2 ? 0.85 : 1;
+  const discountLabel =
+    locations >= 11 ? '-35%' : locations >= 6 ? '-28%' : locations >= 2 ? '-15%' : '';
+
+  const growthPerLocTotal = Math.round(growthTier[seoBilling] * discountFactor);
+  const growthEquivMonthly =
+    seoBilling === 'quarterly'
+      ? Math.round(growthPerLocTotal / 3)
+      : seoBilling === 'annual'
+      ? Math.round(growthPerLocTotal / 12)
+      : growthPerLocTotal;
+  const growthGrandTotal = growthPerLocTotal * locations;
+
+  const formatPrice = (amount: number) =>
+    lang === 'fr' ? `${amount.toLocaleString('fr-FR')} $` : `$${amount.toLocaleString('en-US')}`;
+
+  const scrollTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+
+  const navigateTo = (route: RouteState) => {
+    onNavigate(route);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const summaryPillars = [
+    {
+      num: '01',
+      target: 'pricing-seo',
+      title: { en: 'Local SEO & Reviews', fr: 'SEO local & avis', es: 'SEO local y reseñas' },
+      price: {
+        en: 'From $127 / mo',
+        fr: 'Dès 127 $ / mois',
+        es: 'Desde $127 / mes',
+      },
+      detail: {
+        en: '116-factor audit, 49-pt geo-grid, SMS reviews & 24/7 protection.',
+        fr: 'Audit 116 facteurs, grille 49 pts, avis SMS & protection 24/7.',
+        es: 'Auditoría 116 factores, mapa 49 pts, reseñas SMS y protección.',
+      },
+      accent: '#16B8A6',
+    },
+    {
+      num: '02',
+      target: 'pricing-websites',
+      title: { en: 'Websites (SEO / GEO / AEO)', fr: 'Sites web (SEO / GEO / AEO)', es: 'Sitios web (SEO / GEO / AEO)' },
+      price: {
+        en: 'From $139 / mo',
+        fr: 'Dès 139 $ / mois',
+        es: 'Desde $139 / mes',
+      },
+      detail: {
+        en: '15, 20 or 40-page conversion sites. Zero setup fee, 48h edits.',
+        fr: 'Sites 15, 20 ou 40 pages. 0 $ d’installation, retouches 48h.',
+        es: 'Webs de 15, 20 o 40 páginas. Sin cuota de alta, cambios 48h.',
+      },
+      accent: '#618EFF',
+    },
+    {
+      num: '03',
+      target: 'service-pricing',
+      title: { en: 'CRM & AI Tools (PRO)', fr: 'CRM & outils IA (PRO)', es: 'CRM y herramientas IA (PRO)' },
+      price: {
+        en: '$119 – $149 / mo',
+        fr: '119 – 149 $ / mois',
+        es: '$119 – $149 / mes',
+      },
+      detail: {
+        en: '25 services + ServiceTitan, Jobber, Housecall Pro, Gingr & more.',
+        fr: '25 services + ServiceTitan, Jobber, Housecall Pro, Gingr & plus.',
+        es: '25 servicios + ServiceTitan, Jobber, Housecall Pro, Gingr y más.',
+      },
+      accent: '#F4B942',
+    },
+  ];
 
   return (
     <div className="bg-[#F7F9FC] dark:bg-black text-[#202B3C] dark:text-slate-100">
-      {/* 1. HERO & 4 PACKAGES OVERVIEW */}
-      <section className="relative overflow-hidden bg-white dark:bg-[#050608] border-b border-[#E5EAF1] dark:border-[#1d232d]">
-        <SectionBackdrop variant="white" withBeams />
-        <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 pt-16 pb-14 lg:pt-20 lg:pb-16">
-          <div className="max-w-3xl">
-            <SectionOrnament visible />
+      {/* 1. UNIFIED PRICING OVERVIEW HERO */}
+      <section className="relative overflow-hidden bg-[#070E1C] text-white py-16 lg:py-20 border-b border-white/10">
+        <SectionBackdrop variant="dark" withBeams />
+        <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
+          <div className="max-w-3xl mx-auto text-center">
+            <SectionOrnament visible align="center" dark />
             <h1
-              className="mt-3 font-display font-extrabold tracking-tight leading-[1.08] text-[#0B1426] dark:text-white text-balance lb-headline-enter-right"
-              style={{ fontSize: 'clamp(2.2rem, 4.4vw, 3.65rem)' }}
+              className="font-display font-extrabold tracking-tight text-white text-balance"
+              style={{ fontSize: 'clamp(2.2rem, 4.4vw, 3.6rem)' }}
             >
-              {lang === 'fr' ? (
-                <>
-                  Quatre façons de travailler ensemble.{' '}
-                  <span className="bg-[length:200%_auto] bg-clip-text text-transparent lb-gradient-flow bg-gradient-to-r from-[#0E7A6E] via-[#3B6BFF] to-[#0E7A6E] dark:from-[#2DD4BF] dark:via-[#618EFF] dark:to-[#2DD4BF]">
-                    Un seul objectif : plus de clients.
-                  </span>
-                </>
-              ) : lang === 'es' ? (
-                <>
-                  Cuatro formas de trabajar juntos.{' '}
-                  <span className="bg-[length:200%_auto] bg-clip-text text-transparent lb-gradient-flow bg-gradient-to-r from-[#0E7A6E] via-[#3B6BFF] to-[#0E7A6E] dark:from-[#2DD4BF] dark:via-[#618EFF] dark:to-[#2DD4BF]">
-                    Un objetivo: más clientes.
-                  </span>
-                </>
-              ) : (
-                <>
-                  Four ways to work with us.{' '}
-                  <span className="bg-[length:200%_auto] bg-clip-text text-transparent lb-gradient-flow bg-gradient-to-r from-[#0E7A6E] via-[#3B6BFF] to-[#0E7A6E] dark:from-[#2DD4BF] dark:via-[#618EFF] dark:to-[#2DD4BF]">
-                    One goal: more booked jobs.
-                  </span>
-                </>
-              )}
-            </h1>
-            <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#475569] dark:text-slate-300 max-w-2xl">
               {lang === 'fr'
-                ? 'Ce que comprend chaque formule, son tarif exact et le déroulement des premières semaines. Aucun paiement réel n’est activé dans cet aperçu.'
+                ? 'Tarifs clairs pour nos trois pôles de croissance.'
                 : lang === 'es'
-                ? 'Qué incluye cada plan, su precio exacto y cómo arrancan las primeras semanas. No se procesan pagos reales en esta vista previa.'
-                : 'Everything each package includes, what it costs, and how the first weeks unfold. Pick the one that fits, or start free and upgrade anytime. No live billing is active in this preview.'}
+                ? 'Precios claros para nuestros tres pilares de crecimiento.'
+                : 'Clear pricing for our three core services.'}
+            </h1>
+            <p className="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mx-auto">
+              {lang === 'fr'
+                ? 'Comparez nos formules SEO local & avis, Sites web SEO/GEO/AEO, CRM & outils IA (offre unique PRO à 25 services + intégrations) ainsi que nos outils gratuits à 0 $.'
+                : lang === 'es'
+                ? 'Compara nuestros planes de SEO local y reseñas, Sitios web SEO/GEO/AEO, CRM y herramientas IA (plan único PRO con 25 servicios + integraciones) y utilidades gratuitas.'
+                : 'Compare Local SEO & Reviews, SEO/GEO/AEO Websites, our single PRO CRM & AI Tools plan (25 services + integrations), and free browser tools.'}
             </p>
           </div>
 
-          {/* 4 Package Cards */}
-          <div
-            className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch"
-            style={{ perspective: '1400px' }}
-          >
-            {OVERVIEW_PACKAGES.map((pkg, idx) => {
-              const isHighlight = Boolean(pkg.highlight);
-              return (
-                <article
-                  key={pkg.id}
-                  style={{ animationDelay: `${80 + idx * 140}ms` }}
-                  className={`relative rounded-2xl flex flex-col justify-between overflow-hidden lb-depth-emerge transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl ${
-                    isHighlight
-                      ? 'bg-[#0B1426] dark:bg-[#0c1d21] text-white border-2 border-[#16B8A6] shadow-xl lg:-my-2'
-                      : 'bg-[#F0F4F8] dark:bg-[#0c1017] text-[#14213D] dark:text-slate-100 border border-[#DCE4EE] dark:border-[#1f2735]'
-                  }`}
+          {/* 3-Column Headline Pricing Strip + Free Tools Anchor */}
+          <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-5">
+            {summaryPillars.map((pillar) => (
+              <button
+                key={pillar.num}
+                type="button"
+                onClick={() => scrollTo(pillar.target)}
+                className="group relative overflow-hidden rounded-2xl border border-white/15 bg-[#0C1526]/90 p-6 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#16B8A6]/60"
+              >
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-[2px]"
+                  style={{ backgroundColor: pillar.accent }}
+                />
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-mono-data text-xs font-semibold text-slate-400">
+                    {pillar.num}
+                  </span>
+                  <ArrowRight
+                    className="h-4 w-4 text-slate-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-white"
+                    aria-hidden="true"
+                  />
+                </div>
+                <h2 className="mt-3 font-display text-lg font-bold text-white">
+                  {t(pillar.title, lang)}
+                </h2>
+                <p
+                  className="mt-2 font-display text-2xl sm:text-3xl font-extrabold tabular-nums"
+                  style={{ color: pillar.accent }}
                 >
-                  <div>
-                    {isHighlight && pkg.popularTag && (
-                      <div className="bg-[#F4B942] px-4 py-1.5 text-center text-[11px] font-bold tracking-wide text-[#0B1426]">
-                        {t(pkg.popularTag, lang)}
-                      </div>
-                    )}
-                    <div className="p-6">
-                      <p
-                        className={`text-xs italic leading-snug ${
-                          isHighlight ? 'text-[#7BE4D7]' : 'text-[#475569] dark:text-slate-400'
-                        }`}
-                      >
-                        {t(pkg.quote, lang)}
-                      </p>
-                      <h2
-                        className={`mt-2.5 font-display text-2xl font-extrabold tracking-tight ${
-                          isHighlight ? 'text-white' : 'text-[#0B1426] dark:text-white'
-                        }`}
-                      >
-                        {t(pkg.title, lang)}
-                      </h2>
-                      <p
-                        className={`mt-2 font-display text-3xl font-extrabold tabular-nums tracking-tight ${
-                          isHighlight ? 'text-white' : 'text-[#0B1426] dark:text-white'
-                        }`}
-                      >
-                        {t(pkg.priceDisplay, lang)}
-                      </p>
-                      <p
-                        className={`mt-2 text-xs leading-relaxed ${
-                          isHighlight ? 'text-slate-300' : 'text-[#64748B] dark:text-slate-400'
-                        }`}
-                      >
-                        {t(pkg.priceNote, lang)}
-                      </p>
-
-                      <div
-                        className={`my-5 h-px ${
-                          isHighlight ? 'bg-white/15' : 'bg-[#DCE4EE] dark:bg-[#1f2735]'
-                        }`}
-                      />
-
-                      <ul
-                        className={`space-y-2.5 text-xs leading-relaxed ${
-                          isHighlight ? 'text-slate-200' : 'text-[#334155] dark:text-slate-300'
-                        }`}
-                      >
-                        {pkg.features.map((feat) => (
-                          <li key={feat.en} className="flex items-start gap-2.5">
-                            <span
-                              className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
-                                isHighlight
-                                  ? 'bg-[#16B8A6] text-[#0B1426]'
-                                  : 'bg-[#0E7A6E] text-white dark:bg-[#16B8A6] dark:text-[#0B1426]'
-                              }`}
-                            >
-                              <Check className="h-2.5 w-2.5 stroke-[3]" />
-                            </span>
-                            <span>{t(feat, lang)}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-
-                  <div className="px-6 pb-6 pt-2 space-y-3">
-                    <button
-                      type="button"
-                      onClick={() => onOpenAuth('signup', pkg.selection)}
-                      className={`w-full rounded-full px-4 py-3 text-xs font-bold whitespace-nowrap transition-colors ${
-                        isHighlight
-                          ? 'bg-[#16B8A6] text-[#0B1426] hover:bg-[#19ccb8]'
-                          : 'bg-[#0B1426] text-white hover:bg-[#1c2d52] dark:bg-[#1c2533] dark:hover:bg-[#253143]'
-                      }`}
-                    >
-                      {t(pkg.cta, lang)}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => scrollToSection(pkg.anchorId)}
-                      className={`w-full inline-flex items-center justify-center gap-1 text-xs font-semibold transition-colors ${
-                        isHighlight
-                          ? 'text-slate-200 hover:text-white'
-                          : 'text-[#334155] dark:text-slate-300 hover:text-[#0E7A6E] dark:hover:text-[#16B8A6]'
-                      }`}
-                    >
-                      <span className="underline underline-offset-4">{t(pkg.detailLabel, lang)}</span>
-                      <ArrowDown className="h-3 w-3 shrink-0" />
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
+                  {t(pillar.price, lang)}
+                </p>
+                <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                  {t(pillar.detail, lang)}
+                </p>
+              </button>
+            ))}
           </div>
 
-          {/* 4-Column Platform Highlights Strip */}
-          <div className="mt-12 pt-8 border-t border-[#E5EAF1] dark:border-[#1d232d] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {PLATFORM_HIGHLIGHTS.map((item, idx) => {
-              const Icon = HIGHLIGHT_ICONS[idx % HIGHLIGHT_ICONS.length];
-              return (
-                <div key={item.value.en} className="flex items-start gap-3">
-                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E6F7F5] dark:bg-[#072220] text-[#0E7A6E] dark:text-[#16B8A6]">
-                    <Icon className="h-4 w-4" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-display text-sm font-extrabold text-[#0B1426] dark:text-white tabular-nums">
-                      {t(item.value, lang)}
-                    </p>
-                    <p className="text-xs font-medium text-[#334155] dark:text-slate-300">
-                      {t(item.label, lang)}
-                    </p>
-                    <p className="text-[11px] text-[#64748B] dark:text-slate-400">
-                      {t(item.detail, lang)}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
+          {/* Quiet Free Tools Link Below the 3 Paid Pillars */}
+          <div className="mt-6 text-center">
+            <button
+              type="button"
+              onClick={() => scrollTo('pricing-tools')}
+              className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-300 hover:text-[#2DD4BF] transition-colors"
+            >
+              <span>
+                {lang === 'fr'
+                  ? 'Ou commencez avec nos outils gratuits (0 $ · Codes QR, vCard, 8 outils SEO)'
+                  : lang === 'es'
+                  ? 'O empieza con nuestras herramientas gratuitas ($0 · QR, vCard, 8 utilidades SEO)'
+                  : 'Or start with free tools ($0 · Dynamic QR, vCard, 8 SEO utilities)'}
+              </span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
           </div>
         </div>
       </section>
 
-      {/* 2. FOUR DETAILED BREAKDOWN SECTIONS */}
-      {PACKAGE_BREAKDOWNS.map((section) => {
-        const isTinted = section.bandTone === 'tinted';
-        return (
-          <section
-            key={section.id}
-            id={section.id}
-            className={`scroll-mt-20 border-b border-[#E5EAF1] dark:border-[#1d232d] ${
-              isTinted ? 'bg-[#EEF4F6] dark:bg-[#070b10]' : 'bg-white dark:bg-[#000000]'
-            }`}
-          >
-            <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16 lg:py-20">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-                {/* Left sticky summary column */}
-                <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
-                  <div>
-                    <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1426] dark:text-white">
-                      {t(section.title, lang)}
-                    </h2>
-                  </div>
+      {/* 2. PILLAR 01 — SEO LOCAL & AVIS */}
+      <section
+        id="pricing-seo"
+        className="relative overflow-hidden bg-white dark:bg-[#05080D] border-b border-[#E5EAF1] dark:border-[#1d232d] py-16 lg:py-24 scroll-mt-16"
+      >
+        <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#E5EAF1] dark:border-white/10">
+            <div className="max-w-2xl">
+              <p className="font-mono-data text-xs font-bold tracking-wide text-[#0E7A6E] dark:text-[#2DD4BF]">
+                01. {lang === 'fr' ? 'SEO local & avis Google' : lang === 'es' ? 'SEO local y reseñas' : 'Local SEO & Reviews'}
+              </p>
+              <h2 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1426] dark:text-white text-balance">
+                {lang === 'fr'
+                  ? 'Positionnez vos fiches sur Google Maps et récoltez plus d’avis 5★.'
+                  : lang === 'es'
+                  ? 'Posiciona tus fichas en Google Maps y suma más reseñas 5★.'
+                  : 'Rank higher on Google Maps and automate 5★ reviews.'}
+              </h2>
+            </div>
 
-                  <div
-                    className={`rounded-2xl p-6 border ${
-                      isTinted
-                        ? 'bg-white dark:bg-[#0d121a] border-[#DCE4EE] dark:border-[#1f2735]'
-                        : 'bg-[#F3F6FA] dark:bg-[#0d121a] border-[#E5EAF1] dark:border-[#1f2735]'
+            {/* Billing & Locations Controls */}
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <div className="inline-flex rounded-xl bg-[#F1F5F9] dark:bg-[#0B0F16] border border-[#E5EAF1] dark:border-[#1f2735] p-1">
+                {(['monthly', 'quarterly', 'annual'] as const).map((cycle) => (
+                  <button
+                    key={cycle}
+                    type="button"
+                    onClick={() => setSeoBilling(cycle)}
+                    className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                      seoBilling === cycle
+                        ? 'bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]'
+                        : 'text-[#475569] dark:text-slate-300 hover:text-[#0B1426] dark:hover:text-white'
                     }`}
                   >
-                    <p className="font-display text-2xl sm:text-3xl font-extrabold text-[#0B1426] dark:text-white tabular-nums">
-                      {t(section.priceHeadline, lang)}
+                    {cycle === 'monthly'
+                      ? lang === 'fr' ? 'Mensuel' : lang === 'es' ? 'Mensual' : 'Monthly'
+                      : cycle === 'quarterly'
+                      ? lang === 'fr' ? '3 mois' : lang === 'es' ? 'Trimestral' : 'Quarterly'
+                      : lang === 'fr' ? 'Annuel' : lang === 'es' ? 'Anual' : 'Annual'}
+                  </button>
+                ))}
+              </div>
+
+              <div className="inline-flex items-center gap-2 rounded-xl bg-[#F1F5F9] dark:bg-[#0B0F16] border border-[#E5EAF1] dark:border-[#1f2735] px-3.5 py-2 text-xs">
+                <span className="text-[#475569] dark:text-slate-300">
+                  {lang === 'fr' ? 'Fiches :' : lang === 'es' ? 'Locales:' : 'Locations:'}
+                </span>
+                <button
+                  type="button"
+                  aria-label={lang === 'fr' ? 'Retirer une fiche' : lang === 'es' ? 'Quitar local' : 'Decrease locations'}
+                  onClick={() => setLocations((v) => Math.max(1, v - 1))}
+                  className="h-6 w-6 rounded bg-white dark:bg-white/10 text-[#0B1426] dark:text-white hover:bg-[#E2E8F0] dark:hover:bg-white/20 font-bold"
+                >
+                  -
+                </button>
+                <span className="font-mono-data font-bold w-5 text-center tabular-nums text-[#0B1426] dark:text-white">
+                  {locations}
+                </span>
+                <button
+                  type="button"
+                  aria-label={lang === 'fr' ? 'Ajouter une fiche' : lang === 'es' ? 'Añadir local' : 'Increase locations'}
+                  onClick={() => setLocations((v) => Math.min(30, v + 1))}
+                  className="h-6 w-6 rounded bg-white dark:bg-white/10 text-[#0B1426] dark:text-white hover:bg-[#E2E8F0] dark:hover:bg-white/20 font-bold"
+                >
+                  +
+                </button>
+                {discountLabel && (
+                  <span className="font-mono-data font-bold text-[#0E7A6E] dark:text-[#F4B942]">
+                    {discountLabel}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            {/* Free Entry Card */}
+            <RevealBlock variant="depth" className="lg:col-span-4">
+              <div className="h-full rounded-2xl border border-[#E5EAF1] dark:border-[#1f2735] bg-[#F7F9FC] dark:bg-[#0B0F16] p-7 flex flex-col justify-between">
+                <div>
+                  <h3 className="font-display text-2xl font-extrabold text-[#0B1426] dark:text-white">
+                    {t(freeTier.name, lang)}
+                  </h3>
+                  <p className="mt-1 text-xs text-[#64748B] dark:text-slate-400">
+                    {t(freeTier.audience, lang)}
+                  </p>
+                  <div className="mt-6 flex items-baseline gap-1.5 tabular-nums">
+                    <span className="font-display text-5xl font-extrabold text-[#0B1426] dark:text-white">
+                      {formatPrice(0)}
+                    </span>
+                    <span className="text-xs text-[#64748B] dark:text-slate-400">
+                      {lang === 'fr' ? '/ mois' : lang === 'es' ? '/ mes' : '/ mo'}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs text-[#64748B] dark:text-slate-400">
+                    {lang === 'fr'
+                      ? 'Sans carte bancaire · idéal pour démarrer.'
+                      : lang === 'es'
+                      ? 'Sin tarjeta · ideal para empezar.'
+                      : 'No credit card required · instant access.'}
+                  </p>
+
+                  <ul className="mt-6 space-y-2.5 text-xs sm:text-sm text-[#334155] dark:text-slate-300">
+                    {freeTier.features.map((f) => (
+                      <li key={f.en} className="flex items-start gap-2">
+                        <Check className="h-4 w-4 text-[#16B8A6] shrink-0 mt-0.5" aria-hidden="true" />
+                        <span>{t(f, lang)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('signup', { source: 'saas-plan', planId: 'free', billing: 'monthly' })}
+                  className="mt-8 w-full rounded-xl bg-[#14213D] dark:bg-[#16B8A6]/15 px-5 py-3 text-xs sm:text-sm font-semibold text-white dark:text-[#2DD4BF] hover:bg-[#1c2d52] dark:hover:bg-[#16B8A6]/25 transition-colors whitespace-nowrap"
+                >
+                  {t(freeTier.cta, lang)}
+                </button>
+              </div>
+            </RevealBlock>
+
+            {/* Flagship Growth Local SEO & Reviews Card */}
+            <RevealBlock variant="depth" delayMs={80} className="lg:col-span-8">
+              <div className="relative h-full overflow-hidden rounded-2xl border border-[#16B8A6]/45 bg-[#0B1426] text-white p-7 sm:p-8 flex flex-col justify-between shadow-lg">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]"
+                />
+                <div>
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-white/10">
+                    <div>
+                      <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
+                        {t(growthTier.name, lang)} · {lang === 'fr' ? 'SEO local & avis' : lang === 'es' ? 'SEO local y reseñas' : 'Local SEO & Reviews'}
+                      </h3>
+                      <p className="mt-1 text-xs sm:text-sm text-slate-300">
+                        {t(growthTier.audience, lang)}
+                      </p>
+                    </div>
+                    <div className="sm:text-right tabular-nums shrink-0">
+                      <div className="flex sm:justify-end items-baseline gap-1.5">
+                        <span className="font-display text-4xl sm:text-5xl font-extrabold text-white">
+                          {formatPrice(growthEquivMonthly)}
+                        </span>
+                        <span className="text-xs text-slate-300">
+                          {lang === 'fr' ? '/fiche/mois' : lang === 'es' ? '/local/mes' : '/loc/mo'}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-slate-300">
+                        {seoBilling === 'monthly'
+                          ? lang === 'fr'
+                            ? 'Facturation mensuelle · 169 $/fiche/mois.'
+                            : lang === 'es'
+                            ? 'Mensual · $169/local/mes.'
+                            : 'Monthly billing · $169/loc/mo.'
+                          : seoBilling === 'quarterly'
+                          ? lang === 'fr'
+                            ? `Facturé ${formatPrice(growthPerLocTotal)} / trim. (139 $/mois).`
+                            : lang === 'es'
+                            ? `Facturado ${formatPrice(growthPerLocTotal)} / trim. ($139/mes).`
+                            : `Billed ${formatPrice(growthPerLocTotal)} / quarter ($139/mo).`
+                          : lang === 'fr'
+                          ? `Facturé ${formatPrice(growthPerLocTotal)} / an (127 $/mois).`
+                          : lang === 'es'
+                          ? `Facturado ${formatPrice(growthPerLocTotal)} / año ($127/mes).`
+                          : `Billed ${formatPrice(growthPerLocTotal)} / year ($127/mo).`}
+                      </p>
+                      {locations > 1 && (
+                        <p className="mt-1 text-xs font-semibold text-[#2DD4BF]">
+                          Total : {formatPrice(growthGrandTotal)}{' '}
+                          {seoBilling === 'annual'
+                            ? lang === 'fr' ? '/ an' : lang === 'es' ? '/ año' : '/ yr'
+                            : seoBilling === 'quarterly'
+                            ? '/ trim.'
+                            : lang === 'fr' ? '/ mois' : lang === 'es' ? '/ mes' : '/ mo'}{' '}
+                          ({locations}×)
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <ul className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-xs sm:text-sm text-slate-200">
+                    {growthTier.features.slice(0, 12).map((f) => (
+                      <li key={f.en} className="flex items-start gap-2">
+                        <Check className="h-4 w-4 text-[#16B8A6] shrink-0 mt-0.5" aria-hidden="true" />
+                        <span className="inline-flex flex-wrap items-center gap-1.5 leading-snug">
+                          <span>{t(f, lang)}</span>
+                          {f.info && (
+                            <FeatureInfoTooltip text={t(f.info, lang)} label={t(f, lang)} dark />
+                          )}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => navigateTo({ page: 'service', serviceId: 'local-seo-gmb' })}
+                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#2DD4BF] hover:text-white transition-colors whitespace-nowrap"
+                  >
+                    <span>
+                      {lang === 'fr' ? 'Voir le détail SEO local & avis' : lang === 'es' ? 'Ver detalle SEO local' : 'See Local SEO details'}
+                    </span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOpenAuth('signup', { source: 'saas-plan', planId: 'growth', billing: seoBilling })
+                    }
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#16B8A6] px-6 py-3 text-xs sm:text-sm font-bold text-[#0B1426] hover:bg-[#19ccb8] transition-colors whitespace-nowrap"
+                  >
+                    <span>{t(growthTier.cta, lang)}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </RevealBlock>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. PILLAR 02 — WEB SITES (SEO / GEO / AEO) */}
+      <section
+        id="pricing-websites"
+        className="bg-[#F7F9FC] dark:bg-black border-b border-[#E5EAF1] dark:border-[#1d232d] py-16 lg:py-24 scroll-mt-16"
+      >
+        <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-[#E5EAF1] dark:border-white/10">
+            <div className="max-w-2xl">
+              <p className="font-mono-data text-xs font-bold tracking-wide text-[#618EFF]">
+                02. {lang === 'fr' ? 'Sites web orientés conversion' : lang === 'es' ? 'Sitios web para convertir' : 'Conversion Websites'}
+              </p>
+              <h2 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1426] dark:text-white text-balance">
+                {lang === 'fr'
+                  ? 'Sites web SEO, GEO & AEO sans frais de création.'
+                  : lang === 'es'
+                  ? 'Webs SEO, GEO y AEO sin cuota de alta.'
+                  : 'SEO, GEO & AEO websites with zero setup fees.'}
+              </h2>
+              <p className="mt-2 text-sm text-[#475569] dark:text-slate-300">
+                {lang === 'fr'
+                  ? 'Paiement mensuel simple, retouches illimitées sous 48h ouvrables et propriété complète après 24 mois (ou rachat direct).'
+                  : lang === 'es'
+                  ? 'Cuota mensual simple, revisiones ilimitadas en 48h y propiedad completa a los 24 meses (o compra directa).'
+                  : 'Simple monthly billing, unlimited edits within 48 business hours, and full ownership after 24 months (or buy outright).'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigateTo({ page: 'service', serviceId: 'websites' })}
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#0E7A6E] dark:text-[#2DD4BF] hover:underline shrink-0 whitespace-nowrap"
+            >
+              <span>{lang === 'fr' ? 'Découvrir WEB SITES' : lang === 'es' ? 'Ver WEB SITES' : 'Explore WEB SITES'}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+            {WEBSITE_PLANS.map((plan, idx) => (
+              <RevealBlock key={plan.id} variant="depth" delayMs={idx * 70}>
+                <article
+                  className={`relative h-full overflow-hidden rounded-2xl p-7 flex flex-col justify-between border transition-all duration-200 hover:-translate-y-0.5 ${
+                    plan.highlight
+                      ? 'bg-[#0B1426] dark:bg-[#0c1d21] text-white border-[#618EFF]/55 dark:border-[#16B8A6]/60 shadow-lg'
+                      : 'bg-white dark:bg-[#0B0F16] text-[#0B1426] dark:text-slate-100 border-[#E5EAF1] dark:border-[#1f2735]'
+                  }`}
+                >
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px]"
+                    style={{ backgroundColor: plan.highlight ? '#618EFF' : '#16B8A6' }}
+                  />
+                  <div>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h3 className={`font-display text-2xl font-extrabold ${plan.highlight ? 'text-white' : 'text-[#0B1426] dark:text-white'}`}>
+                        {t(plan.name, lang)}
+                      </h3>
+                      <span className={`font-mono-data text-xs ${plan.highlight ? 'text-slate-300' : 'text-[#64748B] dark:text-slate-400'}`}>
+                        {t(plan.pages, lang)}
+                      </span>
+                    </div>
+                    <p className={`mt-1.5 text-xs ${plan.highlight ? 'text-slate-300' : 'text-[#475569] dark:text-slate-400'}`}>
+                      {t(plan.tagline, lang)}
                     </p>
-                    <ul className="mt-4 space-y-2 text-xs sm:text-sm text-[#475569] dark:text-slate-300">
-                      {section.priceBullets.map((b) => (
-                        <li key={b.en} className="flex items-start gap-2">
-                          <span className="mt-2 h-1 w-1 rounded-full bg-[#0E7A6E] dark:bg-[#16B8A6] shrink-0" />
-                          <span>{t(b, lang)}</span>
+
+                    <div className="mt-6 tabular-nums">
+                      <div className="flex items-baseline gap-1.5">
+                        <span className={`font-display text-4xl sm:text-5xl font-extrabold ${plan.highlight ? 'text-white' : 'text-[#0B1426] dark:text-white'}`}>
+                          {formatPrice(plan.monthly)}
+                        </span>
+                        <span className={`text-xs ${plan.highlight ? 'text-slate-300' : 'text-[#64748B] dark:text-slate-400'}`}>
+                          {lang === 'fr' ? '/ mois' : lang === 'es' ? '/ mes' : '/ mo'}
+                        </span>
+                      </div>
+                      <p className={`mt-1.5 text-xs ${plan.highlight ? 'text-slate-300' : 'text-[#64748B] dark:text-slate-400'}`}>
+                        {lang === 'fr'
+                          ? `Ou achat unique ${formatPrice(plan.buyout)} (économie ${formatPrice(plan.savings)})`
+                          : lang === 'es'
+                          ? `O compra única ${formatPrice(plan.buyout)} (ahorro ${formatPrice(plan.savings)})`
+                          : `Or buy outright for ${formatPrice(plan.buyout)} (save ${formatPrice(plan.savings)})`}
+                      </p>
+                    </div>
+
+                    <ul className={`mt-6 space-y-2.5 text-xs sm:text-sm ${plan.highlight ? 'text-slate-200' : 'text-[#334155] dark:text-slate-300'}`}>
+                      {plan.features.map((f) => (
+                        <li key={f.en} className="flex items-start gap-2">
+                          <Check className="h-4 w-4 text-[#16B8A6] shrink-0 mt-0.5" aria-hidden="true" />
+                          <span>{t(f, lang)}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  <p className="text-sm leading-relaxed text-[#475569] dark:text-slate-300">
-                    <strong className="text-[#0B1426] dark:text-white">
-                      {lang === 'fr' ? 'Idéal pour : ' : lang === 'es' ? 'Ideal para: ' : 'Best for: '}
-                    </strong>
-                    {t(section.bestFor, lang)}
-                  </p>
-
-                  <div className="flex flex-wrap gap-3 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => onOpenAuth('signup', section.selection)}
-                      className="rounded-full bg-[#0E7A6E] dark:bg-[#16B8A6] px-5 py-2.5 text-xs sm:text-sm font-bold text-white dark:text-[#0B1426] hover:bg-[#0b665c] dark:hover:bg-[#19ccb8] transition-colors whitespace-nowrap"
-                    >
-                      {t(section.primaryCta, lang)}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (section.secondaryRoute.type === 'tools') {
-                          onNavigate({ page: 'tools' });
-                        } else {
-                          onNavigate({ page: 'service', serviceId: section.secondaryRoute.serviceId });
-                        }
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#CBD5E1] dark:border-[#2c3647] bg-white dark:bg-transparent px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#14213D] dark:text-slate-200 hover:border-[#0E7A6E] dark:hover:border-[#16B8A6] transition-colors whitespace-nowrap"
-                    >
-                      <span>{t(section.secondaryCta, lang)}</span>
-                      <ArrowRight className="h-3.5 w-3.5 shrink-0" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Right detail panels + dark 3-step timeline */}
-                <div className="lg:col-span-7 space-y-5">
-                  <p className="text-sm sm:text-base leading-relaxed text-[#334155] dark:text-slate-300 max-w-2xl">
-                    {t(section.intro, lang)}
-                  </p>
-
-                  {section.panels.map((panel) => (
-                    <div
-                      key={panel.title.en}
-                      className={`rounded-2xl p-6 border ${
-                        panel.tone === 'white'
-                          ? 'bg-white dark:bg-[#0c1017] border-[#DCE4EE] dark:border-[#1f2735]'
-                          : 'bg-[#F0F4F8] dark:bg-[#0d121a] border-[#E5EAF1] dark:border-[#1f2735]'
-                      }`}
-                    >
-                      <h3 className="font-display text-base font-bold text-[#0B1426] dark:text-white">
-                        {t(panel.title, lang)}
-                      </h3>
-                      <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-xs sm:text-sm text-[#334155] dark:text-slate-300">
-                        {panel.items.map((item) => (
-                          <li key={item.en} className="flex items-start gap-2.5">
-                            <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#0E7A6E] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]">
-                              <Check className="h-2.5 w-2.5 stroke-[3]" />
-                            </span>
-                            <span>{t(item, lang)}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-
-                  {/* Dark 3-step timeline */}
-                  <div className="rounded-2xl bg-[#0B1426] dark:bg-[#0c1d21] text-white p-6 border border-[#14213D] dark:border-[#18383d]">
-                    <h3 className="font-display text-sm font-bold text-white">
-                      {lang === 'fr' ? 'Comment cela démarre' : lang === 'es' ? 'Cómo empieza' : 'How it starts'}
-                    </h3>
-                    <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-0 sm:divide-x sm:divide-white/15">
-                      {section.timeline.map((step, i) => (
-                        <div key={step.step.en} className={i === 0 ? 'sm:pr-5' : i === 2 ? 'sm:pl-5' : 'sm:px-5'}>
-                          <p className="text-xs font-semibold text-[#16B8A6]">{t(step.step, lang)}</p>
-                          <p className="mt-1 text-xs sm:text-sm leading-relaxed text-slate-200">
-                            {t(step.desc, lang)}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-        );
-      })}
-
-      {/* 3. FULL COMPARISON MATRIX TABLE */}
-      <section className="bg-white dark:bg-[#000000] py-16 lg:py-20 border-b border-[#E5EAF1] dark:border-[#1d232d]">
-        <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-10">
-            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1426] dark:text-white">
-              {lang === 'fr'
-                ? 'Tout ce que vous obtenez, formule par formule.'
-                : lang === 'es'
-                ? 'Todo lo que incluye cada plan.'
-                : 'Everything you get, side by side.'}
-            </h2>
-          </div>
-
-          <div className="overflow-x-auto rounded-2xl border border-[#DCE4EE] dark:border-[#1f2735] bg-white dark:bg-[#0a0c10]">
-            <table className="w-full text-left border-collapse min-w-[760px]">
-              <thead>
-                <tr className="border-b border-[#DCE4EE] dark:border-[#1f2735]">
-                  <th className="py-4 px-5 text-xs font-semibold text-[#475569] dark:text-slate-400">
-                    {lang === 'fr' ? 'Fonctionnalité' : lang === 'es' ? 'Qué obtienes' : 'What you get'}
-                  </th>
-                  <th className="py-4 px-4 text-center text-xs sm:text-sm font-bold text-[#0B1426] dark:text-white">
-                    {lang === 'fr' ? 'Growth (Mensuel)' : lang === 'es' ? 'Growth (Mensual)' : 'Growth (Monthly)'}
-                  </th>
-                  <th className="py-4 px-4 text-center text-xs sm:text-sm font-bold text-[#0B1426] dark:text-white">
-                    WEB SITES
-                  </th>
-                  <th className="py-4 px-4 text-center text-xs sm:text-sm font-bold bg-[#0E7A6E] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]">
-                    {lang === 'fr' ? 'Growth (Annuel)' : lang === 'es' ? 'Growth (Anual)' : 'Growth (Annual)'}
-                  </th>
-                  <th className="py-4 px-4 text-center text-xs sm:text-sm font-bold text-[#0B1426] dark:text-white">
-                    {lang === 'fr' ? 'Pro (Annuel)' : lang === 'es' ? 'Pro (Anual)' : 'Pro (Annual)'}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E5EAF1] dark:divide-[#1a202a] text-xs sm:text-sm">
-                {COMPARISON_MATRIX.map((row) => (
-                  <tr key={row.label.en} className="hover:bg-[#F7F9FC] dark:hover:bg-[#11161f] transition-colors">
-                    <td className="py-3.5 px-5 font-medium text-[#202B3C] dark:text-slate-200">
-                      {t(row.label, lang)}
-                    </td>
-                    <td className="py-3.5 px-4 text-center">{renderMatrixCell(row.seo)}</td>
-                    <td className="py-3.5 px-4 text-center">{renderMatrixCell(row.websites)}</td>
-                    <td className="py-3.5 px-4 text-center bg-[#EBF7F5]/70 dark:bg-[#072220]/70">
-                      {renderMatrixCell(row.growthBundle)}
-                    </td>
-                    <td className="py-3.5 px-4 text-center">{renderMatrixCell(row.pro)}</td>
-                  </tr>
-                ))}
-                <tr className="bg-[#F7F9FC] dark:bg-[#0d121a] border-t border-[#DCE4EE] dark:border-[#1f2735] font-display font-bold tabular-nums">
-                  <td className="py-4 px-5 text-[#0B1426] dark:text-white">
-                    {lang === 'fr' ? 'Tarif mensuel' : lang === 'es' ? 'Precio mensual' : 'Price'}
-                  </td>
-                  <td className="py-4 px-4 text-center text-[#0B1426] dark:text-white">
-                    {lang === 'fr' ? '169 $/mois' : lang === 'es' ? '$169/mes' : '$169/mo'}
-                  </td>
-                  <td className="py-4 px-4 text-center text-[#0B1426] dark:text-white">
-                    {lang === 'fr' ? 'Dès 139 $/mois' : lang === 'es' ? 'Desde $139/mes' : 'From $139/mo'}
-                  </td>
-                  <td className="py-4 px-4 text-center bg-[#EBF7F5] dark:bg-[#072220] text-[#0E7A6E] dark:text-[#16B8A6]">
-                    {lang === 'fr' ? '127 $/mois (an)' : lang === 'es' ? '$127/mes (anual)' : '$127/mo (yr)'}
-                  </td>
-                  <td className="py-4 px-4 text-center text-[#0B1426] dark:text-white">
-                    {lang === 'fr' ? 'Dès 189 $/mois' : lang === 'es' ? 'Desde $189/mes' : 'From $189/mo'}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOpenAuth('signup', { source: 'website-plan', planId: plan.id, billing: 'monthly' })
+                    }
+                    className={`mt-8 w-full rounded-xl px-5 py-3 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
+                      plan.highlight
+                        ? 'bg-[#16B8A6] text-[#0B1426] hover:bg-[#19ccb8]'
+                        : 'bg-[#14213D] dark:bg-[#16B8A6]/15 text-white dark:text-[#2DD4BF] hover:bg-[#1c2d52] dark:hover:bg-[#16B8A6]/25'
+                    }`}
+                  >
+                    {t(plan.cta, lang)}
+                  </button>
+                </article>
+              </RevealBlock>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 4. ILLUSTRATIVE LOCAL-BUSINESS SCENARIOS MOSAIC (adapts PDF p.5 honestly) */}
-      <section className="bg-[#EEF4F6] dark:bg-[#070b10] py-16 lg:py-20 border-b border-[#E5EAF1] dark:border-[#1d232d]">
+      {/* 4. PILLAR 03 — CRM & AI TOOLS (SINGLE PRO OFFER: $149 / $126 / $119 + 25 SERVICES + INTEGRATIONS) */}
+      <CrmProPricingSection lang={lang} onOpenAuth={onOpenAuth} />
+
+      {/* 5. INCLUDED FIELD-SERVICE & BOOKING INTEGRATIONS */}
+      <section className="relative overflow-hidden bg-white dark:bg-[#05080D] border-b border-[#E5EAF1] dark:border-[#1d232d] py-16 lg:py-20">
+        <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
+          <RevealBlock variant="slide-right">
+            <div className="max-w-2xl mb-10">
+              <p className="font-mono-data text-xs font-bold tracking-wide text-[#0E7A6E] dark:text-[#2DD4BF] flex items-center gap-2">
+                <PlugZap className="h-4 w-4" aria-hidden="true" />
+                <span>
+                  {lang === 'fr'
+                    ? 'Intégrations incluses dans PRO'
+                    : lang === 'es'
+                    ? 'Integraciones incluidas en PRO'
+                    : 'Integrations Included in PRO'}
+                </span>
+              </p>
+              <h2 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1426] dark:text-white">
+                {lang === 'fr'
+                  ? 'Compatible avec ServiceTitan, Jobber, Housecall Pro, Gingr & plus.'
+                  : lang === 'es'
+                  ? 'Compatible con ServiceTitan, Jobber, Housecall Pro, Gingr y más.'
+                  : 'Connect ServiceTitan, Jobber, Housecall Pro, Gingr & more.'}
+              </h2>
+            </div>
+          </RevealBlock>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            {CRM_INTEGRATION_PARTNERS.map((partner) => (
+              <article
+                key={partner.id}
+                className="relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1f2735] bg-[#F7F9FC] dark:bg-[#0B0F16] p-5 flex flex-col justify-between"
+              >
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-[2px]"
+                  style={{ backgroundColor: partner.accent }}
+                />
+                <div>
+                  <p className="text-[11px] font-semibold" style={{ color: partner.accent }}>
+                    {t(partner.category, lang)}
+                  </p>
+                  <h3 className="mt-1.5 font-display text-lg font-extrabold text-[#0B1426] dark:text-white">
+                    {partner.name}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-[#475569] dark:text-slate-300">
+                    {t(partner.summary, lang)}
+                  </p>
+                </div>
+              </article>
+            ))}
+
+            <article className="relative overflow-hidden rounded-2xl border border-dashed border-[#16B8A6]/50 bg-[#0B1426] text-white p-5 flex flex-col justify-between">
+              <div>
+                <p className="text-[11px] font-semibold text-[#2DD4BF]">
+                  {lang === 'fr' ? 'API & Webhooks' : lang === 'es' ? 'API y Webhooks' : 'API & Webhooks'}
+                </p>
+                <h3 className="mt-1.5 font-display text-lg font-extrabold text-white">
+                  {lang === 'fr' ? 'Et bien d’autres' : lang === 'es' ? 'Y muchos más' : 'And many more'}
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                  {lang === 'fr'
+                    ? 'Reliez vos autres logiciels de planning, devis ou facturation pour déclencher SMS et avis 5★.'
+                    : lang === 'es'
+                    ? 'Conecta otros programas de agenda o facturación para activar SMS y reseñas 5★.'
+                    : 'Connect additional scheduling, quoting, or invoicing software to automate SMS and 5★ reviews.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const slug = CRM_ARTICLE_SLUG_BY_SERVICE_NUM['integrations'];
+                  navigateTo(slug ? { page: 'blog', articleSlug: slug } : { page: 'service', serviceId: 'crm' });
+                }}
+                className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#2DD4BF] hover:text-white transition-colors"
+              >
+                <span>{lang === 'fr' ? 'Lire le guide' : lang === 'es' ? 'Leer la guía' : 'Read guide'}</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. FREE TOOLS & UTILITIES ($0) */}
+      <section
+        id="pricing-tools"
+        className="bg-[#F7F9FC] dark:bg-black border-b border-[#E5EAF1] dark:border-[#1d232d] py-16 lg:py-20 scroll-mt-16"
+      >
+        <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-[#E5EAF1] dark:border-white/10">
+            <div className="max-w-2xl">
+              <p className="font-mono-data text-xs font-bold tracking-wide text-[#0E7A6E] dark:text-[#2DD4BF]">
+                04. {lang === 'fr' ? 'Outils gratuits' : lang === 'es' ? 'Herramientas gratuitas' : 'Free Tools'} · {formatPrice(0)}
+              </p>
+              <h2 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1426] dark:text-white">
+                {lang === 'fr'
+                  ? 'Testez nos outils essentiels sans carte bancaire.'
+                  : lang === 'es'
+                  ? 'Prueba nuestras herramientas esenciales sin tarjeta.'
+                  : 'Use essential local tools with no credit card.'}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigateTo({ page: 'tools' })}
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#0E7A6E] dark:text-[#2DD4BF] hover:underline shrink-0 whitespace-nowrap"
+            >
+              <span>{lang === 'fr' ? 'Ouvrir les outils gratuits' : lang === 'es' ? 'Abrir herramientas' : 'Open free tools'}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {FREE_TOOL_ITEMS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => navigateTo(item.route)}
+                className="group text-left rounded-2xl border border-[#E5EAF1] dark:border-[#1f2735] bg-white dark:bg-[#0B0F16] p-6 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:border-[#16B8A6]/60"
+              >
+                <div>
+                  <p className="font-mono-data text-xs font-semibold text-[#0E7A6E] dark:text-[#2DD4BF]">
+                    {lang === 'fr' ? 'Gratuit · 0 $' : lang === 'es' ? 'Gratis · $0' : 'Free · $0'}
+                  </p>
+                  <h3 className="mt-2 font-display text-base font-bold text-[#0B1426] dark:text-white group-hover:text-[#0E7A6E] dark:group-hover:text-[#2DD4BF] transition-colors">
+                    {t(item.title, lang)}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-[#475569] dark:text-slate-300">
+                    {t(item.desc, lang)}
+                  </p>
+                </div>
+                <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B1426] dark:text-slate-200 group-hover:text-[#0E7A6E] dark:group-hover:text-[#2DD4BF]">
+                  <span>{lang === 'fr' ? 'Accéder' : lang === 'es' ? 'Abrir' : 'Open'}</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. COMPLETE 25-SERVICE BREAKDOWN WITH SEO GUIDE LINKS */}
+      <section className="bg-white dark:bg-[#05080D] border-b border-[#E5EAF1] dark:border-[#1d232d] py-16 lg:py-20">
         <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div className="max-w-2xl">
               <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1426] dark:text-white">
                 {lang === 'fr'
-                  ? 'Une formule pensée pour chaque activité locale.'
+                  ? `Les ${totalServices} services CRM & IA en détail.`
                   : lang === 'es'
-                  ? 'Un plan adaptado a cada tipo de negocio local.'
-                  : 'The right setup for every kind of local business.'}
+                  ? `Los ${totalServices} servicios CRM e IA en detalle.`
+                  : `All ${totalServices} CRM & AI services in detail.`}
               </h2>
+              <p className="mt-2 text-sm text-[#475569] dark:text-slate-300">
+                {lang === 'fr'
+                  ? 'Cliquez sur n’importe quel service pour consulter son guide complet optimisé SEO.'
+                  : lang === 'es'
+                  ? 'Pulsa cualquier servicio para abrir su guía SEO completa.'
+                  : 'Open any service below to read its dedicated SEO guide.'}
+              </p>
             </div>
             <button
               type="button"
-              onClick={() => {
-                onNavigate({ page: 'solutions' });
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0E7A6E] dark:text-[#16B8A6] hover:underline whitespace-nowrap shrink-0"
+              onClick={() => navigateTo({ page: 'service', serviceId: 'crm' })}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0E7A6E] dark:text-[#2DD4BF] hover:underline shrink-0 whitespace-nowrap"
             >
-              <span>{lang === 'fr' ? 'Explorer toutes les solutions' : lang === 'es' ? 'Ver todas las soluciones' : 'Explore all solutions'}</span>
-              <ArrowRight className="h-4 w-4" />
+              <span>{lang === 'fr' ? 'Explorer CRM & TOOLS' : lang === 'es' ? 'Ver CRM & TOOLS' : 'Explore CRM & TOOLS'}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {BUSINESS_SCENARIOS.map((card) => {
-              const toneClass =
-                card.tone === 'navy'
-                  ? 'bg-[#0B1426] text-white border-[#14213D]'
-                  : card.tone === 'teal'
-                  ? 'bg-[#0E7A6E] text-white border-[#0E7A6E] dark:bg-[#0d544c] dark:border-[#16B8A6]/40'
-                  : card.tone === 'soft'
-                  ? 'bg-[#F8FAFC] dark:bg-[#0d121a] text-[#14213D] dark:text-slate-100 border-[#DCE4EE] dark:border-[#1f2735]'
-                  : 'bg-white dark:bg-[#0c1017] text-[#14213D] dark:text-slate-100 border-[#DCE4EE] dark:border-[#1f2735]';
-              const isDarkCard = card.tone === 'navy' || card.tone === 'teal';
-              return (
-                <article
-                  key={card.sector.en}
-                  className={`rounded-2xl p-6 border flex flex-col justify-between min-h-[260px] ${toneClass}`}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {CRM_CHAPTERS.map((chapter) => (
+              <div
+                key={chapter.id}
+                className="rounded-2xl border border-[#E5EAF1] dark:border-[#1f2735] bg-[#F7F9FC] dark:bg-[#0B0F16] p-6"
+              >
+                <p
+                  className="font-mono-data text-xs font-bold tracking-wide"
+                  style={{ color: chapter.accent }}
                 >
-                  <div>
-                    <p
-                      className={`text-xs font-semibold ${
-                        isDarkCard ? 'text-[#A7F3E9]' : 'text-[#0E7A6E] dark:text-[#16B8A6]'
-                      }`}
-                    >
-                      {t(card.sector, lang)}
-                    </p>
-                    <h3 className={`mt-2.5 font-display text-lg font-bold leading-snug ${isDarkCard ? 'text-white' : 'text-[#0B1426] dark:text-white'}`}>
-                      {t(card.headline, lang)}
-                    </h3>
-                    <p
-                      className={`mt-3 text-xs leading-relaxed ${
-                        isDarkCard ? 'text-white/85' : 'text-[#475569] dark:text-slate-300'
-                      }`}
-                    >
-                      {t(card.summary, lang)}
-                    </p>
-                  </div>
-                  <div
-                    className={`mt-6 pt-4 border-t text-xs font-semibold ${
-                      isDarkCard
-                        ? 'border-white/15 text-[#F4B942]'
-                        : 'border-[#E5EAF1] dark:border-[#1f2735] text-[#0E7A6E] dark:text-[#16B8A6]'
-                    }`}
-                  >
-                    {t(card.outcomeLabel, lang)}
-                  </div>
-                </article>
-              );
-            })}
+                  {chapter.order}. {t(chapter.navLabel, lang)}
+                </p>
+                <p className="mt-1 text-xs text-[#64748B] dark:text-slate-400">
+                  {t(chapter.hook, lang)}
+                </p>
+                <ul className="mt-4 divide-y divide-[#E5EAF1] dark:divide-white/10">
+                  {chapter.services.map((srv) => {
+                    const slug = CRM_ARTICLE_SLUG_BY_SERVICE_NUM[srv.num];
+                    return (
+                      <li key={srv.num} className="py-2.5 flex items-center justify-between gap-3">
+                        <div className="flex items-start gap-2 min-w-0 text-xs sm:text-sm text-[#14213D] dark:text-slate-100">
+                          <Check
+                            className="h-4 w-4 shrink-0 mt-0.5"
+                            style={{ color: chapter.accent }}
+                            aria-hidden="true"
+                          />
+                          <span className="truncate">
+                            <span className="font-mono-data text-[11px] text-[#64748B] dark:text-slate-400 mr-1.5">
+                              {srv.num}
+                            </span>
+                            {t(srv.title, lang)}
+                          </span>
+                        </div>
+                        {slug && (
+                          <button
+                            type="button"
+                            onClick={() => navigateTo({ page: 'blog', articleSlug: slug })}
+                            className="shrink-0 text-[11px] font-semibold text-[#0E7A6E] dark:text-[#2DD4BF] hover:underline whitespace-nowrap"
+                          >
+                            {lang === 'fr' ? 'Guide' : lang === 'es' ? 'Guía' : 'Guide'}
+                          </button>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 5. FAQ ACCORDION */}
-      <section className="bg-white dark:bg-[#000000] py-16 lg:py-20">
+      {/* 8. TAILORED FAQ ACCORDION */}
+      <section className="bg-[#F7F9FC] dark:bg-black py-16 lg:py-20">
         <div className="mx-auto max-w-3xl px-5 sm:px-6">
           <div className="text-center mb-10">
             <h2 className="font-display text-3xl font-extrabold tracking-tight text-[#0B1426] dark:text-white">
@@ -550,44 +830,43 @@ export function PricingPage({ lang, onNavigate, onOpenAuth }: PricingPageProps) 
         </div>
       </section>
 
-      {/* 6. CLOSING CTA BANNER */}
-      <section className="bg-white dark:bg-[#000000] pb-20 px-5 sm:px-6 lg:px-8">
+      {/* 9. CLOSING CTA */}
+      <section className="bg-[#F7F9FC] dark:bg-black pb-20 px-5 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-[1160px] rounded-3xl bg-[#0B1426] dark:bg-[#0c1d21] border border-[#14213D] dark:border-[#18383d] px-6 py-14 sm:px-12 sm:py-16 text-center text-white relative overflow-hidden">
           <SectionBackdrop variant="dark" withBeams />
           <div className="relative max-w-2xl mx-auto">
             <SectionOrnament visible align="center" dark />
-            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white text-balance lb-headline-enter-right">
+            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white text-balance">
               {lang === 'fr'
-                ? 'Vous hésitez entre deux formules ? Parlons-en.'
+                ? 'Choisissez le rythme adapté à votre activité.'
                 : lang === 'es'
-                ? '¿Dudas entre dos planes? Te ayudamos.'
-                : 'Not sure which one? Ask us.'}
+                ? 'Elige el ritmo ideal para tu negocio.'
+                : 'Choose the right growth setup for your business.'}
             </h2>
             <p className="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">
               {lang === 'fr'
-                ? 'Créez un compte gratuit ou testez nos outils SEO locaux, Codes QR et cartes vCard pour voir immédiatement par où commencer.'
+                ? 'Démarrez gratuitement, boostez votre visibilité Google Maps, commandez un site SEO/GEO/AEO ou activez la suite CRM PRO complète.'
                 : lang === 'es'
-                ? 'Crea una cuenta gratis o prueba nuestras herramientas SEO, QR y vCard para saber por dónde empezar.'
-                : 'Start with a free account or try our free SEO, QR Code, and vCard tools to discover the best fit for your business — even if it is the smallest plan.'}
+                ? 'Empieza gratis, impulsa tu visibilidad en Maps, lanza tu web SEO/GEO/AEO o activa el plan CRM PRO completo.'
+                : 'Start free, grow your Google Maps visibility, launch a conversion website, or activate the full PRO CRM suite.'}
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
-                onClick={() => onOpenAuth('signup', { source: 'general', label: 'Pricing Page Inquiry' })}
+                onClick={() =>
+                  onOpenAuth('signup', { source: 'saas-plan', planId: 'pro', billing: 'annual' })
+                }
                 className="rounded-full bg-[#16B8A6] px-6 py-3 text-sm font-bold text-[#0B1426] hover:bg-[#19ccb8] transition-colors whitespace-nowrap"
               >
-                {lang === 'fr' ? 'Créer un compte gratuit' : lang === 'es' ? 'Crear cuenta gratis' : 'Start Free Account'}
+                {lang === 'fr' ? 'Choisir l’offre PRO' : lang === 'es' ? 'Elegir el plan PRO' : 'Start with PRO'}
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  onNavigate({ page: 'tools' });
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
+                onClick={() => navigateTo({ page: 'blog' })}
                 className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10 transition-colors whitespace-nowrap"
               >
-                <span>{lang === 'fr' ? 'Explorer les outils gratuits' : lang === 'es' ? 'Explorar herramientas gratis' : 'Explore Free Tools'}</span>
-                <ArrowRight className="h-4 w-4" />
+                <span>{lang === 'fr' ? 'Lire les guides SEO' : lang === 'es' ? 'Ver guías SEO' : 'Read SEO Guides'}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           </div>

@@ -170,9 +170,9 @@ export const UI_COPY = {
       {
         q: { en: 'What plans and prices are available?', fr: 'Quels forfaits et tarifs sont proposés ?', es: '¿Qué planes y precios están disponibles?' },
         a: {
-          en: 'We offer three simple plans: Free ($0/mo), Growth ($169/mo monthly, $139/mo quarterly, or $127/mo annual), and Pro ($237/mo monthly, $199/mo quarterly, or $189/mo annual).',
-          fr: 'Nous proposons trois forfaits clairs : Gratuit (0 $/mois), Growth (169 $/mois mensuel, 139 $/mois trimestriel ou 127 $/mois annuel) et Pro (237 $/mois mensuel, 199 $/mois trimestriel ou 189 $/mois annuel).',
-          es: 'Ofrecemos tres planes claros: Gratis ($0/mes), Growth ($169/mes mensual, $139/mes trimestral o $127/mes anual) y Pro ($237/mes mensual, $199/mes trimestral o $189/mes anual).',
+          en: 'We offer one simple all-inclusive PRO plan covering all 25 CRM & AI services plus integrations with ServiceTitan, Jobber, Housecall Pro, Gingr & more: $149/mo monthly, $126/mo on a 3-month commitment ($378/qtr), or $119/mo annual ($1,428/yr).',
+          fr: 'Nous proposons une offre unique PRO tout compris réunissant les 25 services CRM & IA et les intégrations ServiceTitan, Jobber, Housecall Pro, Gingr et bien d’autres : 149 $/mois (mensuel), 126 $/mois (engagement 3 mois, soit 378 $/trim.) ou 119 $/mois (annuel, soit 1 428 $/an).',
+          es: 'Ofrecemos un único plan PRO todo incluido con los 25 servicios CRM e IA más ServiceTitan, Jobber, Housecall Pro, Gingr y más: $149/mes mensual, $126/mes (3 meses, $378/trim.) o $119/mes anual ($1,428/año).',
         },
       },
       {

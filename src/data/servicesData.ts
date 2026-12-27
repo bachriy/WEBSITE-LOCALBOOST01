@@ -251,20 +251,12 @@ export const SERVICES_DATA: ServiceData[] = [
     ],
     faqs: [
       {
-        q: { en: 'Can I turn off extra modules I do not need?', fr: 'Puis-je masquer les modules inutiles ?', es: '¿Puedo ocultar módulos extra?' },
-        a: { en: 'Yes. The home space stays focused on reviews, customers, calls, and posts until extra modules are enabled.', fr: 'Oui. L’accueil reste centré sur l’essentiel tant que les modules avancés ne sont pas activés.', es: 'Sí, el inicio permanece simple y enfocado.' },
-      },
-      {
-        q: { en: 'Does the CRM work on mobile and offline?', fr: 'Le CRM fonctionne-t-il sur téléphone et hors ligne ?', es: '¿Funciona el CRM en móvil y sin conexión?' },
-        a: { en: 'Yes. Install LocalBoost as a PWA on iPhone, Android, or desktop with real-time sync and offline caching that sends updates automatically when signal returns.', fr: 'Oui. Installez LocalBoost comme une vraie application (PWA) sur iPhone, Android et ordinateur avec synchro temps réel et cache hors ligne.', es: 'Sí. Instala LocalBoost como PWA en móvil y escritorio con sincronización en tiempo real y caché sin conexión.' },
-      },
-      {
-        q: { en: 'Are photos from the ID & business card scanner saved?', fr: 'Les photos du scan de carte sont-elles enregistrées ?', es: '¿Se guardan las fotos del escáner de tarjetas?' },
-        a: { en: 'Never. Free local OCR runs strictly inside your browser, and optional AI server scanning discards images immediately while ignoring sensitive ID numbers.', fr: 'Jamais. La lecture locale gratuite reste sur votre appareil, et la lecture IA serveur supprime l’image immédiatement sans extraire les numéros d’identité.', es: 'Nunca. El OCR local se ejecuta en tu navegador y la IA de servidor elimina la imagen de inmediato.' },
-      },
-      {
-        q: { en: 'What is live right now vs. ready for external APIs?', fr: 'Qu’est-ce qui fonctionne dès maintenant vs. à connecter ?', es: '¿Qué funciona ahora y qué requiere conexión API?' },
-        a: { en: 'All CRM workflows, OCR, 8-voice browser previews, review cards, AI replies, 5★ social graphics, and planning tools work live today. Carrier phone lines, live Meta/WhatsApp webhooks, and voice cloning connect when external keys are activated.', fr: 'Tout l’espace CRM, l’OCR, les 8 voix en test navigateur, cartes d’avis, réponses IA, visuels 5★ et planning fonctionnent immédiatement. La téléphonie opérateur, les webhooks officiels Meta/WhatsApp et le clonage vocal s’activent dès le branchement API.', es: 'Todo el CRM, OCR, voces de prueba, tarjetas, respuestas IA y calendario funcionan hoy; telefonía real y webhooks oficiales se activan al conectar las API.' },
+        q: { en: 'How much does the CRM & TOOLS PRO plan cost?', fr: 'Quel est le tarif de l’offre unique PRO ?', es: '¿Cuánto cuesta el plan único PRO?' },
+        a: {
+          en: 'One clear all-inclusive PRO plan covering all 25 services and field-software integrations: $149/month billed monthly, $126/month on a 3-month commitment ($378/quarter), or $119/month billed annually ($1,428/year).',
+          fr: 'Une seule offre tout compris baptisée PRO incluant les 25 services et les intégrations métiers : 149 $/mois sans engagement, 126 $/mois pour un engagement de 3 mois (378 $/trim.), ou 119 $/mois en abonnement annuel (1 428 $/an).',
+          es: 'Un único plan PRO con los 25 servicios e integraciones incluidos: $149/mes mensual, $126/mes con compromiso de 3 meses ($378/trim.) o $119/mes anual ($1,428/año).',
+        },
       },
       {
         q: {
@@ -273,17 +265,57 @@ export const SERVICES_DATA: ServiceData[] = [
           es: '¿Se integra con ServiceTitan, Jobber, Housecall Pro o Gingr?',
         },
         a: {
-          en: 'Yes. The PRO plan supports connecting ServiceTitan, Jobber, Housecall Pro, Gingr, and many more field-service and booking platforms to keep customers, completed jobs, and review invitations aligned.',
-          fr: 'Oui. L’offre PRO inclut l’intégration avec ServiceTitan, Jobber, Housecall Pro, Gingr et bien d’autres logiciels métiers pour synchroniser vos clients, interventions et demandes d’avis.',
-          es: 'Sí. El plan PRO incluye integración con ServiceTitan, Jobber, Housecall Pro, Gingr y muchas otras plataformas para sincronizar clientes, trabajos y reseñas.',
+          en: 'Yes. The PRO plan supports connecting ServiceTitan, Jobber, Housecall Pro, Gingr, and many more field-service and booking platforms to keep customers, completed jobs, and review invitations aligned without double entry.',
+          fr: 'Oui. L’offre PRO inclut l’intégration avec ServiceTitan, Jobber, Housecall Pro, Gingr et bien d’autres logiciels métiers pour synchroniser vos clients, interventions terminées et demandes d’avis sans double saisie.',
+          es: 'Sí. El plan PRO incluye integración con ServiceTitan, Jobber, Housecall Pro, Gingr y muchas otras plataformas para sincronizar clientes, trabajos y reseñas sin doble captura.',
         },
       },
       {
-        q: { en: 'How much does the CRM & TOOLS PRO plan cost?', fr: 'Quel est le tarif de l’offre unique PRO ?', es: '¿Cuánto cuesta el plan único PRO?' },
+        q: { en: 'Does the CRM work on mobile and offline?', fr: 'Le CRM fonctionne-t-il sur téléphone et hors ligne ?', es: '¿Funciona el CRM en móvil y sin conexión?' },
         a: {
-          en: 'One clear all-inclusive PRO plan covering all 25 services and field-software integrations: $149/month billed monthly, $126/month on a 3-month commitment ($378/quarter), or $119/month billed annually ($1,428/year).',
-          fr: 'Une seule offre tout compris baptisée PRO incluant les 25 services et les intégrations métiers : 149 $/mois sans engagement, 126 $/mois pour un engagement de 3 mois (378 $/trim.), ou 119 $/mois en abonnement annuel (1 428 $/an).',
-          es: 'Un único plan PRO con los 25 servicios e integraciones incluidos: $149/mes mensual, $126/mes con compromiso de 3 meses ($378/trim.) o $119/mes anual ($1,428/año).',
+          en: 'Yes. Install LocalBoost as a PWA on iPhone, Android, or desktop with real-time sync across screens and offline caching that sends updates automatically when signal returns.',
+          fr: 'Oui. Installez LocalBoost comme une vraie application (PWA) sur iPhone, Android et ordinateur avec synchro temps réel entre vos écrans et cache hors ligne qui renvoie tout dès le retour du réseau.',
+          es: 'Sí. Instala LocalBoost como PWA en móvil y escritorio con sincronización en tiempo real y caché sin conexión que envía cambios al recuperar cobertura.',
+        },
+      },
+      {
+        q: { en: 'Are photos from the ID & business card scanner saved?', fr: 'Les photos du scan de carte sont-elles enregistrées ?', es: '¿Se guardan las fotos del escáner de tarjetas?' },
+        a: {
+          en: 'Never. Free local OCR runs strictly inside your browser, and optional AI server scanning discards images immediately while ignoring sensitive ID numbers.',
+          fr: 'Jamais. La lecture locale gratuite reste sur votre appareil, et la lecture IA serveur supprime l’image immédiatement sans extraire les numéros d’identité.',
+          es: 'Nunca. El OCR local se ejecuta en tu navegador y la IA de servidor elimina la imagen de inmediato sin extraer números de identidad.',
+        },
+      },
+      {
+        q: { en: 'What is included in Voice AI Studio?', fr: 'Que comprend le studio IA Vocale (Voice AI) ?', es: '¿Qué incluye Voice AI Studio?' },
+        a: {
+          en: 'Voice AI Studio includes 4 ready-made trade templates (Plumber, Dentist, HVAC, Local Shop), 8 natural 24 kHz voices (FR/EN/ES), 8 selectable LLM models, a free browser call simulator, an embeddable website call widget, and a consent-locked voice cloning workspace.',
+          fr: 'Voice AI Studio inclut 4 modèles métiers (Plombier, Dentiste, Clim/HVAC, Commerce), 8 voix studio naturelles 24 kHz (FR/EN/ES), 8 modèles LLM, un simulateur d’appel Web gratuit, un widget flottant pour votre site et un espace de clonage vocal verrouillé par consentement écrit.',
+          es: 'Incluye 4 plantillas de sector, 8 voces naturales 24 kHz (FR/EN/ES), 8 modelos LLM, simulador web gratuito, widget flotante y clonación protegida por consentimiento.',
+        },
+      },
+      {
+        q: { en: 'How do automated review reminders and past-customer campaigns work?', fr: 'Comment fonctionnent les relances d’avis et campagnes anciens clients ?', es: '¿Cómo funcionan los recordatorios y campañas de reseñas?' },
+        a: {
+          en: 'Configure D+3, D+5, or D+7 reminders with quiet hours and automatic stop guardrails the instant a link is clicked or a review arrives. Reactivate past customers steadily in daily batches of 1 to 100/day, turn 4–5★ reviews into HD 1:1/9:16 graphics, and get alerts on 1–4★ ratings.',
+          fr: 'Programmez vos relances J+3, J+5 ou J+7 avec plage horaire et arrêt automatique dès le clic ou l’avis reçu. Réactivez vos anciens clients par lots de 1 à 100/jour, transformez vos avis 4–5★ en visuels HD 1:1 ou 9:16 et recevez des alertes sur les notes sensibles.',
+          es: 'Configura recordatorios D+3, D+5 y D+7 con parada automática al hacer clic o valorar, reactiva clientes en lotes de 1 a 100/día y convierte reseñas 4–5★ en gráficos HD.',
+        },
+      },
+      {
+        q: { en: 'What is live right now vs. ready for external APIs?', fr: 'Qu’est-ce qui fonctionne dès maintenant vs. à connecter ?', es: '¿Qué funciona ahora y qué requiere conexión API?' },
+        a: {
+          en: 'All CRM workflows, OCR, 8-voice browser previews, review cards, AI replies, 5★ social graphics, and planning tools work live today. Carrier phone lines, live Meta/WhatsApp webhooks, direct GBP sync, voice cloning, and third-party connectors activate once external keys are connected.',
+          fr: 'Tout l’espace CRM, l’OCR, les 8 voix en test navigateur, cartes d’avis, réponses IA, visuels 5★ et planning fonctionnent immédiatement. La téléphonie opérateur, les webhooks officiels Meta/WhatsApp, la synchro GBP directe, le clonage vocal et les connecteurs externes s’activent dès le branchement API.',
+          es: 'Todo el CRM, OCR, voces de prueba, tarjetas, respuestas IA y calendario funcionan hoy; telefonía real, webhooks oficiales y conectores externos se activan al conectar las API.',
+        },
+      },
+      {
+        q: { en: 'Can I switch billing cycle or cancel anytime?', fr: 'Puis-je changer de cycle ou résilier librement ?', es: '¿Puedo cambiar de ciclo o cancelar cuando quiera?' },
+        a: {
+          en: 'Yes. Switch between monthly ($149), 3-month ($126/mo), and annual ($119/mo) billing or cancel before your next renewal. No live charges occur in this preview environment.',
+          fr: 'Oui. Passez librement entre mensuel (149 $/mois), engagement 3 mois (126 $/mois) et annuel (119 $/mois), ou résiliez avant le renouvellement. Aucun paiement réel n’est effectué dans cet aperçu.',
+          es: 'Sí. Cambia entre mensual ($149), 3 meses ($126/mes) y anual ($119/mes), o cancela antes de renovar. No se procesan cobros reales en esta vista previa.',
         },
       },
     ],

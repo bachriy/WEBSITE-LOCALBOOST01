@@ -302,143 +302,263 @@ export function BlogPage({ lang, initialSlug, onNavigate }: BlogPageProps) {
   }
 
   return (
-    <div className="bg-[#F7F9FC] text-[#202B3C]">
-      <section className="relative overflow-hidden bg-[#0B1426] text-white py-16 border-b border-white/10">
+    <div className="bg-[#F7F9FC] dark:bg-black text-[#202B3C] dark:text-slate-100">
+      <section className="relative overflow-hidden bg-[#0B1426] text-white py-14 sm:py-16 border-b border-white/10">
         <SectionBackdrop variant="dark" withBeams />
-        <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div>
-            <SectionOrnament visible dark />
-            <h1 className="font-display text-4xl font-extrabold tracking-tight lb-headline-enter-right">
-              {lang === 'fr' ? (
-                <>
-                  Guides pratiques de{' '}
-                  <span className="bg-gradient-to-r from-[#2DD4BF] via-[#618EFF] to-[#2DD4BF] bg-[length:200%_auto] bg-clip-text text-transparent lb-gradient-flow">
-                    croissance locale
-                  </span>
-                </>
-              ) : lang === 'es' ? (
-                <>
-                  Guías prácticas de{' '}
-                  <span className="bg-gradient-to-r from-[#2DD4BF] via-[#618EFF] to-[#2DD4BF] bg-[length:200%_auto] bg-clip-text text-transparent lb-gradient-flow">
-                    crecimiento local
-                  </span>
-                </>
-              ) : (
-                <>
-                  Practical{' '}
-                  <span className="bg-gradient-to-r from-[#2DD4BF] via-[#618EFF] to-[#2DD4BF] bg-[length:200%_auto] bg-clip-text text-transparent lb-gradient-flow">
-                    local growth guides
-                  </span>
-                </>
-              )}
-            </h1>
-            <p className="mt-2 text-sm text-slate-300 max-w-2xl animate-fade-up">
-              {lang === 'fr'
-                ? `${BLOG_ARTICLES.length} articles pratiques pour gagner du temps, ne plus manquer d’appels, offrir un accueil à la voix naturelle et attirer plus de clients locaux.`
-                : lang === 'es'
-                  ? `${BLOG_ARTICLES.length} artículos prácticos para ahorrar tiempo, no perder llamadas, ofrecer una voz natural y captar más clientes locales.`
-                  : `${BLOG_ARTICLES.length} practical guides to save time, never miss a call, greet customers with a natural voice, and win more local business.`}
-            </p>
-          </div>
-          <div className="relative w-full md:w-72 shrink-0">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-            <input
-              type="search"
-              aria-label={lang === 'fr' ? 'Rechercher un guide' : lang === 'es' ? 'Buscar guía' : 'Search guides'}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={lang === 'fr' ? 'Rechercher un guide...' : lang === 'es' ? 'Buscar guía...' : 'Search guides...'}
-              className="w-full rounded-lg border border-white/15 bg-white/10 pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-[#16B8A6] focus:outline-none"
-            />
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 pt-8">
-        <div className="flex flex-wrap items-center gap-4 border-b border-[#E5EAF1]">
-          <button
-            type="button"
-            onClick={() => setSelectedCategory('all')}
-            className={`pb-3 text-xs sm:text-sm font-semibold border-b-2 transition-colors whitespace-nowrap ${
-              selectedCategory === 'all'
-                ? 'border-[#16B8A6] text-[#0E7A6E]'
-                : 'border-transparent text-[#64748B] hover:text-[#14213D]'
-            }`}
-          >
-            {lang === 'fr' ? `Tous (${BLOG_ARTICLES.length})` : lang === 'es' ? `Todos (${BLOG_ARTICLES.length})` : `All (${BLOG_ARTICLES.length})`}
-          </button>
-          {categories.map((cat) => {
-            const count = BLOG_ARTICLES.filter((a) => a.category.en === cat.en).length;
-            const active = selectedCategory === cat.en;
-            return (
-              <button
-                key={cat.en}
-                type="button"
-                onClick={() => setSelectedCategory(cat.en)}
-                className={`pb-3 text-xs sm:text-sm font-semibold border-b-2 transition-colors whitespace-nowrap ${
-                  active
-                    ? 'border-[#16B8A6] text-[#0E7A6E]'
-                    : 'border-transparent text-[#64748B] hover:text-[#14213D]'
-                }`}
-              >
-                {t(cat, lang)} ({count})
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-12">
-        {filtered.length === 0 ? (
-          <p className="text-center text-sm text-[#64748B] py-12">
+        <div className="relative mx-auto max-w-[1280px] px-5 sm:px-6 lg:px-8">
+          <SectionOrnament visible dark />
+          <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-balance">
+            {lang === 'fr' ? (
+              <>
+                Guides pratiques de{' '}
+                <span className="bg-gradient-to-r from-[#2DD4BF] via-[#618EFF] to-[#2DD4BF] bg-[length:200%_auto] bg-clip-text text-transparent lb-gradient-flow">
+                  croissance locale
+                </span>
+              </>
+            ) : lang === 'es' ? (
+              <>
+                Guías prácticas de{' '}
+                <span className="bg-gradient-to-r from-[#2DD4BF] via-[#618EFF] to-[#2DD4BF] bg-[length:200%_auto] bg-clip-text text-transparent lb-gradient-flow">
+                  crecimiento local
+                </span>
+              </>
+            ) : (
+              <>
+                Practical{' '}
+                <span className="bg-gradient-to-r from-[#2DD4BF] via-[#618EFF] to-[#2DD4BF] bg-[length:200%_auto] bg-clip-text text-transparent lb-gradient-flow">
+                  local growth guides
+                </span>
+              </>
+            )}
+          </h1>
+          <p className="mt-3 text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
             {lang === 'fr'
-              ? 'Aucun article ne correspond à votre recherche.'
+              ? `${BLOG_ARTICLES.length} articles pratiques pour gagner du temps, ne plus manquer d’appels, offrir un accueil à la voix naturelle et attirer plus de clients locaux.`
               : lang === 'es'
-                ? 'Ningún artículo coincide con tu búsqueda.'
-                : 'No articles match your search.'}
+                ? `${BLOG_ARTICLES.length} artículos prácticos para ahorrar tiempo, no perder llamadas, ofrecer una voz natural y captar más clientes locales.`
+                : `${BLOG_ARTICLES.length} practical guides to save time, never miss a call, greet customers with a natural voice, and win more local business.`}
           </p>
-        ) : (
-          <div
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-            style={{ perspective: '1400px' }}
-          >
-            {filtered.map((article, idx) => (
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-[1280px] px-5 sm:px-6 lg:px-8 py-10 lg:py-14">
+        <div className="grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
+          {/* Editorial Sticky Left Sidebar */}
+          <aside className="lg:sticky lg:top-24 space-y-6">
+            {/* Search Input */}
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B] dark:text-slate-400" aria-hidden="true" />
+              <input
+                type="search"
+                aria-label={lang === 'fr' ? 'Rechercher un guide' : lang === 'es' ? 'Buscar guía' : 'Search guides'}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={lang === 'fr' ? 'Rechercher un guide...' : lang === 'es' ? 'Buscar guía...' : 'Search guides...'}
+                className="w-full rounded-xl border border-[#E5EAF1] dark:border-[#1f2735] bg-white dark:bg-[#0B0F16] pl-10 pr-4 py-2.5 text-sm text-[#0B1426] dark:text-white placeholder:text-[#64748B] dark:placeholder:text-slate-500 focus:border-[#16B8A6] focus:outline-none transition-colors"
+              />
+            </div>
+
+            {/* Category Navigation Card */}
+            <nav
+              aria-label={lang === 'fr' ? 'Catégories du blog' : lang === 'es' ? 'Categorías del blog' : 'Blog categories'}
+              className="rounded-2xl border border-[#E5EAF1] dark:border-[#1f2735] bg-white dark:bg-[#0B0F16] p-4"
+            >
+              <div className="flex items-center justify-between px-2.5 pb-3 border-b border-[#E5EAF1] dark:border-white/10">
+                <p className="text-xs font-bold text-[#0B1426] dark:text-white">
+                  {lang === 'fr' ? 'Catégories' : lang === 'es' ? 'Categorías' : 'Categories'}
+                </p>
+                {(selectedCategory !== 'all' || search.trim() !== '') && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedCategory('all');
+                      setSearch('');
+                    }}
+                    className="text-[11px] font-semibold text-[#0E7A6E] dark:text-[#2DD4BF] hover:underline whitespace-nowrap"
+                  >
+                    {lang === 'fr' ? 'Réinitialiser' : lang === 'es' ? 'Limpiar' : 'Reset'}
+                  </button>
+                )}
+              </div>
+
+              <ul className="mt-2.5 space-y-0.5 max-h-[340px] lg:max-h-none overflow-y-auto pr-0.5">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCategory('all')}
+                    className={`w-full flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] transition-colors ${
+                      selectedCategory === 'all'
+                        ? 'bg-[#16B8A6]/12 dark:bg-[#16B8A6]/18 text-[#0E7A6E] dark:text-[#2DD4BF] font-semibold'
+                        : 'text-[#475569] dark:text-slate-300 hover:bg-[#F1F5F9] dark:hover:bg-white/5 hover:text-[#0B1426] dark:hover:text-white'
+                    }`}
+                  >
+                    <span className="truncate">
+                      {lang === 'fr' ? 'Tous les guides' : lang === 'es' ? 'Todas las guías' : 'All guides'}
+                    </span>
+                    <span className="font-mono-data text-[11px] tabular-nums opacity-80 shrink-0">
+                      {BLOG_ARTICLES.length}
+                    </span>
+                  </button>
+                </li>
+                {categories.map((cat) => {
+                  const count = BLOG_ARTICLES.filter((a) => a.category.en === cat.en).length;
+                  const active = selectedCategory === cat.en;
+                  return (
+                    <li key={cat.en}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedCategory(cat.en)}
+                        className={`w-full flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] transition-colors ${
+                          active
+                            ? 'bg-[#16B8A6]/12 dark:bg-[#16B8A6]/18 text-[#0E7A6E] dark:text-[#2DD4BF] font-semibold'
+                            : 'text-[#475569] dark:text-slate-300 hover:bg-[#F1F5F9] dark:hover:bg-white/5 hover:text-[#0B1426] dark:hover:text-white'
+                        }`}
+                      >
+                        <span className="truncate">{t(cat, lang)}</span>
+                        <span className="font-mono-data text-[11px] tabular-nums opacity-80 shrink-0">
+                          {count}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            {/* Quiet Editorial CTA in Sidebar */}
+            <div className="hidden lg:block rounded-2xl border border-[#E5EAF1] dark:border-[#1f2735] bg-white dark:bg-[#0B0F16] p-5 space-y-3">
+              <p className="font-display text-sm font-bold text-[#0B1426] dark:text-white leading-snug">
+                {lang === 'fr'
+                  ? 'Prêt à passer à l’action ?'
+                  : lang === 'es'
+                    ? '¿Listo para aplicarlo?'
+                    : 'Ready to put these guides to work?'}
+              </p>
+              <p className="text-xs text-[#64748B] dark:text-slate-400 leading-relaxed">
+                {lang === 'fr'
+                  ? 'Découvrez nos tarifs SEO local, sites web, CRM PRO et outils gratuits.'
+                  : lang === 'es'
+                    ? 'Consulta nuestros precios de SEO local, webs, CRM PRO y herramientas gratis.'
+                    : 'Compare pricing for Local SEO, Websites, PRO CRM, and free tools.'}
+              </p>
               <button
-                key={article.slug}
                 type="button"
-                style={{ animationDelay: `${Math.min(idx, 8) * 75}ms` }}
-                onClick={() => openArticle(article.slug)}
-                className="group relative text-left rounded-2xl border border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0B0F16] overflow-hidden hover:border-[#16B8A6]/60 hover:-translate-y-1.5 hover:shadow-[0_20px_48px_rgba(20,33,61,0.12)] dark:hover:shadow-[0_20px_48px_rgba(0,0,0,0.65)] transition-all duration-300 flex flex-col justify-between lb-depth-emerge"
+                onClick={() => navigateInternal({ page: 'pricing' })}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0E7A6E] dark:text-[#2DD4BF] hover:underline"
               >
-                <div>
-                  <div className="relative overflow-hidden aspect-[16/9] bg-[#14213D]">
-                    <img
-                      src={article.image}
-                      alt={article.imageAlt ? t(article.imageAlt, lang) : t(article.title, lang)}
-                      referrerPolicy="no-referrer"
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                    />
-                  </div>
-                  <div className="p-6">
-                    <p className="text-xs text-[#64748B]">
-                      {t(article.category, lang)} · <time dateTime={article.date}>{article.date}</time> · {article.readTime}
-                    </p>
-                    <h2 className="mt-2 font-display text-lg font-bold text-[#14213D] group-hover:text-[#0E7A6E] transition-colors leading-snug">
-                      {t(article.title, lang)}
-                    </h2>
-                    <p className="mt-2 text-sm text-[#475569] leading-relaxed">{t(article.excerpt, lang)}</p>
-                  </div>
-                </div>
-                <div className="px-6 pb-6 inline-flex items-center gap-1.5 text-xs font-semibold text-[#14213D]">
-                  <span>{lang === 'fr' ? 'Lire l’article' : lang === 'es' ? 'Leer artículo' : 'Read guide'}</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </div>
+                <span>{lang === 'fr' ? 'Voir les tarifs' : lang === 'es' ? 'Ver precios' : 'View pricing'}</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
-            ))}
+            </div>
+          </aside>
+
+          {/* Main Article Feed */}
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-[#E5EAF1] dark:border-white/10">
+              <p className="text-sm font-semibold text-[#0B1426] dark:text-white">
+                {selectedCategory === 'all'
+                  ? lang === 'fr'
+                    ? 'Tous les articles'
+                    : lang === 'es'
+                      ? 'Todos los artículos'
+                      : 'All guides'
+                  : t(
+                      categories.find((c) => c.en === selectedCategory) ?? {
+                        en: selectedCategory,
+                        fr: selectedCategory,
+                        es: selectedCategory,
+                      },
+                      lang
+                    )}
+                <span className="ml-2 font-mono-data text-xs font-normal text-[#64748B] dark:text-slate-400 tabular-nums">
+                  · {filtered.length}{' '}
+                  {filtered.length === 1
+                    ? lang === 'fr' ? 'guide' : lang === 'es' ? 'guía' : 'guide'
+                    : lang === 'fr' ? 'guides' : lang === 'es' ? 'guías' : 'guides'}
+                </span>
+              </p>
+              {search.trim() !== '' && (
+                <p className="text-xs text-[#64748B] dark:text-slate-400">
+                  {lang === 'fr'
+                    ? `Recherche : « ${search.trim()} »`
+                    : lang === 'es'
+                      ? `Búsqueda: «${search.trim()}»`
+                      : `Filtered by “${search.trim()}”`}
+                </p>
+              )}
+            </div>
+
+            {filtered.length === 0 ? (
+              <div className="rounded-2xl border border-[#E5EAF1] dark:border-[#1f2735] bg-white dark:bg-[#0B0F16] px-6 py-16 text-center">
+                <p className="text-sm font-medium text-[#0B1426] dark:text-white">
+                  {lang === 'fr'
+                    ? 'Aucun article ne correspond à votre recherche.'
+                    : lang === 'es'
+                      ? 'Ningún artículo coincide con tu búsqueda.'
+                      : 'No articles match your search.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategory('all');
+                    setSearch('');
+                  }}
+                  className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#16B8A6] px-4 py-2 text-xs font-bold text-[#0B1426] hover:bg-[#19ccb8] transition-colors"
+                >
+                  <span>
+                    {lang === 'fr' ? 'Afficher tous les articles' : lang === 'es' ? 'Ver todos los artículos' : 'Show all guides'}
+                  </span>
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {filtered.map((article, idx) => (
+                  <button
+                    key={article.slug}
+                    type="button"
+                    style={{ animationDelay: `${Math.min(idx, 6) * 55}ms` }}
+                    onClick={() => openArticle(article.slug)}
+                    className="group relative text-left rounded-2xl border border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0B0F16] overflow-hidden hover:border-[#16B8A6]/60 hover:-translate-y-1 hover:shadow-[0_18px_42px_rgba(20,33,61,0.10)] dark:hover:shadow-[0_18px_42px_rgba(0,0,0,0.55)] transition-all duration-200 flex flex-col justify-between lb-depth-emerge"
+                  >
+                    <div>
+                      <div className="relative overflow-hidden aspect-[16/9] bg-[#14213D]">
+                        <img
+                          src={article.image}
+                          alt={article.imageAlt ? t(article.imageAlt, lang) : t(article.title, lang)}
+                          referrerPolicy="no-referrer"
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        />
+                      </div>
+                      <div className="p-6">
+                        <p className="text-xs text-[#64748B] dark:text-slate-400">
+                          <span className="font-semibold text-[#0E7A6E] dark:text-[#2DD4BF]">
+                            {t(article.category, lang)}
+                          </span>
+                          {' · '}
+                          <time dateTime={article.date}>{article.date}</time>
+                          {' · '}
+                          {article.readTime}
+                        </p>
+                        <h2 className="mt-2 font-display text-lg font-bold text-[#14213D] dark:text-white group-hover:text-[#0E7A6E] dark:group-hover:text-[#2DD4BF] transition-colors leading-snug">
+                          {t(article.title, lang)}
+                        </h2>
+                        <p className="mt-2 text-sm text-[#475569] dark:text-slate-300 leading-relaxed line-clamp-3">
+                          {t(article.excerpt, lang)}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="px-6 pb-6 inline-flex items-center gap-1.5 text-xs font-semibold text-[#14213D] dark:text-slate-200 group-hover:text-[#0E7A6E] dark:group-hover:text-[#2DD4BF] transition-colors">
+                      <span>{lang === 'fr' ? 'Lire l’article' : lang === 'es' ? 'Leer artículo' : 'Read guide'}</span>
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </section>
     </div>
   );

@@ -12,8 +12,9 @@ import {
   Sparkles,
   PlugZap,
 } from 'lucide-react';
-import type { CheckoutSelection, Lang } from '../types/site';
+import type { CheckoutSelection, Lang, RouteState } from '../types/site';
 import { t } from '../data/translations';
+import { CRM_ARTICLE_SLUG_BY_SERVICE_NUM } from '../data/crmBlogArticles';
 import {
   CRM_CHAPTERS,
   CRM_INTEGRATION_PARTNERS,
@@ -31,6 +32,7 @@ import { CrmProPricingSection } from './CrmProPricingSection';
 interface CrmShowcaseSectionsProps {
   lang: Lang;
   onOpenAuth: (mode: 'login' | 'signup', selection?: CheckoutSelection) => void;
+  onNavigate?: (r: RouteState) => void;
 }
 
 const INITIAL_PIPELINE = [
@@ -50,6 +52,7 @@ const PIPELINE_STAGES = [
 export function CrmShowcaseSections({
   lang,
   onOpenAuth,
+  onNavigate,
 }: CrmShowcaseSectionsProps) {
   const [leads, setLeads] = useState(INITIAL_PIPELINE);
   const [ocrMode, setOcrMode] = useState<'local' | 'ai' | 'pwa' | 'integrations'>('pwa');
@@ -702,20 +705,37 @@ export function CrmShowcaseSections({
                       : 'Connect additional scheduling, quoting, or invoicing platforms to automate SMS, follow-ups, and 5★ reviews.'}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => scrollToSection('service-pricing')}
-                  className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#2DD4BF] hover:text-white transition-colors"
-                >
-                  <span>
-                    {lang === 'fr'
-                      ? 'Voir l’offre PRO'
-                      : lang === 'es'
-                      ? 'Ver plan PRO'
-                      : 'See PRO plan'}
-                  </span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
+                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+                  {onNavigate && CRM_ARTICLE_SLUG_BY_SERVICE_NUM.integrations && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onNavigate({ page: 'blog', articleSlug: CRM_ARTICLE_SLUG_BY_SERVICE_NUM.integrations });
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-white hover:text-[#2DD4BF] transition-colors"
+                    >
+                      <span>
+                        {lang === 'fr' ? 'Lire le guide' : lang === 'es' ? 'Leer guía' : 'Read guide'}
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('service-pricing')}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2DD4BF] hover:text-white transition-colors"
+                  >
+                    <span>
+                      {lang === 'fr'
+                        ? 'Voir l’offre PRO'
+                        : lang === 'es'
+                        ? 'Ver plan PRO'
+                        : 'See PRO plan'}
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
               </article>
             </RevealBlock>
           </div>
@@ -832,18 +852,35 @@ export function CrmShowcaseSections({
                           {t(srv.summary, lang)}
                         </p>
                       </div>
-                      <ul className="mt-5 pt-4 border-t border-[#E5EAF1] dark:border-white/10 space-y-1.5 text-xs text-[#334155] dark:text-slate-300">
-                        {srv.highlights.map((h) => (
-                          <li key={h.en} className="flex items-start gap-2">
-                            <Check
-                              className="h-3.5 w-3.5 shrink-0 mt-0.5"
-                              style={{ color: chapter.accent }}
-                              aria-hidden="true"
-                            />
-                            <span>{t(h, lang)}</span>
-                          </li>
-                        ))}
-                      </ul>
+                      <div className="mt-5 pt-4 border-t border-[#E5EAF1] dark:border-white/10 space-y-3">
+                        <ul className="space-y-1.5 text-xs text-[#334155] dark:text-slate-300">
+                          {srv.highlights.map((h) => (
+                            <li key={h.en} className="flex items-start gap-2">
+                              <Check
+                                className="h-3.5 w-3.5 shrink-0 mt-0.5"
+                                style={{ color: chapter.accent }}
+                                aria-hidden="true"
+                              />
+                              <span>{t(h, lang)}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        {onNavigate && CRM_ARTICLE_SLUG_BY_SERVICE_NUM[srv.num] && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onNavigate({ page: 'blog', articleSlug: CRM_ARTICLE_SLUG_BY_SERVICE_NUM[srv.num] });
+                              window.scrollTo({ top: 0, behavior: 'smooth' });
+                            }}
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0E7A6E] dark:text-[#2DD4BF] hover:text-[#0B1426] dark:hover:text-white transition-colors"
+                          >
+                            <span>
+                              {lang === 'fr' ? 'Lire le guide SEO' : lang === 'es' ? 'Leer guía SEO' : 'Read SEO guide'}
+                            </span>
+                            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
                     </article>
                   </RevealBlock>
                 ))}
@@ -913,12 +950,28 @@ export function CrmShowcaseSections({
                   className="flex items-start justify-between gap-3 border-b border-[#E5EAF1] dark:border-white/10 pb-3.5"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[#0B1426] dark:text-white">
-                      <span className="font-mono-data text-xs mr-2" style={{ color: ch.accent }}>
-                        {srv.num}.
-                      </span>
-                      {t(srv.title, lang)}
-                    </p>
+                    {onNavigate && CRM_ARTICLE_SLUG_BY_SERVICE_NUM[srv.num] ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onNavigate({ page: 'blog', articleSlug: CRM_ARTICLE_SLUG_BY_SERVICE_NUM[srv.num] });
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className="text-left text-sm font-semibold text-[#0B1426] dark:text-white hover:text-[#0E7A6E] dark:hover:text-[#2DD4BF] transition-colors"
+                      >
+                        <span className="font-mono-data text-xs mr-2" style={{ color: ch.accent }}>
+                          {srv.num}.
+                        </span>
+                        {t(srv.title, lang)}
+                      </button>
+                    ) : (
+                      <p className="text-sm font-semibold text-[#0B1426] dark:text-white">
+                        <span className="font-mono-data text-xs mr-2" style={{ color: ch.accent }}>
+                          {srv.num}.
+                        </span>
+                        {t(srv.title, lang)}
+                      </p>
+                    )}
                     <p className="mt-0.5 text-xs text-[#64748B] dark:text-slate-400">
                       {t(ch.navLabel, lang)}
                     </p>
@@ -930,8 +983,6 @@ export function CrmShowcaseSections({
                         : lang === 'es'
                         ? 'Activo'
                         : 'Live'
-                      : lang === 'fr'
-                      ? 'API'
                       : 'API'}
                   </span>
                 </div>
@@ -958,9 +1009,24 @@ export function CrmShowcaseSections({
                 </p>
               </div>
             </div>
-            <span className="shrink-0 text-xs font-semibold text-[#0E7A6E] dark:text-[#2DD4BF]">
-              {lang === 'fr' ? 'Inclus PRO' : lang === 'es' ? 'Incluido PRO' : 'Included in PRO'}
-            </span>
+            <div className="flex items-center gap-4 shrink-0">
+              {onNavigate && CRM_ARTICLE_SLUG_BY_SERVICE_NUM.integrations && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onNavigate({ page: 'blog', articleSlug: CRM_ARTICLE_SLUG_BY_SERVICE_NUM.integrations });
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B1426] dark:text-white hover:text-[#0E7A6E] dark:hover:text-[#2DD4BF] transition-colors"
+                >
+                  <span>{lang === 'fr' ? 'Lire le guide' : lang === 'es' ? 'Leer guía' : 'Read guide'}</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
+              <span className="text-xs font-semibold text-[#0E7A6E] dark:text-[#2DD4BF]">
+                {lang === 'fr' ? 'Inclus PRO' : lang === 'es' ? 'Incluido PRO' : 'Included in PRO'}
+              </span>
+            </div>
           </div>
         </div>
       </section>

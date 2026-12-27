@@ -192,6 +192,7 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
         <CrmShowcaseSections
           lang={lang}
           onOpenAuth={onOpenAuth}
+          onNavigate={onNavigate}
         />
       ) : serviceId === 'local-seo-gmb' ? (
         <section className="relative flex min-h-[calc(100vh-64px)] w-full flex-col items-center justify-center overflow-hidden bg-[#05080D] text-white">

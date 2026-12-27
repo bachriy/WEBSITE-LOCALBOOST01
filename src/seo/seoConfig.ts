@@ -1,4 +1,5 @@
 import type { Lang, LegalPageId, LocalizedText, RouteState, ServiceId } from '../types/site';
+import { CRM_SEO_ARTICLES } from '../data/crmSeoArticles';
 
 export const SITE_NAME = 'LocalBoost';
 export const DEFAULT_OG_IMAGE = '/pwa-512x512.png';
@@ -53,7 +54,7 @@ export interface SeoArticleEntry {
 }
 
 /**
- * Pure metadata catalog for all 26 SEO & plan-service guides so Node (server.ts) can emit
+ * Pure metadata catalog for all 52 SEO & CRM service guides so Node (server.ts) can emit
  * sitemap.xml, llms.txt, llms-full.txt, and SSR meta tags without importing Vite image assets.
  */
 export const SEO_ARTICLES: readonly SeoArticleEntry[] = [
@@ -447,6 +448,13 @@ export const SEO_ARTICLES: readonly SeoArticleEntry[] = [
       es: 'Atiende cada llamada 24/7 con una recepcionista de voz IA natural y multilingüe que recoge datos y envía resúmenes instantáneos.',
     },
   },
+  ...CRM_SEO_ARTICLES.map((item) => ({
+    slug: item.slug,
+    date: item.date,
+    category: item.category,
+    title: item.title,
+    description: item.excerpt,
+  })),
 ];
 
 export const SEO_SERVICE_META: Record<
@@ -493,16 +501,16 @@ export const SEO_SERVICE_META: Record<
     },
   },
   crm: {
-    name: { en: 'Local Business CRM', fr: 'CRM pour pros locaux', es: 'CRM para negocios locales' },
+    name: { en: 'CRM & TOOLS (25 Services)', fr: 'CRM & TOOLS (25 services)', es: 'CRM & TOOLS (25 servicios)' },
     title: {
-      en: 'Simple CRM, Scheduling & Quotes | LocalBoost',
-      fr: 'CRM simple, planning et devis locaux | LocalBoost',
-      es: 'CRM simple, agenda y presupuestos | LocalBoost',
+      en: 'CRM & TOOLS: 25 AI Services & Integrations | LocalBoost',
+      fr: 'CRM & TOOLS : 25 services IA & intégrations | LocalBoost',
+      es: 'CRM & TOOLS: 25 servicios IA e integraciones | LocalBoost',
     },
     description: {
-      en: 'Manage local leads, team scheduling, clean quotes, customer history, review requests, and follow-up campaigns inside one calm CRM.',
-      fr: 'Pilotez prospects, planning d’équipe, devis clairs, historique client, avis Google et campagnes de relance dans un seul CRM.',
-      es: 'Gestiona prospectos, agenda de equipo, presupuestos claros, historial, reseñas y campañas desde un único CRM pensado para locales.',
+      en: 'One PRO plan ($149/mo, $126/mo 3-mo, $119/mo annual) with 25 CRM, Voice AI & review tools plus ServiceTitan, Jobber, Housecall Pro, Gingr & more.',
+      fr: 'Une offre unique PRO (149 $/mois, 126 $/mois sur 3 mois, 119 $/mois annuel) : 25 services CRM, IA vocale, avis et ServiceTitan, Jobber, Housecall Pro, Gingr.',
+      es: 'Un único plan PRO ($149/mes, $126/mes trimestral, $119/mes anual): 25 servicios CRM, voz IA, reseñas y ServiceTitan, Jobber, Housecall Pro, Gingr.',
     },
   },
   'card-scanner': {
@@ -922,16 +930,16 @@ export function getPageSeo(route: RouteState, lang: Lang, rawOrigin: string): Co
   } else if (route.page === 'pricing') {
     title =
       lang === 'fr'
-        ? 'Tarifs & Formules SEO local | LocalBoost'
+        ? 'Tarifs SEO local, Sites web & CRM PRO | LocalBoost'
         : lang === 'es'
-        ? 'Precios y planes de SEO local | LocalBoost'
-        : 'Pricing & Local Growth Packages | LocalBoost';
+        ? 'Precios SEO local, Webs y CRM PRO | LocalBoost'
+        : 'Local SEO, Websites & CRM PRO Pricing | LocalBoost';
     description =
       lang === 'fr'
-        ? 'Comparez nos 3 formules claires (Gratuit 0 $, Growth dès 127 $/mois, Pro dès 189 $/mois) et nos sites web SEO/GEO/AEO mensuels sans frais cachés.'
+        ? 'Tarifs clairs pour nos 3 services : SEO local & avis dès 127 $/mois, Sites web dès 139 $/mois, CRM PRO (25 services + intégrations) dès 119 $/mois et outils gratuits à 0 $.'
         : lang === 'es'
-        ? 'Compara nuestros 3 planes transparentes (Gratis $0, Growth desde $127/mes, Pro desde $189/mes) y webs SEO/GEO/AEO mensuales sin costes ocultos.'
-        : 'Compare 3 transparent plans (Free $0, Growth from $127/mo, Pro from $189/mo) and monthly WEB SITES bundles with zero setup fees.';
+        ? 'Precios claros para nuestros 3 servicios: SEO local y reseñas desde $127/mes, Webs desde $139/mes, CRM PRO (25 servicios + integraciones) desde $119/mes y herramientas gratis.'
+        : 'Clear pricing for all 3 core services: Local SEO & Reviews from $127/mo, Websites from $139/mo, PRO CRM & AI Tools (25 services + integrations) from $119/mo, plus $0 free tools.';
     jsonLd.push(
       {
         '@context': 'https://schema.org',
@@ -939,9 +947,34 @@ export function getPageSeo(route: RouteState, lang: Lang, rawOrigin: string): Co
         name: `${SITE_NAME} Pricing`,
         url: canonicalUrl,
         itemListElement: [
-          { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'USD' },
-          { '@type': 'Offer', name: 'Growth', price: '127', priceCurrency: 'USD' },
-          { '@type': 'Offer', name: 'Pro', price: '189', priceCurrency: 'USD' },
+          {
+            '@type': 'Offer',
+            name: 'Free Tools',
+            description: 'Dynamic QR Codes, Digital vCard, and 8 free local SEO tools.',
+            price: '0',
+            priceCurrency: 'USD',
+          },
+          {
+            '@type': 'Offer',
+            name: 'Local SEO & Reviews (Growth)',
+            description: '116-factor audit, 49-pt geo-grid, SMS review automation, and 24/7 GBP protection.',
+            price: '127',
+            priceCurrency: 'USD',
+          },
+          {
+            '@type': 'Offer',
+            name: 'WEB SITES (Essential / PRO SEO / Signature 3D)',
+            description: '15, 20 or 40-page SEO/GEO/AEO websites with zero setup fee.',
+            price: '139',
+            priceCurrency: 'USD',
+          },
+          {
+            '@type': 'Offer',
+            name: 'CRM & AI Tools — PRO',
+            description: 'Single all-inclusive plan: 25 services + ServiceTitan, Jobber, Housecall Pro, Gingr & more ($149/mo, $126/mo 3-mo, $119/mo annual).',
+            price: '119',
+            priceCurrency: 'USD',
+          },
         ],
       },
       buildBreadcrumb(origin, [
@@ -1217,10 +1250,10 @@ export function buildLlmsTxt(rawOrigin: string): string {
 ## Key Pages
 - [Home](${origin}/): Overview of the LocalBoost local visibility, trust, and conversion platform.
 - [Features](${origin}/features): 8 capability suites covering audits, geo-grids, AI search visibility, reviews, websites, voice AI, and CRM.
-- [Pricing](${origin}/pricing): Transparent SaaS plans — Free ($0), Growth ($169/mo, $139/mo quarterly, $127/mo annual), Pro ($237/mo, $199/mo quarterly, $189/mo annual) — plus monthly WEB SITES bundles.
+- [Pricing](${origin}/pricing): Pricing for all 3 core services — Local SEO & Reviews (Growth from $127/mo), Websites ($139/$189/$249/mo), CRM & AI Tools PRO ($149/mo, $126/mo 3-mo, $119/mo annual with 25 services + ServiceTitan, Jobber, Housecall Pro, Gingr & more), plus Free Tools ($0).
 - [Solutions by Industry](${origin}/solutions): Tailored stacks for Home Services, Local Businesses, SEO Agencies, Consultants, Multi-location Brands, Restaurants, Hotels, Professional Services, and Retail.
 - [Free Tools](${origin}/tools): 8 free browser-based local SEO utilities plus dynamic QR code generator and digital vCard creator.
-- [Blog & Practical Guides](${origin}/blog): ${SEO_ARTICLES.length} SEO & GEO guides covering every service included in our Free, Growth, and Pro plans.
+- [Blog & Practical Guides](${origin}/blog): ${SEO_ARTICLES.length} SEO & GEO guides covering every CRM, Voice AI, review automation, and local visibility service.
 - [Full AI Knowledge Base](${origin}/llms-full.txt): Complete structured overview of plans, features, SEO/GEO/AEO pillars, and guides.
 - [Contact](${origin}/legal/contact): Reach the LocalBoost team.
 
@@ -1259,10 +1292,10 @@ Website: ${origin}
 LocalBoost is an all-in-one local search visibility, Google Maps ranking, review automation, conversion websites (WEB SITES), AI voice receptionist, local CRM (CRM & TOOLS), dynamic QR code, and digital vCard platform built for home services, clinics, restaurants, retail businesses, and multi-location agencies.
 
 ## Plans & Transparent Pricing
-- **Free ($0/mo)**: Dynamic QR Codes, Digital vCard, 8 free local SEO tools, Initial Google Business Profile audit, Interactive client portal preview, No credit card required.
-- **Growth ($169/mo monthly · $139/mo quarterly [$417] · $127/mo annual [$1,524])**: Includes all former Starter features — GMB profile creation & optimization, 116-factor audit & weekly fixes, 49-point local geo-grid + custom radius, 5-star review requests (300/mo SMS/email), past-customer reactivation (300/mo SMS/email), missed-call SMS recovery & alerts, Google Posts auto-publishing (3/week), Google Photos & video clip updates (3/week), review replies in your tone with auto-send, AI visibility (ChatGPT, Claude, Perplexity, Gemini), Google Maps & Search tracking, live stats, competitor activity tracking, review response support, 24/7 GMB profile protection & WhatsApp alerts, local citations management, report manager, review manager, affiliate info, add/remove locations anytime, cancel anytime.
-- **Pro ($237/mo monthly · $199/mo quarterly [$597] · $189/mo annual [$2,268])**: Everything included in Growth plus WEB SITES, Schema markup generator (JSON-LD), website review widgets, review-to-social publishing, CRM & TOOLS, smart tasks, automatic directory submissions (20 at 1 month, 45 at 3 months, 120 at 12 months), ongoing annual verification checks (phone & address NAP verification), and 24/7 AI voice receptionist with call summaries.
-- **Standalone WEB SITES**: Essential 15 pages ($139/mo), PRO SEO 20 pages ($189/mo), Signature 3D 40 pages ($249/mo). Zero setup fee, unlimited revisions in 48 business hours, full ownership after 24 months.
+- **Local SEO & Reviews — Growth ($169/mo monthly · $139/mo quarterly · $127/mo annual)**: GMB optimization, 116-factor audit, 49-pt geo-grid, SMS review requests & reactivation (300/mo each), Google Posts & Photos (3/week), AI visibility, and 24/7 GMB WhatsApp protection.
+- **WEB SITES (Essential $139/mo · PRO SEO $189/mo · Signature 3D $249/mo)**: 15, 20, or 40-page SEO/GEO/AEO conversion sites. Zero setup fee, unlimited revisions in 48 business hours, full ownership after 24 months (or buyout option).
+- **CRM & AI Tools — PRO ($149/mo monthly · $126/mo 3-month [$378] · $119/mo annual [$1,428])**: Single all-inclusive offer covering all 25 CRM, Voice AI, omnichannel messaging, reputation, review automation, and social planning services — plus field-service software integrations with **ServiceTitan, Jobber, Housecall Pro, Gingr, and more**.
+- **Free Tools ($0)**: Dynamic QR Codes, Digital vCard, initial Google Business Profile audit, and 8 free browser-based local SEO utilities with no credit card.
 
 ## 6-Pillar SEO, Local & AI Search (GEO/AEO) Architecture
 1. **Content & Search Intent**: Keyword research, search intent mapping, helpful blog posts (${SEO_ARTICLES.length} guides), updating old pages.

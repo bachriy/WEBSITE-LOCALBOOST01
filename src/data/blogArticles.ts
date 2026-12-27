@@ -1,5 +1,6 @@
 import type { LocalizedText } from '../types/site';
 import { ASSETS } from './assets';
+import { CRM_BLOG_ARTICLES } from './crmBlogArticles';
 
 export interface BlogArticle {
   slug: string;
@@ -275,9 +276,9 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         es: 'Los dueños locales agradecen una interfaz clara centrada en generar llamadas, mientras que las agencias pueden mostrar avances mensuales sencillos a cada cliente sin hojas de cálculo densas.',
       },
       {
-        en: 'Whenever you are ready, upgrade directly from the same workspace to Growth ($169/mo, $139/mo quarterly, or $127/mo annual) or Pro ($237/mo, $199/mo quarterly, or $189/mo annual) and keep every QR code and vCard you already created.',
-        fr: 'Quand vous êtes prêt, passez depuis le même espace à Growth (169 $/mois, 139 $ trimestriel ou 127 $ annuel) ou Pro (237 $/mois, 199 $ trimestriel ou 189 $ annuel) en conservant tous vos codes QR et vCards.',
-        es: 'Cuando estés listo, pasa desde el mismo panel a Growth ($169/mes, $139 trimestral o $127 anual) o Pro ($237/mes, $199 trimestral o $189 anual) conservando todos los QR y vCards creados.',
+        en: 'Whenever you are ready, upgrade directly from the same workspace to the single all-inclusive PRO plan ($149/mo monthly, $126/mo on a 3-month commitment, or $119/mo annual) covering all 25 CRM & AI services plus ServiceTitan, Jobber, Housecall Pro, Gingr & more.',
+        fr: 'Quand vous êtes prêt, passez depuis le même espace à l’offre unique PRO tout compris (149 $/mois, 126 $/mois sur 3 mois ou 119 $/mois en annuel) incluant les 25 services CRM & IA ainsi que ServiceTitan, Jobber, Housecall Pro, Gingr et bien d’autres.',
+        es: 'Cuando estés listo, pasa desde el mismo panel al plan único PRO ($149/mes, $126/mes compromiso 3 meses o $119/mes anual) con los 25 servicios CRM e IA más ServiceTitan, Jobber, Housecall Pro, Gingr y más.',
       },
     ],
   },
@@ -1069,4 +1070,5 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       },
     ],
   },
+  ...CRM_BLOG_ARTICLES,
 ];
