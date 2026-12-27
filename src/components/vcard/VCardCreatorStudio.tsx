@@ -32,6 +32,7 @@ import {
 } from '../../lib/localStore';
 import type { Lang } from '../../types/site';
 import {
+  VCARD_COLOR_THEMES,
   VCARD_FONT_OPTIONS,
   VCARD_SOCIAL_META,
   VCARD_TEMPLATE_PORTRAITS,
@@ -39,6 +40,7 @@ import {
   buildVCardPayload,
   downloadVcfFile,
   buildPublicVCardUrl,
+  type VCardColorTheme,
   type VCardData,
   type VCardFontFamily,
   type VCardSocialKey,
@@ -80,6 +82,16 @@ const TEMPLATES: Array<{ id: VCardTemplateId; label: { en: string; fr: string; e
   { id: 'wave', label: { en: 'Modern Wave', fr: 'Vague moderne', es: 'Onda' } },
   { id: 'split', label: { en: 'Duo Split', fr: 'Duo compact', es: 'Dúo' } },
   { id: 'editorial', label: { en: 'Editorial', fr: 'Portrait', es: 'Editorial' } },
+  { id: 'diagonal', label: { en: 'Diagonal', fr: 'Diagonale', es: 'Diagonal' } },
+  { id: 'banner', label: { en: 'Cover Banner', fr: 'Bannière', es: 'Portada' } },
+  { id: 'floating', label: { en: 'Floating Card', fr: 'Carte flottante', es: 'Flotante' } },
+  { id: 'minimal', label: { en: 'Gallery Minimal', fr: 'Minimaliste', es: 'Minimalista' } },
+  { id: 'horizon', label: { en: 'Horizon', fr: 'Horizon', es: 'Horizonte' } },
+  { id: 'poster', label: { en: 'Full Poster', fr: 'Affiche', es: 'Póster' } },
+  { id: 'ribbon', label: { en: 'Center Ribbon', fr: 'Ruban', es: 'Cinta' } },
+  { id: 'hexagon', label: { en: 'Geometric', fr: 'Géométrique', es: 'Geométrico' } },
+  { id: 'duotone', label: { en: 'Magazine Split', fr: 'Bicolore', es: 'Bicolor' } },
+  { id: 'noir', label: { en: 'Executive Dark', fr: 'Sombre', es: 'Oscuro' } },
 ];
 
 const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
@@ -148,6 +160,17 @@ export function VCardCreatorStudio({
 
   const updateField = <K extends keyof VCardData>(key: K, value: VCardData[K]) => {
     setData((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const applyColorTheme = (theme: VCardColorTheme) => {
+    setData((prev) => ({
+      ...prev,
+      bgMode: theme.bgMode,
+      primaryColor: theme.primaryColor,
+      secondaryColor: theme.secondaryColor,
+    }));
+    setPrimaryHexInput(theme.primaryColor);
+    setSecondaryHexInput(theme.secondaryColor);
   };
 
   const flashStatus = useCallback((kind: 'ok' | 'err', text: string) => {
@@ -435,67 +458,97 @@ export function VCardCreatorStudio({
             </span>
             <h2 className="font-display text-lg font-bold text-[#14213D] dark:text-white">
               {lang === 'fr'
-                ? 'Choisissez un modèle de carte'
+                ? `Choisissez un modèle de carte (${TEMPLATES.length})`
                 : lang === 'es'
-                ? 'Elige una plantilla'
-                : 'Choose a template'}
+                ? `Elige una plantilla (${TEMPLATES.length})`
+                : `Choose a template (${TEMPLATES.length})`}
             </h2>
           </div>
-          {editingCode && (
-            <button
-              type="button"
-              onClick={() => {
-                setEditingCode(null);
-                const fresh = createDefaultVCard(defaultCompany);
-                setData(fresh);
-                setPrimaryHexInput(fresh.primaryColor);
-                setSecondaryHexInput(fresh.secondaryColor);
-              }}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] px-2.5 py-1 text-xs font-semibold text-[#475569] dark:text-slate-300 hover:bg-[#F7F9FC] dark:hover:bg-white/10"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>{lang === 'fr' ? 'Nouvelle carte' : 'New card'}</span>
-            </button>
-          )}
+          <div className="flex items-center gap-3">
+            <span className="text-xs font-medium text-[#64748B] dark:text-slate-400">
+              {lang === 'fr' ? 'Modèle actif :' : lang === 'es' ? 'Plantilla activa:' : 'Selected:'}{' '}
+              <strong className="font-semibold text-[#14213D] dark:text-white">
+                {TEMPLATES.find((t) => t.id === data.templateId)?.label[lang]}
+              </strong>
+            </span>
+            {editingCode && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingCode(null);
+                  const fresh = createDefaultVCard(defaultCompany);
+                  setData(fresh);
+                  setPrimaryHexInput(fresh.primaryColor);
+                  setSecondaryHexInput(fresh.secondaryColor);
+                }}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] px-2.5 py-1 text-xs font-semibold text-[#475569] dark:text-slate-300 hover:bg-[#F7F9FC] dark:hover:bg-white/10"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>{lang === 'fr' ? 'Nouvelle carte' : 'New card'}</span>
+              </button>
+            )}
+          </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-          {TEMPLATES.map((tpl) => {
-            const active = data.templateId === tpl.id;
-            return (
-              <button
-                key={tpl.id}
-                type="button"
-                onClick={() => updateField('templateId', tpl.id)}
-                className={`group flex flex-col items-center gap-2 rounded-xl p-1.5 border-2 transition-all ${
-                  active
-                    ? 'border-[#16B8A6] bg-[#16B8A6]/10 shadow-sm'
-                    : 'border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] hover:border-[#16B8A6]/60'
-                }`}
+        <div className="lb-marquee-viewport -mx-2 px-2 py-2">
+          <div className="lb-marquee-track">
+            {[0, 1].map((copyIdx) => (
+              <div
+                key={copyIdx}
+                aria-hidden={copyIdx === 1 || undefined}
+                className="flex shrink-0 items-stretch gap-4 pr-4"
               >
-                <VCardPhonePreview
-                  lang={lang}
-                  data={data}
-                  onTemplateOverride={tpl.id}
-                  mini
-                  showSaveButton={false}
-                />
-                <div className="flex items-center gap-1.5">
-                  <span
-                    className={`h-3.5 w-3.5 rounded-full border-2 flex items-center justify-center ${
-                      active ? 'border-[#16B8A6]' : 'border-[#94A3B8]'
-                    }`}
-                  >
-                    {active && <span className="h-1.5 w-1.5 rounded-full bg-[#16B8A6]" />}
-                  </span>
-                  <span className={`text-xs font-semibold ${active ? 'text-[#14213D] dark:text-white' : 'text-[#475569] dark:text-slate-300'}`}>
-                    {tpl.label[lang]}
-                  </span>
-                </div>
-              </button>
-            );
-          })}
+                {TEMPLATES.map((tpl) => {
+                  const active = data.templateId === tpl.id;
+                  return (
+                    <button
+                      key={`${copyIdx}-${tpl.id}`}
+                      type="button"
+                      tabIndex={copyIdx === 1 ? -1 : undefined}
+                      onClick={() => updateField('templateId', tpl.id)}
+                      className={`group shrink-0 w-[196px] sm:w-[214px] flex flex-col items-center gap-2.5 rounded-2xl p-2.5 border-2 transition-all duration-200 hover:-translate-y-1 hover:scale-[1.02] hover:shadow-lg ${
+                        active
+                          ? 'border-[#16B8A6] bg-[#16B8A6]/10 shadow-md ring-2 ring-[#16B8A6]/25'
+                          : 'border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] hover:border-[#16B8A6]/70'
+                      }`}
+                    >
+                      <VCardPhonePreview
+                        lang={lang}
+                        data={data}
+                        onTemplateOverride={tpl.id}
+                        mini
+                        showSaveButton={false}
+                      />
+                      <div className="flex items-center gap-1.5 pb-0.5">
+                        <span
+                          className={`h-3.5 w-3.5 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                            active ? 'border-[#16B8A6]' : 'border-[#94A3B8]'
+                          }`}
+                        >
+                          {active && <span className="h-1.5 w-1.5 rounded-full bg-[#16B8A6]" />}
+                        </span>
+                        <span
+                          className={`text-xs font-semibold whitespace-nowrap ${
+                            active ? 'text-[#14213D] dark:text-white' : 'text-[#475569] dark:text-slate-300'
+                          }`}
+                        >
+                          {tpl.label[lang]}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
         </div>
+        <p className="text-center text-[11px] font-medium text-[#64748B] dark:text-slate-400">
+          {lang === 'fr'
+            ? 'Survolez un modèle pour mettre le défilement en pause et le sélectionner.'
+            : lang === 'es'
+            ? 'Pasa el ratón sobre una plantilla para pausar el desplazamiento y seleccionarla.'
+            : 'Hover any template to pause scrolling and select it.'}
+        </p>
       </div>
       </RevealBlock>
 
@@ -786,10 +839,12 @@ export function VCardCreatorStudio({
                 </div>
               </div>
 
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 <p className="text-xs font-bold text-[#14213D] dark:text-white">
                   {lang === 'fr' ? 'Contexte & couleur' : lang === 'es' ? 'Fondo y color' : 'Background & color'}
                 </p>
+
+                {/* Custom Solid / Gradient Picker */}
                 <div className="flex items-center gap-4 text-xs font-semibold text-[#334155] dark:text-slate-300">
                   <label className="inline-flex items-center gap-1.5 cursor-pointer">
                     <input
@@ -816,6 +871,7 @@ export function VCardCreatorStudio({
                   <div className="flex items-center gap-2 rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] px-2.5 py-1.5">
                     <input
                       type="color"
+                      aria-label={lang === 'fr' ? 'Couleur principale' : lang === 'es' ? 'Color principal' : 'Primary color'}
                       value={data.primaryColor}
                       onChange={(e) => {
                         const c = normalizeHexColor(e.target.value);
@@ -827,6 +883,7 @@ export function VCardCreatorStudio({
                     <input
                       type="text"
                       maxLength={7}
+                      aria-label={lang === 'fr' ? 'Code hex principal' : 'Primary hex'}
                       value={primaryHexInput}
                       onChange={(e) => {
                         setPrimaryHexInput(e.target.value);
@@ -841,6 +898,7 @@ export function VCardCreatorStudio({
                     <div className="flex items-center gap-2 rounded-lg border border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] px-2.5 py-1.5">
                       <input
                         type="color"
+                        aria-label={lang === 'fr' ? 'Couleur secondaire' : lang === 'es' ? 'Color secundario' : 'Secondary color'}
                         value={data.secondaryColor}
                         onChange={(e) => {
                           const c = normalizeHexColor(e.target.value, '#16B8A6');
@@ -852,6 +910,7 @@ export function VCardCreatorStudio({
                       <input
                         type="text"
                         maxLength={7}
+                        aria-label={lang === 'fr' ? 'Code hex secondaire' : 'Secondary hex'}
                         value={secondaryHexInput}
                         onChange={(e) => {
                           setSecondaryHexInput(e.target.value);
@@ -864,6 +923,75 @@ export function VCardCreatorStudio({
                     </div>
                   )}
                 </div>
+              </div>
+            </div>
+
+            {/* 10 Color Themes Selector */}
+            <div className="space-y-3 pt-4 border-t border-[#E5EAF1] dark:border-[#1D232D]">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-bold text-[#14213D] dark:text-white">
+                  {lang === 'fr'
+                    ? 'Thèmes de couleur (10 palettes)'
+                    : lang === 'es'
+                    ? 'Temas de color (10 paletas)'
+                    : 'Color themes (10 palettes)'}
+                </p>
+                <span className="font-mono-data text-[11px] text-[#64748B] dark:text-slate-400">
+                  {(() => {
+                    const matched = VCARD_COLOR_THEMES.find(
+                      (th) =>
+                        th.bgMode === data.bgMode &&
+                        th.primaryColor.toLowerCase() === data.primaryColor.toLowerCase() &&
+                        (th.bgMode === 'solid' ||
+                          th.secondaryColor.toLowerCase() === data.secondaryColor.toLowerCase()),
+                    );
+                    return matched
+                      ? matched.label[lang]
+                      : lang === 'fr'
+                      ? 'Personnalisé'
+                      : lang === 'es'
+                      ? 'Personalizado'
+                      : 'Custom';
+                  })()}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                {VCARD_COLOR_THEMES.map((theme) => {
+                  const isActive =
+                    theme.bgMode === data.bgMode &&
+                    theme.primaryColor.toLowerCase() === data.primaryColor.toLowerCase() &&
+                    (theme.bgMode === 'solid' ||
+                      theme.secondaryColor.toLowerCase() === data.secondaryColor.toLowerCase());
+                  const swatchBg =
+                    theme.bgMode === 'gradient'
+                      ? `linear-gradient(135deg, ${theme.primaryColor} 0%, ${theme.secondaryColor} 100%)`
+                      : theme.primaryColor;
+
+                  return (
+                    <button
+                      key={theme.id}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => applyColorTheme(theme)}
+                      className={`group flex items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition-all ${
+                        isActive
+                          ? 'border-[#16B8A6] bg-[#16B8A6]/10 text-[#0B1426] dark:text-white shadow-xs'
+                          : 'border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0D121A] text-[#334155] dark:text-slate-300 hover:border-[#16B8A6]/60'
+                      }`}
+                    >
+                      <span
+                        className="h-6 w-6 rounded-lg shrink-0 flex items-center justify-center ring-1 ring-black/10 dark:ring-white/15"
+                        style={{ background: swatchBg }}
+                      >
+                        {isActive && <Check className="h-3.5 w-3.5 text-white drop-shadow-xs" aria-hidden="true" />}
+                      </span>
+                      <span className="text-[11px] font-semibold leading-tight truncate">
+                        {theme.label[lang]}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 

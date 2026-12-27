@@ -1,6 +1,21 @@
 import { ASSETS } from '../data/assets';
 
-export type VCardTemplateId = 'classic' | 'arch' | 'wave' | 'split' | 'editorial';
+export type VCardTemplateId =
+  | 'classic'
+  | 'arch'
+  | 'wave'
+  | 'split'
+  | 'editorial'
+  | 'diagonal'
+  | 'banner'
+  | 'floating'
+  | 'minimal'
+  | 'horizon'
+  | 'poster'
+  | 'ribbon'
+  | 'hexagon'
+  | 'duotone'
+  | 'noir';
 
 export type VCardFontFamily =
   | 'Plus Jakarta Sans'
@@ -25,6 +40,16 @@ export const VCARD_TEMPLATE_PORTRAITS: Record<VCardTemplateId, string> = {
   wave: ASSETS.vcardPortraitWave,
   split: ASSETS.vcardPortraitSplit,
   editorial: ASSETS.vcardPortraitEditorial,
+  diagonal: ASSETS.vcardPortraitWave,
+  banner: ASSETS.vcardPortraitClassic,
+  floating: ASSETS.vcardPortraitEditorial,
+  minimal: ASSETS.vcardPortraitArch,
+  horizon: ASSETS.vcardPortraitSplit,
+  poster: ASSETS.vcardPortraitEditorial,
+  ribbon: ASSETS.vcardPortraitClassic,
+  hexagon: ASSETS.vcardPortraitArch,
+  duotone: ASSETS.vcardPortraitWave,
+  noir: ASSETS.vcardPortraitSplit,
 };
 
 export interface VCardData {
@@ -60,6 +85,87 @@ export const VCARD_FONT_OPTIONS: VCardFontFamily[] = [
   'Inter',
   'Georgia',
   'JetBrains Mono',
+];
+
+export interface VCardColorTheme {
+  id: string;
+  label: { en: string; fr: string; es: string };
+  bgMode: 'solid' | 'gradient';
+  primaryColor: string;
+  secondaryColor: string;
+}
+
+export const VCARD_COLOR_THEMES: VCardColorTheme[] = [
+  {
+    id: 'navy-teal',
+    label: { en: 'Navy & Teal', fr: 'Marine & Émeraude', es: 'Marino y Esmeralda' },
+    bgMode: 'solid',
+    primaryColor: '#14213D',
+    secondaryColor: '#16B8A6',
+  },
+  {
+    id: 'ocean',
+    label: { en: 'Deep Ocean', fr: 'Océan profond', es: 'Océano profundo' },
+    bgMode: 'gradient',
+    primaryColor: '#0F4C81',
+    secondaryColor: '#0EA5E9',
+  },
+  {
+    id: 'forest',
+    label: { en: 'Forest Mint', fr: 'Forêt & Menthe', es: 'Bosque y Menta' },
+    bgMode: 'gradient',
+    primaryColor: '#064E3B',
+    secondaryColor: '#10B981',
+  },
+  {
+    id: 'obsidian-gold',
+    label: { en: 'Obsidian Gold', fr: 'Obsidienne & Or', es: 'Obsidiana y Oro' },
+    bgMode: 'gradient',
+    primaryColor: '#111827',
+    secondaryColor: '#B45309',
+  },
+  {
+    id: 'burgundy',
+    label: { en: 'Velvet Wine', fr: 'Bordeaux velours', es: 'Burdeos' },
+    bgMode: 'gradient',
+    primaryColor: '#581C2E',
+    secondaryColor: '#BE123C',
+  },
+  {
+    id: 'indigo',
+    label: { en: 'Midnight Indigo', fr: 'Indigo minuit', es: 'Índigo noche' },
+    bgMode: 'gradient',
+    primaryColor: '#1E1B4B',
+    secondaryColor: '#4F46E5',
+  },
+  {
+    id: 'terracotta',
+    label: { en: 'Terracotta', fr: 'Terre cuite', es: 'Terracota' },
+    bgMode: 'gradient',
+    primaryColor: '#7C2D12',
+    secondaryColor: '#C2410C',
+  },
+  {
+    id: 'slate',
+    label: { en: 'Steel Slate', fr: 'Ardoise acier', es: 'Pizarra acero' },
+    bgMode: 'solid',
+    primaryColor: '#1E293B',
+    secondaryColor: '#475569',
+  },
+  {
+    id: 'plum',
+    label: { en: 'Royal Plum', fr: 'Prune royal', es: 'Ciruela real' },
+    bgMode: 'gradient',
+    primaryColor: '#3B0764',
+    secondaryColor: '#7E22CE',
+  },
+  {
+    id: 'petrol-amber',
+    label: { en: 'Petrol & Amber', fr: 'Pétrole & Ambre', es: 'Petróleo y Ámbar' },
+    bgMode: 'gradient',
+    primaryColor: '#0C4A6E',
+    secondaryColor: '#B45309',
+  },
 ];
 
 export const VCARD_SOCIAL_META: Array<{
