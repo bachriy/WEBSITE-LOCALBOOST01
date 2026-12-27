@@ -151,8 +151,8 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
 
   return (
     <div className="bg-[#F7F9FC] dark:bg-[#05080D] text-[#202B3C] dark:text-slate-200">
-      {/* SERVICE SWITCHER BAR (removed on Local SEO & Reviews) */}
-      {serviceId !== 'local-seo-gmb' && (
+      {/* SERVICE SWITCHER BAR (removed on Local SEO & Reviews and CRM & TOOLS) */}
+      {serviceId !== 'local-seo-gmb' && serviceId !== 'crm' && (
         <div className="bg-white dark:bg-[#0B0F16] border-b border-[#E5EAF1] dark:border-[#1D232D]">
           <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-3 flex items-center gap-2 overflow-x-auto">
             <button
@@ -191,9 +191,7 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
       {serviceId === 'crm' ? (
         <CrmShowcaseSections
           lang={lang}
-          onNavigate={onNavigate}
           onOpenAuth={onOpenAuth}
-          onScrollToPricing={handleScrollToPricing}
         />
       ) : serviceId === 'local-seo-gmb' ? (
         <section className="relative flex min-h-[calc(100vh-64px)] w-full flex-col items-center justify-center overflow-hidden bg-[#05080D] text-white">

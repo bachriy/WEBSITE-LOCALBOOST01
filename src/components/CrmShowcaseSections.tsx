@@ -10,11 +10,13 @@ import {
   MessageSquare,
   MapPin,
   Sparkles,
+  PlugZap,
 } from 'lucide-react';
-import type { CheckoutSelection, Lang, RouteState } from '../types/site';
+import type { CheckoutSelection, Lang } from '../types/site';
 import { t } from '../data/translations';
 import {
   CRM_CHAPTERS,
+  CRM_INTEGRATION_PARTNERS,
   CRM_MEDIA,
   MISSED_CALL_SCENARIOS,
   SOCIAL_PLANNER_IDEAS,
@@ -24,13 +26,11 @@ import {
 } from '../data/crmServicesGuideData';
 import { CrmEcosystem3D } from './CrmEcosystem3D';
 import { RevealBlock, SectionBackdrop, SectionOrnament } from './SectionMotion';
-import { PricingSection } from './PricingSection';
+import { CrmProPricingSection } from './CrmProPricingSection';
 
 interface CrmShowcaseSectionsProps {
   lang: Lang;
-  onNavigate: (r: RouteState) => void;
   onOpenAuth: (mode: 'login' | 'signup', selection?: CheckoutSelection) => void;
-  onScrollToPricing: () => void;
 }
 
 const INITIAL_PIPELINE = [
@@ -49,12 +49,10 @@ const PIPELINE_STAGES = [
 
 export function CrmShowcaseSections({
   lang,
-  onNavigate,
   onOpenAuth,
-  onScrollToPricing,
 }: CrmShowcaseSectionsProps) {
   const [leads, setLeads] = useState(INITIAL_PIPELINE);
-  const [ocrMode, setOcrMode] = useState<'local' | 'ai' | 'pwa'>('pwa');
+  const [ocrMode, setOcrMode] = useState<'local' | 'ai' | 'pwa' | 'integrations'>('pwa');
   const [selectedVoice, setSelectedVoice] = useState(VOICE_STUDIO_ROSTER[0].name);
   const [smsScenarioId, setSmsScenarioId] = useState(MISSED_CALL_SCENARIOS[0].id);
   const [cardTheme, setCardTheme] = useState<'navy' | 'light' | 'teal'>('navy');
@@ -149,6 +147,21 @@ export function CrmShowcaseSections({
             en: 'Reads tilted photos effortlessly while omitting sensitive ID numbers and discarding the image immediately after reading.',
             fr: 'Lit même les photos inclinées tout en ignorant les numéros d’identité et en supprimant immédiatement la photo après lecture.',
             es: 'Lee fotos inclinadas omitiendo números de identidad y descartando la imagen de inmediato.',
+          },
+        },
+        {
+          id: 'integrations' as const,
+          label: { en: 'Field Connectors', fr: 'Intégrations métiers', es: 'Integraciones' },
+          icon: PlugZap,
+          title: {
+            en: 'Connected to ServiceTitan, Jobber, Housecall Pro, Gingr & more',
+            fr: 'Connecté à ServiceTitan, Jobber, Housecall Pro, Gingr & plus',
+            es: 'Conectado con ServiceTitan, Jobber, Housecall Pro, Gingr y más',
+          },
+          body: {
+            en: 'Sync customer profiles and completed jobs automatically from your existing field software to trigger SMS follow-ups and 5★ Google review requests with zero double entry.',
+            fr: 'Synchronisez automatiquement vos clients et interventions depuis votre logiciel métier habituel pour déclencher rappels SMS et demandes d’avis 5★ sans double saisie.',
+            es: 'Sincroniza clientes y trabajos desde tu software habitual para activar seguimientos SMS y solicitudes de reseñas 5★ sin doble captura.',
           },
         },
       ];
@@ -467,13 +480,6 @@ export function CrmShowcaseSections({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
             <div className="lg:col-span-6 space-y-6">
               <SectionOrnament visible dark />
-              <p className="text-xs font-semibold tracking-wide text-[#2DD4BF]">
-                {lang === 'fr'
-                  ? 'Suite CRM & IA · 25 outils intégrés'
-                  : lang === 'es'
-                  ? 'Suite CRM e IA · 25 herramientas integradas'
-                  : 'CRM & AI Suite · 25 Integrated Tools'}
-              </p>
               <h1
                 className="font-display font-extrabold tracking-tight leading-[1.07] text-white text-balance"
                 style={{ fontSize: 'clamp(2.25rem, 4.3vw, 3.65rem)' }}
@@ -486,48 +492,11 @@ export function CrmShowcaseSections({
               </h1>
               <p className="text-base leading-relaxed text-slate-300 max-w-xl">
                 {lang === 'fr'
-                  ? 'Conçu pour les artisans et équipes locales pressées : synchro mobile/ordinateur, scan OCR instantané, localisation Google Maps, réceptionniste vocale 24/7, relances d’avis et planning social.'
+                  ? 'Conçu pour les artisans et équipes locales pressées : synchro mobile/ordinateur, scan OCR instantané, localisation Google Maps, réceptionniste vocale 24/7, relances d’avis, planning social et intégrations ServiceTitan, Jobber, Housecall Pro, Gingr et bien d’autres.'
                   : lang === 'es'
-                  ? 'Hecho para negocios locales: sincronización en tiempo real, escáner OCR, Google Maps, voz IA 24/7, reseñas automáticas y calendario social.'
-                  : 'Built for busy local pros: real-time phone/desktop sync, instant OCR scanning, Google Maps pinning, 24/7 AI voice receptionists, automated review requests, and a monthly social calendar.'}
+                  ? 'Hecho para negocios locales: sincronización en tiempo real, escáner OCR, Google Maps, voz IA 24/7, reseñas automáticas, calendario social e integraciones con ServiceTitan, Jobber, Housecall Pro, Gingr y más.'
+                  : 'Built for busy local pros: real-time phone/desktop sync, instant OCR scanning, Google Maps pinning, 24/7 AI voice receptionists, automated review requests, social calendar, and integrations with ServiceTitan, Jobber, Housecall Pro, Gingr & more.'}
               </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={() => onOpenAuth('signup', { source: 'service', serviceId: 'crm' })}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#16B8A6] px-5 py-3 text-sm font-bold text-[#0B1426] hover:bg-[#19ccb8] transition-colors"
-                >
-                  <span>
-                    {lang === 'fr'
-                      ? 'Démarrer avec le CRM'
-                      : lang === 'es'
-                      ? 'Empezar con el CRM'
-                      : 'Start Free Preview'}
-                  </span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={onScrollToPricing}
-                  className="rounded-lg border border-white/20 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10 transition-colors"
-                >
-                  {lang === 'fr' ? 'Voir les tarifs' : lang === 'es' ? 'Ver precios' : 'See Pricing'}
-                </button>
-              </div>
-
-              <div className="pt-4 border-t border-white/10 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-300">
-                {CRM_CHAPTERS.map((ch) => (
-                  <button
-                    key={ch.id}
-                    type="button"
-                    onClick={() => scrollToSection(`crm-chapter-${ch.id}`)}
-                    className="hover:text-[#2DD4BF] transition-colors font-medium"
-                  >
-                    {ch.order}. {t(ch.navLabel, lang)}
-                  </button>
-                ))}
-              </div>
             </div>
 
             <div className="lg:col-span-6">
@@ -544,22 +513,6 @@ export function CrmShowcaseSections({
                 />
               </div>
             </div>
-          </div>
-
-          <div className="mt-10 pt-8 border-t border-white/10 grid grid-cols-2 md:grid-cols-4 gap-6">
-            {[
-              { value: '25', label: { en: 'Integrated CRM & AI tools', fr: 'Services CRM & IA réunis', es: 'Servicios CRM e IA' } },
-              { value: '8', label: { en: 'Natural 24 kHz AI voices', fr: 'Voix studio 24 kHz (FR/EN/ES)', es: 'Voces IA naturales 24 kHz' } },
-              { value: '1–100', label: { en: 'Daily review batch pacing', fr: 'Relances avis cadencées / jour', es: 'Ritmo diario de reseñas' } },
-              { value: 'PWA', label: { en: 'Installable & offline-ready', fr: 'Mobile, PC & mode hors ligne', es: 'Móvil, PC y modo offline' } },
-            ].map((stat) => (
-              <div key={stat.value} className="space-y-1">
-                <p className="font-display text-2xl sm:text-3xl font-extrabold text-white tabular-nums">
-                  {stat.value}
-                </p>
-                <p className="text-xs text-slate-300">{t(stat.label, lang)}</p>
-              </div>
-            ))}
           </div>
         </div>
       </section>
@@ -644,6 +597,128 @@ export function CrmShowcaseSections({
               </div>
             </div>
           </RevealBlock>
+        </div>
+      </section>
+
+      {/* 2B. FIELD-SERVICE & BOOKING SOFTWARE INTEGRATIONS */}
+      <section
+        id="crm-integrations"
+        className="relative overflow-hidden bg-white dark:bg-[#000000] border-b border-[#E5EAF1] dark:border-[#1D232D] py-16 lg:py-20"
+      >
+        <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
+          <RevealBlock variant="slide-right">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#E5EAF1] dark:border-white/10">
+              <div className="max-w-2xl">
+                <p className="font-mono-data text-xs font-bold tracking-wide text-[#0E7A6E] dark:text-[#2DD4BF] flex items-center gap-2">
+                  <PlugZap className="h-4 w-4" aria-hidden="true" />
+                  <span>
+                    {lang === 'fr'
+                      ? 'Connecteurs & écosystème'
+                      : lang === 'es'
+                      ? 'Conectores y ecosistema'
+                      : 'Connectors & Ecosystem'}
+                  </span>
+                </p>
+                <h2
+                  className="mt-2 font-display font-extrabold tracking-tight leading-[1.1] text-[#0B1426] dark:text-white text-balance"
+                  style={{ fontSize: 'clamp(1.75rem, 3vw, 2.5rem)' }}
+                >
+                  {lang === 'fr'
+                    ? 'Branchez vos outils existants sans changer vos habitudes.'
+                    : lang === 'es'
+                    ? 'Conecta tus herramientas actuales sin cambiar tu flujo.'
+                    : 'Plug into the tools your team already runs every day.'}
+                </h2>
+                <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-[#475569] dark:text-slate-300">
+                  {lang === 'fr'
+                    ? 'Intégration fluide avec ServiceTitan, Jobber, Housecall Pro, Gingr et bien d’autres logiciels métiers pour centraliser clients, interventions et demandes d’avis automatiques.'
+                    : lang === 'es'
+                    ? 'Integración fluida con ServiceTitan, Jobber, Housecall Pro, Gingr y muchas otras plataformas para unificar clientes, trabajos y reseñas automáticas.'
+                    : 'Seamless integration with ServiceTitan, Jobber, Housecall Pro, Gingr, and many more field-service platforms to keep customers, jobs, and review triggers unified.'}
+                </p>
+              </div>
+              <p className="text-xs font-semibold text-[#64748B] dark:text-slate-400 shrink-0">
+                {lang === 'fr'
+                  ? 'Inclus dans l’offre unique PRO'
+                  : lang === 'es'
+                  ? 'Incluido en el plan único PRO'
+                  : 'Included in the single PRO plan'}
+              </p>
+            </div>
+          </RevealBlock>
+
+          <div
+            className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"
+            style={{ perspective: '1400px' }}
+          >
+            {CRM_INTEGRATION_PARTNERS.map((partner, idx) => (
+              <RevealBlock key={partner.id} variant="depth" delayMs={idx * 60}>
+                <article className="relative h-full overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1F2735] bg-[#F7F9FC] dark:bg-[#0B0F16] p-5 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:border-[#16B8A6]/60">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[2px]"
+                    style={{ backgroundColor: partner.accent }}
+                  />
+                  <div>
+                    <p
+                      className="text-[11px] font-semibold"
+                      style={{ color: partner.accent }}
+                    >
+                      {t(partner.category, lang)}
+                    </p>
+                    <h3 className="mt-1.5 font-display text-lg font-extrabold text-[#0B1426] dark:text-white">
+                      {partner.name}
+                    </h3>
+                    <p className="mt-2 text-xs leading-relaxed text-[#475569] dark:text-slate-300">
+                      {t(partner.summary, lang)}
+                    </p>
+                  </div>
+                </article>
+              </RevealBlock>
+            ))}
+
+            <RevealBlock variant="depth" delayMs={240}>
+              <article className="relative h-full overflow-hidden rounded-2xl border border-dashed border-[#16B8A6]/50 bg-[#0B1426] text-white p-5 flex flex-col justify-between">
+                <div>
+                  <p className="text-[11px] font-semibold text-[#2DD4BF]">
+                    {lang === 'fr'
+                      ? 'API & Webhooks'
+                      : lang === 'es'
+                      ? 'API y Webhooks'
+                      : 'API & Webhooks'}
+                  </p>
+                  <h3 className="mt-1.5 font-display text-lg font-extrabold text-white">
+                    {lang === 'fr'
+                      ? 'Et bien d’autres'
+                      : lang === 'es'
+                      ? 'Y muchos más'
+                      : 'And many more'}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                    {lang === 'fr'
+                      ? 'Reliez vos autres logiciels de planning, devis ou facturation pour déclencher SMS, suivis et avis 5★.'
+                      : lang === 'es'
+                      ? 'Conecta otros programas de agenda, presupuestos o facturación para activar SMS y reseñas.'
+                      : 'Connect additional scheduling, quoting, or invoicing platforms to automate SMS, follow-ups, and 5★ reviews.'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('service-pricing')}
+                  className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#2DD4BF] hover:text-white transition-colors"
+                >
+                  <span>
+                    {lang === 'fr'
+                      ? 'Voir l’offre PRO'
+                      : lang === 'es'
+                      ? 'Ver plan PRO'
+                      : 'See PRO plan'}
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </article>
+            </RevealBlock>
+          </div>
         </div>
       </section>
 
@@ -863,11 +938,35 @@ export function CrmShowcaseSections({
               ))
             )}
           </div>
+          <div className="mt-8 rounded-2xl border border-[#16B8A6]/35 bg-[#F0FDFA] dark:bg-[#0B1E22] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <PlugZap className="h-5 w-5 text-[#0E7A6E] dark:text-[#2DD4BF] shrink-0 mt-0.5" aria-hidden="true" />
+              <div>
+                <p className="text-sm font-bold text-[#0B1426] dark:text-white">
+                  {lang === 'fr'
+                    ? 'Intégrations incluses : ServiceTitan, Jobber, Housecall Pro, Gingr & bien d’autres'
+                    : lang === 'es'
+                    ? 'Integraciones incluidas: ServiceTitan, Jobber, Housecall Pro, Gingr y más'
+                    : 'Integrations included: ServiceTitan, Jobber, Housecall Pro, Gingr & many more'}
+                </p>
+                <p className="mt-0.5 text-xs text-[#475569] dark:text-slate-300">
+                  {lang === 'fr'
+                    ? 'Synchronisez vos fiches clients, interventions terminées et déclencheurs de demandes d’avis sans double saisie.'
+                    : lang === 'es'
+                    ? 'Sincroniza clientes, trabajos completados y solicitudes de reseñas sin doble entrada.'
+                    : 'Keep customers, completed jobs, and automated review invites synchronized without double entry.'}
+                </p>
+              </div>
+            </div>
+            <span className="shrink-0 text-xs font-semibold text-[#0E7A6E] dark:text-[#2DD4BF]">
+              {lang === 'fr' ? 'Inclus PRO' : lang === 'es' ? 'Incluido PRO' : 'Included in PRO'}
+            </span>
+          </div>
         </div>
       </section>
 
-      {/* 5. PRICING */}
-      <PricingSection lang={lang} onNavigate={onNavigate} onOpenAuth={onOpenAuth} />
+      {/* 5. SINGLE PRO PRICING OFFER */}
+      <CrmProPricingSection lang={lang} onOpenAuth={onOpenAuth} />
     </div>
   );
 }

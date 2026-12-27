@@ -64,9 +64,9 @@ export const CRM_CHAPTERS: CrmChapter[] = [
       es: 'Cada llamada, dirección y cliente en cuestión de segundos.',
     },
     description: {
-      en: 'Work seamlessly from phone or desktop—even offline—with real-time sync, instant card scanning, Google Maps pinning, and duplicate-safe customer records.',
-      fr: 'Travaillez avec la même fluidité sur mobile et ordinateur, même sans réseau : synchro temps réel, scan de carte instantané, épingle Google Maps et fiches sans doublons.',
-      es: 'Trabaja desde móvil u ordenador, incluso sin conexión: sincronización en tiempo real, escáner OCR, pin de Google Maps y fichas sin duplicados.',
+      en: 'Work seamlessly from phone or desktop—even offline—with real-time sync, instant card scanning, Google Maps pinning, duplicate-safe customer records, and integrations with ServiceTitan, Jobber, Housecall Pro, Gingr & more.',
+      fr: 'Travaillez avec la même fluidité sur mobile et ordinateur, même sans réseau : synchro temps réel, scan de carte instantané, épingle Google Maps, fiches sans doublons et intégrations ServiceTitan, Jobber, Housecall Pro, Gingr et bien d’autres.',
+      es: 'Trabaja desde móvil u ordenador, incluso sin conexión: sincronización en tiempo real, escáner OCR, pin de Google Maps, fichas sin duplicados e integraciones con ServiceTitan, Jobber, Housecall Pro, Gingr y más.',
     },
     accent: '#16B8A6',
     primaryImage: crmHeroOrganizer,
@@ -378,9 +378,9 @@ export const CRM_CHAPTERS: CrmChapter[] = [
       es: 'Convierte cada cliente feliz en tu mejor motor de reseñas 5 estrellas.',
     },
     description: {
-      en: 'Collect, monitor, reply with AI, escalate sensitive ratings, design printable branded QR cards, and turn 5-star reviews into HD social graphics automatically.',
-      fr: 'Collectez, surveillez, répondez avec l’IA, alertez sur les notes sensibles, créez vos cartes QR HD personnalisées et transformez vos avis 5★ en visuels réseaux sociaux.',
-      es: 'Consigue, monitorea, responde con IA, gestiona alertas, diseña tarjetas QR HD y convierte tus reseñas 5★ en contenido para redes.',
+      en: 'Collect, monitor, reply with AI, escalate sensitive ratings, design printable branded QR cards, trigger invites automatically from ServiceTitan, Jobber, Housecall Pro or Gingr, and turn 5-star reviews into HD social graphics.',
+      fr: 'Collectez, surveillez, répondez avec l’IA, alertez sur les notes sensibles, déclenchez vos demandes depuis ServiceTitan, Jobber, Housecall Pro ou Gingr et transformez vos avis 5★ en visuels réseaux sociaux.',
+      es: 'Consigue, monitorea, responde con IA, dispara invitaciones desde ServiceTitan, Jobber, Housecall Pro o Gingr y convierte tus reseñas 5★ en contenido para redes.',
     },
     accent: '#F4B942',
     primaryImage: serviceReviewsHero,
@@ -687,3 +687,59 @@ export const SOCIAL_PLANNER_IDEAS = [
   { day: { en: 'Fri', fr: 'Ven', es: 'Vie' }, channel: 'Instagram', title: { en: 'Meet the team', fr: 'Présentation équipe', es: 'Conoce al equipo' } },
   { day: { en: 'Sat', fr: 'Sam', es: 'Sáb' }, channel: 'SMS Promo', title: { en: 'Friendly SMS reminder', fr: 'Rappel SMS fidélité', es: 'Recordatorio SMS' } },
 ];
+
+export interface CrmIntegrationPartner {
+  id: string;
+  name: string;
+  category: LocalizedText;
+  summary: LocalizedText;
+  accent: string;
+}
+
+export const CRM_INTEGRATION_PARTNERS: CrmIntegrationPartner[] = [
+  {
+    id: 'servicetitan',
+    name: 'ServiceTitan',
+    category: { en: 'Home Services & Trades', fr: 'Terrain & BTP / CVC', es: 'Servicios del hogar' },
+    summary: {
+      en: 'Sync customers, completed jobs, and trigger review invites right after dispatch closure.',
+      fr: 'Synchronisez clients et interventions terminées pour déclencher automatiquement vos demandes d’avis.',
+      es: 'Sincroniza clientes y trabajos completados para disparar solicitudes de reseñas.',
+    },
+    accent: '#16B8A6',
+  },
+  {
+    id: 'jobber',
+    name: 'Jobber',
+    category: { en: 'Field Service CRM', fr: 'Gestion terrain & devis', es: 'Gestión de campo' },
+    summary: {
+      en: 'Connect quotes, schedules, and client records to centralize follow-ups and 5★ review requests.',
+      fr: 'Reliez devis, plannings et fiches clients pour centraliser relances et invitations d’avis 5★.',
+      es: 'Conecta presupuestos, agenda y clientes para automatizar seguimientos y reseñas.',
+    },
+    accent: '#618EFF',
+  },
+  {
+    id: 'housecall-pro',
+    name: 'Housecall Pro',
+    category: { en: 'Dispatch & Invoicing', fr: 'Planning & facturation', es: 'Agenda y facturación' },
+    summary: {
+      en: 'Keep customer history, missed-call callbacks, and post-job SMS alerts aligned in one place.',
+      fr: 'Alignez historique client, rappels SMS d’appels manqués et avis post-intervention en un seul espace.',
+      es: 'Alinea historial, llamadas perdidas y SMS post-servicio en un solo panel.',
+    },
+    accent: '#F4B942',
+  },
+  {
+    id: 'gingr',
+    name: 'Gingr',
+    category: { en: 'Pet Care & Boarding', fr: 'Toilettage & pension animale', es: 'Cuidado y guardería animal' },
+    summary: {
+      en: 'Automatically follow up pet parents after checkout with SMS, reminders, and Google review links.',
+      fr: 'Relancez automatiquement les propriétaires après chaque passage par SMS, rappel ou lien d’avis Google.',
+      es: 'Haz seguimiento automático tras cada visita por SMS, recordatorio o enlace de reseña.',
+    },
+    accent: '#A78BFA',
+  },
+];
+

@@ -212,9 +212,9 @@ export const SERVICES_DATA: ServiceData[] = [
       es: 'CRM sencillo pensado para equipos locales ocupados',
     },
     subheadline: {
-      en: 'Log phone calls in seconds, map customer addresses, track leads, and send review requests without spreadsheet clutter.',
-      fr: 'Notez un appel en secondes, ouvrez l’itinéraire Maps, suivez vos leads et demandez des avis simplement.',
-      es: 'Registra llamadas en segundos, ubica direcciones en Maps y envía solicitudes de reseñas.',
+      en: 'Log phone calls in seconds, map customer addresses, connect ServiceTitan, Jobber, Housecall Pro, Gingr & more, and send review requests without clutter.',
+      fr: 'Notez un appel en secondes, ouvrez l’itinéraire Maps, connectez ServiceTitan, Jobber, Housecall Pro, Gingr et bien d’autres, et demandez des avis simplement.',
+      es: 'Registra llamadas, ubica direcciones, conecta ServiceTitan, Jobber, Housecall Pro, Gingr y más, y pide reseñas fácilmente.',
     },
     image: ASSETS.serviceCrmHero,
     imageAlt: { en: 'Field service CRM organizer', fr: 'CRM terrain LocalBoost', es: 'CRM de campo LocalBoost' },
@@ -225,7 +225,7 @@ export const SERVICES_DATA: ServiceData[] = [
     ],
     benefits: [
       { en: 'Duplicate-safe caller lookup by phone number', fr: 'Détection automatique des fiches existantes', es: 'Detección automática de duplicados' },
-      { en: 'Optional dispatch, jobs, estimates & invoices', fr: 'Modules devis, factures et planning activables', es: 'Módulos opcionales de agenda y facturas' },
+      { en: 'Integrations with ServiceTitan, Jobber, Housecall Pro, Gingr & more', fr: 'Intégrations ServiceTitan, Jobber, Housecall Pro, Gingr & plus', es: 'Integraciones con ServiceTitan, Jobber, Housecall Pro, Gingr y más' },
       { en: 'Built-in Google Review & social post studio', fr: 'Avis Google et posts sociaux intégrés', es: 'Reseñas y posts integrados' },
     ],
     features: [
@@ -267,8 +267,24 @@ export const SERVICES_DATA: ServiceData[] = [
         a: { en: 'All CRM workflows, OCR, 8-voice browser previews, review cards, AI replies, 5★ social graphics, and planning tools work live today. Carrier phone lines, live Meta/WhatsApp webhooks, and voice cloning connect when external keys are activated.', fr: 'Tout l’espace CRM, l’OCR, les 8 voix en test navigateur, cartes d’avis, réponses IA, visuels 5★ et planning fonctionnent immédiatement. La téléphonie opérateur, les webhooks officiels Meta/WhatsApp et le clonage vocal s’activent dès le branchement API.', es: 'Todo el CRM, OCR, voces de prueba, tarjetas, respuestas IA y calendario funcionan hoy; telefonía real y webhooks oficiales se activan al conectar las API.' },
       },
       {
-        q: { en: 'Which plan includes CRM & TOOLS and Smart Tasks?', fr: 'Quel forfait inclut CRM & TOOLS et les tâches intelligentes ?', es: '¿Qué plan incluye CRM & TOOLS y tareas inteligentes?' },
-        a: { en: 'Both CRM & TOOLS (including caller lookup, Maps links, and card scanner workflows) and prioritized Smart Tasks are included in the Pro plan.', fr: 'CRM & TOOLS (fiches appelants, itinéraires Maps, scanner de cartes) ainsi que les tâches intelligentes sont inclus dans le forfait Pro.', es: 'Tanto CRM & TOOLS (llamadas, enlaces Maps y escáner) como las tareas inteligentes están incluidos en el plan Pro.' },
+        q: {
+          en: 'Does it integrate with ServiceTitan, Jobber, Housecall Pro, or Gingr?',
+          fr: 'Peut-on l’intégrer avec ServiceTitan, Jobber, Housecall Pro ou Gingr ?',
+          es: '¿Se integra con ServiceTitan, Jobber, Housecall Pro o Gingr?',
+        },
+        a: {
+          en: 'Yes. The PRO plan supports connecting ServiceTitan, Jobber, Housecall Pro, Gingr, and many more field-service and booking platforms to keep customers, completed jobs, and review invitations aligned.',
+          fr: 'Oui. L’offre PRO inclut l’intégration avec ServiceTitan, Jobber, Housecall Pro, Gingr et bien d’autres logiciels métiers pour synchroniser vos clients, interventions et demandes d’avis.',
+          es: 'Sí. El plan PRO incluye integración con ServiceTitan, Jobber, Housecall Pro, Gingr y muchas otras plataformas para sincronizar clientes, trabajos y reseñas.',
+        },
+      },
+      {
+        q: { en: 'How much does the CRM & TOOLS PRO plan cost?', fr: 'Quel est le tarif de l’offre unique PRO ?', es: '¿Cuánto cuesta el plan único PRO?' },
+        a: {
+          en: 'One clear all-inclusive PRO plan covering all 25 services and field-software integrations: $149/month billed monthly, $126/month on a 3-month commitment ($378/quarter), or $119/month billed annually ($1,428/year).',
+          fr: 'Une seule offre tout compris baptisée PRO incluant les 25 services et les intégrations métiers : 149 $/mois sans engagement, 126 $/mois pour un engagement de 3 mois (378 $/trim.), ou 119 $/mois en abonnement annuel (1 428 $/an).',
+          es: 'Un único plan PRO con los 25 servicios e integraciones incluidos: $149/mes mensual, $126/mes con compromiso de 3 meses ($378/trim.) o $119/mes anual ($1,428/año).',
+        },
       },
     ],
   },
