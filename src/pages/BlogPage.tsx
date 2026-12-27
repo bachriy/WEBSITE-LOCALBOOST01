@@ -151,6 +151,12 @@ export function BlogPage({ lang, initialSlug, onNavigate }: BlogPageProps) {
                 <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                 <time dateTime={activeArticle.date}>{activeArticle.date}</time>
               </span>
+              {activeArticle.dateModified && activeArticle.dateModified !== activeArticle.date && (
+                <span className="inline-flex items-center gap-1">
+                  <span>{lang === 'fr' ? 'Mis à jour :' : lang === 'es' ? 'Actualizado:' : 'Updated:'}</span>
+                  <time dateTime={activeArticle.dateModified}>{activeArticle.dateModified}</time>
+                </span>
+              )}
               <span className="inline-flex items-center gap-1">
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{activeArticle.readTime}</span>
@@ -168,8 +174,10 @@ export function BlogPage({ lang, initialSlug, onNavigate }: BlogPageProps) {
           <figure className="mt-6 overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1D232D]">
             <img
               src={activeArticle.image}
-              alt={t(activeArticle.title, lang)}
+              alt={activeArticle.imageAlt ? t(activeArticle.imageAlt, lang) : t(activeArticle.title, lang)}
               referrerPolicy="no-referrer"
+              loading="eager"
+              fetchPriority="high"
               decoding="async"
               className="w-full aspect-[16/9] object-cover"
             />
@@ -406,7 +414,7 @@ export function BlogPage({ lang, initialSlug, onNavigate }: BlogPageProps) {
                   <div className="relative overflow-hidden aspect-[16/9] bg-[#14213D]">
                     <img
                       src={article.image}
-                      alt={t(article.title, lang)}
+                      alt={article.imageAlt ? t(article.imageAlt, lang) : t(article.title, lang)}
                       referrerPolicy="no-referrer"
                       loading="lazy"
                       decoding="async"

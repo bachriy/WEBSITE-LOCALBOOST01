@@ -6,6 +6,7 @@ import {
   SectionOrnament,
   useRevealOnScroll,
 } from '../components/SectionMotion';
+import { SeoPillarsMapSection } from '../components/SeoPillarsMapSection';
 
 interface FeaturesPageProps {
   lang: Lang;
@@ -254,6 +255,8 @@ export function FeaturesPage({ lang, onNavigate, onOpenAuth }: FeaturesPageProps
           </div>
         </div>
       </section>
+
+      <SeoPillarsMapSection lang={lang} onNavigate={onNavigate} />
     </div>
   );
 }

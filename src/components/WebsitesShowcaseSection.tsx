@@ -787,6 +787,8 @@ export function WebsitesShowcaseSection({ lang, onOpenAuth, onNavigate }: Websit
                         src={item.image}
                         alt={item.name}
                         referrerPolicy="no-referrer"
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent p-4 flex flex-col justify-between">

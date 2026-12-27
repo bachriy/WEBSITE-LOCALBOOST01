@@ -7,13 +7,82 @@ export interface BlogArticle {
   excerpt: LocalizedText;
   category: LocalizedText;
   date: string;
+  dateModified?: string;
   readTime: string;
   image: string;
+  imageAlt?: LocalizedText;
   toc: LocalizedText[];
   body: LocalizedText[];
 }
 
 export const BLOG_ARTICLES: BlogArticle[] = [
+  // =========================================================================
+  // PILLAR SEO / LOCAL / AI SEARCH (GEO & AEO) GUIDE
+  // =========================================================================
+  {
+    slug: 'complete-seo-local-geo-aeo-map',
+    title: {
+      en: 'Complete SEO, Local & AI Search (GEO) Map Guide',
+      fr: 'Carte complète SEO, Local & Recherche IA (GEO)',
+      es: 'Mapa completo de SEO, Local y Búsqueda IA (GEO)',
+    },
+    excerpt: {
+      en: 'Master all 6 pillars of modern SEO: Content, On-Page, Technical, Off-Page, Local SEO, and AI Search (GEO/AEO) for Google, ChatGPT, and Gemini.',
+      fr: 'Maîtrisez les 6 piliers du SEO moderne : Contenu, On-Page, Technique, Off-Page, SEO Local et Recherche IA (GEO/AEO) sur Google et les IA.',
+      es: 'Domina los 6 pilares del SEO moderno: Contenido, On-Page, Técnico, Off-Page, Local y Búsqueda IA (GEO/AEO) en Google, ChatGPT y Gemini.',
+    },
+    category: { en: 'AI Search', fr: 'Recherche IA', es: 'Búsqueda IA' },
+    date: '2026-12-27',
+    dateModified: '2026-12-27',
+    readTime: '9 min',
+    image: ASSETS.heroAtlasBg,
+    imageAlt: {
+      en: 'Connected urban local search map illustrating the 6 pillars of SEO, Local SEO, and AI Search (GEO)',
+      fr: 'Carte urbaine connectée illustrant les 6 piliers du SEO, du SEO local et de la recherche IA (GEO)',
+      es: 'Mapa urbano conectado que ilustra los 6 pilares del SEO, SEO local y búsqueda por IA (GEO)',
+    },
+    toc: [
+      { en: '1. Content & search intent foundations', fr: '1. Contenu utile et intention de recherche', es: '1. Contenido útil e intención de búsqueda' },
+      { en: '2. On-Page SEO: titles, metas, headings & alt text', fr: '2. SEO On-Page : balises, structure Hn et textes alt', es: '2. SEO On-Page: títulos, metas, H1-H3 y texto alt' },
+      { en: '3. Technical SEO & Core Web Vitals performance', fr: '3. SEO Technique, vitesse et sécurité HTTPS', es: '3. SEO Técnico, velocidad y seguridad HTTPS' },
+      { en: '4. Off-Page SEO: backlinks, PR, mentions & forums', fr: '4. SEO Off-Page : backlinks, RP, mentions et forums', es: '4. SEO Off-Page: backlinks, PR, menciones y foros' },
+      { en: '5. Local SEO: GBP, citations, NAP & reviews', fr: '5. SEO Local : fiche Google, NAP, annuaires et avis', es: '5. SEO Local: ficha Google, NAP, directorios y reseñas' },
+      { en: '6. AI Search (GEO & AEO) & crawler access', fr: '6. Recherche IA (GEO/AEO) et accès aux robots IA', es: '6. Búsqueda IA (GEO/AEO) y acceso para rastreadores' },
+    ],
+    body: [
+      {
+        en: 'Modern visibility begins with Content mapped to real search intent: research the exact keywords local buyers type, publish helpful blog posts that solve real questions clearly (such as all 26 LocalBoost service guides), and refresh older pages regularly so facts, pricing, and recommendations never go stale.',
+        fr: 'La visibilité moderne commence par un contenu aligné sur l’intention réelle : recherchez les mots-clés exacts de vos clients locaux, publiez des articles utiles répondant concrètement à leurs besoins (comme nos 26 guides LocalBoost) et mettez régulièrement à jour vos anciennes pages pour garder des informations fiables.',
+        es: 'La visibilidad moderna empieza con contenido alineado con la intención de búsqueda: investiga las palabras clave exactas que usan tus clientes locales, publica artículos útiles que resuelvan dudas reales (como nuestras 26 guías LocalBoost) y actualiza páginas antiguas con frecuencia.',
+      },
+      {
+        en: 'On-Page SEO translates that content into unmistakable signals: unique 30–60 character title tags, compelling 120–160 character meta descriptions, clean header hierarchy (one H1 followed by H2 and H3 subsections), natural keyword placement, descriptive image alt text, strategic internal links connecting related services, and clean human-readable URL structures.',
+        fr: 'Le SEO On-Page transforme ce contenu en signaux limpides : balises title uniques (30–60 caractères), méta-descriptions incitatives (120–160 caractères), hiérarchie H1/H2/H3 rigoureuse, placement naturel des mots-clés, textes alternatifs descriptifs sur chaque image, maillage interne logique et URL propres.',
+        es: 'El SEO On-Page convierte ese contenido en señales claras: títulos únicos (30–60 caracteres), metadescripciones atractivas (120–160 caracteres), jerarquía limpia H1/H2/H3, ubicación natural de palabras clave, textos alternativos descriptivos en imágenes, enlaces internos y URLs claras.',
+      },
+      {
+        en: 'Technical SEO guarantees search engines can crawl, index, and trust every page effortlessly: fast Core Web Vitals loading, mobile-friendly responsive layouts, dynamic XML sitemap and robots.txt rules, strict canonical URLs, valid JSON-LD Schema markup (Organization, WebSite, Service, FAQPage, Article), clean indexing, and HTTPS security headers.',
+        fr: 'Le SEO Technique garantit que Google et les robots explorent et indexent votre site sans friction : chargement rapide (Core Web Vitals), ergonomie mobile irréprochable, sitemap XML et robots.txt à jour, URL canoniques, données structurées Schema JSON-LD valides, indexation propre et en-têtes HTTPS sécurisés.',
+        es: 'El SEO Técnico asegura que buscadores y robots rastreen e indexen tu web sin barreras: velocidad óptima (Core Web Vitals), diseño móvil, sitemap XML y robots.txt, URLs canónicas, datos estructurados Schema JSON-LD válidos, rastreo limpio y seguridad HTTPS.',
+      },
+      {
+        en: 'Off-Page SEO builds authority outside your own domain through quality backlink building, digital PR announcements, relevant guest posting, unlinked brand mentions, consistent social signals, and authentic participation in communities such as Reddit and industry forums where buyers compare providers.',
+        fr: 'Le SEO Off-Page renforce votre autorité en dehors de votre site grâce aux backlinks de qualité, aux relations presse digitales, aux articles invités pertinents, aux mentions de marque, aux signaux sociaux et à une présence authentique sur Reddit et les forums spécialisés.',
+        es: 'El SEO Off-Page construye autoridad fuera de tu dominio mediante backlinks de calidad, relaciones públicas digitales, artículos invitados, menciones de marca, señales sociales y participación real en comunidades como Reddit y foros del sector.',
+      },
+      {
+        en: 'Local SEO turns search visibility into phone calls and visits: a fully optimized Google Business Profile, progressive local citations and directories (20 → 45 → 120), strict Name/Address/Phone (NAP) consistency with ongoing annual verification checks, active Google reviews management, and dedicated local landing/location pages.',
+        fr: 'Le SEO Local convertit cette visibilité en appels et visites : fiche Google Business optimisée, citations et annuaires locaux progressifs (20 → 45 → 120), cohérence stricte Nom/Adresse/Téléphone (NAP) avec vérifications annuelles continues, gestion active des avis Google et pages locales dédiées.',
+        es: 'El SEO Local convierte la visibilidad en llamadas y clientes: perfil de Google Business optimizado, citaciones y directorios progresivos (20 → 45 → 120), coherencia NAP con verificaciones anuales, gestión constante de reseñas y páginas locales por ubicación.',
+      },
+      {
+        en: 'AI Search (GEO & AEO) prepares your brand to be recommended directly inside ChatGPT answers, Gemini & Google AI Overviews, Claude, and Perplexity citations. Combine answer-ready structured content, strong entity and brand signals (Organization knowsAbout + Schema), and open AI crawler access through robots.txt, /llms.txt, and /llms-full.txt.',
+        fr: 'La Recherche IA (GEO & AEO) prépare votre marque à être citée directement dans ChatGPT, Gemini, les AI Overviews de Google, Claude et Perplexity. Associez du contenu structuré prêt à répondre (AEO), des signaux d’entité solides (Organization + Schema) et un accès ouvert aux robots IA via robots.txt, /llms.txt et /llms-full.txt.',
+        es: 'La Búsqueda por IA (GEO y AEO) prepara tu marca para aparecer recomendada en ChatGPT, Gemini, AI Overviews de Google, Claude y Perplexity. Combina contenido directo listo para responder, señales de entidad (Organization + Schema) y acceso abierto mediante robots.txt, /llms.txt y /llms-full.txt.',
+      },
+    ],
+  },
+
   // =========================================================================
   // FREE PLAN SERVICES (5 articles)
   // =========================================================================

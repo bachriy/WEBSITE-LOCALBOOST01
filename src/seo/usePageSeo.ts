@@ -41,6 +41,7 @@ export function usePageSeo(route: RouteState, lang: Lang, overrideNoIndex = fals
       document.title = seo.title;
 
       upsertMeta('name', 'description', seo.description);
+      upsertMeta('name', 'keywords', seo.keywords);
       upsertMeta('name', 'robots', overrideNoIndex ? 'noindex, nofollow' : seo.robots);
       upsertMeta('name', 'author', 'LocalBoost');
 
@@ -51,12 +52,25 @@ export function usePageSeo(route: RouteState, lang: Lang, overrideNoIndex = fals
       upsertMeta('property', 'og:url', seo.canonicalUrl);
       upsertMeta('property', 'og:locale', seo.locale);
       upsertMeta('property', 'og:image', seo.ogImage);
+      upsertMeta('property', 'og:image:width', '512');
+      upsertMeta('property', 'og:image:height', '512');
       upsertMeta('property', 'og:image:alt', seo.ogImageAlt);
+
+      if (seo.articleMeta) {
+        upsertMeta('property', 'article:published_time', seo.articleMeta.publishedTime);
+        upsertMeta('property', 'article:modified_time', seo.articleMeta.modifiedTime);
+        upsertMeta('property', 'article:section', seo.articleMeta.section);
+      } else {
+        document.head
+          .querySelectorAll('meta[property^="article:"]')
+          .forEach((n) => n.remove());
+      }
 
       upsertMeta('name', 'twitter:card', 'summary_large_image');
       upsertMeta('name', 'twitter:title', seo.title);
       upsertMeta('name', 'twitter:description', seo.description);
       upsertMeta('name', 'twitter:image', seo.ogImage);
+      upsertMeta('name', 'twitter:image:alt', seo.ogImageAlt);
 
       document.head
         .querySelectorAll('meta[property="og:locale:alternate"]')

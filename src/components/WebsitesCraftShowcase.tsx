@@ -409,6 +409,8 @@ export function ShowcaseFanSection({ lang, onOpenStructure }: WebsitesCraftShowc
                             src={site.image}
                             alt={site.name}
                             referrerPolicy="no-referrer"
+                            loading="lazy"
+                            decoding="async"
                             className="h-full w-full object-cover"
                           />
                           <div className="absolute inset-0 bg-black/25 flex items-center justify-center">
@@ -452,6 +454,8 @@ export function ShowcaseFanSection({ lang, onOpenStructure }: WebsitesCraftShowc
                           src={site.image}
                           alt={site.name}
                           referrerPolicy="no-referrer"
+                          loading="lazy"
+                          decoding="async"
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent flex flex-col justify-end p-2.5">

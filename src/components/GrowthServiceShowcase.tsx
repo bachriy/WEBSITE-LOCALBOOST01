@@ -428,8 +428,10 @@ export function CrmFullSuiteShowcase({
           <div className="lg:col-span-5 rounded-xl overflow-hidden bg-[#14213D] min-h-[240px]">
             <img
               src={ASSETS.serviceMessagingHero}
-              alt={lang === 'fr' ? 'Commerçante souriante répondant à ses messages clients' : 'Smiling shop owner replying to customer messages'}
+              alt={lang === 'fr' ? 'Commerçante souriante répondant à ses messages clients' : lang === 'es' ? 'Propietaria local respondiendo mensajes de clientes' : 'Smiling shop owner replying to customer messages'}
               referrerPolicy="no-referrer"
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover"
             />
           </div>
@@ -491,8 +493,10 @@ export function CrmFullSuiteShowcase({
           <div className="lg:col-span-5 rounded-xl overflow-hidden bg-[#14213D] min-h-[240px]">
             <img
               src={ASSETS.serviceSocialAccounts}
-              alt={lang === 'fr' ? 'Deux associés organisant leur présence sociale autour d’un café' : 'Two co-owners planning social presence over coffee'}
+              alt={lang === 'fr' ? 'Deux associés organisant leur présence sociale autour d’un café' : lang === 'es' ? 'Dos socios planificando su presencia en redes sociales' : 'Two co-owners planning social presence over coffee'}
               referrerPolicy="no-referrer"
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover"
             />
           </div>

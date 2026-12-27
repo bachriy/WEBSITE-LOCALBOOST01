@@ -287,6 +287,9 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
                     src={service.image}
                     alt={t(service.imageAlt, lang)}
                     referrerPolicy="no-referrer"
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
                     className="w-full aspect-[4/3] object-cover"
                   />
                 </div>
@@ -671,6 +674,8 @@ export function ServiceDetailPage({ lang, serviceId, onNavigate, onOpenAuth }: S
                           src={feat.image}
                           alt={feat.imageAlt ? t(feat.imageAlt, lang) : t(feat.title, lang)}
                           referrerPolicy="no-referrer"
+                          loading="lazy"
+                          decoding="async"
                           className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
                         />
                       </div>

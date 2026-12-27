@@ -5,6 +5,7 @@ import fs from 'fs';
 import path from 'path';
 import { GoogleGenAI } from '@google/genai';
 import {
+  buildLlmsFullTxt,
   buildLlmsTxt,
   buildRobotsTxt,
   buildSitemapXml,
@@ -1831,6 +1832,10 @@ async function startServer() {
 
   app.get('/llms.txt', (req: Request, res: Response) => {
     res.type('text/plain; charset=utf-8').send(buildLlmsTxt(resolveOrigin(req)));
+  });
+
+  app.get('/llms-full.txt', (req: Request, res: Response) => {
+    res.type('text/plain; charset=utf-8').send(buildLlmsFullTxt(resolveOrigin(req)));
   });
 
   const isProd = process.env.NODE_ENV === 'production';

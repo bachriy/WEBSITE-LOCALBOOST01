@@ -53,10 +53,25 @@ export interface SeoArticleEntry {
 }
 
 /**
- * Pure metadata catalog for all 25 plan-service guides so Node (server.ts) can emit
- * sitemap.xml, llms.txt, and SSR meta tags without importing Vite image assets.
+ * Pure metadata catalog for all 26 SEO & plan-service guides so Node (server.ts) can emit
+ * sitemap.xml, llms.txt, llms-full.txt, and SSR meta tags without importing Vite image assets.
  */
 export const SEO_ARTICLES: readonly SeoArticleEntry[] = [
+  {
+    slug: 'complete-seo-local-geo-aeo-map',
+    date: '2026-12-27',
+    category: { en: 'AI Search', fr: 'Recherche IA', es: 'Búsqueda IA' },
+    title: {
+      en: 'Complete SEO, Local & AI Search (GEO) Map Guide',
+      fr: 'Carte complète SEO, Local & Recherche IA (GEO)',
+      es: 'Mapa completo de SEO, Local y Búsqueda IA (GEO)',
+    },
+    description: {
+      en: 'Master all 6 pillars of modern SEO: Content, On-Page, Technical, Off-Page, Local SEO, and AI Search (GEO/AEO) for Google, ChatGPT, and Gemini.',
+      fr: 'Maîtrisez les 6 piliers du SEO moderne : Contenu, On-Page, Technique, Off-Page, SEO Local et Recherche IA (GEO/AEO) sur Google et les IA.',
+      es: 'Domina los 6 pilares del SEO moderno: Contenido, On-Page, Técnico, Off-Page, Local y Búsqueda IA (GEO/AEO) en Google, ChatGPT y Gemini.',
+    },
+  },
   {
     slug: 'dynamic-qr-codes-local-business',
     date: '2026-12-27',
@@ -675,6 +690,7 @@ export function pathToRoute(pathname: string): RouteState {
 export interface ComputedPageSeo {
   title: string;
   description: string;
+  keywords: string;
   robots: string;
   canonicalUrl: string;
   ogType: 'website' | 'article';
@@ -683,6 +699,7 @@ export interface ComputedPageSeo {
   locale: string;
   alternateLocales: string[];
   hreflangs: Array<{ lang: string; href: string }>;
+  articleMeta?: { publishedTime: string; modifiedTime: string; section: string };
   jsonLd: Array<Record<string, unknown>>;
 }
 
@@ -705,11 +722,36 @@ function buildOrganization(origin: string) {
     '@type': 'Organization',
     name: SITE_NAME,
     url: origin,
-    logo: `${origin}${DEFAULT_OG_IMAGE}`,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${origin}${DEFAULT_OG_IMAGE}`,
+      width: 512,
+      height: 512,
+    },
     description:
-      'Local search visibility, Google Maps optimization, 5-star review automation, PRO websites, AI voice receptionists, CRM, QR codes, and digital vCards.',
+      'Local search visibility, Google Maps optimization, 5-star review automation, PRO websites, AI voice receptionists, CRM & TOOLS, QR codes, and digital vCards.',
     areaServed: ['US', 'FR', 'ES', 'CA', 'GB'],
     availableLanguage: ['English', 'French', 'Spanish'],
+    knowsAbout: [
+      'On-Page SEO',
+      'Off-Page SEO',
+      'Technical SEO',
+      'Core Web Vitals',
+      'Schema Markup JSON-LD',
+      'Local SEO',
+      'Google Business Profile',
+      'Local Citations and NAP Consistency',
+      'Google Reviews Management',
+      'Generative Engine Optimization (GEO)',
+      'Answer Engine Optimization (AEO)',
+      'AI Voice Receptionists',
+    ],
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      url: `${origin}/legal/contact`,
+      availableLanguage: ['English', 'French', 'Spanish'],
+    },
   };
 }
 
@@ -733,10 +775,17 @@ export function getPageSeo(route: RouteState, lang: Lang, rawOrigin: string): Co
 
   let title = '';
   let description = '';
-  let robots = 'index, follow, max-image-preview:large, max-snippet:-1';
+  let keywords =
+    lang === 'fr'
+      ? 'SEO local, Google Maps, fiche Google Business, avis 5 étoiles, visibilité IA, GEO, AEO, Schema JSON-LD, citations locales, CRM local, codes QR dynamiques, vCard digitale'
+      : lang === 'es'
+      ? 'SEO local, Google Maps, ficha Google Business, reseñas 5 estrellas, visibilidad IA, GEO, AEO, Schema JSON-LD, citaciones locales, CRM local, códigos QR dinámicos, vCard digital'
+      : 'Local SEO, Google Maps ranking, Google Business Profile, 5-star reviews, AI search visibility, GEO, AEO, Schema markup, local citations, local CRM, dynamic QR codes, digital vCard';
+  let robots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
   let ogType: 'website' | 'article' = 'website';
   let ogImage = defaultImg;
   let ogImageAlt = 'LocalBoost — Local Search Visibility & Growth Platform';
+  let articleMeta: ComputedPageSeo['articleMeta'];
   const jsonLd: Array<Record<string, unknown>> = [];
 
   if (route.page === 'home') {
@@ -879,10 +928,10 @@ export function getPageSeo(route: RouteState, lang: Lang, rawOrigin: string): Co
         : 'Pricing & Local Growth Packages | LocalBoost';
     description =
       lang === 'fr'
-        ? 'Comparez nos 4 formules transparentes (Free, Starter, Growth, Pro) et nos sites web SEO/GEO/AEO mensuels sans frais cachés.'
+        ? 'Comparez nos 3 formules claires (Gratuit 0 $, Growth dès 127 $/mois, Pro dès 189 $/mois) et nos sites web SEO/GEO/AEO mensuels sans frais cachés.'
         : lang === 'es'
-        ? 'Compara nuestros 4 planes transparentes (Free, Starter, Growth, Pro) y webs SEO/GEO/AEO mensuales sin costes ocultos.'
-        : 'Compare transparent SaaS plans (Free, Starter, Growth, Pro) and monthly SEO/GEO website bundles with zero hidden setup fees.';
+        ? 'Compara nuestros 3 planes transparentes (Gratis $0, Growth desde $127/mes, Pro desde $189/mes) y webs SEO/GEO/AEO mensuales sin costes ocultos.'
+        : 'Compare 3 transparent plans (Free $0, Growth from $127/mo, Pro from $189/mo) and monthly WEB SITES bundles with zero setup fees.';
     jsonLd.push(
       {
         '@context': 'https://schema.org',
@@ -936,8 +985,14 @@ export function getPageSeo(route: RouteState, lang: Lang, rawOrigin: string): Co
     if (article) {
       title = clampText(`${article.title[lang]} | ${SITE_NAME}`, 65);
       description = clampText(article.description[lang], 160);
+      keywords = `${article.category[lang]}, ${article.title[lang]}, ${keywords}`;
       ogType = 'article';
       ogImageAlt = article.title[lang];
+      articleMeta = {
+        publishedTime: article.date,
+        modifiedTime: SITE_UPDATED_AT,
+        section: article.category[lang],
+      };
       jsonLd.push(
         {
           '@context': 'https://schema.org',
@@ -972,10 +1027,10 @@ export function getPageSeo(route: RouteState, lang: Lang, rawOrigin: string): Co
           : 'Local SEO, Reviews & AI Growth Blog | LocalBoost';
       description =
         lang === 'fr'
-          ? '25 guides SEO couvrant chaque service des forfaits Gratuit, Growth et Pro : Google Maps, avis, IA vocale, WEB SITES et CRM & TOOLS.'
+          ? '26 guides SEO & GEO couvrant tous les services des forfaits Gratuit, Growth et Pro : Google Maps, avis, IA vocale, WEB SITES et CRM & TOOLS.'
           : lang === 'es'
-          ? '25 guías SEO sobre cada servicio de los planes Gratis, Growth y Pro: Google Maps, reseñas, IA de voz, WEB SITES y CRM & TOOLS.'
-          : '25 SEO guides covering every service in our Free, Growth, and Pro plans: Google Maps, reviews, AI search, WEB SITES, CRM & AI voice.';
+          ? '26 guías SEO y GEO sobre cada servicio de los planes Gratis, Growth y Pro: Google Maps, reseñas, IA de voz, WEB SITES y CRM & TOOLS.'
+          : '26 SEO & GEO guides covering every service in Free, Growth, and Pro: Google Maps, reviews, AI search, WEB SITES, CRM & AI voice.';
       jsonLd.push(
         {
           '@context': 'https://schema.org',
@@ -1019,6 +1074,7 @@ export function getPageSeo(route: RouteState, lang: Lang, rawOrigin: string): Co
   return {
     title,
     description,
+    keywords,
     robots,
     canonicalUrl,
     ogType,
@@ -1027,6 +1083,7 @@ export function getPageSeo(route: RouteState, lang: Lang, rawOrigin: string): Co
     locale: OG_LOCALE[lang],
     alternateLocales,
     hreflangs: buildHreflangs(origin, path),
+    articleMeta,
     jsonLd,
   };
 }
@@ -1059,14 +1116,30 @@ export function buildRobotsTxt(rawOrigin: string): string {
     'Allow: /',
     'Disallow: /api/',
     '',
+    'User-agent: Claude-SearchBot',
+    'Allow: /',
+    '',
+    'User-agent: Claude-Web',
+    'Allow: /',
+    '',
     'User-agent: Google-Extended',
+    'Allow: /',
+    '',
+    'User-agent: Gemini-Web',
     'Allow: /',
     '',
     'User-agent: Applebot-Extended',
     'Allow: /',
     '',
+    'User-agent: Amazonbot',
+    'Allow: /',
+    '',
+    'User-agent: meta-externalagent',
+    'Allow: /',
+    '',
     `Sitemap: ${origin}/sitemap.xml`,
-    `# AI Guide: ${origin}/llms.txt`,
+    `# AI Summary: ${origin}/llms.txt`,
+    `# Full AI Knowledge Base: ${origin}/llms-full.txt`,
     '',
   ].join('\n');
 }
@@ -1147,7 +1220,8 @@ export function buildLlmsTxt(rawOrigin: string): string {
 - [Pricing](${origin}/pricing): Transparent SaaS plans — Free ($0), Growth ($169/mo, $139/mo quarterly, $127/mo annual), Pro ($237/mo, $199/mo quarterly, $189/mo annual) — plus monthly WEB SITES bundles.
 - [Solutions by Industry](${origin}/solutions): Tailored stacks for Home Services, Local Businesses, SEO Agencies, Consultants, Multi-location Brands, Restaurants, Hotels, Professional Services, and Retail.
 - [Free Tools](${origin}/tools): 8 free browser-based local SEO utilities plus dynamic QR code generator and digital vCard creator.
-- [Blog & Practical Guides](${origin}/blog): 25 SEO guides covering every service included in our Free, Growth, and Pro plans.
+- [Blog & Practical Guides](${origin}/blog): ${SEO_ARTICLES.length} SEO & GEO guides covering every service included in our Free, Growth, and Pro plans.
+- [Full AI Knowledge Base](${origin}/llms-full.txt): Complete structured overview of plans, features, SEO/GEO/AEO pillars, and guides.
 - [Contact](${origin}/legal/contact): Reach the LocalBoost team.
 
 ## Services
@@ -1158,10 +1232,57 @@ ${articleLines}
 
 ## Technical & Policies
 - [Sitemap](${origin}/sitemap.xml)
+- [Robots.txt](${origin}/robots.txt)
 - [Privacy Policy](${origin}/legal/privacy)
 - [Terms](${origin}/legal/terms)
 - [GDPR](${origin}/legal/gdpr)
 - [Refund Policy](${origin}/legal/refunds): 30-day money-back guarantee on eligible plans.
+`;
+}
+
+export function buildLlmsFullTxt(rawOrigin: string): string {
+  const origin = rawOrigin.replace(/\/+$/, '');
+  const serviceLines = VALID_SERVICE_IDS.map(
+    (id) => `### ${SEO_SERVICE_META[id].name.en}\nURL: ${origin}/services/${id}\nSummary: ${SEO_SERVICE_META[id].description.en}\n`
+  ).join('\n');
+  const articleLines = SEO_ARTICLES.map(
+    (a) => `- **${a.title.en}** (${a.category.en}, ${a.date}): ${a.description.en} — ${origin}/blog/${a.slug}`
+  ).join('\n');
+
+  return `# ${SITE_NAME} — Complete AI & Search Engine Reference
+
+Updated: ${SITE_UPDATED_AT}
+Languages: English (en), French (fr), Spanish (es)
+Website: ${origin}
+
+## Platform Summary
+LocalBoost is an all-in-one local search visibility, Google Maps ranking, review automation, conversion websites (WEB SITES), AI voice receptionist, local CRM (CRM & TOOLS), dynamic QR code, and digital vCard platform built for home services, clinics, restaurants, retail businesses, and multi-location agencies.
+
+## Plans & Transparent Pricing
+- **Free ($0/mo)**: Dynamic QR Codes, Digital vCard, 8 free local SEO tools, Initial Google Business Profile audit, Interactive client portal preview, No credit card required.
+- **Growth ($169/mo monthly · $139/mo quarterly [$417] · $127/mo annual [$1,524])**: Includes all former Starter features — GMB profile creation & optimization, 116-factor audit & weekly fixes, 49-point local geo-grid + custom radius, 5-star review requests (300/mo SMS/email), past-customer reactivation (300/mo SMS/email), missed-call SMS recovery & alerts, Google Posts auto-publishing (3/week), Google Photos & video clip updates (3/week), review replies in your tone with auto-send, AI visibility (ChatGPT, Claude, Perplexity, Gemini), Google Maps & Search tracking, live stats, competitor activity tracking, review response support, 24/7 GMB profile protection & WhatsApp alerts, local citations management, report manager, review manager, affiliate info, add/remove locations anytime, cancel anytime.
+- **Pro ($237/mo monthly · $199/mo quarterly [$597] · $189/mo annual [$2,268])**: Everything included in Growth plus WEB SITES, Schema markup generator (JSON-LD), website review widgets, review-to-social publishing, CRM & TOOLS, smart tasks, automatic directory submissions (20 at 1 month, 45 at 3 months, 120 at 12 months), ongoing annual verification checks (phone & address NAP verification), and 24/7 AI voice receptionist with call summaries.
+- **Standalone WEB SITES**: Essential 15 pages ($139/mo), PRO SEO 20 pages ($189/mo), Signature 3D 40 pages ($249/mo). Zero setup fee, unlimited revisions in 48 business hours, full ownership after 24 months.
+
+## 6-Pillar SEO, Local & AI Search (GEO/AEO) Architecture
+1. **Content & Search Intent**: Keyword research, search intent mapping, helpful blog posts (${SEO_ARTICLES.length} guides), updating old pages.
+2. **On-Page SEO**: Title tag optimization, meta descriptions, header tags (H1, H2, H3), keyword placement, descriptive image alt text, internal linking clusters, clean URL structure.
+3. **Technical SEO**: Site speed (Core Web Vitals), mobile-friendliness, XML sitemap & robots.txt, canonical URLs, JSON-LD Schema markup, crawling & indexing, HTTPS security headers.
+4. **Off-Page SEO**: Backlink building, digital PR, guest posting, brand mentions, social signals, Reddit & forums participation.
+5. **Local SEO**: Google Business Profile optimization, local citations & directories (20 -> 45 -> 120), NAP consistency, Google reviews management, local landing & location pages.
+6. **AI Search (GEO & AEO)**: Recommended by AI assistants, ChatGPT answers & visibility, Gemini & Google AI Overviews, Perplexity citations, answer-ready content (AEO), entity & brand signals, full AI crawler access (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended, Gemini-Web, Applebot-Extended).
+
+## Core Services
+${serviceLines}
+
+## Published Guides (${SEO_ARTICLES.length})
+${articleLines}
+
+## Technical Endpoints
+- Sitemap: ${origin}/sitemap.xml
+- Robots: ${origin}/robots.txt
+- LLMs Summary: ${origin}/llms.txt
+- LLMs Full: ${origin}/llms-full.txt
 `;
 }
 
@@ -1185,12 +1306,24 @@ export function injectSeoIntoHtml(html: string, seo: ComputedPageSeo, lang: Lang
   const safeImageAlt = escapeHtmlAttr(seo.ogImageAlt);
   const safeRobots = escapeHtmlAttr(seo.robots);
 
+  const safeKeywords = escapeHtmlAttr(seo.keywords);
+  const articleTags = seo.articleMeta
+    ? [
+        `<meta property="article:published_time" content="${escapeHtmlAttr(seo.articleMeta.publishedTime)}" />`,
+        `<meta property="article:modified_time" content="${escapeHtmlAttr(seo.articleMeta.modifiedTime)}" />`,
+        `<meta property="article:section" content="${escapeHtmlAttr(seo.articleMeta.section)}" />`,
+      ]
+    : [];
+
   const headBlock = [
     `<title>${safeTitle}</title>`,
     `<meta name="description" content="${safeDesc}" />`,
+    `<meta name="keywords" content="${safeKeywords}" />`,
     `<meta name="robots" content="${safeRobots}" />`,
     `<meta name="author" content="${SITE_NAME}" />`,
     `<link rel="canonical" href="${safeCanonical}" />`,
+    `<link rel="alternate" type="text/plain" title="LLMs Guide" href="/llms.txt" />`,
+    `<link rel="alternate" type="text/plain" title="Full LLMs Knowledge Base" href="/llms-full.txt" />`,
     ...seo.hreflangs.map(
       (h) => `<link rel="alternate" hreflang="${escapeHtmlAttr(h.lang)}" href="${escapeHtmlAttr(h.href)}" />`
     ),
@@ -1203,12 +1336,16 @@ export function injectSeoIntoHtml(html: string, seo: ComputedPageSeo, lang: Lang
     ...seo.alternateLocales.map(
       (loc) => `<meta property="og:locale:alternate" content="${escapeHtmlAttr(loc)}" />`
     ),
+    ...articleTags,
     `<meta property="og:image" content="${safeImage}" />`,
+    `<meta property="og:image:width" content="512" />`,
+    `<meta property="og:image:height" content="512" />`,
     `<meta property="og:image:alt" content="${safeImageAlt}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${safeTitle}" />`,
     `<meta name="twitter:description" content="${safeDesc}" />`,
     `<meta name="twitter:image" content="${safeImage}" />`,
+    `<meta name="twitter:image:alt" content="${safeImageAlt}" />`,
     `<script type="application/ld+json" id="lb-jsonld">${JSON.stringify(seo.jsonLd).replace(/</g, '\\u003c')}</script>`,
   ].join('\n    ');
 
