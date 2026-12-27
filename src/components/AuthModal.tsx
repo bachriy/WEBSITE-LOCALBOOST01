@@ -18,6 +18,8 @@ import { t } from '../data/translations';
 import { BrandLogo } from './BrandLogo';
 import { HumanCaptcha } from './HumanCaptcha';
 import { useAuth } from '../context/AuthContext';
+import loginPanelVisual from '../assets/images/login_panel_visual_1798302405699.webp';
+import signupPanelVisual from '../assets/images/signup_panel_visual_v2_1798302421444.webp';
 
 interface AuthModalProps {
   lang: Lang;
@@ -312,8 +314,8 @@ function mapAuthError(code: string | undefined, lang: Lang): string {
   }
 }
 
-const LOGIN_PANEL_VISUAL = '/src/assets/images/login_panel_visual_1798302405699.jpg';
-const SIGNUP_PANEL_VISUAL = '/src/assets/images/signup_panel_visual_v2_1798302421444.jpg';
+const LOGIN_PANEL_VISUAL = loginPanelVisual;
+const SIGNUP_PANEL_VISUAL = signupPanelVisual;
 
 function LocalBoostVisualPanel({ lang, mode }: { lang: Lang; mode: 'login' | 'signup' }) {
   const isLogin = mode === 'login';

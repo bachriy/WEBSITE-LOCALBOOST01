@@ -682,6 +682,12 @@ input[type="range"].lb-slider::-moz-range-thumb {
   width: max-content;
   animation: lbMarqueeRtl 52s linear infinite;
   will-change: transform;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
+
+.lb-marquee-track button {
+  contain: layout paint;
 }
 
 .lb-marquee-viewport:hover .lb-marquee-track,

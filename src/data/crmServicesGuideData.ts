@@ -1,16 +1,16 @@
 import type { LocalizedText } from '../types/site';
-import crmHeroOrganizer from '../assets/images/crm_hero_organizer_1797945576225.jpg';
-import crmCustomersPipeline from '../assets/images/crm_customers_pipeline_1797945577129.jpg';
-import crmJobComplete from '../assets/images/crm_job_complete_1797945578655.jpg';
-import serviceCardScanner from '../assets/images/service_card_scanner_1797678202609.jpg';
-import serviceAiVoiceDesk from '../assets/images/service_ai_voice_desk_1797678202958.jpg';
-import serviceMessagingHero from '../assets/images/service_messaging_hero_1798108976818.jpg';
-import serviceEmailFollowup from '../assets/images/service_email_followup_1798108975737.jpg';
-import serviceReviewsHero from '../assets/images/service_reviews_hero_1798108976026.jpg';
-import serviceReviewsSocialPost from '../assets/images/service_reviews_social_post_1798108976087.jpg';
-import serviceQrStand from '../assets/images/service_qr_stand_1797678203131.jpg';
-import serviceSocialPlannerHero from '../assets/images/service_social_planner_hero_1798108976274.jpg';
-import serviceSocialAccounts from '../assets/images/service_social_accounts_1798108976523.jpg';
+import crmHeroOrganizer from '../assets/images/crm_hero_organizer_1797945576225.webp';
+import crmCustomersPipeline from '../assets/images/crm_customers_pipeline_1797945577129.webp';
+import crmJobComplete from '../assets/images/crm_job_complete_1797945578655.webp';
+import serviceCardScanner from '../assets/images/service_card_scanner_1797678202609.webp';
+import serviceAiVoiceDesk from '../assets/images/service_ai_voice_desk_1797678202958.webp';
+import serviceMessagingHero from '../assets/images/service_messaging_hero_1798108976818.webp';
+import serviceEmailFollowup from '../assets/images/service_email_followup_1798108975737.webp';
+import serviceReviewsHero from '../assets/images/service_reviews_hero_1798108976026.webp';
+import serviceReviewsSocialPost from '../assets/images/service_reviews_social_post_1798108976087.webp';
+import serviceQrStand from '../assets/images/service_qr_stand_1797678203131.webp';
+import serviceSocialPlannerHero from '../assets/images/service_social_planner_hero_1798108976274.webp';
+import serviceSocialAccounts from '../assets/images/service_social_accounts_1798108976523.webp';
 
 export type CrmChapterId = 'field' | 'voice' | 'reputation' | 'social';
 

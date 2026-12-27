@@ -117,7 +117,7 @@ export function VCardPhonePreview({
       <img
         src={portraitSrc}
         alt={data.fullName || 'Portrait'}
-        loading="eager"
+        loading={mini ? 'lazy' : 'eager'}
         decoding="async"
         className={portraitImgClass('circle')}
       />
@@ -271,7 +271,7 @@ export function VCardPhonePreview({
               <img
                 src={portraitSrc}
                 alt={data.fullName || 'Portrait'}
-                loading="eager"
+                loading={mini ? 'lazy' : 'eager'}
                 decoding="async"
                 className={portraitImgClass('circle')}
               />
@@ -345,7 +345,7 @@ export function VCardPhonePreview({
             <img
               src={portraitSrc}
               alt={data.fullName || 'Portrait'}
-              loading="eager"
+              loading={mini ? 'lazy' : 'eager'}
               decoding="async"
               className={portraitImgClass('editorial')}
             />
@@ -429,7 +429,7 @@ export function VCardPhonePreview({
                 <img
                   src={portraitSrc}
                   alt={data.fullName || 'Portrait'}
-                  loading="eager"
+                  loading={mini ? 'lazy' : 'eager'}
                   decoding="async"
                   className={portraitImgClass('circle')}
                 />
@@ -492,7 +492,7 @@ export function VCardPhonePreview({
                 <img
                   src={portraitSrc}
                   alt={data.fullName || 'Portrait'}
-                  loading="eager"
+                  loading={mini ? 'lazy' : 'eager'}
                   decoding="async"
                   className={portraitImgClass('circle')}
                 />
@@ -545,7 +545,7 @@ export function VCardPhonePreview({
           <img
             src={portraitSrc}
             alt={data.fullName || 'Portrait'}
-            loading="eager"
+            loading={mini ? 'lazy' : 'eager'}
             decoding="async"
             className="h-full w-full object-cover object-[50%_20%]"
           />
@@ -594,7 +594,7 @@ export function VCardPhonePreview({
               <img
                 src={portraitSrc}
                 alt={data.fullName || 'Portrait'}
-                loading="eager"
+                loading={mini ? 'lazy' : 'eager'}
                 decoding="async"
                 className={portraitImgClass('circle')}
               />
@@ -638,7 +638,7 @@ export function VCardPhonePreview({
                 <img
                   src={portraitSrc}
                   alt={data.fullName || 'Portrait'}
-                  loading="eager"
+                  loading={mini ? 'lazy' : 'eager'}
                   decoding="async"
                   className={portraitImgClass('circle')}
                   style={{
@@ -682,7 +682,7 @@ export function VCardPhonePreview({
               <img
                 src={portraitSrc}
                 alt={data.fullName || 'Portrait'}
-                loading="eager"
+                loading={mini ? 'lazy' : 'eager'}
                 decoding="async"
                 className={portraitImgClass('editorial')}
               />
@@ -719,7 +719,7 @@ export function VCardPhonePreview({
                 <img
                   src={portraitSrc}
                   alt={data.fullName || 'Portrait'}
-                  loading="eager"
+                  loading={mini ? 'lazy' : 'eager'}
                   decoding="async"
                   className={portraitImgClass('circle')}
                 />

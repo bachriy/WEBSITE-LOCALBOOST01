@@ -4,7 +4,7 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
 import { OfflineIndicator } from './components/pwa/OfflineIndicator';
-import { CookieConsentBanner } from './components/CookieBanner';
+import { CookieConsentBanner, CookiePreferencesModal } from './components/CookieBanner';
 import { pathToRoute, routeToPath } from './seo/seoConfig';
 import { usePageSeo } from './seo/usePageSeo';
 
@@ -37,9 +37,6 @@ const QrRedirectPage = lazy(() =>
 );
 const VCardPublicPage = lazy(() =>
   import('./pages/VCardPublicPage').then((m) => ({ default: m.VCardPublicPage }))
-);
-const CookiePreferencesModal = lazy(() =>
-  import('./components/CookieBanner').then((m) => ({ default: m.CookiePreferencesModal }))
 );
 const AuthModal = lazy(() =>
   import('./components/AuthModal').then((m) => ({ default: m.AuthModal }))

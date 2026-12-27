@@ -22,7 +22,7 @@ import { PricingSection } from '../components/PricingSection';
 import { SeoPillarsMapSection } from '../components/SeoPillarsMapSection';
 import { GoogleMapsPin3D } from '../components/GoogleMapsPin3D';
 import { CrmShowcaseSections } from '../components/CrmShowcaseSections';
-import googleMapsHeroBg from '../assets/images/google_maps_hero_bg_1798397011720.jpg';
+import googleMapsHeroBg from '../assets/images/google_maps_hero_bg_1798397011720.webp';
 
 interface ServiceDetailPageProps {
   lang: Lang;
