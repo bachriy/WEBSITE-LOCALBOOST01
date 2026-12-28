@@ -488,17 +488,17 @@ export function CrmShowcaseSections({
                 style={{ fontSize: 'clamp(2.25rem, 4.3vw, 3.65rem)' }}
               >
                 {lang === 'fr'
-                  ? 'Pilotez clients, IA vocale et avis 5★ depuis un seul écran.'
+                  ? 'Votre CRM local : clients, IA vocale et avis 5★ sur un seul écran.'
                   : lang === 'es'
-                  ? 'Gestiona clientes, voz IA y reseñas 5★ desde una sola pantalla.'
-                  : 'Run clients, Voice AI, and 5★ reviews from one calm workspace.'}
+                  ? 'Tu CRM local: clientes, voz IA y reseñas 5★ en una sola pantalla.'
+                  : 'Your local CRM: clients, Voice AI, and 5★ reviews in one workspace.'}
               </h1>
               <p className="text-base leading-relaxed text-slate-300 max-w-xl">
                 {lang === 'fr'
-                  ? 'Conçu pour les artisans et équipes locales pressées : synchro mobile/ordinateur, scan OCR instantané, localisation Google Maps, réceptionniste vocale 24/7, relances d’avis, planning social et intégrations ServiceTitan, Jobber, Housecall Pro, Gingr et bien d’autres.'
+                  ? 'Un CRM pensé pour les artisans et équipes locales pressées : synchro mobile/ordinateur, scan OCR instantané, localisation Google Maps, réceptionniste vocale 24/7, relances d’avis, planning social et intégrations ServiceTitan, Jobber, Housecall Pro, Gingr et bien d’autres.'
                   : lang === 'es'
-                  ? 'Hecho para negocios locales: sincronización en tiempo real, escáner OCR, Google Maps, voz IA 24/7, reseñas automáticas, calendario social e integraciones con ServiceTitan, Jobber, Housecall Pro, Gingr y más.'
-                  : 'Built for busy local pros: real-time phone/desktop sync, instant OCR scanning, Google Maps pinning, 24/7 AI voice receptionists, automated review requests, social calendar, and integrations with ServiceTitan, Jobber, Housecall Pro, Gingr & more.'}
+                  ? 'Un CRM hecho para negocios locales: sincronización en tiempo real, escáner OCR, Google Maps, voz IA 24/7, reseñas automáticas, calendario social e integraciones con ServiceTitan, Jobber, Housecall Pro, Gingr y más.'
+                  : 'A CRM built for busy local pros: real-time phone/desktop sync, instant OCR scanning, Google Maps pinning, 24/7 AI voice receptionists, automated review requests, social calendar, and integrations with ServiceTitan, Jobber, Housecall Pro, Gingr & more.'}
               </p>
             </div>
 

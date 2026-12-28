@@ -34,6 +34,7 @@ export const OVERVIEW_PACKAGES: OverviewPackage[] = [
     features: [
       { en: 'Dynamic QR Codes', fr: 'Codes QR dynamiques', es: 'Códigos QR dinámicos' },
       { en: 'Digital vCard', fr: 'vCard digitale', es: 'vCard digital' },
+      { en: 'Logo & Visual Identity Studio (68 palettes)', fr: 'Logo & Identité Visuelle (68 palettes)', es: 'Logo e Identidad Visual (68 paletas)' },
       { en: '8 free tools for your local business', fr: '8 outils gratuits pour votre activité locale', es: '8 herramientas gratuitas para tu negocio local' },
       { en: 'Initial Google Business Profile audit', fr: 'Audit initial fiche Google Business', es: 'Auditoría inicial de tu ficha Google Business' },
       { en: 'Interactive client portal preview', fr: 'Aperçu portail client interactif', es: 'Vista previa interactiva del portal cliente' },
@@ -292,6 +293,7 @@ export interface MatrixRow {
 
 export const COMPARISON_MATRIX: MatrixRow[] = [
   { label: { en: 'Dynamic QR Codes & vCard', fr: 'Codes QR dynamiques & vCard', es: 'QR dinámicos y vCard' }, seo: true, websites: true, growthBundle: true, pro: true },
+  { label: { en: 'Logo & Brand Studio (68 palettes)', fr: 'Logo & Identité (68 palettes)', es: 'Logo e Identidad (68 paletas)' }, seo: true, websites: true, growthBundle: true, pro: true },
   { label: { en: '8 free local SEO tools', fr: '8 outils SEO locaux gratuits', es: '8 herramientas SEO gratis' }, seo: true, websites: true, growthBundle: true, pro: true },
   { label: { en: '116-factor audit & weekly fixes', fr: 'Audit 116 facteurs & correctifs hebdo', es: 'Auditoría 116 factores' }, seo: true, websites: false, growthBundle: true, pro: true },
   { label: { en: '49-point geo-grid + custom radius', fr: 'Grille 49 points + rayon personnalisé', es: 'Mapa geo 49 puntos' }, seo: true, websites: false, growthBundle: true, pro: true },

@@ -950,7 +950,7 @@ export function getPageSeo(route: RouteState, lang: Lang, rawOrigin: string): Co
           {
             '@type': 'Offer',
             name: 'Free Tools',
-            description: 'Dynamic QR Codes, Digital vCard, and 8 free local SEO tools.',
+            description: 'Dynamic QR Codes, Digital vCard, Logo & Visual Identity Studio (60+ logos, 68 60/30/10 palettes, 16 mockups), and 8 free local SEO tools.',
             price: '0',
             priceCurrency: 'USD',
           },
@@ -985,16 +985,16 @@ export function getPageSeo(route: RouteState, lang: Lang, rawOrigin: string): Co
   } else if (route.page === 'tools') {
     title =
       lang === 'fr'
-        ? '8 outils SEO locaux, QR codes & vCard gratuits | LocalBoost'
+        ? '8 outils SEO locaux, QR codes, vCard & Logo gratuits | LocalBoost'
         : lang === 'es'
-        ? '8 herramientas SEO, QR y vCard gratis | LocalBoost'
-        : '8 Free Local SEO, QR Code & vCard Tools | LocalBoost';
+        ? '8 herramientas SEO, QR, vCard y Logo gratis | LocalBoost'
+        : 'Free Local SEO, QR Code, vCard & Logo Studio | LocalBoost';
     description =
       lang === 'fr'
-        ? 'Utilisez nos 8 outils gratuits, codes QR dynamiques et cartes vCard numériques directement dans votre navigateur sans carte bancaire.'
+        ? 'Utilisez nos 8 outils gratuits, codes QR dynamiques, vCard numériques et le générateur de logo & 68 palettes de couleurs sans carte bancaire.'
         : lang === 'es'
-        ? 'Usa nuestras 8 herramientas gratis, códigos QR dinámicos y tarjetas vCard digitales directamente en tu navegador sin tarjeta.'
-        : 'Use 8 free local SEO tools plus dynamic QR code and digital vCard studios directly in your browser with no credit card required.';
+        ? 'Usa nuestras 8 herramientas gratis, QR dinámicos, vCard digitales y el generador de logo con 68 paletas sin tarjeta.'
+        : 'Use 8 free local SEO tools plus dynamic QR codes, digital vCards, and our Logo & Visual Identity Studio (68 color palettes) with no credit card.';
     jsonLd.push(
       {
         '@context': 'https://schema.org',
@@ -1295,7 +1295,7 @@ LocalBoost is an all-in-one local search visibility, Google Maps ranking, review
 - **Local SEO & Reviews — Growth ($169/mo monthly · $139/mo quarterly · $127/mo annual)**: GMB optimization, 116-factor audit, 49-pt geo-grid, SMS review requests & reactivation (300/mo each), Google Posts & Photos (3/week), AI visibility, and 24/7 GMB WhatsApp protection.
 - **WEB SITES (Essential $139/mo · PRO SEO $189/mo · Signature 3D $249/mo)**: 15, 20, or 40-page SEO/GEO/AEO conversion sites. Zero setup fee, unlimited revisions in 48 business hours, full ownership after 24 months (or buyout option).
 - **CRM & AI Tools — PRO ($149/mo monthly · $126/mo 3-month [$378] · $119/mo annual [$1,428])**: Single all-inclusive offer covering all 25 CRM, Voice AI, omnichannel messaging, reputation, review automation, and social planning services — plus field-service software integrations with **ServiceTitan, Jobber, Housecall Pro, Gingr, and more**.
-- **Free Tools ($0)**: Dynamic QR Codes, Digital vCard, initial Google Business Profile audit, and 8 free browser-based local SEO utilities with no credit card.
+- **Free Tools ($0)**: Dynamic QR Codes, Digital vCard, Logo & Visual Identity Generator (60+ logos, 68 60/30/10 palettes, 16 mockups, SVG/PNG/PDF/ZIP exports), initial Google Business Profile audit, and 8 free browser-based local SEO utilities with no credit card.
 
 ## 6-Pillar SEO, Local & AI Search (GEO/AEO) Architecture
 1. **Content & Search Intent**: Keyword research, search intent mapping, helpful blog posts (${SEO_ARTICLES.length} guides), updating old pages.

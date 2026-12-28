@@ -40,6 +40,11 @@ export const PRICING_TIERS: PricingTier[] = [
       { en: 'Dynamic QR Codes', fr: 'Codes QR dynamiques', es: 'Códigos QR dinámicos' },
       { en: 'Digital vCard', fr: 'vCard digitale', es: 'vCard digital' },
       {
+        en: 'Logo & Visual Identity Studio (68 color palettes)',
+        fr: 'Logo & Identité Visuelle (68 palettes de couleurs)',
+        es: 'Logo e Identidad Visual (68 paletas de colores)',
+      },
+      {
         en: '8 free tools for your local business',
         fr: '8 outils gratuits pour votre activité locale',
         es: '8 herramientas gratuitas para tu negocio local',

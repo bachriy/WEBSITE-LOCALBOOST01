@@ -50,6 +50,20 @@ const FREE_TOOL_ITEMS = [
     route: { page: 'tools' } as RouteState,
   },
   {
+    id: 'logo-studio',
+    title: {
+      en: 'Logo, Palettes & Brand Identity',
+      fr: 'Logo, palettes & identité visuelle',
+      es: 'Logo, paletas e identidad visual',
+    },
+    desc: {
+      en: '60+ logos, 68 60/30/10 color palettes, 16 mockups & free SVG/PNG/PDF exports.',
+      fr: '60+ logos, 68 palettes 60/30/10, 16 mockups et exports SVG/PNG/PDF gratuits.',
+      es: '60+ logos, 68 paletas 60/30/10, 16 mockups y exportación SVG/PNG/PDF gratis.',
+    },
+    route: { page: 'tools', toolId: 'logo-studio' } as RouteState,
+  },
+  {
     id: 'gbp-audit',
     title: { en: 'Initial GBP Audit & Preview', fr: 'Audit initial Google Business', es: 'Auditoría inicial Google Business' },
     desc: {
@@ -221,10 +235,10 @@ export function PricingPage({ lang, onNavigate, onOpenAuth }: PricingPageProps) 
             >
               <span>
                 {lang === 'fr'
-                  ? 'Ou commencez avec nos outils gratuits (0 $ · Codes QR, vCard, 8 outils SEO)'
+                  ? 'Ou commencez avec nos outils gratuits (0 $ · Codes QR, vCard, Logo & 68 palettes, 8 outils SEO)'
                   : lang === 'es'
-                  ? 'O empieza con nuestras herramientas gratuitas ($0 · QR, vCard, 8 utilidades SEO)'
-                  : 'Or start with free tools ($0 · Dynamic QR, vCard, 8 SEO utilities)'}
+                  ? 'O empieza con nuestras herramientas gratuitas ($0 · QR, vCard, Logo y 68 paletas, 8 utilidades SEO)'
+                  : 'Or start with free tools ($0 · Dynamic QR, vCard, Logo & 68 Palettes, 8 SEO utilities)'}
               </span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -682,7 +696,7 @@ export function PricingPage({ lang, onNavigate, onOpenAuth }: PricingPageProps) 
             </button>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             {FREE_TOOL_ITEMS.map((item) => (
               <button
                 key={item.id}

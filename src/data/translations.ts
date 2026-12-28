@@ -186,9 +186,9 @@ export const UI_COPY = {
       {
         q: { en: 'What is included in the Free plan?', fr: 'Que comprend exactement le forfait Gratuit ?', es: '¿Qué incluye exactamente el plan Gratis?' },
         a: {
-          en: 'Dynamic QR codes, digital vCards, 8 free local SEO tools for your business, an initial Google Business Profile audit, and an interactive client portal preview — with no credit card required.',
-          fr: 'Les codes QR dynamiques, la vCard digitale, 8 outils gratuits pour votre activité locale, un audit initial de votre fiche Google Business et un aperçu interactif du portail client — sans carte bancaire.',
-          es: 'Códigos QR dinámicos, vCard digital, 8 herramientas gratuitas para tu negocio local, auditoría inicial de tu ficha Google Business y vista previa interactiva del portal cliente — sin tarjeta de crédito.',
+          en: 'Dynamic QR codes, digital vCards, the Logo & Visual Identity Generator (60+ logos, 68 color palettes & 16 mockups), 8 free local SEO tools for your business, an initial Google Business Profile audit, and an interactive client portal preview — with no credit card required.',
+          fr: 'Les codes QR dynamiques, la vCard digitale, le Générateur de Logo & Identité Visuelle (60+ logos, 68 palettes de couleurs et 16 mockups), 8 outils gratuits pour votre activité locale, un audit initial de votre fiche Google Business et un aperçu interactif du portail client — sans carte bancaire.',
+          es: 'Códigos QR dinámicos, vCard digital, el Generador de Logo e Identidad Visual (60+ logos, 68 paletas y 16 mockups), 8 herramientas gratuitas para tu negocio local, auditoría inicial de tu ficha Google Business y vista previa interactiva del portal cliente — sin tarjeta de crédito.',
         },
       },
       {
