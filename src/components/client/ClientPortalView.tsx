@@ -23,12 +23,29 @@ import {
   Globe,
   Users,
   MapPin,
+  Lock,
+  Palette,
+  QrCode,
+  IdCard,
+  ScanLine,
+  Wrench,
 } from 'lucide-react';
-import type { AppUser as User } from '../../context/AuthContext';
+import { useAuth, type AppUser as User } from '../../context/AuthContext';
 import type { Lang, RouteState } from '../../types/site';
+import type { EntitlementServiceId } from '../../types/rbac';
+import { PLAN_DEFAULT_SERVICES, PLAN_LABELS, SERVICE_CATALOG } from '../../data/serviceCatalog';
 import { BrandLogo } from '../BrandLogo';
 import { UI_COPY, t } from '../../data/translations';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
+import { LocalSeoSuite } from '../platform/LocalSeoSuite';
+import { AiWebsiteBuilderApp } from '../website-builder/AiWebsiteBuilderApp';
+import { FieldServiceCrmApp } from '../crm/FieldServiceCrmApp';
+import { ConnectedVoiceAiStudio } from '../crm/VoiceAiStudioView';
+import { CardScannerServiceView } from '../platform/CoreServicesModules';
+import { DynamicQrStudio } from '../DynamicQrStudio';
+import { VCardCreatorStudio } from '../vcard/VCardCreatorStudio';
+import { LogoStudioApp } from '../logo-studio/LogoStudioApp';
+import { FreeLocalSeoTools } from '../FreeLocalSeoTools';
 
 export interface ClientPortalLocation {
   id: string;
@@ -64,7 +81,20 @@ interface ClientPortalViewProps {
   updates: ClientPortalUpdate[];
 }
 
-type ClientTab = 'overview' | 'results' | 'services' | 'subscription';
+type ClientTab =
+  | 'overview'
+  | 'results'
+  | 'services'
+  | 'subscription'
+  | 'local-seo'
+  | 'websites'
+  | 'crm'
+  | 'ai-voice'
+  | 'card-scanner'
+  | 'qr-codes'
+  | 'vcard-creator'
+  | 'logo-studio'
+  | 'seo-tools';
 
 const MONTHLY_TREND = [
   { month: { en: 'Jul', fr: 'Juil', es: 'Jul' }, calls: 42, leads: 18, reviews: 4 },
@@ -108,9 +138,9 @@ const COPY = {
     es: 'Inicia sesión para ver tu cuenta personal',
   },
   signInPromptBody: {
-    en: 'You are viewing an illustrative client space. Sign in with Google to display your own subscription, active services, and results managed by our team.',
-    fr: 'Vous consultez un aperçu de l’espace client. Connectez-vous avec Google pour afficher votre abonnement, vos services actifs et vos résultats réels.',
-    es: 'Estás viendo una vista ilustrativa. Inicia sesión con Google para consultar tu suscripción, servicios activos y resultados.',
+    en: 'Access is currently reserved for the administrator and explicitly authorized Google accounts ahead of the Hostinger / WordPress login rollout.',
+    fr: 'L’accès est actuellement réservé au compte Google administrateur et aux utilisateurs autorisés avant la mise en place de l’accès dédié Hostinger / WordPress.',
+    es: 'El acceso está reservado actualmente a la cuenta Google administradora y a los usuarios autorizados.',
   },
   backToSite: {
     en: 'Back to Website',
@@ -197,99 +227,72 @@ export function ClientPortalView({
     return () => document.removeEventListener('mousedown', onDocClick);
   }, []);
 
-  const planLower = activeLoc.plan.toLowerCase();
-  const isProOrAbove = planLower.includes('pro') || planLower.includes('agency') || planLower.includes('growth');
-  const isAgency = planLower.includes('agency');
+  const { needsAdminSetup } = useAuth();
+  const authorizedServices: EntitlementServiceId[] = user
+    ? user.enabledServices
+    : PLAN_DEFAULT_SERVICES.growth;
+  const hasSvc = (id: EntitlementServiceId) => authorizedServices.includes(id);
+  const hasLocalSeo = authorizedServices.some(
+    (id) => id.startsWith('local_seo_') || id === 'schema_review_widgets',
+  );
+  const activePlanLabel = user ? PLAN_LABELS[user.planId][lang] : activeLoc.plan;
 
   const navItems: Array<{ id: ClientTab; icon: typeof LayoutDashboard; label: string }> = [
     { id: 'overview', icon: LayoutDashboard, label: t(COPY.tabs.overview, lang) },
+    ...(hasLocalSeo
+      ? [{ id: 'local-seo' as ClientTab, icon: MapPin, label: lang === 'fr' ? 'SEO Local & Avis' : 'Local SEO & Reviews' }]
+      : []),
+    ...(hasSvc('websites_studio')
+      ? [{ id: 'websites' as ClientTab, icon: Globe, label: 'WEB SITES' }]
+      : []),
+    ...(hasSvc('crm_field_suite')
+      ? [{ id: 'crm' as ClientTab, icon: Users, label: 'CRM & Tools' }]
+      : []),
+    ...(hasSvc('ai_voice_studio')
+      ? [{ id: 'ai-voice' as ClientTab, icon: PhoneCall, label: lang === 'fr' ? 'IA Vocale' : 'AI Voice' }]
+      : []),
+    ...(hasSvc('card_scanner')
+      ? [{ id: 'card-scanner' as ClientTab, icon: ScanLine, label: lang === 'fr' ? 'Scanner Cartes' : 'Card Scanner' }]
+      : []),
+    ...(hasSvc('qr_codes_dynamic')
+      ? [{ id: 'qr-codes' as ClientTab, icon: QrCode, label: lang === 'fr' ? 'Codes QR' : 'QR Codes' }]
+      : []),
+    ...(hasSvc('vcard_creator')
+      ? [{ id: 'vcard-creator' as ClientTab, icon: IdCard, label: 'vCard' }]
+      : []),
+    ...(hasSvc('logo_studio')
+      ? [{ id: 'logo-studio' as ClientTab, icon: Palette, label: lang === 'fr' ? 'Logo Studio' : 'Logo Studio' }]
+      : []),
+    ...(hasSvc('free_seo_tools')
+      ? [{ id: 'seo-tools' as ClientTab, icon: Wrench, label: lang === 'fr' ? '8 Outils SEO' : '8 SEO Tools' }]
+      : []),
     { id: 'results', icon: TrendingUp, label: t(COPY.tabs.results, lang) },
     { id: 'services', icon: Briefcase, label: t(COPY.tabs.services, lang) },
     { id: 'subscription', icon: CreditCard, label: t(COPY.tabs.subscription, lang) },
   ];
 
-  const subscribedServices = [
-    {
-      id: 'local-seo',
-      icon: MapPin,
-      active: true,
-      name: {
-        en: 'Local Visibility & Reviews',
-        fr: 'Visibilité Locale & Avis Google',
-        es: 'Visibilidad Local y Reseñas',
-      },
-      summary: {
-        en: 'Ongoing optimization of your Google profile, local presence, and review growth handled by our team.',
-        fr: 'Suivi continu de votre fiche Google, progression de votre visibilité locale et gestion de vos avis par notre équipe.',
-        es: 'Optimización continua de tu perfil de Google y crecimiento de reseñas por nuestro equipo.',
-      },
-      impact: {
-        en: `${activeLoc.reviews} customer reviews tracked`,
-        fr: `${activeLoc.reviews} avis clients suivis`,
-        es: `${activeLoc.reviews} reseñas seguidas`,
-      },
-    },
-    {
-      id: 'ai-voice',
-      icon: PhoneCall,
-      active: isProOrAbove,
-      name: {
-        en: 'AI Voice & Calls',
-        fr: 'IA Vocale & Appels',
-        es: 'IA de Voz y Llamadas',
-      },
-      summary: {
-        en: 'A warm, natural voice answers your calls whenever you are busy or closed, saves every request, and saves you hours each week.',
-        fr: 'Une voix chaleureuse et naturelle accueille vos clients dès que vous êtes occupé ou fermé, note chaque demande et vous fait gagner des heures.',
-        es: 'Una voz natural atiende tus llamadas cuando estás ocupado o cerrado, ahorrándote tiempo cada semana.',
-      },
-      impact: {
-        en: '126 calls greeted smoothly this month',
-        fr: '126 appels accueillis ce mois-ci',
-        es: '126 llamadas atendidas este mes',
-      },
-    },
-    {
-      id: 'website',
-      icon: Globe,
-      active: isProOrAbove,
-      name: {
-        en: 'Professional Website',
-        fr: 'Site Web Professionnel',
-        es: 'Sitio Web Profesional',
-      },
-      summary: {
-        en: 'Maintained, fast, and designed to turn local visitors into phone calls and booking requests.',
-        fr: 'Un site rapide, soigné et entretenu par notre équipe pour transformer vos visiteurs en demandes.',
-        es: 'Rápido, cuidado y pensado para convertir visitas locales en solicitudes reales.',
-      },
-      impact: {
-        en: 'Updated & monitored continuously',
-        fr: 'Mis à jour et suivi en continu',
-        es: 'Actualizado y supervisado continuamente',
-      },
-    },
-    {
-      id: 'crm',
-      icon: Users,
-      active: isAgency,
-      name: {
-        en: 'Client Follow-Up & CRM',
-        fr: 'Suivi Clients & Demandes',
-        es: 'Seguimiento de Clientes',
-      },
-      summary: {
-        en: 'All your incoming requests, appointments, and follow-ups organized in one place by our team.',
-        fr: 'Toutes vos demandes entrantes, rendez-vous et suivis centralisés sans effort.',
-        es: 'Todas tus solicitudes, citas y seguimientos organizados en un solo lugar.',
-      },
-      impact: {
-        en: 'Zero lost inquiries',
-        fr: 'Aucune demande perdue',
-        es: 'Cero solicitudes perdidas',
-      },
-    },
-  ];
+  const resolveToolTab = (serviceId: EntitlementServiceId): ClientTab | null => {
+    if (serviceId.startsWith('local_seo_') || serviceId === 'schema_review_widgets') return 'local-seo';
+    if (serviceId === 'websites_studio') return 'websites';
+    if (serviceId === 'crm_field_suite') return 'crm';
+    if (serviceId === 'ai_voice_studio') return 'ai-voice';
+    if (serviceId === 'card_scanner') return 'card-scanner';
+    if (serviceId === 'qr_codes_dynamic') return 'qr-codes';
+    if (serviceId === 'vcard_creator') return 'vcard-creator';
+    if (serviceId === 'logo_studio') return 'logo-studio';
+    if (serviceId === 'free_seo_tools') return 'seo-tools';
+    return null;
+  };
+
+  const subscribedServices = SERVICE_CATALOG.map((entry) => ({
+    id: entry.id,
+    icon: entry.group === 'local_seo' ? MapPin : entry.group === 'web_brand' ? Globe : entry.group === 'crm_voice' ? Users : Sparkles,
+    active: authorizedServices.includes(entry.id),
+    name: entry.title,
+    summary: entry.description,
+    impact: entry.quotaLabel ?? { en: 'Authorized access', fr: 'Accès autorisé', es: 'Acceso autorizado' },
+    toolTab: entry.id === 'logo_studio' ? ('logo-studio' as ClientTab) : resolveToolTab(entry.id),
+  }));
 
   const maxCalls = Math.max(...MONTHLY_TREND.map((m) => m.calls));
 
@@ -494,7 +497,7 @@ export function ClientPortalView({
             </button>
             <div className="min-w-0">
               <h1 className="font-display text-base sm:text-lg font-bold text-[#14213D] truncate">
-                {t(COPY.tabs[tab], lang)}
+                {navItems.find((item) => item.id === tab)?.label ?? t(COPY.tabs.overview, lang)}
               </h1>
               <p className="hidden sm:block text-[11px] text-[#64748B] truncate">
                 {activeLoc.name} · {activeLoc.city}
@@ -561,7 +564,7 @@ export function ClientPortalView({
                       }}
                       className="w-full text-left rounded-lg px-3 py-2 font-semibold text-[#0E7A6E] hover:bg-[#F7F9FC] flex items-center justify-between disabled:opacity-60"
                     >
-                      <span>{authBusy ? '...' : (lang === 'fr' ? 'Connexion Google' : lang === 'es' ? 'Acceso Google' : 'Sign in with Google')}</span>
+                      <span>{authBusy ? '...' : (lang === 'fr' ? 'Connexion sécurisée' : lang === 'es' ? 'Acceso seguro' : 'Sign In')}</span>
                       <LogIn className="h-3.5 w-3.5" />
                     </button>
                   )}
@@ -600,10 +603,14 @@ export function ClientPortalView({
                   await onSignIn();
                   setAuthBusy(false);
                 }}
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#14213D] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1e3158] transition-colors shrink-0 disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#14213D] dark:bg-[#16B8A6] px-4 py-2.5 text-xs font-bold text-white dark:text-[#0B1426] hover:opacity-90 transition-colors shrink-0 disabled:opacity-60"
               >
                 <LogIn className="h-3.5 w-3.5" />
-                <span>{lang === 'fr' ? 'Connexion Google' : lang === 'es' ? 'Acceder con Google' : 'Sign in with Google'}</span>
+                <span>
+                  {needsAdminSetup
+                    ? lang === 'fr' ? 'Connexion / Configurer Admin' : 'Sign in / Admin setup'
+                    : lang === 'fr' ? 'Connexion sécurisée' : lang === 'es' ? 'Acceso seguro' : 'Secure Sign In'}
+                </span>
               </button>
             </div>
           )}
@@ -614,7 +621,7 @@ export function ClientPortalView({
               <div className="rounded-2xl bg-[#0B1426] text-white p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                 <div className="space-y-2 max-w-2xl">
                   <p className="text-xs font-semibold text-[#16B8A6]">
-                    {t(COPY.portalBadge, lang)} · {activeLoc.plan}
+                    {t(COPY.portalBadge, lang)} · {activePlanLabel}
                   </p>
                   <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
                     {t(COPY.welcome, lang)}{user && displayName ? `, ${displayName.split(' ')[0]}` : ''}
@@ -893,12 +900,24 @@ export function ClientPortalView({
                         {srv.active ? (
                           <>
                             <span className="font-medium text-[#14213D]">{t(srv.impact, lang)}</span>
-                            <span className="text-[#0E7A6E] font-semibold">{t(COPY.includedStatus, lang)}</span>
+                            {srv.toolTab ? (
+                              <button
+                                type="button"
+                                onClick={() => setTab(srv.toolTab!)}
+                                className="inline-flex items-center gap-1 rounded-lg bg-[#16B8A6] px-3 py-1.5 font-bold text-[#0B1426] hover:bg-[#19ccb8]"
+                              >
+                                <span>{lang === 'fr' ? 'Ouvrir' : lang === 'es' ? 'Abrir' : 'Open'}</span>
+                                <ArrowRight className="h-3 w-3" />
+                              </button>
+                            ) : (
+                              <span className="text-[#0E7A6E] font-semibold">{t(COPY.includedStatus, lang)}</span>
+                            )}
                           </>
                         ) : (
                           <>
-                            <span className="text-[#64748B]">
-                              {lang === 'fr' ? 'Ajoutez ce service à tout moment' : lang === 'es' ? 'Añade este servicio cuando quieras' : 'Add this service anytime'}
+                            <span className="text-[#64748B] inline-flex items-center gap-1">
+                              <Lock className="h-3 w-3" />
+                              {lang === 'fr' ? 'Non activé par l’administrateur' : 'Locked by administrator'}
                             </span>
                             <button
                               type="button"
@@ -915,6 +934,45 @@ export function ClientPortalView({
                 })}
               </div>
             </div>
+          )}
+
+          {/* AUTHORIZED TOOL WORKSPACES */}
+          {tab === 'local-seo' && hasLocalSeo && (
+            <LocalSeoSuite
+              lang={lang}
+              businessName={user?.companyName || activeLoc.name}
+              allowedServices={authorizedServices}
+              canEdit={Boolean(user)}
+            />
+          )}
+          {tab === 'websites' && hasSvc('websites_studio') && (
+            <AiWebsiteBuilderApp lang={lang} businessName={user?.companyName || activeLoc.name} onAction={() => {}} />
+          )}
+          {tab === 'crm' && hasSvc('crm_field_suite') && (
+            <FieldServiceCrmApp lang={lang} onLog={() => {}} />
+          )}
+          {tab === 'ai-voice' && hasSvc('ai_voice_studio') && (
+            <ConnectedVoiceAiStudio lang={lang} onLog={() => {}} />
+          )}
+          {tab === 'card-scanner' && hasSvc('card_scanner') && (
+            <CardScannerServiceView lang={lang} businessName={user?.companyName || activeLoc.name} onAction={() => {}} />
+          )}
+          {tab === 'qr-codes' && hasSvc('qr_codes_dynamic') && (
+            <DynamicQrStudio lang={lang} businessName={user?.companyName || activeLoc.name} locationId={activeLoc.id} locationPersisted={false} onAction={() => {}} compact />
+          )}
+          {tab === 'vcard-creator' && hasSvc('vcard_creator') && (
+            <VCardCreatorStudio
+              lang={lang}
+              defaultCompany={user?.companyName || activeLoc.name}
+              onSendToQrStep={() => setTab('qr-codes')}
+              onAction={() => {}}
+            />
+          )}
+          {tab === 'logo-studio' && hasSvc('logo_studio') && (
+            <LogoStudioApp lang={lang} />
+          )}
+          {tab === 'seo-tools' && hasSvc('free_seo_tools') && (
+            <FreeLocalSeoTools lang={lang} embedded />
           )}
 
           {/* SUBSCRIPTION TAB */}

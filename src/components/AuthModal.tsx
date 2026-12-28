@@ -11,8 +11,10 @@ import {
   Building2,
   Eye,
   EyeOff,
+  ShieldCheck,
 } from 'lucide-react';
 import type { CheckoutSelection, Lang, RouteState } from '../types/site';
+import type { PlanTierId } from '../types/rbac';
 import { PRICING_TIERS, WEBSITE_PLANS } from '../data/contentData';
 import { t } from '../data/translations';
 import { BrandLogo } from './BrandLogo';
@@ -27,7 +29,7 @@ interface AuthModalProps {
   initialMode: 'login' | 'signup';
   selection?: CheckoutSelection;
   onClose: () => void;
-  onEnterDemoApp: (view: 'client') => void;
+  onEnterDemoApp: (view: 'client' | 'admin') => void;
   onNavigate?: (route: RouteState) => void;
 }
 
@@ -264,9 +266,34 @@ const COPY = {
     es: 'Nivel de acceso: Portal Cliente (resultados, servicios y suscripción)',
   },
   adminScope: {
-    en: 'Verified role: Administrator (full workspace & settings access)',
-    fr: 'Rôle vérifié : Administrateur (accès complet à l’application et aux paramètres)',
-    es: 'Rol verificado: Administrador (acceso completo a la aplicación y ajustes)',
+    en: 'Verified role: Administrator (full console, team & security access)',
+    fr: 'Rôle vérifié : Administrateur (console complète, équipe et sécurité)',
+    es: 'Rol verificado: Administrador (consola completa, equipo y seguridad)',
+  },
+  staffScope: {
+    en: 'Verified role: Supervised Team (permissions set by Admin)',
+    fr: 'Rôle vérifié : Équipe supervisée (droits définis par l’Administrateur)',
+    es: 'Rol verificado: Equipo supervisado (permisos fijados por Admin)',
+  },
+  adminSetupTitle: {
+    en: 'Initial Administrator Setup',
+    fr: 'Configuration initiale Administrateur',
+    es: 'Configuración inicial de Administrador',
+  },
+  adminSetupDesc: {
+    en: 'No administrator exists yet. Create the master Admin account once to unlock team permissions and client service controls.',
+    fr: 'Aucun administrateur n’est encore configuré. Créez le compte Administrateur principal pour gérer l’équipe et les accès clients.',
+    es: 'Aún no hay administrador. Crea la cuenta principal para gestionar equipo y servicios.',
+  },
+  adminSetupBtn: {
+    en: 'First-run Admin setup',
+    fr: 'Configurer le compte Admin',
+    es: 'Configurar cuenta Admin',
+  },
+  adminSetupSubmit: {
+    en: 'Create Administrator Account',
+    fr: 'Créer le compte Administrateur',
+    es: 'Crear cuenta Administrador',
   },
   captchaRequired: {
     en: 'Please complete the human verification (CAPTCHA) first.',
@@ -305,6 +332,48 @@ function mapAuthError(code: string | undefined, lang: Lang): string {
         : lang === 'es'
         ? 'Demasiados intentos. Espera un momento y vuelve a intentarlo.'
         : 'Too many attempts. Please wait a moment and try again.';
+    case 'auth/account-locked':
+      return lang === 'fr'
+        ? 'Compte temporairement verrouillé suite à plusieurs tentatives infructueuses (15 min).'
+        : lang === 'es'
+        ? 'Cuenta bloqueada temporalmente tras varios intentos fallidos (15 min).'
+        : 'Account temporarily locked after multiple failed attempts (15 min).';
+    case 'auth/account-suspended':
+      return lang === 'fr'
+        ? 'Ce compte est suspendu. Contactez votre administrateur LocalBoost.'
+        : lang === 'es'
+        ? 'Esta cuenta está suspendida. Contacta al administrador de LocalBoost.'
+        : 'This account is suspended. Please contact your LocalBoost administrator.';
+    case 'auth/already-configured':
+      return lang === 'fr'
+        ? 'Le compte administrateur principal est déjà configuré. Utilisez Connexion.'
+        : lang === 'es'
+        ? 'El administrador principal ya está configurado. Usa Iniciar sesión.'
+        : 'The primary administrator account is already configured. Please sign in.';
+    case 'auth/not-authorized':
+      return lang === 'fr'
+        ? 'Accès refusé : ce compte Google n’est pas encore autorisé par l’administrateur.'
+        : lang === 'es'
+        ? 'Acceso denegado: esta cuenta de Google aún no está autorizada por el administrador.'
+        : 'Access denied: this Google account has not been authorized by the administrator yet.';
+    case 'auth/google-only':
+      return lang === 'fr'
+        ? 'L’accès est actuellement réservé aux comptes Google autorisés.'
+        : lang === 'es'
+        ? 'El acceso está reservado actualmente a cuentas de Google autorizadas.'
+        : 'Access is currently reserved for authorized Google accounts.';
+    case 'auth/popup-blocked':
+      return lang === 'fr'
+        ? 'La fenêtre Google a été bloquée par le navigateur. Autorisez les fenêtres pop-up puis réessayez.'
+        : lang === 'es'
+        ? 'El navegador bloqueó la ventana de Google. Permite las ventanas emergentes e inténtalo de nuevo.'
+        : 'Pop-up blocked by browser. Please allow pop-ups and try again.';
+    case 'auth/popup-closed-by-user':
+      return lang === 'fr'
+        ? 'La fenêtre de connexion Google a été fermée.'
+        : lang === 'es'
+        ? 'Se cerró la ventana de inicio de sesión de Google.'
+        : 'The Google sign-in window was closed.';
     default:
       return lang === 'fr'
         ? 'Connexion impossible. Vérifiez vos identifiants et réessayez.'
@@ -367,14 +436,33 @@ export function AuthModal({
   const {
     user,
     isAdmin,
+    isStaff,
+    needsAdminSetup,
+    googleOnlyAccess,
+    bootstrapAdmin,
+    signInWithGoogle,
     signInWithEmail,
     signUpWithEmail,
     resetPassword,
     logout,
   } = useAuth();
 
+  const handleGoogleSignIn = async () => {
+    setError('');
+    setNotice('');
+    setBusy(true);
+    const res = await signInWithGoogle();
+    setBusy(false);
+    if (res.ok) {
+      onClose();
+      onEnterDemoApp(res.role === 'admin' || res.role === 'staff' ? 'admin' : 'client');
+    } else {
+      setError(mapAuthError(res.code, lang));
+    }
+  };
+
   const hasPlanSelection = Boolean(selection);
-  const [authTab, setAuthTab] = useState<'login' | 'signup'>(initialMode);
+  const [authTab, setAuthTab] = useState<'login' | 'signup' | 'admin-setup'>(initialMode);
   const [step, setStep] = useState<'plan' | 'auth'>(
     initialMode === 'signup' && hasPlanSelection ? 'plan' : 'auth',
   );
@@ -534,6 +622,14 @@ export function AuthModal({
     }
   };
 
+  const resolveSignupPlanId = (): PlanTierId => {
+    if (!hasPlanSelection) return 'free';
+    if (family === 'website') return 'websites';
+    if (selectedSaasPlanId === 'growth') return 'growth';
+    if (selectedSaasPlanId === 'professional' || selectedSaasPlanId === 'pro') return 'pro';
+    return 'free';
+  };
+
   const handleEmailSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
@@ -544,7 +640,7 @@ export function AuthModal({
       setError(mapAuthError('auth/invalid-email', lang));
       return;
     }
-    if (authTab === 'signup' && !allPwChecksPass) {
+    if ((authTab === 'signup' || authTab === 'admin-setup') && !allPwChecksPass) {
       setError(COPY.pwStrongError[lang]);
       return;
     }
@@ -561,14 +657,16 @@ export function AuthModal({
 
     setBusy(true);
     const res =
-      authTab === 'signup'
-        ? await signUpWithEmail(businessName.trim(), cleanEmail, password, captchaProof)
+      authTab === 'admin-setup'
+        ? await bootstrapAdmin(businessName.trim() || 'LocalBoost Admin', cleanEmail, password, captchaProof)
+        : authTab === 'signup'
+        ? await signUpWithEmail(businessName.trim(), cleanEmail, password, captchaProof, resolveSignupPlanId())
         : await signInWithEmail(cleanEmail, password, captchaProof);
     setBusy(false);
 
     if (res.ok) {
       onClose();
-      onEnterDemoApp('client');
+      onEnterDemoApp(res.role === 'admin' || res.role === 'staff' ? 'admin' : 'client');
     } else {
       setError(mapAuthError(res.code, lang));
       setCaptchaProof(null);
@@ -615,7 +713,7 @@ export function AuthModal({
     }
   };
 
-  const switchMode = (next: 'login' | 'signup') => {
+  const switchMode = (next: 'login' | 'signup' | 'admin-setup') => {
     setAuthTab(next);
     setError('');
     setNotice('');
@@ -893,7 +991,7 @@ export function AuthModal({
           <X className="h-4 w-4" />
         </button>
 
-        <LocalBoostVisualPanel lang={lang} mode={authTab} />
+        <LocalBoostVisualPanel lang={lang} mode={authTab === 'login' ? 'login' : 'signup'} />
 
         <div className="flex flex-col px-6 py-7 sm:px-9 sm:py-8 max-h-[92vh] overflow-y-auto">
           <div className="mx-auto my-auto w-full max-w-[330px] space-y-4">
@@ -929,8 +1027,25 @@ export function AuthModal({
 
             {authTab === 'login' && (
               <h2 className="font-display text-[22px] sm:text-2xl font-extrabold leading-tight tracking-tight text-[#14213D] dark:text-white text-center">
-                {COPY.loginTitle[lang]}
+                {googleOnlyAccess
+                  ? lang === 'fr'
+                    ? 'Accès Google autorisé'
+                    : lang === 'es'
+                    ? 'Acceso Google autorizado'
+                    : 'Authorized Google Access'
+                  : COPY.loginTitle[lang]}
               </h2>
+            )}
+            {authTab === 'admin-setup' && (
+              <div className="rounded-xl border border-[#16B8A6]/40 bg-[#F0FDFA] dark:bg-[#072220] p-3 text-center">
+                <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0E7A6E] dark:text-[#2DD4BF]">
+                  <ShieldCheck className="h-4 w-4" />
+                  <span>{COPY.adminSetupTitle[lang]}</span>
+                </p>
+                <p className="mt-1 text-[11px] leading-snug text-[#475569] dark:text-slate-300">
+                  {COPY.adminSetupDesc[lang]}
+                </p>
+              </div>
             )}
 
             {user ? (
@@ -944,7 +1059,11 @@ export function AuthModal({
                     {user.email}
                   </p>
                   <p className="mt-1.5 text-[11px] font-semibold text-[#0E7A6E] dark:text-[#2DD4BF]">
-                    {isAdmin ? COPY.adminScope[lang] : COPY.clientScope[lang]}
+                    {isAdmin
+                      ? COPY.adminScope[lang]
+                      : isStaff
+                      ? COPY.staffScope[lang]
+                      : COPY.clientScope[lang]}
                   </p>
                 </div>
 
@@ -966,7 +1085,7 @@ export function AuthModal({
                   onClick={() => {
                     if (hasPlanSelection) persistPendingOrder();
                     onClose();
-                    onEnterDemoApp('client');
+                    onEnterDemoApp(isAdmin || isStaff ? 'admin' : 'client');
                   }}
                   className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#16B8A6] px-4 py-2.5 text-sm font-bold text-[#0B1426] hover:bg-[#19ccb8] transition-colors disabled:opacity-50"
                 >
@@ -985,6 +1104,53 @@ export function AuthModal({
               </div>
             ) : (
               <div className="space-y-3.5">
+                {googleOnlyAccess ? (
+                  <div className="space-y-3.5">
+                    <div className="rounded-xl border border-[#16B8A6]/35 bg-[#F0FDFA] dark:bg-[#072220] p-3.5 text-center space-y-1">
+                      <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0E7A6E] dark:text-[#2DD4BF]">
+                        <ShieldCheck className="h-4 w-4" />
+                        <span>
+                          {lang === 'fr'
+                            ? 'Accès réservé (phase de configuration)'
+                            : lang === 'es'
+                            ? 'Acceso restringido (configuración)'
+                            : 'Restricted access (setup phase)'}
+                        </span>
+                      </p>
+                      <p className="text-[11px] leading-relaxed text-[#475569] dark:text-slate-300">
+                        {lang === 'fr'
+                          ? 'La connexion est actuellement limitée au compte Google administrateur et aux utilisateurs autorisés. L’accès dédié Hostinger / WordPress sera branché une fois la plateforme finalisée.'
+                          : lang === 'es'
+                          ? 'El acceso está limitado actualmente a la cuenta Google administradora y a los usuarios autorizados antes de conectar Hostinger / WordPress.'
+                          : 'Access is currently reserved for the administrator Google account and explicitly authorized users ahead of the Hostinger / WordPress login rollout.'}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={handleGoogleSignIn}
+                      className="w-full inline-flex items-center justify-center gap-3 rounded-full border border-[#CBD5E1] dark:border-white/25 bg-white dark:bg-white/[0.06] px-4 py-3 text-sm font-semibold text-[#14213D] dark:text-white hover:bg-[#F8FAFC] dark:hover:bg-white/10 transition-colors shadow-xs disabled:opacity-60"
+                    >
+                      <svg viewBox="0 0 48 48" className="h-5 w-5 shrink-0" aria-hidden="true">
+                        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+                        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+                        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+                      </svg>
+                      <span>
+                        {busy
+                          ? COPY.signingIn[lang]
+                          : lang === 'fr'
+                          ? 'Continuer avec Google'
+                          : lang === 'es'
+                          ? 'Continuar con Google'
+                          : 'Sign in with Google'}
+                      </span>
+                    </button>
+                  </div>
+                ) : (
+                <>
                 <form onSubmit={handleEmailSubmit} className="space-y-3">
                   <input
                     type="email"
@@ -1030,7 +1196,25 @@ export function AuthModal({
                     </button>
                   </div>
 
-                  {authTab === 'signup' && (
+                  {(authTab === 'signup' || authTab === 'admin-setup') && (
+                    <input
+                      type="text"
+                      value={businessName}
+                      onChange={(e) => setBusinessName(e.target.value)}
+                      placeholder={
+                        authTab === 'admin-setup'
+                          ? lang === 'fr'
+                            ? 'Nom complet de l’administrateur'
+                            : lang === 'es'
+                            ? 'Nombre del administrador'
+                            : 'Administrator full name'
+                          : COPY.companyPlaceholder[lang]
+                      }
+                      className="w-full rounded-full border border-[#CBD5E1] dark:border-white/20 bg-[#F8FAFC] dark:bg-white/[0.06] px-4 py-2.5 text-sm text-[#14213D] dark:text-white placeholder:text-slate-400 focus:border-[#16B8A6] focus:outline-none transition-colors"
+                    />
+                  )}
+
+                  {(authTab === 'signup' || authTab === 'admin-setup') && (
                     <div className="space-y-1.5 pt-0.5 text-[11px]">
                       <p className="font-semibold text-[#475569] dark:text-slate-300">
                         {COPY.pwHeading[lang]}
@@ -1075,6 +1259,8 @@ export function AuthModal({
                   >
                     {busy
                       ? COPY.signingIn[lang]
+                      : authTab === 'admin-setup'
+                      ? COPY.adminSetupSubmit[lang]
                       : authTab === 'signup'
                       ? COPY.signUpSubmit[lang]
                       : COPY.signInSubmit[lang]}
@@ -1091,6 +1277,8 @@ export function AuthModal({
                       {COPY.forgotPassword[lang]}
                     </button>
                   </div>
+                )}
+                </>
                 )}
 
                 {error && (
@@ -1127,16 +1315,31 @@ export function AuthModal({
                   </p>
                 )}
 
-                <p className="text-center text-xs text-[#475569] dark:text-slate-300 pt-0.5">
-                  {authTab === 'signup' ? COPY.haveAccount[lang] : COPY.noAccount[lang]}
-                  <button
-                    type="button"
-                    onClick={() => switchMode(authTab === 'signup' ? 'login' : 'signup')}
-                    className="font-bold text-[#0E7A6E] dark:text-[#2DD4BF] hover:underline"
-                  >
-                    {authTab === 'signup' ? COPY.switchToLogin[lang] : COPY.switchToSignup[lang]}
-                  </button>
-                </p>
+                {!googleOnlyAccess && (
+                  <p className="text-center text-xs text-[#475569] dark:text-slate-300 pt-0.5">
+                    {authTab === 'login' ? COPY.noAccount[lang] : COPY.haveAccount[lang]}
+                    <button
+                      type="button"
+                      onClick={() => switchMode(authTab === 'login' ? 'signup' : 'login')}
+                      className="font-bold text-[#0E7A6E] dark:text-[#2DD4BF] hover:underline"
+                    >
+                      {authTab === 'login' ? COPY.switchToSignup[lang] : COPY.switchToLogin[lang]}
+                    </button>
+                  </p>
+                )}
+
+                {needsAdminSetup && authTab !== 'admin-setup' && (
+                  <div className="pt-1 text-center">
+                    <button
+                      type="button"
+                      onClick={() => switchMode('admin-setup')}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#16B8A6]/40 bg-[#F0FDFA] dark:bg-[#072220] px-3 py-1 text-[11px] font-semibold text-[#0E7A6E] dark:text-[#2DD4BF] hover:bg-[#16B8A6]/15 transition-colors"
+                    >
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      <span>{COPY.adminSetupBtn[lang]}</span>
+                    </button>
+                  </div>
+                )}
 
                 <div className="flex items-center justify-center gap-2 pt-1">
                   <svg viewBox="0 0 22 22" className="h-4 w-4 shrink-0" fill="none" aria-hidden="true">

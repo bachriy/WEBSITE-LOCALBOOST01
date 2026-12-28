@@ -14,6 +14,17 @@ import {
   pathToRoute,
 } from './src/seo/seoConfig.ts';
 import type { Lang } from './src/types/site.ts';
+import type {
+  AccountStatus,
+  EntitlementServiceId,
+  LocalSeoClientState,
+  PlanTierId,
+  SecurityEvent,
+  StaffPermissionId,
+  UserRole,
+} from './src/types/rbac.ts';
+import { ALL_SERVICE_IDS, ALL_STAFF_PERMISSIONS } from './src/types/rbac.ts';
+import { DEFAULT_LOCAL_SEO_STATE, PLAN_DEFAULT_SERVICES } from './src/data/serviceCatalog.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
 const ALLOWED_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -110,16 +121,86 @@ const SESSION_COOKIE_NAME = 'lb_session';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const USERS_DATA_DIR = path.resolve(process.cwd(), 'data');
 const USERS_DATA_FILE = path.join(USERS_DATA_DIR, 'localboost-users.json');
+const SECURITY_LOG_FILE = path.join(USERS_DATA_DIR, 'localboost-security.json');
+const LOCAL_SEO_FILE = path.join(USERS_DATA_DIR, 'localboost-local-seo.json');
+const PROSPECTING_FILE = path.join(USERS_DATA_DIR, 'localboost-prospecting.json');
+const MAX_FAILED_LOGINS = 5;
+const LOCKOUT_DURATION_MS = 15 * 60 * 1000;
+const MAX_SECURITY_EVENTS = 250;
+const VALID_ROLES = new Set<UserRole>(['admin', 'staff', 'client']);
+const VALID_STATUSES = new Set<AccountStatus>(['active', 'pending', 'suspended']);
+const VALID_PLANS = new Set<PlanTierId>(['free', 'growth', 'pro', 'websites', 'custom']);
+const VALID_PERMISSIONS = new Set<StaffPermissionId>(ALL_STAFF_PERMISSIONS);
+const VALID_SERVICES = new Set<EntitlementServiceId>(ALL_SERVICE_IDS);
+
+const PRIMARY_ADMIN_GOOGLE_EMAIL = (process.env.ADMIN_GOOGLE_EMAIL?.trim() || 'bachriy31@gmail.com').toLowerCase();
+const GOOGLE_ONLY_ACCESS = process.env.ALLOW_PUBLIC_SIGNUP !== 'true';
+const EXPECTED_GOOGLE_CLIENT_ID = (() => {
+  try {
+    const cfgPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
+    if (!fs.existsSync(cfgPath)) return '';
+    const parsed = JSON.parse(fs.readFileSync(cfgPath, 'utf8')) as { oAuthClientId?: string };
+    return typeof parsed.oAuthClientId === 'string' ? parsed.oAuthClientId.trim() : '';
+  } catch {
+    return '';
+  }
+})();
 
 interface StoredAccount {
   uid: string;
   email: string;
   displayName: string;
-  role: 'client' | 'admin';
+  companyName?: string;
+  city?: string;
+  role: UserRole;
+  status: AccountStatus;
+  planId: PlanTierId;
   credits: number;
+  permissions: StaffPermissionId[];
+  enabledServices: EntitlementServiceId[];
   salt: string;
   passwordHash: string;
+  authProvider?: 'google' | 'password';
   createdAt: string;
+  lastLoginAt?: string;
+  failedLogins?: number;
+  lockedUntil?: string | null;
+}
+
+function normalizeAccount(raw: Partial<StoredAccount> & Pick<StoredAccount, 'uid' | 'email' | 'salt' | 'passwordHash'>): StoredAccount {
+  const role: UserRole = raw.role && VALID_ROLES.has(raw.role) ? raw.role : 'client';
+  const status: AccountStatus = raw.status && VALID_STATUSES.has(raw.status) ? raw.status : 'active';
+  const planId: PlanTierId = raw.planId && VALID_PLANS.has(raw.planId) ? raw.planId : role === 'client' ? 'free' : 'pro';
+  const permissions = Array.isArray(raw.permissions)
+    ? Array.from(new Set(raw.permissions.filter((p): p is StaffPermissionId => VALID_PERMISSIONS.has(p as StaffPermissionId))))
+    : role === 'admin'
+    ? [...ALL_STAFF_PERMISSIONS]
+    : [];
+  const enabledServices = Array.isArray(raw.enabledServices)
+    ? Array.from(new Set(raw.enabledServices.filter((s): s is EntitlementServiceId => VALID_SERVICES.has(s as EntitlementServiceId))))
+    : role === 'client'
+    ? [...PLAN_DEFAULT_SERVICES[planId]]
+    : [...ALL_SERVICE_IDS];
+  return {
+    uid: raw.uid,
+    email: raw.email.toLowerCase(),
+    displayName: raw.displayName || raw.email.split('@')[0] || 'LocalBoost User',
+    companyName: raw.companyName || raw.displayName || '',
+    city: raw.city || '',
+    role,
+    status,
+    planId,
+    credits: typeof raw.credits === 'number' && Number.isFinite(raw.credits) ? raw.credits : 60,
+    permissions,
+    enabledServices,
+    salt: raw.salt,
+    passwordHash: raw.passwordHash,
+    authProvider: raw.authProvider === 'google' || raw.authProvider === 'password' ? raw.authProvider : 'password',
+    createdAt: raw.createdAt || new Date().toISOString(),
+    lastLoginAt: raw.lastLoginAt,
+    failedLogins: typeof raw.failedLogins === 'number' ? raw.failedLogins : 0,
+    lockedUntil: raw.lockedUntil || null,
+  };
 }
 
 function readAccounts(): StoredAccount[] {
@@ -127,7 +208,9 @@ function readAccounts(): StoredAccount[] {
     if (!fs.existsSync(USERS_DATA_FILE)) return [];
     const raw = fs.readFileSync(USERS_DATA_FILE, 'utf8');
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as StoredAccount[]) : [];
+    return Array.isArray(parsed)
+      ? (parsed as Array<Partial<StoredAccount> & Pick<StoredAccount, 'uid' | 'email' | 'salt' | 'passwordHash'>>).map(normalizeAccount)
+      : [];
   } catch {
     return [];
   }
@@ -140,6 +223,149 @@ function writeAccounts(accounts: StoredAccount[]) {
   } catch (err) {
     console.error('Failed to persist local accounts:', err instanceof Error ? err.message : String(err));
   }
+}
+
+function readSecurityEvents(): SecurityEvent[] {
+  try {
+    if (!fs.existsSync(SECURITY_LOG_FILE)) return [];
+    const raw = fs.readFileSync(SECURITY_LOG_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as SecurityEvent[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function logSecurityEvent(
+  event: Omit<SecurityEvent, 'id' | 'at'>,
+) {
+  const entry: SecurityEvent = {
+    id: `sec_${crypto.randomBytes(6).toString('hex')}`,
+    at: new Date().toISOString(),
+    ...event,
+  };
+  const next = [entry, ...readSecurityEvents()].slice(0, MAX_SECURITY_EVENTS);
+  try {
+    fs.mkdirSync(USERS_DATA_DIR, { recursive: true });
+    fs.writeFileSync(SECURITY_LOG_FILE, JSON.stringify(next, null, 2), 'utf8');
+  } catch {
+    // non-fatal
+  }
+}
+
+function readLocalSeoStore(): Record<string, LocalSeoClientState> {
+  try {
+    if (!fs.existsSync(LOCAL_SEO_FILE)) return {};
+    const raw = fs.readFileSync(LOCAL_SEO_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, LocalSeoClientState>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeLocalSeoStore(store: Record<string, LocalSeoClientState>) {
+  try {
+    fs.mkdirSync(USERS_DATA_DIR, { recursive: true });
+    fs.writeFileSync(LOCAL_SEO_FILE, JSON.stringify(store, null, 2), 'utf8');
+  } catch (err) {
+    console.error('Failed to persist Local SEO state:', err instanceof Error ? err.message : String(err));
+  }
+}
+
+function hasEnvAdmin(): boolean {
+  return Boolean(process.env.ADMIN_EMAIL?.trim() && process.env.ADMIN_PASSWORD?.trim());
+}
+
+function ensureEnvAdminSeeded() {
+  const envEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const envPassword = process.env.ADMIN_PASSWORD?.trim();
+  if (!envEmail || !envPassword) return;
+  const accounts = readAccounts();
+  const existingIdx = accounts.findIndex((a) => a.email === envEmail);
+  const salt = crypto.randomBytes(16).toString('hex');
+  const passwordHash = hashPassword(envPassword, salt);
+  if (existingIdx >= 0) {
+    accounts[existingIdx] = {
+      ...accounts[existingIdx],
+      role: 'admin',
+      status: 'active',
+      permissions: [...ALL_STAFF_PERMISSIONS],
+      enabledServices: [...ALL_SERVICE_IDS],
+      salt,
+      passwordHash,
+      failedLogins: 0,
+      lockedUntil: null,
+    };
+  } else {
+    accounts.push(
+      normalizeAccount({
+        uid: `lb_admin_${crypto.randomBytes(8).toString('hex')}`,
+        email: envEmail,
+        displayName: 'LocalBoost Admin',
+        companyName: 'LocalBoost HQ',
+        role: 'admin',
+        status: 'active',
+        planId: 'pro',
+        credits: 5000,
+        permissions: [...ALL_STAFF_PERMISSIONS],
+        enabledServices: [...ALL_SERVICE_IDS],
+        salt,
+        passwordHash,
+        createdAt: new Date().toISOString(),
+      }),
+    );
+  }
+  writeAccounts(accounts);
+}
+
+function hasPermission(acc: StoredAccount | null, perm: StaffPermissionId): boolean {
+  if (!acc || acc.status !== 'active') return false;
+  if (acc.role === 'admin') return true;
+  if (acc.role === 'staff') return acc.permissions.includes(perm);
+  return false;
+}
+
+function hasAnyLocalSeoService(acc: StoredAccount): boolean {
+  if (acc.role === 'admin') return true;
+  if (acc.role === 'staff') {
+    return (
+      acc.permissions.includes('manage_local_seo') ||
+      acc.permissions.includes('manage_reviews') ||
+      acc.permissions.includes('manage_posts') ||
+      acc.permissions.includes('view_reports')
+    );
+  }
+  return acc.enabledServices.some((s) => s.startsWith('local_seo_') || s === 'schema_review_widgets');
+}
+
+function isStrongPassword(password: string): boolean {
+  return (
+    password.length >= 8 &&
+    password.length <= 128 &&
+    /[a-z]/.test(password) &&
+    /[A-Z]/.test(password) &&
+    /\d/.test(password) &&
+    /[!@#$%&+\-?]/.test(password)
+  );
+}
+
+function sanitizePermissions(raw: unknown): StaffPermissionId[] {
+  if (!Array.isArray(raw)) return [];
+  return Array.from(
+    new Set(
+      raw.filter((item): item is StaffPermissionId => typeof item === 'string' && VALID_PERMISSIONS.has(item as StaffPermissionId)),
+    ),
+  );
+}
+
+function sanitizeServices(raw: unknown): EntitlementServiceId[] {
+  if (!Array.isArray(raw)) return [];
+  return Array.from(
+    new Set(
+      raw.filter((item): item is EntitlementServiceId => typeof item === 'string' && VALID_SERVICES.has(item as EntitlementServiceId)),
+    ),
+  );
 }
 
 function hashPassword(password: string, saltHex: string): string {
@@ -194,12 +420,14 @@ function getAuthenticatedAccount(req: Request): StoredAccount | null {
   const session = parseSessionToken(bearer || cookieToken);
   if (!session) return null;
   const accounts = readAccounts();
-  return accounts.find((a) => a.uid === session.uid) || null;
+  const found = accounts.find((a) => a.uid === session.uid) || null;
+  if (!found || found.status === 'suspended') return null;
+  return found;
 }
 
 function setSessionCookie(req: Request, res: Response, token: string) {
   const isSecure = req.secure || req.headers['x-forwarded-proto'] === 'https';
-  const sameSite = isSecure ? 'None; Secure' : 'Lax';
+  const sameSite = isSecure ? 'None; Secure; Partitioned' : 'Lax';
   const maxAgeSec = Math.floor(SESSION_TTL_MS / 1000);
   res.setHeader(
     'Set-Cookie',
@@ -209,7 +437,7 @@ function setSessionCookie(req: Request, res: Response, token: string) {
 
 function clearSessionCookie(req: Request, res: Response) {
   const isSecure = req.secure || req.headers['x-forwarded-proto'] === 'https';
-  const sameSite = isSecure ? 'None; Secure' : 'Lax';
+  const sameSite = isSecure ? 'None; Secure; Partitioned' : 'Lax';
   res.setHeader(
     'Set-Cookie',
     `${SESSION_COOKIE_NAME}=; Path=/; HttpOnly; Max-Age=0; SameSite=${sameSite}`
@@ -238,10 +466,19 @@ function publicAccount(a: StoredAccount) {
     uid: a.uid,
     email: a.email,
     displayName: a.displayName,
+    companyName: a.companyName || a.displayName,
+    city: a.city || '',
     role: a.role,
+    status: a.status,
+    planId: a.planId,
     credits: a.credits,
+    permissions: a.role === 'admin' ? [...ALL_STAFF_PERMISSIONS] : a.permissions,
+    enabledServices: a.role === 'admin' ? [...ALL_SERVICE_IDS] : a.enabledServices,
     emailVerified: true,
     photoURL: null,
+    createdAt: a.createdAt,
+    lastLoginAt: a.lastLoginAt,
+    lockedUntil: a.lockedUntil || null,
   };
 }
 const CAPTCHA_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -433,6 +670,7 @@ function getWebsiteAiClient(): GoogleGenAI | null {
 }
 
 async function startServer() {
+  ensureEnvAdminSeeded();
   const app = express();
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
@@ -452,6 +690,7 @@ async function startServer() {
     const rawUrl = req.originalUrl || req.url || '';
     if (PROBE_PATH_RE.test(rawUrl)) {
       banIpTemporarily(clientIp);
+      logSecurityEvent({ type: 'probe_blocked', ip: clientIp, detail: `Blocked probe path: ${rawUrl.slice(0, 80)}` });
       res.status(403).end('Forbidden');
       return;
     }
@@ -629,23 +868,205 @@ async function startServer() {
     });
   });
 
-  // ── Built-in Local Authentication (Zero Firebase) ─────────────────────────
-  app.get('/api/auth/me', (req: Request, res: Response) => {
+  // ── Built-in Hardened Auth, Google Allowlist, RBAC & Per-Client Entitlements ──
+  app.get('/api/admin/bootstrap-status', (_req: Request, res: Response) => {
     res.setHeader('Cache-Control', 'no-store');
-    const acc = getAuthenticatedAccount(req);
-    res.json({ user: acc ? publicAccount(acc) : null });
+    const accounts = readAccounts();
+    const hasAdmin = accounts.some((a) => a.role === 'admin') || hasEnvAdmin() || Boolean(PRIMARY_ADMIN_GOOGLE_EMAIL);
+    res.json({
+      needsAdminSetup: !hasAdmin,
+      googleOnlyAccess: GOOGLE_ONLY_ACCESS,
+    });
   });
 
-  app.post('/api/auth/signup', (req: Request, res: Response) => {
+  // Server-verified Google Sign-In strictly restricted to PRIMARY_ADMIN_GOOGLE_EMAIL and admin-authorized accounts
+  app.post('/api/auth/google', async (req: Request, res: Response) => {
     const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
     if (checkBucket(authBuckets, clientIp, AUTH_MAX)) {
       res.status(429).json({ ok: false, code: 'auth/too-many-requests', error: 'Too many attempts.' });
       return;
     }
 
+    const accessToken = typeof req.body?.accessToken === 'string' ? req.body.accessToken.trim() : '';
+    if (!accessToken || accessToken.length < 20 || accessToken.length > 4096) {
+      res.status(400).json({ ok: false, code: 'auth/missing-token', error: 'Google token is required.' });
+      return;
+    }
+
+    try {
+      // 1. Validate token audience & expiration via Google tokeninfo
+      const tokenInfoRes = await fetch(
+        `https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(accessToken)}`,
+        { signal: AbortSignal.timeout(8000) },
+      );
+      if (!tokenInfoRes.ok) {
+        logSecurityEvent({ type: 'login_failed', ip: clientIp, detail: 'Invalid Google access token rejected.' });
+        res.status(401).json({ ok: false, code: 'auth/invalid-credential', error: 'Invalid Google sign-in token.' });
+        return;
+      }
+      const tokenInfo = (await tokenInfoRes.json()) as {
+        aud?: string;
+        azp?: string;
+        email?: string;
+        email_verified?: string | boolean;
+        exp?: string;
+      };
+      if (
+        EXPECTED_GOOGLE_CLIENT_ID &&
+        tokenInfo.aud !== EXPECTED_GOOGLE_CLIENT_ID &&
+        tokenInfo.azp !== EXPECTED_GOOGLE_CLIENT_ID
+      ) {
+        logSecurityEvent({ type: 'access_denied', ip: clientIp, detail: 'Google token audience mismatch rejected.' });
+        res.status(403).json({ ok: false, code: 'auth/invalid-credential', error: 'Google token audience mismatch.' });
+        return;
+      }
+
+      // 2. Retrieve verified profile from Google UserInfo endpoint
+      const profileRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!profileRes.ok) {
+        res.status(401).json({ ok: false, code: 'auth/invalid-credential', error: 'Unable to verify Google account.' });
+        return;
+      }
+      const profile = (await profileRes.json()) as {
+        sub?: string;
+        email?: string;
+        email_verified?: boolean;
+        name?: string;
+        picture?: string;
+      };
+      const email = typeof profile.email === 'string' ? profile.email.trim().toLowerCase() : '';
+      const emailVerified = profile.email_verified === true || tokenInfo.email_verified === 'true' || tokenInfo.email_verified === true;
+      if (!email || !emailVerified) {
+        logSecurityEvent({ type: 'access_denied', targetEmail: email || 'unknown', ip: clientIp, detail: 'Unverified Google email rejected.' });
+        res.status(403).json({ ok: false, code: 'auth/not-authorized', error: 'A verified Google email address is required.' });
+        return;
+      }
+
+      const displayName = cleanField(profile.name, 80) || email.split('@')[0] || 'LocalBoost User';
+      const accounts = readAccounts();
+      const idx = accounts.findIndex((a) => a.email === email);
+      const now = new Date().toISOString();
+
+      let account: StoredAccount;
+      if (email === PRIMARY_ADMIN_GOOGLE_EMAIL) {
+        if (idx === -1) {
+          const salt = crypto.randomBytes(16).toString('hex');
+          account = normalizeAccount({
+            uid: `lb_admin_${crypto.randomBytes(10).toString('hex')}`,
+            email,
+            displayName,
+            companyName: 'LocalBoost HQ',
+            role: 'admin',
+            status: 'active',
+            planId: 'pro',
+            credits: 5000,
+            permissions: [...ALL_STAFF_PERMISSIONS],
+            enabledServices: [...ALL_SERVICE_IDS],
+            salt,
+            passwordHash: hashPassword(crypto.randomBytes(32).toString('hex'), salt),
+            authProvider: 'google',
+            createdAt: now,
+            lastLoginAt: now,
+          });
+          accounts.push(account);
+        } else {
+          accounts[idx].role = 'admin';
+          accounts[idx].status = 'active';
+          accounts[idx].permissions = [...ALL_STAFF_PERMISSIONS];
+          accounts[idx].enabledServices = [...ALL_SERVICE_IDS];
+          accounts[idx].authProvider = 'google';
+          accounts[idx].displayName = accounts[idx].displayName || displayName;
+          accounts[idx].lastLoginAt = now;
+          accounts[idx].failedLogins = 0;
+          accounts[idx].lockedUntil = null;
+          account = accounts[idx];
+        }
+        writeAccounts(accounts);
+      } else {
+        // Strictly restrict access to accounts explicitly authorized by the Administrator
+        if (idx === -1) {
+          logSecurityEvent({
+            type: 'access_denied',
+            targetEmail: email,
+            ip: clientIp,
+            detail: 'Blocked unauthorized Google account (not on admin allowlist).',
+          });
+          res.status(403).json({
+            ok: false,
+            code: 'auth/not-authorized',
+            error: 'Access is currently reserved for the administrator and authorized Google accounts.',
+          });
+          return;
+        }
+        if (accounts[idx].status === 'suspended') {
+          logSecurityEvent({
+            type: 'access_denied',
+            targetEmail: email,
+            ip: clientIp,
+            detail: 'Suspended account attempted Google sign-in.',
+          });
+          res.status(403).json({
+            ok: false,
+            code: 'auth/account-suspended',
+            error: 'This account is suspended. Please contact your administrator.',
+          });
+          return;
+        }
+        accounts[idx].authProvider = 'google';
+        accounts[idx].displayName = accounts[idx].displayName || displayName;
+        accounts[idx].lastLoginAt = now;
+        accounts[idx].failedLogins = 0;
+        accounts[idx].lockedUntil = null;
+        account = accounts[idx];
+        writeAccounts(accounts);
+      }
+
+      logSecurityEvent({
+        type: 'login_success',
+        actorEmail: account.email,
+        ip: clientIp,
+        detail: `Google sign-in verified (${account.role}).`,
+      });
+
+      const token = createSessionToken(account.uid);
+      setSessionCookie(req, res, token);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({
+        ok: true,
+        token,
+        user: {
+          ...publicAccount(account),
+          photoURL: typeof profile.picture === 'string' && profile.picture.startsWith('https://') ? profile.picture : null,
+        },
+      });
+    } catch (err) {
+      console.error('Google auth verification error:', err instanceof Error ? err.message : String(err));
+      res.status(502).json({ ok: false, code: 'auth/network-error', error: 'Unable to verify Google account right now.' });
+    }
+  });
+
+  app.post('/api/admin/bootstrap', (req: Request, res: Response) => {
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (GOOGLE_ONLY_ACCESS) {
+      res.status(403).json({ ok: false, code: 'auth/google-only', error: 'Administrator access is configured via Google Sign-In.' });
+      return;
+    }
+    if (checkBucket(authBuckets, clientIp, 10)) {
+      res.status(429).json({ ok: false, code: 'auth/too-many-requests', error: 'Too many attempts.' });
+      return;
+    }
+    const accounts = readAccounts();
+    if (accounts.some((a) => a.role === 'admin') || hasEnvAdmin()) {
+      logSecurityEvent({ type: 'access_denied', ip: clientIp, detail: 'Rejected admin bootstrap: already configured.' });
+      res.status(409).json({ ok: false, code: 'auth/already-configured', error: 'Administrator account already configured.' });
+      return;
+    }
     const email = cleanField(req.body?.email, 160).toLowerCase();
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
-    const rawName = cleanField(req.body?.displayName, 80);
+    const displayName = cleanField(req.body?.displayName, 80) || 'LocalBoost Admin';
     const captchaProof = cleanField(req.body?.captchaProof, 512);
 
     if (!verifyCaptchaProofToken(captchaProof, clientIp)) {
@@ -656,14 +1077,77 @@ async function startServer() {
       res.status(400).json({ ok: false, code: 'auth/invalid-email', error: 'Invalid email address.' });
       return;
     }
-    const strongPw =
-      password.length >= 8 &&
-      password.length <= 128 &&
-      /[a-z]/.test(password) &&
-      /[A-Z]/.test(password) &&
-      /\d/.test(password) &&
-      /[!@#$%&+\-?]/.test(password);
-    if (!strongPw) {
+    if (!isStrongPassword(password)) {
+      res.status(400).json({ ok: false, code: 'auth/weak-password', error: 'Password does not meet security rules.' });
+      return;
+    }
+
+    const salt = crypto.randomBytes(16).toString('hex');
+    const adminAccount = normalizeAccount({
+      uid: `lb_admin_${crypto.randomBytes(10).toString('hex')}`,
+      email,
+      displayName,
+      companyName: 'LocalBoost HQ',
+      role: 'admin',
+      status: 'active',
+      planId: 'pro',
+      credits: 5000,
+      permissions: [...ALL_STAFF_PERMISSIONS],
+      enabledServices: [...ALL_SERVICE_IDS],
+      salt,
+      passwordHash: hashPassword(password, salt),
+      createdAt: new Date().toISOString(),
+      lastLoginAt: new Date().toISOString(),
+    });
+    accounts.push(adminAccount);
+    writeAccounts(accounts);
+    logSecurityEvent({
+      type: 'admin_bootstrapped',
+      actorEmail: adminAccount.email,
+      ip: clientIp,
+      detail: 'Initial administrator account claimed and locked.',
+    });
+
+    const token = createSessionToken(adminAccount.uid);
+    setSessionCookie(req, res, token);
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(201).json({ ok: true, token, user: publicAccount(adminAccount) });
+  });
+
+  app.get('/api/auth/me', (req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const acc = getAuthenticatedAccount(req);
+    res.json({ user: acc ? publicAccount(acc) : null });
+  });
+
+  app.post('/api/auth/signup', (req: Request, res: Response) => {
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (GOOGLE_ONLY_ACCESS) {
+      logSecurityEvent({ type: 'access_denied', ip: clientIp, detail: 'Blocked public signup while Google-only access is active.' });
+      res.status(403).json({ ok: false, code: 'auth/google-only', error: 'Public registration is closed. Use an authorized Google account.' });
+      return;
+    }
+    if (checkBucket(authBuckets, clientIp, AUTH_MAX)) {
+      res.status(429).json({ ok: false, code: 'auth/too-many-requests', error: 'Too many attempts.' });
+      return;
+    }
+
+    const email = cleanField(req.body?.email, 160).toLowerCase();
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const rawName = cleanField(req.body?.displayName, 80);
+    const rawPlan = cleanField(req.body?.planId, 24) as PlanTierId;
+    const planId: PlanTierId = VALID_PLANS.has(rawPlan) && rawPlan !== 'custom' ? rawPlan : 'free';
+    const captchaProof = cleanField(req.body?.captchaProof, 512);
+
+    if (!verifyCaptchaProofToken(captchaProof, clientIp)) {
+      res.status(403).json({ ok: false, code: 'auth/captcha-required', error: 'Human verification required.' });
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      res.status(400).json({ ok: false, code: 'auth/invalid-email', error: 'Invalid email address.' });
+      return;
+    }
+    if (!isStrongPassword(password)) {
       res.status(400).json({ ok: false, code: 'auth/weak-password', error: 'Password does not meet security rules.' });
       return;
     }
@@ -675,18 +1159,31 @@ async function startServer() {
     }
 
     const salt = crypto.randomBytes(16).toString('hex');
-    const account: StoredAccount = {
+    const account = normalizeAccount({
       uid: `lb_${crypto.randomBytes(12).toString('hex')}`,
       email,
-      displayName: rawName || email.split('@')[0] || 'LocalBoost User',
+      displayName: rawName || email.split('@')[0] || 'LocalBoost Client',
+      companyName: rawName || email.split('@')[0] || 'Local Business',
       role: 'client',
-      credits: 60,
+      status: 'active',
+      planId,
+      credits: planId === 'growth' ? 2000 : planId === 'pro' ? 3000 : 60,
+      permissions: [],
+      enabledServices: [...PLAN_DEFAULT_SERVICES[planId]],
       salt,
       passwordHash: hashPassword(password, salt),
       createdAt: new Date().toISOString(),
-    };
+      lastLoginAt: new Date().toISOString(),
+    });
     accounts.push(account);
     writeAccounts(accounts);
+    logSecurityEvent({
+      type: 'client_created',
+      actorEmail: account.email,
+      targetEmail: account.email,
+      ip: clientIp,
+      detail: `Client self-signup on ${planId} plan.`,
+    });
 
     const token = createSessionToken(account.uid);
     setSessionCookie(req, res, token);
@@ -696,6 +1193,11 @@ async function startServer() {
 
   app.post('/api/auth/login', (req: Request, res: Response) => {
     const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (GOOGLE_ONLY_ACCESS) {
+      logSecurityEvent({ type: 'access_denied', ip: clientIp, detail: 'Blocked password login while Google-only access is active.' });
+      res.status(403).json({ ok: false, code: 'auth/google-only', error: 'Access is currently reserved for authorized Google accounts.' });
+      return;
+    }
     if (checkBucket(authBuckets, clientIp, AUTH_MAX)) {
       res.status(429).json({ ok: false, code: 'auth/too-many-requests', error: 'Too many attempts.' });
       return;
@@ -711,24 +1213,86 @@ async function startServer() {
     }
 
     const accounts = readAccounts();
-    const account = accounts.find((a) => a.email === email);
-    if (!account) {
-      // Constant-ish work to deter timing-based email probing
+    const idx = accounts.findIndex((a) => a.email === email);
+    if (idx === -1) {
       hashPassword(password || 'placeholder', '00'.repeat(16));
+      logSecurityEvent({
+        type: 'login_failed',
+        targetEmail: email || 'unknown',
+        ip: clientIp,
+        detail: 'Sign-in attempt for unknown account.',
+      });
       res.status(401).json({ ok: false, code: 'auth/invalid-credential', error: 'Incorrect email or password.' });
+      return;
+    }
+
+    const account = accounts[idx];
+    if (account.status === 'suspended') {
+      logSecurityEvent({
+        type: 'access_denied',
+        targetEmail: account.email,
+        ip: clientIp,
+        detail: 'Suspended account attempted sign-in.',
+      });
+      res.status(403).json({ ok: false, code: 'auth/account-suspended', error: 'Account suspended. Contact administrator.' });
+      return;
+    }
+
+    if (account.lockedUntil && Date.now() < new Date(account.lockedUntil).getTime()) {
+      logSecurityEvent({
+        type: 'account_locked',
+        targetEmail: account.email,
+        ip: clientIp,
+        detail: 'Blocked login attempt during active brute-force lockout.',
+      });
+      res.status(423).json({ ok: false, code: 'auth/account-locked', error: 'Account temporarily locked due to repeated failed attempts.' });
       return;
     }
 
     const candidateHash = hashPassword(password, account.salt);
     if (!safeEqualStr(candidateHash, account.passwordHash)) {
-      res.status(401).json({ ok: false, code: 'auth/invalid-credential', error: 'Incorrect email or password.' });
+      const nextFails = (account.failedLogins || 0) + 1;
+      const shouldLock = nextFails >= MAX_FAILED_LOGINS;
+      accounts[idx] = {
+        ...account,
+        failedLogins: shouldLock ? 0 : nextFails,
+        lockedUntil: shouldLock ? new Date(Date.now() + LOCKOUT_DURATION_MS).toISOString() : null,
+      };
+      writeAccounts(accounts);
+      logSecurityEvent({
+        type: shouldLock ? 'account_locked' : 'login_failed',
+        targetEmail: account.email,
+        ip: clientIp,
+        detail: shouldLock
+          ? 'Locked for 15 minutes after 5 failed password attempts.'
+          : `Failed password attempt (${nextFails}/${MAX_FAILED_LOGINS}).`,
+      });
+      res.status(shouldLock ? 423 : 401).json({
+        ok: false,
+        code: shouldLock ? 'auth/account-locked' : 'auth/invalid-credential',
+        error: shouldLock ? 'Account temporarily locked due to repeated failed attempts.' : 'Incorrect email or password.',
+      });
       return;
     }
+
+    accounts[idx] = {
+      ...account,
+      failedLogins: 0,
+      lockedUntil: null,
+      lastLoginAt: new Date().toISOString(),
+    };
+    writeAccounts(accounts);
+    logSecurityEvent({
+      type: 'login_success',
+      actorEmail: account.email,
+      ip: clientIp,
+      detail: `Signed in as ${account.role}.`,
+    });
 
     const token = createSessionToken(account.uid);
     setSessionCookie(req, res, token);
     res.setHeader('Cache-Control', 'no-store');
-    res.json({ ok: true, token, user: publicAccount(account) });
+    res.json({ ok: true, token, user: publicAccount(accounts[idx]) });
   });
 
   app.post('/api/auth/logout', (req: Request, res: Response) => {
@@ -752,7 +1316,6 @@ async function startServer() {
       res.status(400).json({ ok: false, code: 'auth/invalid-email', error: 'Invalid email address.' });
       return;
     }
-    // Neutral response prevents account enumeration
     res.json({ ok: true });
   });
 
@@ -773,10 +1336,857 @@ async function startServer() {
       if (cleanName) accounts[idx].displayName = cleanName;
     }
     if (typeof req.body?.credits === 'number' && Number.isFinite(req.body.credits)) {
-      accounts[idx].credits = Math.max(0, Math.min(5000, Math.round(req.body.credits)));
+      const requested = Math.round(req.body.credits);
+      const maxDelta = current.role === 'admin' ? 100000 : 200;
+      const clamped = Math.max(0, Math.min(10000, Math.min(current.credits + maxDelta, requested)));
+      accounts[idx].credits = clamped;
     }
     writeAccounts(accounts);
     res.json({ ok: true, user: publicAccount(accounts[idx]) });
+  });
+
+  // ── Admin & Supervised Team RBAC Management Endpoints ──
+  app.get('/api/admin/users', (req: Request, res: Response) => {
+    const current = getAuthenticatedAccount(req);
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (!current || !(hasPermission(current, 'manage_clients') || hasPermission(current, 'manage_entitlements') || hasPermission(current, 'view_reports'))) {
+      logSecurityEvent({
+        type: 'access_denied',
+        actorEmail: current?.email,
+        ip: clientIp,
+        detail: 'Unauthorized read attempt on /api/admin/users.',
+      });
+      res.status(current ? 403 : 401).json({ ok: false, error: 'Forbidden.' });
+      return;
+    }
+    const accounts = readAccounts();
+    const visible = current.role === 'admin' ? accounts : accounts.filter((a) => a.role === 'client');
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ ok: true, users: visible.map(publicAccount) });
+  });
+
+  app.post('/api/admin/team', (req: Request, res: Response) => {
+    const current = getAuthenticatedAccount(req);
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (!current || current.role !== 'admin') {
+      logSecurityEvent({
+        type: 'access_denied',
+        actorEmail: current?.email,
+        ip: clientIp,
+        detail: 'Non-admin attempted to create supervised team member.',
+      });
+      res.status(current ? 403 : 401).json({ ok: false, error: 'Administrator access required.' });
+      return;
+    }
+    const email = cleanField(req.body?.email, 160).toLowerCase();
+    const displayName = cleanField(req.body?.displayName, 80);
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const permissions = sanitizePermissions(req.body?.permissions);
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !displayName) {
+      res.status(400).json({ ok: false, error: 'Valid name and Google email are required.' });
+      return;
+    }
+    if (password && !isStrongPassword(password)) {
+      res.status(400).json({ ok: false, error: 'Password must be 8+ chars with upper, lower, digit, and special character.' });
+      return;
+    }
+    const accounts = readAccounts();
+    if (accounts.some((a) => a.email === email)) {
+      res.status(409).json({ ok: false, error: 'An account with this email already exists.' });
+      return;
+    }
+    const salt = crypto.randomBytes(16).toString('hex');
+    const staffAccount = normalizeAccount({
+      uid: `lb_staff_${crypto.randomBytes(10).toString('hex')}`,
+      email,
+      displayName,
+      companyName: 'LocalBoost Team',
+      role: 'staff',
+      status: 'active',
+      planId: 'pro',
+      credits: 2000,
+      permissions,
+      enabledServices: [...ALL_SERVICE_IDS],
+      salt,
+      passwordHash: hashPassword(password || crypto.randomBytes(32).toString('hex'), salt),
+      authProvider: password ? 'password' : 'google',
+      createdAt: new Date().toISOString(),
+    });
+    accounts.push(staffAccount);
+    writeAccounts(accounts);
+    logSecurityEvent({
+      type: 'team_created',
+      actorEmail: current.email,
+      targetEmail: staffAccount.email,
+      ip: clientIp,
+      detail: `Created supervised team user with ${permissions.length} permission(s).`,
+    });
+    res.status(201).json({ ok: true, user: publicAccount(staffAccount) });
+  });
+
+  app.patch('/api/admin/team/:uid', (req: Request, res: Response) => {
+    const current = getAuthenticatedAccount(req);
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (!current || current.role !== 'admin') {
+      res.status(current ? 403 : 401).json({ ok: false, error: 'Administrator access required.' });
+      return;
+    }
+    const uid = cleanField(req.params.uid, 80);
+    const accounts = readAccounts();
+    const idx = accounts.findIndex((a) => a.uid === uid && a.role === 'staff');
+    if (idx === -1) {
+      res.status(404).json({ ok: false, error: 'Team member not found.' });
+      return;
+    }
+    if (req.body?.permissions !== undefined) {
+      accounts[idx].permissions = sanitizePermissions(req.body.permissions);
+    }
+    if (typeof req.body?.status === 'string' && VALID_STATUSES.has(req.body.status as AccountStatus)) {
+      accounts[idx].status = req.body.status as AccountStatus;
+    }
+    if (typeof req.body?.displayName === 'string') {
+      const cleanName = cleanField(req.body.displayName, 80);
+      if (cleanName) accounts[idx].displayName = cleanName;
+    }
+    if (req.body?.unlock === true) {
+      accounts[idx].failedLogins = 0;
+      accounts[idx].lockedUntil = null;
+    }
+    writeAccounts(accounts);
+    logSecurityEvent({
+      type: 'team_updated',
+      actorEmail: current.email,
+      targetEmail: accounts[idx].email,
+      ip: clientIp,
+      detail: `Updated permissions (${accounts[idx].permissions.length}) / status (${accounts[idx].status}).`,
+    });
+    res.json({ ok: true, user: publicAccount(accounts[idx]) });
+  });
+
+  app.post('/api/admin/clients', (req: Request, res: Response) => {
+    const current = getAuthenticatedAccount(req);
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (!current || !hasPermission(current, 'manage_clients')) {
+      logSecurityEvent({
+        type: 'access_denied',
+        actorEmail: current?.email,
+        ip: clientIp,
+        detail: 'Unauthorized attempt to create client account.',
+      });
+      res.status(current ? 403 : 401).json({ ok: false, error: 'Permission manage_clients required.' });
+      return;
+    }
+    const email = cleanField(req.body?.email, 160).toLowerCase();
+    const displayName = cleanField(req.body?.displayName, 80);
+    const companyName = cleanField(req.body?.companyName, 120) || displayName;
+    const city = cleanField(req.body?.city, 80);
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const rawPlan = cleanField(req.body?.planId, 24) as PlanTierId;
+    const planId: PlanTierId = VALID_PLANS.has(rawPlan) ? rawPlan : 'growth';
+    const rawServices = req.body?.enabledServices !== undefined
+      ? sanitizeServices(req.body.enabledServices)
+      : [...PLAN_DEFAULT_SERVICES[planId]];
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !displayName) {
+      res.status(400).json({ ok: false, error: 'Valid contact name and Google email are required.' });
+      return;
+    }
+    if (password && !isStrongPassword(password)) {
+      res.status(400).json({ ok: false, error: 'Password must be 8+ chars with upper, lower, digit, and special character.' });
+      return;
+    }
+    const accounts = readAccounts();
+    if (accounts.some((a) => a.email === email)) {
+      res.status(409).json({ ok: false, error: 'An account with this email already exists.' });
+      return;
+    }
+    const salt = crypto.randomBytes(16).toString('hex');
+    const clientAccount = normalizeAccount({
+      uid: `lb_cli_${crypto.randomBytes(10).toString('hex')}`,
+      email,
+      displayName,
+      companyName,
+      city,
+      role: 'client',
+      status: 'active',
+      planId,
+      credits: planId === 'growth' ? 2000 : planId === 'pro' ? 3000 : 100,
+      permissions: [],
+      enabledServices: rawServices,
+      salt,
+      passwordHash: hashPassword(password || crypto.randomBytes(32).toString('hex'), salt),
+      authProvider: password ? 'password' : 'google',
+      createdAt: new Date().toISOString(),
+    });
+    accounts.push(clientAccount);
+    writeAccounts(accounts);
+
+    // Initialize client Local SEO state
+    const seoStore = readLocalSeoStore();
+    seoStore[clientAccount.uid] = {
+      ...DEFAULT_LOCAL_SEO_STATE,
+      businessName: companyName,
+      city: city || 'Local Area',
+      updatedAt: new Date().toISOString(),
+    };
+    writeLocalSeoStore(seoStore);
+
+    logSecurityEvent({
+      type: 'client_created',
+      actorEmail: current.email,
+      targetEmail: clientAccount.email,
+      ip: clientIp,
+      detail: `Created client (${planId}) with ${rawServices.length} authorized service(s).`,
+    });
+    res.status(201).json({ ok: true, user: publicAccount(clientAccount) });
+  });
+
+  app.patch('/api/admin/clients/:uid/entitlements', (req: Request, res: Response) => {
+    const current = getAuthenticatedAccount(req);
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (!current || !hasPermission(current, 'manage_entitlements')) {
+      logSecurityEvent({
+        type: 'access_denied',
+        actorEmail: current?.email,
+        ip: clientIp,
+        detail: 'Unauthorized attempt to modify client entitlements.',
+      });
+      res.status(current ? 403 : 401).json({ ok: false, error: 'Permission manage_entitlements required.' });
+      return;
+    }
+    const uid = cleanField(req.params.uid, 80);
+    const accounts = readAccounts();
+    const idx = accounts.findIndex((a) => a.uid === uid && a.role === 'client');
+    if (idx === -1) {
+      res.status(404).json({ ok: false, error: 'Client account not found.' });
+      return;
+    }
+    if (typeof req.body?.planId === 'string' && VALID_PLANS.has(req.body.planId as PlanTierId)) {
+      accounts[idx].planId = req.body.planId as PlanTierId;
+    }
+    if (req.body?.enabledServices !== undefined) {
+      accounts[idx].enabledServices = sanitizeServices(req.body.enabledServices);
+    }
+    if (typeof req.body?.status === 'string' && VALID_STATUSES.has(req.body.status as AccountStatus)) {
+      accounts[idx].status = req.body.status as AccountStatus;
+    }
+    if (typeof req.body?.companyName === 'string') {
+      const cleanComp = cleanField(req.body.companyName, 120);
+      if (cleanComp) accounts[idx].companyName = cleanComp;
+    }
+    if (typeof req.body?.city === 'string') {
+      accounts[idx].city = cleanField(req.body.city, 80);
+    }
+    if (req.body?.unlock === true) {
+      accounts[idx].failedLogins = 0;
+      accounts[idx].lockedUntil = null;
+    }
+    writeAccounts(accounts);
+    logSecurityEvent({
+      type: 'entitlements_updated',
+      actorEmail: current.email,
+      targetEmail: accounts[idx].email,
+      ip: clientIp,
+      detail: `Set plan=${accounts[idx].planId}, status=${accounts[idx].status}, services=${accounts[idx].enabledServices.length}.`,
+    });
+    res.json({ ok: true, user: publicAccount(accounts[idx]) });
+  });
+
+  app.delete('/api/admin/users/:uid', (req: Request, res: Response) => {
+    const current = getAuthenticatedAccount(req);
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (!current || current.role !== 'admin') {
+      res.status(current ? 403 : 401).json({ ok: false, error: 'Administrator access required.' });
+      return;
+    }
+    const uid = cleanField(req.params.uid, 80);
+    if (uid === current.uid) {
+      res.status(400).json({ ok: false, error: 'Cannot delete the active administrator account.' });
+      return;
+    }
+    const accounts = readAccounts();
+    const target = accounts.find((a) => a.uid === uid);
+    if (!target) {
+      res.status(404).json({ ok: false, error: 'Account not found.' });
+      return;
+    }
+    writeAccounts(accounts.filter((a) => a.uid !== uid));
+    logSecurityEvent({
+      type: 'user_deleted',
+      actorEmail: current.email,
+      targetEmail: target.email,
+      ip: clientIp,
+      detail: `Removed ${target.role} account.`,
+    });
+    res.json({ ok: true });
+  });
+
+  app.get('/api/admin/security-events', (req: Request, res: Response) => {
+    const current = getAuthenticatedAccount(req);
+    if (!current || !hasPermission(current, 'view_security_logs')) {
+      res.status(current ? 403 : 401).json({ ok: false, error: 'Permission view_security_logs required.' });
+      return;
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ ok: true, events: readSecurityEvents().slice(0, 100) });
+  });
+
+  // ── Client & Authorized Local SEO Workspace State Endpoints ──
+  app.get('/api/client/workspace', (req: Request, res: Response) => {
+    const current = getAuthenticatedAccount(req);
+    if (!current) {
+      res.status(401).json({ ok: false, error: 'Authentication required.' });
+      return;
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      ok: true,
+      user: publicAccount(current),
+    });
+  });
+
+  app.get('/api/client/local-seo', (req: Request, res: Response) => {
+    const current = getAuthenticatedAccount(req);
+    if (!current) {
+      res.status(401).json({ ok: false, error: 'Authentication required.' });
+      return;
+    }
+    const requestedUid = cleanField(req.query.uid, 80);
+    let targetUid = current.uid;
+    if (requestedUid && requestedUid !== current.uid) {
+      if (!(current.role === 'admin' || hasPermission(current, 'manage_local_seo') || hasPermission(current, 'manage_reviews') || hasPermission(current, 'manage_posts') || hasPermission(current, 'manage_clients'))) {
+        res.status(403).json({ ok: false, error: 'Forbidden.' });
+        return;
+      }
+      targetUid = requestedUid;
+    } else if (!hasAnyLocalSeoService(current)) {
+      res.status(403).json({ ok: false, error: 'Local SEO service is not enabled for this account.' });
+      return;
+    }
+
+    const store = readLocalSeoStore();
+    const accounts = readAccounts();
+    const owner = accounts.find((a) => a.uid === targetUid);
+    const existing = store[targetUid];
+    const state: LocalSeoClientState = existing || {
+      ...DEFAULT_LOCAL_SEO_STATE,
+      businessName: owner?.companyName || owner?.displayName || DEFAULT_LOCAL_SEO_STATE.businessName,
+      city: owner?.city || DEFAULT_LOCAL_SEO_STATE.city,
+      updatedAt: new Date().toISOString(),
+    };
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ ok: true, state });
+  });
+
+  app.put('/api/client/local-seo', (req: Request, res: Response) => {
+    const current = getAuthenticatedAccount(req);
+    if (!current) {
+      res.status(401).json({ ok: false, error: 'Authentication required.' });
+      return;
+    }
+    const requestedUid = cleanField(req.body?.uid, 80);
+    let targetUid = current.uid;
+    if (requestedUid && requestedUid !== current.uid) {
+      if (!(current.role === 'admin' || hasPermission(current, 'manage_local_seo') || hasPermission(current, 'manage_reviews') || hasPermission(current, 'manage_posts'))) {
+        res.status(403).json({ ok: false, error: 'Forbidden.' });
+        return;
+      }
+      targetUid = requestedUid;
+    } else if (!hasAnyLocalSeoService(current)) {
+      res.status(403).json({ ok: false, error: 'Local SEO service is not enabled for this account.' });
+      return;
+    }
+
+    const incoming = req.body?.state as Partial<LocalSeoClientState> | undefined;
+    if (!incoming || typeof incoming !== 'object') {
+      res.status(400).json({ ok: false, error: 'Missing Local SEO state payload.' });
+      return;
+    }
+    const store = readLocalSeoStore();
+    const prev = store[targetUid] || { ...DEFAULT_LOCAL_SEO_STATE };
+    const merged: LocalSeoClientState = {
+      businessName: cleanField(incoming.businessName, 120) || prev.businessName,
+      city: cleanField(incoming.city, 80) || prev.city,
+      primaryKeyword: cleanField(incoming.primaryKeyword, 80) || prev.primaryKeyword,
+      auditChecks: incoming.auditChecks && typeof incoming.auditChecks === 'object'
+        ? Object.fromEntries(
+            Object.entries(incoming.auditChecks)
+              .slice(0, 40)
+              .filter(([, v]) => v === 'ok' || v === 'fix' || v === 'warn')
+              .map(([k, v]) => [cleanField(k, 40), v as 'ok' | 'fix' | 'warn']),
+          )
+        : prev.auditChecks,
+      reviewRequestsSent: typeof incoming.reviewRequestsSent === 'number' && Number.isFinite(incoming.reviewRequestsSent)
+        ? Math.max(0, Math.min(300, Math.round(incoming.reviewRequestsSent)))
+        : prev.reviewRequestsSent,
+      reviewRequestsQuota: 300,
+      reactivationSent: typeof incoming.reactivationSent === 'number' && Number.isFinite(incoming.reactivationSent)
+        ? Math.max(0, Math.min(300, Math.round(incoming.reactivationSent)))
+        : prev.reactivationSent,
+      reactivationQuota: 300,
+      weeklyPostsPublished: typeof incoming.weeklyPostsPublished === 'number' && Number.isFinite(incoming.weeklyPostsPublished)
+        ? Math.max(0, Math.min(10, Math.round(incoming.weeklyPostsPublished)))
+        : prev.weeklyPostsPublished,
+      weeklyPostsGoal: 3,
+      weeklyPhotosPublished: typeof incoming.weeklyPhotosPublished === 'number' && Number.isFinite(incoming.weeklyPhotosPublished)
+        ? Math.max(0, Math.min(10, Math.round(incoming.weeklyPhotosPublished)))
+        : prev.weeklyPhotosPublished,
+      weeklyPhotosGoal: 3,
+      autoReplyEnabled: typeof incoming.autoReplyEnabled === 'boolean' ? incoming.autoReplyEnabled : prev.autoReplyEnabled,
+      protectionEnabled: typeof incoming.protectionEnabled === 'boolean' ? incoming.protectionEnabled : prev.protectionEnabled,
+      whatsappAlertNumber: cleanField(incoming.whatsappAlertNumber, 32),
+      protectionAlerts: Array.isArray(incoming.protectionAlerts)
+        ? incoming.protectionAlerts.slice(0, 30).map((a) => ({
+            id: cleanField(a?.id, 40) || `alt_${Date.now()}`,
+            field: cleanField(a?.field, 60),
+            message: cleanField(a?.message, 240),
+            at: cleanField(a?.at, 40),
+            resolved: Boolean(a?.resolved),
+          }))
+        : prev.protectionAlerts,
+      citationsActive: typeof incoming.citationsActive === 'number' && Number.isFinite(incoming.citationsActive)
+        ? Math.max(0, Math.min(120, Math.round(incoming.citationsActive)))
+        : prev.citationsActive,
+      citationsTarget: incoming.citationsTarget === 20 || incoming.citationsTarget === 45 || incoming.citationsTarget === 120
+        ? incoming.citationsTarget
+        : prev.citationsTarget,
+      directoryItems: Array.isArray(incoming.directoryItems)
+        ? incoming.directoryItems.slice(0, 40).map((d) => ({
+            id: cleanField(d?.id, 40),
+            name: cleanField(d?.name, 80),
+            phase: d?.phase === 20 || d?.phase === 45 || d?.phase === 120 ? d.phase : 20,
+            status: d?.status === 'verified' || d?.status === 'pending' || d?.status === 'mismatch' ? d.status : 'pending',
+            napOk: Boolean(d?.napOk),
+          }))
+        : prev.directoryItems,
+      aiCitations: Array.isArray(incoming.aiCitations)
+        ? incoming.aiCitations.slice(0, 8).map((c) => ({
+            engine: cleanField(c?.engine, 40),
+            status: cleanField(c?.status, 40),
+            cited: Boolean(c?.cited),
+            pct: typeof c?.pct === 'number' ? Math.max(0, Math.min(100, Math.round(c.pct))) : 0,
+          }))
+        : prev.aiCitations,
+      scheduledPosts: Array.isArray(incoming.scheduledPosts)
+        ? incoming.scheduledPosts.slice(0, 60).map((p) => ({
+            id: cleanField(p?.id, 40) || `post_${Date.now()}`,
+            day: typeof p?.day === 'number' ? Math.max(1, Math.min(31, Math.round(p.day))) : 1,
+            title: cleanField(p?.title, 120),
+            type: p?.type === 'Offer' || p?.type === 'Event' || p?.type === 'Photo' || p?.type === 'Video' ? p.type : 'Update',
+          }))
+        : prev.scheduledPosts,
+      updatedAt: new Date().toISOString(),
+    };
+    store[targetUid] = merged;
+    writeLocalSeoStore(store);
+    res.json({ ok: true, state: merged });
+  });
+
+  // ── Service 01 (App-Only): Prospection des clients ─────────────────────────
+  const PROSPECT_NON_OWN_HOSTS = [
+    'facebook.com', 'fb.com', 'instagram.com', 'tiktok.com', 'linkedin.com',
+    'twitter.com', 'x.com', 'youtube.com', 'linktr.ee', 'wa.me', 'whatsapp.com',
+    'pagesjaunes.fr', 'yelp.', 'tripadvisor.', 'planity.com', 'doctolib.fr',
+    'treatwell.', 'google.com', 'goo.gl', 'thefork.', 'lafourchette.',
+    'ubereats.', 'deliveroo.', 'foursquare.com', 'societe.com', 'kompass.com',
+    'wixsite.com', 'sites.google.com', 'wordpress.com', 'blogspot.', 'weebly.com',
+    'jimdosite.com', 'jimdo.com', 'sitew.com', 'e-monsite.com', 'business.site',
+    'webflow.io', 'vercel.app', 'netlify.app', 'github.io', 'myshopify.com',
+    'canva.site', 'notion.site',
+  ];
+
+  const classifyProspectWebsite = (rawUrl?: string | null): { presence: 'none' | 'social_only' | 'directory_only' | 'free_subdomain' | 'own_domain'; hasOwn: boolean } => {
+    const clean = (rawUrl || '').trim().toLowerCase();
+    if (!clean) return { presence: 'none', hasOwn: false };
+    let host = clean;
+    try {
+      host = new URL(clean.startsWith('http') ? clean : `https://${clean}`).hostname.toLowerCase();
+    } catch {
+      host = clean.replace(/^https?:\/\//, '').split('/')[0] || '';
+    }
+    if (/facebook|fb\.com|instagram|tiktok|linkedin|twitter|x\.com|youtube|linktr\.ee|wa\.me|whatsapp/.test(host)) {
+      return { presence: 'social_only', hasOwn: false };
+    }
+    if (/wixsite|sites\.google|wordpress\.com|blogspot|weebly|jimdo|sitew|e-monsite|business\.site|webflow\.io|vercel\.app|netlify\.app|github\.io|myshopify|canva\.site|notion\.site/.test(host)) {
+      return { presence: 'free_subdomain', hasOwn: false };
+    }
+    if (/pagesjaunes|yelp|tripadvisor|planity|doctolib|treatwell|google\.|goo\.gl|thefork|lafourchette|ubereats|deliveroo|foursquare|societe\.com|kompass/.test(host) || PROSPECT_NON_OWN_HOSTS.some((d) => host.includes(d))) {
+      return { presence: 'directory_only', hasOwn: false };
+    }
+    return host.includes('.') ? { presence: 'own_domain', hasOwn: true } : { presence: 'none', hasOwn: false };
+  };
+
+  const canAccessProspecting = (acc: StoredAccount | null): boolean =>
+    Boolean(acc && acc.status === 'active' && (acc.role === 'admin' || hasPermission(acc, 'manage_local_seo')));
+
+  const readProspectingState = () => {
+    try {
+      if (!fs.existsSync(PROSPECTING_FILE)) return null;
+      const parsed = JSON.parse(fs.readFileSync(PROSPECTING_FILE, 'utf8'));
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const writeProspectingState = (payload: Record<string, unknown>) => {
+    fs.mkdirSync(USERS_DATA_DIR, { recursive: true });
+    const tmp = `${PROSPECTING_FILE}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(payload, null, 2), 'utf8');
+    fs.renameSync(tmp, PROSPECTING_FILE);
+  };
+
+  app.get('/api/prospecting/state', (req: Request, res: Response) => {
+    const current = getAuthenticatedAccount(req);
+    if (!current) {
+      res.status(401).json({ ok: false, error: 'Authentication required.' });
+      return;
+    }
+    if (!canAccessProspecting(current)) {
+      res.status(403).json({ ok: false, error: 'Prospecting access requires Local SEO permission.' });
+      return;
+    }
+    const mapsKeyAvailable = Boolean((process.env.GOOGLE_MAPS_API_KEY || process.env.VITE_GOOGLE_MAPS_API_KEY || '').trim());
+    const geminiAvailable = Boolean((process.env.GEMINI_API_KEY || '').trim());
+    res.json({ ok: true, state: readProspectingState(), mapsKeyAvailable, geminiAvailable });
+  });
+
+  app.put('/api/prospecting/state', (req: Request, res: Response) => {
+    const current = getAuthenticatedAccount(req);
+    if (!current) {
+      res.status(401).json({ ok: false, error: 'Authentication required.' });
+      return;
+    }
+    if (!canAccessProspecting(current)) {
+      res.status(403).json({ ok: false, error: 'Prospecting access requires Local SEO permission.' });
+      return;
+    }
+    const body = req.body?.state;
+    if (!body || typeof body !== 'object') {
+      res.status(400).json({ ok: false, error: 'Invalid state payload.' });
+      return;
+    }
+    const serialized = JSON.stringify(body);
+    if (serialized.length > 5_000_000) {
+      res.status(413).json({ ok: false, error: 'Prospecting state too large.' });
+      return;
+    }
+    const saved = {
+      agencyName: cleanField((body as { agencyName?: unknown }).agencyName, 100) || 'LocalBoost',
+      batches: Array.isArray((body as { batches?: unknown[] }).batches) ? (body as { batches: unknown[] }).batches.slice(0, 60) : [],
+      prospects: Array.isArray((body as { prospects?: unknown[] }).prospects) ? (body as { prospects: unknown[] }).prospects.slice(0, 500) : [],
+      updatedAt: new Date().toISOString(),
+    };
+    writeProspectingState(saved);
+    res.json({ ok: true, state: saved });
+  });
+
+  app.post('/api/prospecting/discover', async (req: Request, res: Response) => {
+    const current = getAuthenticatedAccount(req);
+    if (!current) {
+      res.status(401).json({ ok: false, error: 'Authentication required.' });
+      return;
+    }
+    if (!canAccessProspecting(current)) {
+      res.status(403).json({ ok: false, error: 'Prospecting access requires Local SEO permission.' });
+      return;
+    }
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (isRateLimited(clientIp)) {
+      res.status(429).json({ ok: false, error: 'Too many discovery requests. Please wait a moment.' });
+      return;
+    }
+
+    const criteria = (req.body?.criteria || {}) as {
+      scenario?: string;
+      targetCount?: number;
+      locations?: string[];
+      categories?: string[];
+      minRating?: number;
+      minReviews?: number;
+      maxReviews?: number | null;
+      websiteFilter?: string;
+      contactRequirement?: string;
+    };
+
+    const targetCount = Math.max(1, Math.min(50, Math.round(Number(criteria.targetCount) || 10)));
+    const locations = Array.isArray(criteria.locations) && criteria.locations.length > 0
+      ? criteria.locations.slice(0, 4).map((l) => cleanField(l, 120)).filter(Boolean)
+      : ['Austin, TX · South Congress, USA'];
+    const categories = Array.isArray(criteria.categories) && criteria.categories.length > 0
+      ? criteria.categories.slice(0, 6).map((c) => cleanField(c, 80)).filter(Boolean)
+      : ['Plombier', 'Agence immobilière', 'Restaurant'];
+    const minRating = typeof criteria.minRating === 'number' ? Math.max(0, Math.min(5, criteria.minRating)) : 3.8;
+    const minReviews = typeof criteria.minReviews === 'number' ? Math.max(0, Math.min(5000, Math.round(criteria.minReviews))) : 10;
+    const maxReviews = typeof criteria.maxReviews === 'number' && Number.isFinite(criteria.maxReviews) ? Math.round(criteria.maxReviews) : null;
+    const websiteFilter = typeof criteria.websiteFilter === 'string' ? criteria.websiteFilter : (criteria.scenario === 'no_website' ? 'no_own_domain' : 'all');
+
+    const mapsApiKey = (process.env.GOOGLE_MAPS_API_KEY || process.env.VITE_GOOGLE_MAPS_API_KEY || '').trim();
+    if (!mapsApiKey) {
+      res.json({
+        ok: true,
+        source: 'demo_preview',
+        candidates: [],
+        rejected: [],
+        note: 'Clé Google Maps Platform absente côté serveur : mode aperçu interactif utilisé.',
+      });
+      return;
+    }
+
+    // Live Google Places API (New) Text Search (server-side proxy avoids CORS & protects API key)
+    try {
+      const seenPlaceIds = new Set<string>();
+      const candidates: Array<{
+        placeId: string;
+        name: string;
+        category: string;
+        address: string;
+        city: string;
+        lat: number;
+        lng: number;
+        phone?: string;
+        websiteUrl?: string;
+        websitePresence: 'none' | 'social_only' | 'directory_only' | 'free_subdomain' | 'own_domain';
+        hasOwnWebsite: boolean;
+        rating: number;
+        reviewsCount: number;
+        photosCount: number;
+        mapsUri?: string;
+      }> = [];
+      const rejected: Array<{ name: string; category: string; reason: string; lat?: number; lng?: number }> = [];
+
+      outer: for (const loc of locations) {
+        for (const cat of categories) {
+          const textQuery = `${cat} ${loc}`;
+          const gRes = await fetch('https://places.googleapis.com/v1/places:searchText', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Goog-Api-Key': mapsApiKey,
+              'X-Goog-FieldMask':
+                'places.id,places.displayName,places.formattedAddress,places.location,places.nationalPhoneNumber,places.internationalPhoneNumber,places.websiteUri,places.rating,places.userRatingCount,places.googleMapsUri,places.primaryTypeDisplayName,places.photos',
+            },
+            body: JSON.stringify({
+              textQuery,
+              languageCode: 'fr',
+              pageSize: 20,
+            }),
+            signal: AbortSignal.timeout(10000),
+          });
+          if (!gRes.ok) {
+            if (gRes.status === 429) {
+              res.status(429).json({ ok: false, error: 'Google Places API quota reached.' });
+              return;
+            }
+            continue;
+          }
+          const payload = (await gRes.json()) as {
+            places?: Array<{
+              id?: string;
+              displayName?: { text?: string };
+              formattedAddress?: string;
+              location?: { latitude?: number; longitude?: number };
+              nationalPhoneNumber?: string;
+              internationalPhoneNumber?: string;
+              websiteUri?: string;
+              rating?: number;
+              userRatingCount?: number;
+              googleMapsUri?: string;
+              primaryTypeDisplayName?: { text?: string };
+              photos?: unknown[];
+            }>;
+          };
+
+          for (const p of payload.places || []) {
+            if (!p.id || seenPlaceIds.has(p.id)) continue;
+            seenPlaceIds.add(p.id);
+
+            const name = p.displayName?.text || 'Établissement';
+            const rating = typeof p.rating === 'number' ? p.rating : 0;
+            const reviewsCount = typeof p.userRatingCount === 'number' ? p.userRatingCount : 0;
+            const phone = p.internationalPhoneNumber || p.nationalPhoneNumber || '';
+            const webClass = classifyProspectWebsite(p.websiteUri);
+            const lat = p.location?.latitude;
+            const lng = p.location?.longitude;
+            if (typeof lat !== 'number' || typeof lng !== 'number') continue;
+
+            if (rating < minRating) {
+              rejected.push({ name, category: cat, reason: `Note ${rating.toFixed(1)} < ${minRating.toFixed(1)}`, lat, lng });
+              continue;
+            }
+            if (reviewsCount < minReviews) {
+              rejected.push({ name, category: cat, reason: `${reviewsCount} avis < ${minReviews}`, lat, lng });
+              continue;
+            }
+            if (maxReviews !== null && reviewsCount > maxReviews) {
+              rejected.push({ name, category: cat, reason: `${reviewsCount} avis > ${maxReviews}`, lat, lng });
+              continue;
+            }
+            if ((criteria.contactRequirement === 'phone_required' || criteria.contactRequirement === 'mobile_required' || criteria.contactRequirement === 'email_and_phone') && !phone) {
+              rejected.push({ name, category: cat, reason: 'Téléphone absent', lat, lng });
+              continue;
+            }
+            if (websiteFilter === 'no_website' && p.websiteUri) {
+              rejected.push({ name, category: cat, reason: 'Site web déjà présent', lat, lng });
+              continue;
+            }
+            if (websiteFilter === 'no_own_domain' && webClass.hasOwn) {
+              rejected.push({ name, category: cat, reason: 'Possède déjà un domaine propre', lat, lng });
+              continue;
+            }
+            if (websiteFilter === 'has_website' && !webClass.hasOwn) {
+              rejected.push({ name, category: cat, reason: 'Aucun domaine propre', lat, lng });
+              continue;
+            }
+
+            candidates.push({
+              placeId: p.id,
+              name,
+              category: p.primaryTypeDisplayName?.text || cat,
+              address: p.formattedAddress || loc,
+              city: loc,
+              lat,
+              lng,
+              phone: phone || undefined,
+              websiteUrl: p.websiteUri || undefined,
+              websitePresence: webClass.presence,
+              hasOwnWebsite: webClass.hasOwn,
+              rating,
+              reviewsCount,
+              photosCount: Array.isArray(p.photos) ? p.photos.length : 0,
+              mapsUri: p.googleMapsUri,
+            });
+            if (candidates.length >= targetCount) break outer;
+          }
+        }
+      }
+
+      res.json({
+        ok: true,
+        source: 'google_places_live',
+        candidates,
+        rejected: rejected.slice(0, 30),
+        note: `${candidates.length} fiches réelles qualifiées via Google Places API (New).`,
+      });
+    } catch (err) {
+      console.error('Prospecting discovery failed:', err);
+      res.json({
+        ok: true,
+        source: 'demo_preview',
+        candidates: [],
+        rejected: [],
+        note: 'API Google Places temporairement indisponible : mode aperçu utilisé.',
+      });
+    }
+  });
+
+  app.post('/api/prospecting/assistant', async (req: Request, res: Response) => {
+    const current = getAuthenticatedAccount(req);
+    if (!current) {
+      res.status(401).json({ ok: false, error: 'Authentication required.' });
+      return;
+    }
+    if (!canAccessProspecting(current)) {
+      res.status(403).json({ ok: false, error: 'Prospecting access requires Local SEO permission.' });
+      return;
+    }
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (isRateLimited(clientIp)) {
+      res.status(429).json({ ok: false, error: 'Too many assistant requests.' });
+      return;
+    }
+
+    const startedAt = Date.now();
+    const prompt = cleanField(req.body?.prompt, 1200);
+    const prospectName = cleanField(req.body?.prospectName, 120) || 'Établissement';
+    const category = cleanField(req.body?.category, 80) || 'Commerce local';
+    const city = cleanField(req.body?.city, 120) || 'USA';
+    const hasOwnWebsite = Boolean(req.body?.hasOwnWebsite);
+    const websiteLabel = cleanField(req.body?.websiteLabel, 80) || (hasOwnWebsite ? 'Domaine propre' : 'Aucun site web propre');
+    const competitorName = cleanField(req.body?.competitorName, 120) || 'Concurrent principal';
+    const factorTitle = cleanField(req.body?.factorTitle, 140);
+    const factorCurrent = cleanField(req.body?.factorCurrent, 140);
+    const factorTarget = cleanField(req.body?.factorTarget, 140);
+    const factorWeight = Number(req.body?.factorWeight) || 0;
+
+    if (!prompt) {
+      res.status(400).json({ ok: false, error: 'Prompt is required.' });
+      return;
+    }
+
+    const fallbackReply = (() => {
+      if (factorTitle) {
+        return [
+          `Voici ce que l'audit LocalBoost a mesuré pour **${prospectName}** (${city}) sur le facteur **${factorTitle}** :`,
+          `• **Situation actuelle :** ${factorCurrent || 'Non optimisé'} ❌`,
+          `• **Cible concurrent (${competitorName}) :** ${factorTarget || 'Optimisé'} ✅`,
+          `• **Impact SEO estimé :** poids **${factorWeight || 80}** (${factorWeight >= 100 ? 'fort impact' : 'gain rapide'}).`,
+          '',
+          '**Ce qu’il faut faire concrètement :**',
+          hasOwnWebsite
+            ? `1. Corriger immédiatement « ${factorTitle} » sur la fiche Google Business Profile et la page d’accueil.\n2. Comparer le résultat avec ${competitorName} après 14 jours de suivi sur la grille 25 points.\n3. Proposer l’accompagnement LocalBoost SEO Local & Avis à **100 €/mois** (3 ou 6 mois).`
+            : `1. **Priorité absolue :** ${prospectName} n’a pas de site web propre (${websiteLabel}).\n2. Proposer un site vitrine LocalBoost **WEB SITES (SEO/GEO/AEO)** avec carte Google intégrée, FAQ JSON-LD et clic-appel.\n3. Coupler le site à l’optimisation Google Maps pour dépasser **${competitorName}**.`,
+        ].join('\n');
+      }
+      return [
+        `Plan d'action rapide pour **${prospectName}** (${category} · ${city}) :`,
+        hasOwnWebsite
+          ? `• Positionnement à améliorer face à **${competitorName}** : mise à jour des services, photos hebdomadaires, Google Posts (3/sem.) et campagne d’avis 5★.`
+          : `• **Angle commercial fort — Sans site web propre (${websiteLabel}) :** créer un site local rapide relié à la fiche Google Business + optimisation SEO Local.`,
+        `• **Argument d’appel :** « Vous laissez des appels et devis à ${competitorName}. Voici l’audit comparatif en 2 minutes — mise en place dès 100 €/mois (SEO) ou 139 €/mois (WEB SITES). »`,
+      ].join('\n');
+    })();
+
+    const apiKey = process.env.GEMINI_API_KEY?.trim();
+    if (!apiKey) {
+      res.json({
+        ok: true,
+        source: 'localboost_engine',
+        latencyMs: Date.now() - startedAt,
+        reply: fallbackReply,
+      });
+      return;
+    }
+
+    try {
+      const ai = new GoogleGenAI({
+        apiKey,
+        httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+      });
+      const interaction = await ai.interactions.create({
+        model: 'gemini-helium',
+        store: false,
+        system_instruction:
+          'Tu es l’assistant SEO local de LocalBoost. Réponds en français, de manière claire, structurée, orientée action et prospection commerciale (concis, concret, directement exploitable au téléphone ou par e-mail). Ne mentionne jamais de concurrent logiciel externe. Ne prétends jamais avoir modifié directement une fiche Google distante.',
+        input: [
+          {
+            type: 'text',
+            text: `Prospect : ${prospectName} (${category}, ${city})
+Site web : ${hasOwnWebsite ? 'Domaine propre' : websiteLabel}
+Concurrent comparé : ${competitorName}
+${factorTitle ? `Facteur d'audit sélectionné : ${factorTitle} (Actuel: ${factorCurrent} / Cible: ${factorTarget} / Poids: ${factorWeight})` : ''}
+Demande utilisateur : ${prompt}`,
+          },
+        ],
+        generation_config: { thinking_level: 'low' },
+      });
+      const reply = interaction.output_text?.trim() || fallbackReply;
+      res.json({
+        ok: true,
+        source: 'gemini',
+        latencyMs: Date.now() - startedAt,
+        reply,
+      });
+    } catch (err) {
+      console.error('Prospecting assistant error:', err);
+      res.json({
+        ok: true,
+        source: 'localboost_engine',
+        latencyMs: Date.now() - startedAt,
+        reply: fallbackReply,
+      });
+    }
   });
 
   app.post('/api/scan-card', async (req: Request, res: Response) => {

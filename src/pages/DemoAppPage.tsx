@@ -84,6 +84,12 @@ import { FieldServiceCrmApp } from '../components/crm/FieldServiceCrmApp';
 import { CrmAdminModulesPanel } from '../components/crm/CrmAdminModulesPanel';
 import { PWAInstallButton } from '../components/pwa/PWAInstallButton';
 import { ClientPortalView } from '../components/client/ClientPortalView';
+import { LocalSeoSuite } from '../components/platform/LocalSeoSuite';
+import { AdminAccessConsole } from '../components/admin/AdminAccessConsole';
+import { LogoStudioApp } from '../components/logo-studio/LogoStudioApp';
+import { FreeLocalSeoTools } from '../components/FreeLocalSeoTools';
+import { ProspectingConsole } from '../components/prospecting/ProspectingConsole';
+import { ALL_SERVICE_IDS, type ManagedUserSummary } from '../types/rbac';
 
 interface DemoAppPageProps {
   lang: Lang;
@@ -92,10 +98,16 @@ interface DemoAppPageProps {
   onToggleDarkMode: () => void;
   onNavigate: (r: RouteState) => void;
   onLangChange: (l: Lang) => void;
+  onOpenAuth?: (mode: 'login' | 'signup') => void;
 }
 
 type AppSection =
   | 'overview'
+  | 'prospecting'
+  | 'local-seo'
+  | 'access-control'
+  | 'logo-studio'
+  | 'seo-tools'
   | 'updates'
   | 'assistant'
   | 'rankings'
@@ -203,15 +215,16 @@ export function DemoAppPage({
   onToggleDarkMode,
   onNavigate,
   onLangChange,
+  onOpenAuth,
 }: DemoAppPageProps) {
-  const { authReady, user, profile, isAdmin, signInWithGoogle, logout, setLocalCredits } = useAuth();
-  // Admin view is derived strictly from server-verified identity (never a public toggle button).
-  const roleView: 'client' | 'admin' = user && isAdmin ? 'admin' : 'client';
-  const [section, setSection] = useState<AppSection>('rankings');
+  const { authReady, user, profile, isAdmin, isStaff, isStaffOrAdmin, hasPermission, logout, setLocalCredits } = useAuth();
+  // Workspace console unlocks solely for server-verified admin or supervised staff accounts.
+  const roleView: 'client' | 'admin' = user && isStaffOrAdmin ? 'admin' : 'client';
+  const [section, setSection] = useState<AppSection>('local-seo');
+  const [inspectedClient, setInspectedClient] = useState<ManagedUserSummary | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [locDropdownOpen, setLocDropdownOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
-  const [authBusy, setAuthBusy] = useState(false);
   const autoSwitchedAdminRef = useRef(false);
 
   const [clients, setClients] = useState<ClientLocation[]>(() => {
@@ -577,6 +590,19 @@ export function DemoAppPage({
     );
   };
 
+  const canSeo = isAdmin || hasPermission('manage_local_seo');
+  const canReviews = isAdmin || hasPermission('manage_reviews');
+  const canPosts = isAdmin || hasPermission('manage_posts');
+  const canWeb = isAdmin || hasPermission('manage_websites');
+  const canCrm = isAdmin || hasPermission('manage_crm');
+  const canVoice = isAdmin || hasPermission('manage_voice_ai');
+  const canReports = isAdmin || hasPermission('view_reports');
+  const canAccessConsole =
+    isAdmin ||
+    hasPermission('manage_clients') ||
+    hasPermission('manage_entitlements') ||
+    hasPermission('view_security_logs');
+
   const navGroups: Array<{
     title: { en: string; fr: string; es: string };
     items: Array<{
@@ -589,64 +615,114 @@ export function DemoAppPage({
     {
       title: { en: 'Local SEO Hub', fr: 'Pilotage local', es: 'Gestión local' },
       items: [
+        ...(canSeo
+          ? [
+              {
+                id: 'prospecting' as AppSection,
+                icon: Search,
+                label: {
+                  en: '01 - Client Prospecting',
+                  fr: '01 - Prospection des clients',
+                  es: '01 - Prospección de clientes',
+                },
+                badge: '01',
+              },
+            ]
+          : []),
+        { id: 'local-seo', icon: Sparkles, label: { en: 'Local SEO & Reviews', fr: 'SEO Local & Avis', es: 'SEO Local y Reseñas' }, badge: 'SEO' },
         { id: 'overview', icon: LayoutDashboard, label: { en: 'Overview', fr: 'Vue d’ensemble', es: 'Resumen' } },
-        {
-          id: 'updates',
-          icon: CheckSquare,
-          label: { en: 'Tasks & Updates', fr: 'Tâches & MAJ', es: 'Tareas y act.' },
-          badge: updateCount > 0 ? `N${updateLevel}` : undefined,
-        },
-        { id: 'stats', icon: BarChart3, label: { en: 'Analytics', fr: 'Stats', es: 'Estadísticas' } },
-        { id: 'posts', icon: Megaphone, label: { en: 'Google Posts', fr: 'Posts', es: 'Publicaciones' } },
-        { id: 'reviews', icon: Star, label: { en: 'Reviews', fr: 'Avis', es: 'Reseñas' } },
-        { id: 'competitors', icon: Users, label: { en: 'Competitors', fr: 'Concurrents', es: 'Competidores' } },
-        { id: 'rankings', icon: MapPin, label: { en: 'Geo-Grid Map', fr: 'Carte', es: 'Mapa Ranking' } },
-        { id: 'audit', icon: FileCheck2, label: { en: 'SEO Audit (116)', fr: 'Audit SEO', es: 'Auditoría SEO' } },
-        { id: 'ai', icon: Sparkles, label: { en: 'AI Visibility', fr: 'Visibilité IA', es: 'Visibilidad IA' } },
+        ...(canSeo || canReports
+          ? [
+              {
+                id: 'updates' as AppSection,
+                icon: CheckSquare,
+                label: { en: 'Tasks & Updates', fr: 'Tâches & MAJ', es: 'Tareas y act.' },
+                badge: updateCount > 0 ? `N${updateLevel}` : undefined,
+              },
+              { id: 'stats' as AppSection, icon: BarChart3, label: { en: 'Analytics', fr: 'Stats', es: 'Estadísticas' } },
+            ]
+          : []),
+        ...(canPosts ? [{ id: 'posts' as AppSection, icon: Megaphone, label: { en: 'Google Posts', fr: 'Posts', es: 'Publicaciones' } }] : []),
+        ...(canReviews ? [{ id: 'reviews' as AppSection, icon: Star, label: { en: 'Reviews', fr: 'Avis', es: 'Reseñas' } }] : []),
+        ...(canSeo
+          ? [
+              { id: 'competitors' as AppSection, icon: Users, label: { en: 'Competitors', fr: 'Concurrents', es: 'Competidores' } },
+              { id: 'rankings' as AppSection, icon: MapPin, label: { en: 'Geo-Grid Map', fr: 'Carte', es: 'Mapa Ranking' } },
+              { id: 'audit' as AppSection, icon: FileCheck2, label: { en: 'SEO Audit (116)', fr: 'Audit SEO', es: 'Auditoría SEO' } },
+              { id: 'ai' as AppSection, icon: Sparkles, label: { en: 'AI Visibility', fr: 'Visibilité IA', es: 'Visibilidad IA' } },
+            ]
+          : []),
       ],
     },
     {
       title: { en: 'LocalBoost Services', fr: 'Services LocalBoost', es: 'Servicios LocalBoost' },
       items: [
-        { id: 'websites', icon: Globe, label: { en: 'WEB SITES', fr: 'WEB SITES', es: 'WEB SITES' } },
-        { id: 'ai-voice', icon: PhoneCall, label: { en: 'AI Voice', fr: 'IA Vocale (Voice AI)', es: 'Voz IA' } },
-        { id: 'crm', icon: UserPlus, label: { en: 'CRM & TOOLS', fr: 'CRM & TOOLS', es: 'CRM & TOOLS' } },
-        { id: 'card-scanner', icon: ScanLine, label: { en: 'Card Scanner', fr: 'Cartes de visite', es: 'Escáner tarjetas' } },
+        ...(canWeb ? [{ id: 'websites' as AppSection, icon: Globe, label: { en: 'WEB SITES', fr: 'WEB SITES', es: 'WEB SITES' } }] : []),
+        ...(canVoice ? [{ id: 'ai-voice' as AppSection, icon: PhoneCall, label: { en: 'AI Voice', fr: 'IA Vocale (Voice AI)', es: 'Voz IA' } }] : []),
+        ...(canCrm
+          ? [
+              { id: 'crm' as AppSection, icon: UserPlus, label: { en: 'CRM & TOOLS', fr: 'CRM & TOOLS', es: 'CRM & TOOLS' } },
+              { id: 'card-scanner' as AppSection, icon: ScanLine, label: { en: 'Card Scanner', fr: 'Cartes de visite', es: 'Escáner tarjetas' } },
+            ]
+          : []),
         { id: 'vcard-creator', icon: IdCard, label: { en: 'vCard Creator', fr: 'Créateur vCard', es: 'Creador vCard' } },
         { id: 'qr-codes', icon: QrCode, label: { en: 'Dynamic QR Codes', fr: 'Codes QR', es: 'Códigos QR' } },
+        { id: 'logo-studio', icon: Sparkles, label: { en: 'Logo Studio (68)', fr: 'Logo Studio (68)', es: 'Logo Studio' } },
+        { id: 'seo-tools', icon: FileCheck2, label: { en: '8 Free SEO Tools', fr: '8 Outils SEO', es: '8 Herramientas' } },
       ],
     },
-    {
-      title: { en: 'Growth & Links', fr: 'Croissance', es: 'Crecimiento' },
-      items: [
-        { id: 'integrations', icon: Plug, label: { en: 'API & MCP', fr: 'Connexion MCP', es: 'Conexión MCP' } },
-        { id: 'shared', icon: Share2, label: { en: 'Shared Board', fr: 'Rapport partagé', es: 'Panel compartido' } },
-        { id: 'gbp', icon: Globe, label: { en: 'Google Profile', fr: 'Fiche Google', es: 'Ficha Google' } },
-      ],
-    },
-    {
-      title: { en: 'Account', fr: 'Compte', es: 'Cuenta' },
-      items: [
-        { id: 'billing', icon: CreditCard, label: { en: 'Plans & Billing', fr: 'Abonnement', es: 'Suscripción' } },
-        { id: 'credits', icon: Coins, label: { en: 'Earn Credits', fr: 'Crédits', es: 'Créditos' } },
-        { id: 'affiliate', icon: Percent, label: { en: 'Affiliate (30%)', fr: 'Affiliation', es: 'Afiliados' } },
-        { id: 'roadmap', icon: Compass, label: { en: 'Roadmap', fr: 'Feuille de route', es: 'Hoja de ruta' } },
-      ],
-    },
-    ...(user && isAdmin
+    ...(canReports || canSeo
       ? [
           {
-            title: { en: 'Admin Controls', fr: 'Administration', es: 'Administración' },
+            title: { en: 'Growth & Links', fr: 'Croissance', es: 'Crecimiento' },
+            items: [
+              ...(isAdmin ? [{ id: 'integrations' as AppSection, icon: Plug, label: { en: 'API & MCP', fr: 'Connexion MCP', es: 'Conexión MCP' } }] : []),
+              { id: 'shared' as AppSection, icon: Share2, label: { en: 'Shared Board', fr: 'Rapport partagé', es: 'Panel compartido' } },
+              { id: 'gbp' as AppSection, icon: Globe, label: { en: 'Google Profile', fr: 'Fiche Google', es: 'Ficha Google' } },
+            ],
+          },
+        ]
+      : []),
+    ...(isAdmin || canReports
+      ? [
+          {
+            title: { en: 'Account', fr: 'Compte', es: 'Cuenta' },
+            items: [
+              { id: 'billing' as AppSection, icon: CreditCard, label: { en: 'Plans & Billing', fr: 'Abonnement', es: 'Suscripción' } },
+              { id: 'credits' as AppSection, icon: Coins, label: { en: 'Earn Credits', fr: 'Crédits', es: 'Créditos' } },
+              { id: 'affiliate' as AppSection, icon: Percent, label: { en: 'Affiliate (30%)', fr: 'Affiliation', es: 'Afiliados' } },
+              { id: 'roadmap' as AppSection, icon: Compass, label: { en: 'Roadmap', fr: 'Feuille de route', es: 'Hoja de ruta' } },
+            ],
+          },
+        ]
+      : []),
+    ...(canAccessConsole
+      ? [
+          {
+            title: { en: 'Admin & Access', fr: 'Accès & Sécurité', es: 'Acceso y Seguridad' },
             items: [
               {
-                id: 'crm-admin' as AppSection,
+                id: 'access-control' as AppSection,
                 icon: ShieldCheck,
                 label: {
-                  en: 'Client CRM Modules',
-                  fr: 'Modules CRM Clients',
-                  es: 'Módulos CRM',
+                  en: 'Clients, Team & Logs',
+                  fr: 'Clients, Équipe & Logs',
+                  es: 'Clientes y Equipo',
                 },
               },
+              ...(isAdmin
+                ? [
+                    {
+                      id: 'crm-admin' as AppSection,
+                      icon: ShieldCheck,
+                      label: {
+                        en: 'Client CRM Modules',
+                        fr: 'Modules CRM Clients',
+                        es: 'Módulos CRM',
+                      },
+                    },
+                  ]
+                : []),
             ],
           },
         ]
@@ -875,7 +951,7 @@ export function DemoAppPage({
         user={user}
         displayName={profile?.displayName}
         onSignIn={async () => {
-          await signInWithGoogle();
+          onOpenAuth?.('login');
         }}
         onSignOut={async () => {
           await logout();
@@ -994,8 +1070,10 @@ export function DemoAppPage({
                   {user ? (user.email?.charAt(0).toUpperCase() || 'U') : 'D'}
                 </span>
                 <span className="hidden sm:inline font-semibold text-[#14213D]">
-                  {roleView === 'admin'
+                  {isAdmin
                     ? 'Admin'
+                    : isStaff
+                    ? lang === 'fr' ? 'Équipe' : 'Staff'
                     : user
                     ? (lang === 'fr' ? 'Mon compte' : lang === 'es' ? 'Mi cuenta' : 'Account')
                     : (lang === 'fr' ? 'Aperçu' : 'Preview')}
@@ -1036,20 +1114,13 @@ export function DemoAppPage({
                   ) : (
                     <button
                       type="button"
-                      disabled={authBusy}
-                      onClick={async () => {
-                        setAuthBusy(true);
-                        await signInWithGoogle();
-                        setAuthBusy(false);
+                      onClick={() => {
                         setAccountOpen(false);
+                        onOpenAuth?.('login');
                       }}
-                      className="w-full text-left rounded-lg px-3 py-2 font-semibold text-[#0E7A6E] hover:bg-[#F7F9FC] flex items-center justify-between disabled:opacity-60"
+                      className="w-full text-left rounded-lg px-3 py-2 font-semibold text-[#0E7A6E] hover:bg-[#F7F9FC] flex items-center justify-between"
                     >
-                      <span>
-                        {authBusy
-                          ? (lang === 'fr' ? 'Connexion...' : 'Signing in...')
-                          : (lang === 'fr' ? 'Connexion Google' : lang === 'es' ? 'Acceso Google' : 'Google Sign-In')}
-                      </span>
+                      <span>{lang === 'fr' ? 'Connexion sécurisée' : lang === 'es' ? 'Acceso seguro' : 'Sign In'}</span>
                       <LogIn className="h-3.5 w-3.5" />
                     </button>
                   )}
@@ -1083,6 +1154,82 @@ export function DemoAppPage({
 
         {/* Main Workspace Body */}
         <main className="flex-1 p-4 sm:p-6 lg:p-7 max-w-[1380px] w-full mx-auto space-y-6">
+          {/* APP-ONLY MODULE: 01 - PROSPECTION DES CLIENTS */}
+          {section === 'prospecting' && canSeo && (
+            <ProspectingConsole
+              onLog={pushUpdate}
+              onCreateClientFromProspect={(prospect) => {
+                const created: ClientLocation = {
+                  id: `loc-${Date.now()}`,
+                  name: prospect.name,
+                  address: prospect.address,
+                  city: prospect.city,
+                  keyword: prospect.primaryKeyword,
+                  score: `${prospect.healthScore}/100`,
+                  reviews: prospect.reviewsCount,
+                  plan: prospect.hasOwnWebsite ? 'Growth' : 'WEB SITES',
+                  status: 'active',
+                  persisted: false,
+                };
+                setClients((prev) => [created, ...prev]);
+                pushUpdate(
+                  lang === 'fr'
+                    ? `Prospect converti en client : ${prospect.name}`
+                    : `Prospect converted to client: ${prospect.name}`,
+                  'Plateforme',
+                );
+              }}
+            />
+          )}
+
+          {/* SERVICE 01: COMPLETE LOCAL SEO & REVIEWS SUITE */}
+          {section === 'local-seo' && (
+            <div className="space-y-4">
+              {inspectedClient && (
+                <div className="rounded-xl border border-[#16B8A6]/40 bg-[#F0FDFA] dark:bg-[#072220] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold text-[#0E7A6E] dark:text-[#2DD4BF]">
+                    {lang === 'fr'
+                      ? `Espace client actif : ${inspectedClient.companyName || inspectedClient.displayName} (${inspectedClient.email})`
+                      : `Inspecting client: ${inspectedClient.companyName || inspectedClient.displayName} (${inspectedClient.email})`}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setInspectedClient(null)}
+                    className="font-bold text-[#14213D] dark:text-white hover:underline"
+                  >
+                    {lang === 'fr' ? 'Revenir à mon espace ×' : 'Exit client ×'}
+                  </button>
+                </div>
+              )}
+              <LocalSeoSuite
+                lang={lang}
+                businessName={inspectedClient?.companyName || inspectedClient?.displayName || activeLoc.name}
+                allowedServices={inspectedClient ? inspectedClient.enabledServices : [...ALL_SERVICE_IDS]}
+                targetClientUid={inspectedClient?.uid}
+                canEdit={isAdmin || hasPermission('manage_local_seo') || hasPermission('manage_reviews') || hasPermission('manage_posts')}
+                credits={credits}
+                onAddCredits={handleAddCredits}
+                onLog={pushUpdate}
+              />
+            </div>
+          )}
+
+          {/* ADMIN & SUPERVISED TEAM CONSOLE */}
+          {section === 'access-control' && canAccessConsole && (
+            <AdminAccessConsole
+              lang={lang}
+              onInspectClientSeo={(client) => {
+                setInspectedClient(client);
+                setSection('local-seo');
+              }}
+              onLog={pushUpdate}
+            />
+          )}
+
+          {/* LOGO STUDIO & 8 FREE SEO TOOLS */}
+          {section === 'logo-studio' && <LogoStudioApp lang={lang} />}
+          {section === 'seo-tools' && <FreeLocalSeoTools lang={lang} embedded />}
+
           {/* OVERVIEW */}
           {section === 'overview' && (
             <>

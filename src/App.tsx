@@ -198,12 +198,27 @@ export default function App() {
       <Suspense fallback={<PageFallback />}>
         <DemoAppPage
           lang={lang}
-          initialView="client"
+          initialView={route.view === 'admin' ? 'admin' : 'client'}
           darkMode={darkMode}
           onToggleDarkMode={toggleDarkMode}
           onNavigate={navigate}
           onLangChange={setLang}
+          onOpenAuth={(mode) => openAuth(mode)}
         />
+        {authModal.open && (
+          <AuthModal
+            lang={lang}
+            open={authModal.open}
+            initialMode={authModal.mode}
+            selection={authModal.selection}
+            onClose={() => setAuthModal((prev) => ({ ...prev, open: false }))}
+            onNavigate={navigate}
+            onEnterDemoApp={(view) => {
+              navigate({ page: 'demo-app', view });
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        )}
         <OfflineIndicator lang={lang} />
       </Suspense>
     );
