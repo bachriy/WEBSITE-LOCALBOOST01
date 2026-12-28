@@ -25,6 +25,19 @@ import type {
 } from './src/types/rbac.ts';
 import { ALL_SERVICE_IDS, ALL_STAFF_PERMISSIONS } from './src/types/rbac.ts';
 import { DEFAULT_LOCAL_SEO_STATE, PLAN_DEFAULT_SERVICES } from './src/data/serviceCatalog.ts';
+import type {
+  McpAutopilotState,
+  McpDailyRecap,
+  McpManagedProfile,
+  McpPendingAction,
+  McpPermissionMode,
+  McpToolName,
+} from './src/types/mcpAutopilot.ts';
+import {
+  ALL_MCP_TOOL_NAMES,
+  MCP_TOOLS_CATALOG,
+  createInitialMcpState,
+} from './src/data/mcpAutopilotCatalog.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
 const ALLOWED_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -2187,6 +2200,731 @@ Demande utilisateur : ${prompt}`,
         reply: fallbackReply,
       });
     }
+  });
+
+  // ── MCP & AI AUTOPILOT (02 - Connexion MCP & Autopilote IA) ────────────────
+  const MCP_STATE_FILE = path.join(USERS_DATA_DIR, 'localboost-mcp-autopilot.json');
+
+  interface StoredMcpFile {
+    state: McpAutopilotState;
+    tokenHash: string | null;
+  }
+
+  function loadMcpStore(): StoredMcpFile {
+    try {
+      if (fs.existsSync(MCP_STATE_FILE)) {
+        const raw = fs.readFileSync(MCP_STATE_FILE, 'utf8');
+        const parsed = JSON.parse(raw) as Partial<StoredMcpFile>;
+        if (parsed && parsed.state && Array.isArray(parsed.state.profiles) && parsed.state.config) {
+          return {
+            state: parsed.state,
+            tokenHash: typeof parsed.tokenHash === 'string' ? parsed.tokenHash : null,
+          };
+        }
+      }
+    } catch (err) {
+      console.error('Failed to read MCP store:', err);
+    }
+    return { state: createInitialMcpState(), tokenHash: null };
+  }
+
+  function saveMcpStore(store: StoredMcpFile): void {
+    fs.mkdirSync(USERS_DATA_DIR, { recursive: true });
+    const tmp = `${MCP_STATE_FILE}.${process.pid}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(store, null, 2), 'utf8');
+    fs.renameSync(tmp, MCP_STATE_FILE);
+  }
+
+  function hashMcpToken(rawToken: string): string {
+    return crypto.createHash('sha256').update(rawToken).digest('hex');
+  }
+
+  function verifyMcpBearer(req: Request, store: StoredMcpFile): boolean {
+    if (!store.tokenHash) return false;
+    const header = req.headers.authorization || '';
+    if (!header.startsWith('Bearer ')) return false;
+    const provided = header.slice(7).trim();
+    if (!provided || !provided.startsWith('lb_mcp_')) return false;
+    const providedHash = Buffer.from(hashMcpToken(provided), 'hex');
+    const storedHash = Buffer.from(store.tokenHash, 'hex');
+    if (providedHash.length !== storedHash.length) return false;
+    return crypto.timingSafeEqual(providedHash, storedHash);
+  }
+
+  function buildMcpDailyRecap(profile: McpManagedProfile, state: McpAutopilotState): McpDailyRecap {
+    const comp = profile.competitors[0];
+    const rankDelta = Number((profile.previousAvgRank7d - profile.avgRank).toFixed(1));
+    const pendingReviews = profile.reviews.filter((r) => !r.replied).length;
+    const recentWrites = state.activityLog
+      .filter((l) => l.mode === 'write' && l.profileName === profile.name)
+      .slice(0, 4)
+      .map((l) => l.summary);
+
+    const catAligned = profile.primaryCategory === profile.recommendedPrimaryCategory;
+    const headline = catAligned
+      ? `${profile.name} progresse (${profile.avgRank.toFixed(1)} moy. vs ${profile.previousAvgRank7d.toFixed(1)} il y a 7j)`
+      : `Priorité n°1 sur ${profile.name} : aligner la catégorie principale pour rejoindre le Top 3`;
+
+    const emailSubject = `[LocalBoost] Rapport quotidien · ${profile.name} (${profile.cityState})`;
+    const emailBody = [
+      `Bonjour,`,
+      ``,
+      `Voici votre récapitulatif quotidien SEO Local pour ${profile.name} (${profile.neighborhood}, ${profile.cityState}) :`,
+      `- Position moyenne locale : #${profile.avgRank.toFixed(1)} (il y a 7 jours : #${profile.previousAvgRank7d.toFixed(1)})`,
+      `- Score santé fiche : ${profile.healthScore}/100`,
+      `- Avis : ${profile.rating.toFixed(1)}★ (${profile.reviewsCount} avis · ${pendingReviews} en attente de réponse)`,
+      `- Catégorie principale : ${profile.primaryCategory}${catAligned ? ' (alignée)' : ` (recommandée : ${profile.recommendedPrimaryCategory})`}`,
+      comp ? `- Concurrent #1 (${comp.name}) : #${comp.avgRank.toFixed(1)} moy. · ${comp.reviewsCount} avis · ${comp.posts30d} posts/30j` : '',
+      ``,
+      recentWrites.length > 0 ? `Actions réalisées :\n${recentWrites.map((w) => `• ${w}`).join('\n')}` : `Actions réalisées : veille & analyse quotidienne uniquement.`,
+      ``,
+      `Prochaine étape recommandée : ${catAligned ? 'maintenir la cadence posts/photos et réponses aux avis.' : `passer la catégorie principale vers « ${profile.recommendedPrimaryCategory} » et compléter les services.`}`,
+    ].filter(Boolean).join('\n');
+
+    return {
+      generatedAt: new Date().toISOString(),
+      profileId: profile.id,
+      profileName: profile.name,
+      headline,
+      rankChanges: [
+        {
+          label: 'Position moyenne 25 pts',
+          before: `#${profile.previousAvgRank7d.toFixed(1)}`,
+          after: `#${profile.avgRank.toFixed(1)}`,
+          direction: rankDelta > 0 ? 'up' : rankDelta < 0 ? 'down' : 'flat',
+        },
+        ...profile.trackedKeywords.slice(0, 3).map((kw) => ({
+          label: kw.keyword,
+          before: `#${kw.rank7dAgo.toFixed(1)}`,
+          after: `#${kw.currentRank.toFixed(1)}`,
+          direction: (kw.rank7dAgo > kw.currentRank ? 'up' : kw.rank7dAgo < kw.currentRank ? 'down' : 'flat') as 'up' | 'down' | 'flat',
+        })),
+      ],
+      reasons: [
+        catAligned
+          ? `Catégorie principale déjà alignée sur « ${profile.primaryCategory} » — meilleur signal de pertinence.`
+          : `Catégorie principale actuelle « ${profile.primaryCategory} » différente des 3 leaders (« ${profile.recommendedPrimaryCategory} »).`,
+        `${profile.services.length} services structurés contre ${comp ? comp.servicesCount : 12} chez le leader local.`,
+        `${pendingReviews} avis client${pendingReviews > 1 ? 's' : ''} encore sans réponse et ${profile.posts30d} post(s) sur les 30 derniers jours.`,
+      ],
+      competitorMoves: profile.competitors.map(
+        (c) => `${c.name} (#${c.avgRank.toFixed(1)}) · ${c.reviewsCount} avis (${c.rating.toFixed(1)}★) · ${c.posts30d} posts/30j · catégorie « ${c.primaryCategory} ».`,
+      ),
+      completedActions: recentWrites.length > 0 ? recentWrites : ['Audit lecture seule et scan 25 points mis à jour.'],
+      nextPriorities: [
+        catAligned ? 'Maintenir 3 Google Posts / semaine avec photos géolocalisées.' : `Passer la catégorie principale en « ${profile.recommendedPrimaryCategory} ».`,
+        profile.secondaryCategories.length < profile.recommendedSecondaryCategories.length
+          ? 'Nettoyer et aligner les catégories secondaires sur le Top 3.'
+          : 'Conserver la cohérence des catégories secondaires.',
+        pendingReviews > 0 ? `Répondre aux ${pendingReviews} avis en attente.` : 'Collecter de nouveaux avis clients locaux.',
+      ],
+      emailSubject,
+      emailBody,
+    };
+  }
+
+  function requireAuthenticatedAccount(req: Request, res: Response): { account: StoredAccount } | null {
+    const account = getAuthenticatedAccount(req);
+    if (!account) {
+      res.status(401).json({ ok: false, error: 'Authentication required.' });
+      return null;
+    }
+    return { account };
+  }
+
+  function appendMcpLog(
+    store: StoredMcpFile,
+    entry: Omit<McpAutopilotState['activityLog'][number], 'id' | 'at'>,
+  ) {
+    store.state.activityLog = [
+      {
+        ...entry,
+        id: `mcp-log-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        at: new Date().toISOString(),
+      },
+      ...store.state.activityLog,
+    ].slice(0, 60);
+    store.state.config.lastSyncAt = new Date().toISOString();
+  }
+
+  async function applyMcpToolAction(
+    store: StoredMcpFile,
+    profile: McpManagedProfile,
+    toolName: McpToolName,
+    payload: Record<string, unknown>,
+    actor: string,
+  ): Promise<{ ok: boolean; summary: string; delta?: string; data?: unknown }> {
+    const def = MCP_TOOLS_CATALOG.find((t) => t.name === toolName);
+    const toolLabel = def?.label || toolName;
+
+    if (toolName === 'get_account_overview') {
+      const overview = {
+        activeProfile: `${profile.name} (${profile.neighborhood}, ${profile.cityState})`,
+        permissionMode: store.state.config.permissionMode,
+        requireConfirmation: store.state.config.requireConfirmation,
+        enabledToolsCount: store.state.config.enabledTools.length,
+        profilesCount: store.state.profiles.length,
+        modeNote: 'Lecture seule réussie — aucune donnée modifiée.',
+      };
+      appendMcpLog(store, { toolName, toolLabel, profileName: profile.name, mode: 'read', summary: `Vérification accès OK · ${store.state.profiles.length} fiches US disponibles.`, actor });
+      return { ok: true, summary: overview.modeNote, data: overview };
+    }
+
+    if (toolName === 'audit_profile_116') {
+      const aligned = profile.primaryCategory === profile.recommendedPrimaryCategory;
+      const summary = aligned
+        ? `Score ${profile.healthScore}/100 · Catégorie principale conforme (${profile.primaryCategory}). Concentrez-vous sur les posts et avis.`
+        : `Score ${profile.healthScore}/100 · Facteur #1 détecté : remplacer « ${profile.primaryCategory} » par « ${profile.recommendedPrimaryCategory} ».`;
+      appendMcpLog(store, { toolName, toolLabel, profileName: profile.name, mode: 'read', summary, delta: `${profile.healthScore}/100`, actor });
+      return { ok: true, summary, data: { healthScore: profile.healthScore, primaryCategoryAligned: aligned, recommendedPrimaryCategory: profile.recommendedPrimaryCategory } };
+    }
+
+    if (toolName === 'compare_top_competitors') {
+      const top = profile.competitors[0];
+      const summary = `Comparaison terminée vs ${profile.competitors.length} leaders (${profile.cityState}) : écart actuel #${profile.avgRank.toFixed(1)} vs #${top?.avgRank.toFixed(1) ?? '1.5'}. Plan prioritaire : catégorie principale → secondaires → services.`;
+      appendMcpLog(store, { toolName, toolLabel, profileName: profile.name, mode: 'read', summary, delta: `vs #${top?.avgRank.toFixed(1) ?? '1.5'}`, actor });
+      return { ok: true, summary, data: { competitors: profile.competitors } };
+    }
+
+    if (toolName === 'scan_geogrid_25') {
+      const summary = `Scan grille 25 points actualisé (${profile.neighborhood}, ${profile.cityState}) · position moyenne #${profile.avgRank.toFixed(1)} (vs #${profile.previousAvgRank7d.toFixed(1)} il y a 7j).`;
+      appendMcpLog(store, { toolName, toolLabel, profileName: profile.name, mode: 'read', summary, delta: `#${profile.avgRank.toFixed(1)}`, actor });
+      return { ok: true, summary, data: { avgRank: profile.avgRank, rankTrend7d: profile.rankTrend7d, trackedKeywords: profile.trackedKeywords } };
+    }
+
+    if (toolName === 'check_ai_visibility') {
+      const summary = `Visibilité IA mesurée à ${profile.aiVisibilityScore}/100 pour ${profile.name}.`;
+      appendMcpLog(store, { toolName, toolLabel, profileName: profile.name, mode: 'read', summary, delta: `${profile.aiVisibilityScore}/100`, actor });
+      return { ok: true, summary, data: { aiVisibilityScore: profile.aiVisibilityScore } };
+    }
+
+    if (toolName === 'generate_daily_recap') {
+      const recap = buildMcpDailyRecap(profile, store.state);
+      store.state.latestRecap = recap;
+      appendMcpLog(store, { toolName, toolLabel, profileName: profile.name, mode: 'read', summary: `Rapport quotidien généré : ${recap.headline}`, actor });
+      return { ok: true, summary: recap.headline, data: recap };
+    }
+
+    if (toolName === 'update_primary_category') {
+      const prev = profile.primaryCategory;
+      const next = cleanField(payload.category, 80) || profile.recommendedPrimaryCategory;
+      profile.primaryCategory = next;
+      profile.lastCategoryFixAt = new Date().toISOString();
+      if (prev !== next) {
+        const before = profile.avgRank;
+        profile.previousAvgRank7d = before;
+        const targetRank = Number(Math.max(1.4, Math.min(profile.competitors[0]?.avgRank ?? 1.8, before * 0.25 + 1.0)).toFixed(1));
+        const step = (before - targetRank) / 6;
+        profile.rankTrend7d = Array.from({ length: 7 }, (_, idx) => Number(Math.max(1.2, before - step * idx).toFixed(1)));
+        profile.avgRank = targetRank;
+        profile.healthScore = Math.min(96, profile.healthScore + 22);
+        profile.aiVisibilityScore = Math.min(95, profile.aiVisibilityScore + 18);
+        profile.trackedKeywords = profile.trackedKeywords.map((kw) => ({
+          ...kw,
+          rank7dAgo: kw.currentRank,
+          currentRank: Number(Math.max(1, kw.currentRank * 0.35).toFixed(1)),
+          top3Pct: Math.min(92, kw.top3Pct + 48),
+        }));
+      }
+      const delta = prev !== next ? `#${profile.previousAvgRank7d.toFixed(1)} → #${profile.avgRank.toFixed(1)} (projection aperçu)` : 'Déjà alignée';
+      const summary = `Catégorie principale mise à jour : « ${prev} » → « ${next} ».`;
+      appendMcpLog(store, { toolName, toolLabel, profileName: profile.name, mode: 'write', summary, delta, actor });
+      return { ok: true, summary, delta };
+    }
+
+    if (toolName === 'update_secondary_categories') {
+      const next = Array.isArray(payload.categories)
+        ? payload.categories.slice(0, 6).map((c) => cleanField(c, 80)).filter(Boolean)
+        : profile.recommendedSecondaryCategories;
+      profile.secondaryCategories = next;
+      profile.healthScore = Math.min(97, profile.healthScore + 7);
+      const summary = `Catégories secondaires nettoyées et alignées (${next.join(', ')}).`;
+      appendMcpLog(store, { toolName, toolLabel, profileName: profile.name, mode: 'write', summary, delta: `${next.length} catégories`, actor });
+      return { ok: true, summary };
+    }
+
+    if (toolName === 'update_services_catalog') {
+      const merged = Array.from(new Set([...profile.services, ...profile.recommendedServices])).slice(0, 18);
+      profile.services = merged;
+      profile.healthScore = Math.min(98, profile.healthScore + 6);
+      const summary = `Catalogue des services enrichi (${merged.length} services structurés).`;
+      appendMcpLog(store, { toolName, toolLabel, profileName: profile.name, mode: 'write', summary, delta: `${merged.length} services`, actor });
+      return { ok: true, summary };
+    }
+
+    if (toolName === 'update_profile_basics') {
+      if (typeof payload.description === 'string' && payload.description.trim()) {
+        profile.description = cleanField(payload.description, 750);
+      } else if (!profile.description.includes(profile.cityState)) {
+        profile.description = `${profile.description} Zone : ${profile.neighborhood}, ${profile.cityState}.`.slice(0, 750);
+      }
+      if (typeof payload.hoursSummary === 'string' && payload.hoursSummary.trim()) {
+        profile.hoursSummary = cleanField(payload.hoursSummary, 160);
+      }
+      profile.healthScore = Math.min(98, profile.healthScore + 4);
+      const summary = `Description, horaires et attributs optimisés pour ${profile.neighborhood}, ${profile.cityState}.`;
+      appendMcpLog(store, { toolName, toolLabel, profileName: profile.name, mode: 'write', summary, actor });
+      return { ok: true, summary };
+    }
+
+    if (toolName === 'reply_to_reviews') {
+      let repliedCount = 0;
+      profile.reviews = profile.reviews.map((rev) => {
+        if (rev.replied) return rev;
+        repliedCount += 1;
+        return {
+          ...rev,
+          replied: true,
+          publishedReply: rev.suggestedReply,
+        };
+      });
+      if (repliedCount > 0) profile.healthScore = Math.min(99, profile.healthScore + repliedCount * 2);
+      const summary = repliedCount > 0
+        ? `${repliedCount} réponse(s) personnalisée(s) publiée(s) sur les avis clients (aperçu).`
+        : 'Aucun nouvel avis en attente de réponse.';
+      appendMcpLog(store, { toolName, toolLabel, profileName: profile.name, mode: 'write', summary, delta: repliedCount > 0 ? `+${repliedCount} avis` : undefined, actor });
+      return { ok: true, summary };
+    }
+
+    if (toolName === 'publish_post_or_photo') {
+      const kind: 'photo' | 'post' = payload.type === 'photo' ? 'photo' : 'post';
+      const title = cleanField(payload.title, 120) || (kind === 'photo' ? `Photo récente — ${profile.neighborhood}, ${profile.cityState}` : `Nouvelle réalisation · ${profile.neighborhood}, ${profile.cityState}`);
+      const body = cleanField(payload.body, 500) || `Intervention récente à ${profile.cityState}. Appelez-nous pour un devis gratuit et rapide.`;
+      profile.posts = [
+        {
+          id: `post-${Date.now()}`,
+          type: kind,
+          title,
+          body,
+          scheduledFor: new Date().toISOString(),
+          status: 'published' as const,
+        },
+        ...profile.posts,
+      ].slice(0, 20);
+      profile.posts30d += 1;
+      profile.photosCount += kind === 'photo' ? 1 : 0;
+      profile.healthScore = Math.min(99, profile.healthScore + 3);
+      const summary = `${kind === 'photo' ? 'Photo' : 'Google Post'} publié : « ${title} ».`;
+      appendMcpLog(store, { toolName, toolLabel, profileName: profile.name, mode: 'write', summary, delta: `${profile.posts30d} posts/30j`, actor });
+      return { ok: true, summary };
+    }
+
+    if (toolName === 'send_client_email_report') {
+      const recap = buildMcpDailyRecap(profile, store.state);
+      store.state.latestRecap = recap;
+      const recipient = cleanField(payload.recipient || store.state.config.brevoRecipientEmail, 160);
+      if (!recipient || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
+        return { ok: false, summary: 'Renseignez une adresse e-mail client valide dans la section Brevo / Rapport quotidien.' };
+      }
+      const brevoKey = (process.env.BREVO_API_KEY || '').trim();
+      const brevoSender = (process.env.BREVO_SENDER_EMAIL || '').trim();
+      if (brevoKey && brevoSender) {
+        try {
+          const mailRes = await fetch('https://api.brevo.com/v3/smtp/email', {
+            method: 'POST',
+            headers: {
+              'api-key': brevoKey,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              sender: { name: store.state.config.brevoSenderName || 'LocalBoost', email: brevoSender },
+              to: [{ email: recipient }],
+              subject: recap.emailSubject,
+              textContent: recap.emailBody,
+            }),
+          });
+          if (mailRes.ok) {
+            const summary = `Rapport quotidien envoyé à ${recipient} via Brevo.`;
+            appendMcpLog(store, { toolName, toolLabel, profileName: profile.name, mode: 'write', summary, actor });
+            return { ok: true, summary, data: { delivered: true, provider: 'brevo' } };
+          }
+        } catch (err) {
+          console.error('Brevo email error:', err);
+        }
+      }
+      const summary = `Rapport quotidien prêt et enregistré pour ${recipient} (connectez BREVO_API_KEY + BREVO_SENDER_EMAIL pour l'envoi automatique).`;
+      appendMcpLog(store, { toolName, toolLabel, profileName: profile.name, mode: 'write', summary, actor });
+      return { ok: true, summary, data: { delivered: false, provider: 'preview', recap } };
+    }
+
+    return { ok: false, summary: 'Outil MCP inconnu.' };
+  }
+
+  app.get('/api/mcp/state', (req: Request, res: Response) => {
+    const auth = requireAuthenticatedAccount(req, res);
+    if (!auth) return;
+    if (!canAccessProspecting(auth.account)) {
+      res.status(403).json({ ok: false, error: 'Accès réservé à l’administrateur et à l’équipe SEO local.' });
+      return;
+    }
+    const store = loadMcpStore();
+    res.json({
+      ok: true,
+      state: store.state,
+      brevoConfigured: Boolean((process.env.BREVO_API_KEY || '').trim() && (process.env.BREVO_SENDER_EMAIL || '').trim()),
+      gbpLiveConfigured: Boolean((process.env.GBP_OAUTH_ACCESS_TOKEN || '').trim()),
+    });
+  });
+
+  app.put('/api/mcp/config', (req: Request, res: Response) => {
+    const auth = requireAuthenticatedAccount(req, res);
+    if (!auth) return;
+    if (!canAccessProspecting(auth.account)) {
+      res.status(403).json({ ok: false, error: 'Accès refusé.' });
+      return;
+    }
+    const store = loadMcpStore();
+    const b = (req.body || {}) as Record<string, unknown>;
+    if (typeof b.enabled === 'boolean') store.state.config.enabled = b.enabled;
+    if (b.permissionMode === 'read_only' || b.permissionMode === 'action_write') {
+      store.state.config.permissionMode = b.permissionMode as McpPermissionMode;
+    }
+    if (typeof b.requireConfirmation === 'boolean') {
+      store.state.config.requireConfirmation = b.requireConfirmation;
+    }
+    if (typeof b.activeProfileId === 'string' && store.state.profiles.some((p) => p.id === b.activeProfileId)) {
+      store.state.config.activeProfileId = b.activeProfileId;
+    }
+    if (Array.isArray(b.enabledTools)) {
+      const allowed = new Set<string>(ALL_MCP_TOOL_NAMES);
+      store.state.config.enabledTools = b.enabledTools.filter(
+        (t): t is McpToolName => typeof t === 'string' && allowed.has(t),
+      );
+    }
+    if (typeof b.brevoRecipientEmail === 'string') {
+      const trimmed = b.brevoRecipientEmail.trim().slice(0, 160);
+      store.state.config.brevoRecipientEmail = !trimmed || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed) ? trimmed : store.state.config.brevoRecipientEmail;
+    }
+    if (typeof b.brevoSenderName === 'string') {
+      store.state.config.brevoSenderName = cleanField(b.brevoSenderName, 80) || 'LocalBoost Autopilote';
+    }
+    if (typeof b.dailyRecapHour === 'string' && /^\d{2}:\d{2}$/.test(b.dailyRecapHour)) {
+      store.state.config.dailyRecapHour = b.dailyRecapHour;
+    }
+    if (typeof b.dailyRecapEnabled === 'boolean') {
+      store.state.config.dailyRecapEnabled = b.dailyRecapEnabled;
+    }
+    saveMcpStore(store);
+    res.json({ ok: true, state: store.state });
+  });
+
+  app.post('/api/mcp/token/rotate', (req: Request, res: Response) => {
+    const auth = requireAuthenticatedAccount(req, res);
+    if (!auth) return;
+    if (!canAccessProspecting(auth.account)) {
+      res.status(403).json({ ok: false, error: 'Accès refusé.' });
+      return;
+    }
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (isRateLimited(clientIp)) {
+      res.status(429).json({ ok: false, error: 'Trop de requêtes.' });
+      return;
+    }
+    const store = loadMcpStore();
+    const rawToken = `lb_mcp_${crypto.randomBytes(24).toString('hex')}`;
+    store.tokenHash = hashMcpToken(rawToken);
+    store.state.config.tokenPrefix = `${rawToken.slice(0, 13)}…${rawToken.slice(-4)}`;
+    store.state.config.tokenCreatedAt = new Date().toISOString();
+    appendMcpLog(store, {
+      toolName: 'get_account_overview',
+      toolLabel: 'Clé connecteur MCP',
+      profileName: 'Système',
+      mode: 'read',
+      summary: `Nouveau jeton connecteur généré (${store.state.config.tokenPrefix}).`,
+      actor: auth.account.email,
+    });
+    saveMcpStore(store);
+    res.json({ ok: true, token: rawToken, state: store.state });
+  });
+
+  app.delete('/api/mcp/token', (req: Request, res: Response) => {
+    const auth = requireAuthenticatedAccount(req, res);
+    if (!auth) return;
+    if (!canAccessProspecting(auth.account)) {
+      res.status(403).json({ ok: false, error: 'Accès refusé.' });
+      return;
+    }
+    const store = loadMcpStore();
+    store.tokenHash = null;
+    store.state.config.tokenPrefix = null;
+    store.state.config.tokenCreatedAt = null;
+    saveMcpStore(store);
+    res.json({ ok: true, state: store.state });
+  });
+
+  app.post('/api/mcp/test-readonly', async (req: Request, res: Response) => {
+    const auth = requireAuthenticatedAccount(req, res);
+    if (!auth) return;
+    if (!canAccessProspecting(auth.account)) {
+      res.status(403).json({ ok: false, error: 'Accès refusé.' });
+      return;
+    }
+    const store = loadMcpStore();
+    const profile =
+      store.state.profiles.find((p) => p.id === store.state.config.activeProfileId) ||
+      store.state.profiles[0];
+    const result = await applyMcpToolAction(store, profile, 'get_account_overview', {}, auth.account.email);
+    store.state.config.lastTestAt = new Date().toISOString();
+    store.state.config.lastTestOk = result.ok;
+    saveMcpStore(store);
+    res.json({ ok: true, result, state: store.state });
+  });
+
+  app.post('/api/mcp/action/run', async (req: Request, res: Response) => {
+    const auth = requireAuthenticatedAccount(req, res);
+    if (!auth) return;
+    if (!canAccessProspecting(auth.account)) {
+      res.status(403).json({ ok: false, error: 'Accès refusé.' });
+      return;
+    }
+    const store = loadMcpStore();
+    const body = (req.body || {}) as {
+      toolName?: unknown;
+      profileId?: unknown;
+      payload?: Record<string, unknown>;
+      requestedBy?: 'assistant_ui' | 'external_mcp';
+    };
+    const toolName = typeof body.toolName === 'string' ? (body.toolName as McpToolName) : null;
+    const def = toolName ? MCP_TOOLS_CATALOG.find((t) => t.name === toolName) : null;
+    if (!toolName || !def) {
+      res.status(400).json({ ok: false, error: 'Outil MCP invalide.' });
+      return;
+    }
+    if (!store.state.config.enabledTools.includes(toolName)) {
+      res.status(403).json({ ok: false, error: `L’outil « ${def.label} » est désactivé.` });
+      return;
+    }
+    const profile =
+      store.state.profiles.find((p) => p.id === (typeof body.profileId === 'string' ? body.profileId : store.state.config.activeProfileId)) ||
+      store.state.profiles[0];
+    const payload = body.payload && typeof body.payload === 'object' ? body.payload : {};
+
+    if (def.access === 'write' && store.state.config.permissionMode === 'read_only') {
+      appendMcpLog(store, {
+        toolName,
+        toolLabel: def.label,
+        profileName: profile.name,
+        mode: 'blocked',
+        summary: `Bloqué : le connecteur est en mode Lecture seule. Passez en mode Action & modification pour exécuter « ${def.label} ».`,
+        actor: auth.account.email,
+      });
+      saveMcpStore(store);
+      res.status(403).json({
+        ok: false,
+        blocked: true,
+        error: 'Mode Lecture seule actif : aucune modification autorisée.',
+        state: store.state,
+      });
+      return;
+    }
+
+    if (def.access === 'write' && (store.state.config.requireConfirmation || def.alwaysRequiresConfirmation)) {
+      const pending: McpPendingAction = {
+        id: `pa-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        toolName,
+        toolLabel: def.label,
+        profileId: profile.id,
+        profileName: profile.name,
+        summary: def.description,
+        payload,
+        requestedBy: body.requestedBy === 'external_mcp' ? 'external_mcp' : 'assistant_ui',
+        createdAt: new Date().toISOString(),
+        status: 'pending',
+      };
+      store.state.pendingActions = [pending, ...store.state.pendingActions].slice(0, 40);
+      appendMcpLog(store, {
+        toolName,
+        toolLabel: def.label,
+        profileName: profile.name,
+        mode: 'queued',
+        summary: `En attente de confirmation humaine avant exécution : ${def.label}.`,
+        actor: auth.account.email,
+      });
+      saveMcpStore(store);
+      res.json({ ok: true, queued: true, pending, state: store.state });
+      return;
+    }
+
+    const result = await applyMcpToolAction(store, profile, toolName, payload, auth.account.email);
+    saveMcpStore(store);
+    res.json({ ok: result.ok, result, state: store.state });
+  });
+
+  app.post('/api/mcp/pending/:id/approve', async (req: Request, res: Response) => {
+    const auth = requireAuthenticatedAccount(req, res);
+    if (!auth) return;
+    if (!canAccessProspecting(auth.account)) {
+      res.status(403).json({ ok: false, error: 'Accès refusé.' });
+      return;
+    }
+    const store = loadMcpStore();
+    const pending = store.state.pendingActions.find((a) => a.id === req.params.id && a.status === 'pending');
+    if (!pending) {
+      res.status(404).json({ ok: false, error: 'Action introuvable.' });
+      return;
+    }
+    const profile = store.state.profiles.find((p) => p.id === pending.profileId) || store.state.profiles[0];
+    const result = await applyMcpToolAction(store, profile, pending.toolName, pending.payload, `${auth.account.email} (approuvé)`);
+    pending.status = result.ok ? 'approved' : 'pending';
+    saveMcpStore(store);
+    res.json({ ok: result.ok, result, state: store.state });
+  });
+
+  app.post('/api/mcp/pending/:id/reject', (req: Request, res: Response) => {
+    const auth = requireAuthenticatedAccount(req, res);
+    if (!auth) return;
+    if (!canAccessProspecting(auth.account)) {
+      res.status(403).json({ ok: false, error: 'Accès refusé.' });
+      return;
+    }
+    const store = loadMcpStore();
+    const pending = store.state.pendingActions.find((a) => a.id === req.params.id && a.status === 'pending');
+    if (!pending) {
+      res.status(404).json({ ok: false, error: 'Action introuvable.' });
+      return;
+    }
+    pending.status = 'rejected';
+    appendMcpLog(store, {
+      toolName: pending.toolName,
+      toolLabel: pending.toolLabel,
+      profileName: pending.profileName,
+      mode: 'blocked',
+      summary: `Action refusée par l’administrateur : ${pending.toolLabel}.`,
+      actor: auth.account.email,
+    });
+    saveMcpStore(store);
+    res.json({ ok: true, state: store.state });
+  });
+
+  // Real JSON-RPC 2.0 MCP Connector Endpoint (usable directly from Claude / custom MCP clients)
+  app.post('/api/mcp/rpc', async (req: Request, res: Response) => {
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (isRateLimited(clientIp)) {
+      res.status(429).json({ jsonrpc: '2.0', id: null, error: { code: -32000, message: 'Rate limit exceeded' } });
+      return;
+    }
+    const store = loadMcpStore();
+    let actor = 'external_mcp';
+    const bearerOk = verifyMcpBearer(req, store);
+    if (!bearerOk) {
+      const auth = getAuthenticatedAccount(req);
+      if (!auth || !canAccessProspecting(auth)) {
+        res.status(401).json({ jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Unauthorized MCP connector' } });
+        return;
+      }
+      actor = auth.email;
+    }
+
+    const rpc = (req.body || {}) as { jsonrpc?: string; id?: unknown; method?: string; params?: Record<string, unknown> };
+    const id = rpc.id ?? null;
+    if (!store.state.config.enabled) {
+      res.json({ jsonrpc: '2.0', id, error: { code: -32002, message: 'LocalBoost MCP connector is disabled' } });
+      return;
+    }
+
+    if (rpc.method === 'initialize') {
+      res.json({
+        jsonrpc: '2.0',
+        id,
+        result: {
+          protocolVersion: '2024-11-05',
+          serverInfo: { name: 'localboost-gbp-mcp', version: '1.0.0' },
+          capabilities: { tools: {} },
+        },
+      });
+      return;
+    }
+
+    if (rpc.method === 'ping') {
+      res.json({ jsonrpc: '2.0', id, result: {} });
+      return;
+    }
+
+    if (rpc.method === 'tools/list') {
+      const tools = MCP_TOOLS_CATALOG.filter((t) => store.state.config.enabledTools.includes(t.name)).map((t) => ({
+        name: t.name,
+        description: `[${t.access === 'read' ? 'LECTURE' : 'ACTION'}] ${t.description}`,
+        inputSchema: { type: 'object', properties: { profileId: { type: 'string' } } },
+      }));
+      res.json({ jsonrpc: '2.0', id, result: { tools } });
+      return;
+    }
+
+    if (rpc.method === 'tools/call') {
+      const toolName = typeof rpc.params?.name === 'string' ? (rpc.params.name as McpToolName) : null;
+      const args = (rpc.params?.arguments && typeof rpc.params.arguments === 'object' ? rpc.params.arguments : {}) as Record<string, unknown>;
+      const def = toolName ? MCP_TOOLS_CATALOG.find((t) => t.name === toolName) : null;
+      if (!toolName || !def || !store.state.config.enabledTools.includes(toolName)) {
+        res.json({ jsonrpc: '2.0', id, error: { code: -32602, message: 'Unknown or disabled tool' } });
+        return;
+      }
+      const profile =
+        store.state.profiles.find((p) => p.id === (typeof args.profileId === 'string' ? args.profileId : store.state.config.activeProfileId)) ||
+        store.state.profiles[0];
+
+      if (def.access === 'write' && store.state.config.permissionMode === 'read_only') {
+        appendMcpLog(store, {
+          toolName,
+          toolLabel: def.label,
+          profileName: profile.name,
+          mode: 'blocked',
+          summary: `Requête externe bloquée (mode Lecture seule) : ${def.label}.`,
+          actor,
+        });
+        saveMcpStore(store);
+        res.json({
+          jsonrpc: '2.0',
+          id,
+          result: { content: [{ type: 'text', text: 'Refusé : connecteur LocalBoost MCP en mode Lecture seule.' }], isError: true },
+        });
+        return;
+      }
+
+      if (def.access === 'write' && (store.state.config.requireConfirmation || def.alwaysRequiresConfirmation)) {
+        const pending: McpPendingAction = {
+          id: `pa-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+          toolName,
+          toolLabel: def.label,
+          profileId: profile.id,
+          profileName: profile.name,
+          summary: def.description,
+          payload: args,
+          requestedBy: 'external_mcp',
+          createdAt: new Date().toISOString(),
+          status: 'pending',
+        };
+        store.state.pendingActions = [pending, ...store.state.pendingActions].slice(0, 40);
+        appendMcpLog(store, {
+          toolName,
+          toolLabel: def.label,
+          profileName: profile.name,
+          mode: 'queued',
+          summary: `Requête externe mise en attente de confirmation : ${def.label}.`,
+          actor,
+        });
+        saveMcpStore(store);
+        res.json({
+          jsonrpc: '2.0',
+          id,
+          result: { content: [{ type: 'text', text: `Action « ${def.label} » placée en file d’attente pour confirmation administrateur dans LocalBoost.` }] },
+        });
+        return;
+      }
+
+      const result = await applyMcpToolAction(store, profile, toolName, args, actor);
+      saveMcpStore(store);
+      res.json({
+        jsonrpc: '2.0',
+        id,
+        result: {
+          content: [{ type: 'text', text: JSON.stringify({ summary: result.summary, data: result.data }, null, 2) }],
+          isError: !result.ok,
+        },
+      });
+      return;
+    }
+
+    res.json({ jsonrpc: '2.0', id, error: { code: -32601, message: 'Method not found' } });
   });
 
   app.post('/api/scan-card', async (req: Request, res: Response) => {

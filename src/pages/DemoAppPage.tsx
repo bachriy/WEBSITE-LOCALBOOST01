@@ -89,6 +89,7 @@ import { AdminAccessConsole } from '../components/admin/AdminAccessConsole';
 import { LogoStudioApp } from '../components/logo-studio/LogoStudioApp';
 import { FreeLocalSeoTools } from '../components/FreeLocalSeoTools';
 import { ProspectingConsole } from '../components/prospecting/ProspectingConsole';
+import { McpAutopilotConsole } from '../components/mcp/McpAutopilotConsole';
 import { ALL_SERVICE_IDS, type ManagedUserSummary } from '../types/rbac';
 
 interface DemoAppPageProps {
@@ -104,6 +105,7 @@ interface DemoAppPageProps {
 type AppSection =
   | 'overview'
   | 'prospecting'
+  | 'mcp-autopilot'
   | 'local-seo'
   | 'access-control'
   | 'logo-studio'
@@ -627,6 +629,16 @@ export function DemoAppPage({
                 },
                 badge: '01',
               },
+              {
+                id: 'mcp-autopilot' as AppSection,
+                icon: Plug,
+                label: {
+                  en: '02 - MCP & AI Autopilot',
+                  fr: '02 - MCP & Autopilote IA',
+                  es: '02 - MCP y Piloto IA',
+                },
+                badge: '02',
+              },
             ]
           : []),
         { id: 'local-seo', icon: Sparkles, label: { en: 'Local SEO & Reviews', fr: 'SEO Local & Avis', es: 'SEO Local y Reseñas' }, badge: 'SEO' },
@@ -689,7 +701,9 @@ export function DemoAppPage({
             title: { en: 'Account', fr: 'Compte', es: 'Cuenta' },
             items: [
               { id: 'billing' as AppSection, icon: CreditCard, label: { en: 'Plans & Billing', fr: 'Abonnement', es: 'Suscripción' } },
-              { id: 'credits' as AppSection, icon: Coins, label: { en: 'Earn Credits', fr: 'Crédits', es: 'Créditos' } },
+              ...(!isAdmin && roleView !== 'admin'
+                ? [{ id: 'credits' as AppSection, icon: Coins, label: { en: 'Earn Credits', fr: 'Crédits', es: 'Créditos' } }]
+                : []),
               { id: 'affiliate' as AppSection, icon: Percent, label: { en: 'Affiliate (30%)', fr: 'Affiliation', es: 'Afiliados' } },
               { id: 'roadmap' as AppSection, icon: Compass, label: { en: 'Roadmap', fr: 'Feuille de route', es: 'Hoja de ruta' } },
             ],
@@ -1050,14 +1064,16 @@ export function DemoAppPage({
               />
             </button>
 
-            <button
-              type="button"
-              onClick={() => setSection('credits')}
-              className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-[#E5EAF1] bg-[#F7F9FC] px-3 py-1.5 text-xs font-mono-data font-semibold text-[#14213D] hover:border-[#16B8A6] transition-colors"
-            >
-              <Coins className="h-3.5 w-3.5 text-[#F4B942]" />
-              <span>{credits}</span>
-            </button>
+            {!isAdmin && roleView !== 'admin' && section !== 'prospecting' && (
+              <button
+                type="button"
+                onClick={() => setSection('credits')}
+                className="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-[#E5EAF1] bg-[#F7F9FC] px-3 py-1.5 text-xs font-mono-data font-semibold text-[#14213D] hover:border-[#16B8A6] transition-colors"
+              >
+                <Coins className="h-3.5 w-3.5 text-[#F4B942]" />
+                <span>{credits}</span>
+              </button>
+            )}
 
             {/* Account dropdown (no public Admin button; unlocks solely for verified admins) */}
             <div className="relative" ref={accRef}>
@@ -1180,6 +1196,11 @@ export function DemoAppPage({
                 );
               }}
             />
+          )}
+
+          {/* APP-ONLY MODULE: 02 - MCP & AUTOPILOTE IA */}
+          {section === 'mcp-autopilot' && canSeo && (
+            <McpAutopilotConsole onLog={pushUpdate} />
           )}
 
           {/* SERVICE 01: COMPLETE LOCAL SEO & REVIEWS SUITE */}
@@ -1509,29 +1530,32 @@ export function DemoAppPage({
 
           {/* API & MCP */}
           {section === 'integrations' && (
-            <div className="rounded-2xl border border-[#E5EAF1] bg-white p-6 space-y-5">
-              <div>
-                <h2 className="font-display text-lg font-bold text-[#14213D]">
-                  {lang === 'fr' ? 'Connexion API & MCP (Agents IA)' : 'API & MCP Connectors'}
-                </h2>
-                <p className="mt-1 text-xs text-[#64748B]">
-                  {lang === 'fr'
-                    ? 'Pilotez LocalBoost depuis Claude ou ChatGPT et connectez vos fournisseurs API côté serveur étape par étape.'
-                    : 'Connect Claude, ChatGPT, and external providers securely server-side step by step.'}
-                </p>
-              </div>
-              <div className="divide-y divide-[#E5EAF1]">
-                {integrations.map((intg) => (
-                  <div key={intg.name} className="py-3.5 flex flex-wrap items-center justify-between gap-2 text-sm">
-                    <div>
-                      <p className="font-semibold text-[#14213D]">{intg.name}</p>
-                      <p className="text-xs text-[#64748B]">{intg.scope}</p>
+            <div className="space-y-5">
+              {canSeo && <McpAutopilotConsole onLog={pushUpdate} />}
+              <div className="rounded-2xl border border-[#E5EAF1] bg-white p-6 space-y-5">
+                <div>
+                  <h2 className="font-display text-lg font-bold text-[#14213D]">
+                    {lang === 'fr' ? 'Autres connecteurs API' : 'Other API Connectors'}
+                  </h2>
+                  <p className="mt-1 text-xs text-[#64748B]">
+                    {lang === 'fr'
+                      ? 'Connectez vos fournisseurs externes de manière sécurisée côté serveur.'
+                      : 'Connect external providers securely server-side.'}
+                  </p>
+                </div>
+                <div className="divide-y divide-[#E5EAF1]">
+                  {integrations.map((intg) => (
+                    <div key={intg.name} className="py-3.5 flex flex-wrap items-center justify-between gap-2 text-sm">
+                      <div>
+                        <p className="font-semibold text-[#14213D]">{intg.name}</p>
+                        <p className="text-xs text-[#64748B]">{intg.scope}</p>
+                      </div>
+                      <span className="text-xs font-medium text-[#64748B]">
+                        {lang === 'fr' ? 'Prêt à connecter' : 'Ready to connect'}
+                      </span>
                     </div>
-                    <span className="text-xs font-medium text-[#64748B]">
-                      {lang === 'fr' ? 'Prêt à connecter' : 'Ready to connect'}
-                    </span>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             </div>
           )}
