@@ -27,6 +27,7 @@ import type { EntitlementServiceId, LocalSeoClientState } from '../../types/rbac
 import { DEFAULT_LOCAL_SEO_STATE } from '../../data/serviceCatalog';
 import { useAuth } from '../../context/AuthContext';
 import { GeoRadialScanner } from './GeoRadialScanner';
+import { LocalSeoOverviewPanel } from './LocalSeoOverviewPanel';
 import { CompetitorsView, ReviewsInboxView, StatsView } from './GrowthModules';
 import { getRankPinStyle } from '../../utils/geoGrid';
 
@@ -415,103 +416,18 @@ export function LocalSeoSuite({
       {/* ── OVERVIEW TAB ─────────────────────────────────────────────────── */}
       {activeTab === 'overview' && (
         <div className="space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
-            {[
-              {
-                label: lang === 'fr' ? 'Score audit 116 facteurs' : '116-Factor Audit Score',
-                value: `${auditScore}/100`,
-                meta: lang === 'fr' ? 'Suivi hebdomadaire' : 'Weekly auto-check',
-                tone: 'text-[#0E7A6E] dark:text-[#2DD4BF]',
-                tab: 'audit' as LocalSeoTabId,
-                allowed: hasAny(['local_seo_audit_116']),
-              },
-              {
-                label: lang === 'fr' ? 'Top 3 Google Maps' : 'Google Maps Top-3 Pins',
-                value: `${top3Count}/49`,
-                meta: lang === 'fr' ? 'Grille 7×7 interactive' : '7×7 geo-grid coverage',
-                tone: 'text-emerald-600 dark:text-emerald-400',
-                tab: 'geogrid' as LocalSeoTabId,
-                allowed: hasAny(['local_seo_geogrid_49']),
-              },
-              {
-                label: lang === 'fr' ? 'Demandes d’avis ce mois' : 'Review Requests (Mo)',
-                value: `${state.reviewRequestsSent}/${state.reviewRequestsQuota}`,
-                meta: lang === 'fr' ? `Relances : ${state.reactivationSent}/${state.reactivationQuota}` : `Reactivation: ${state.reactivationSent}/${state.reactivationQuota}`,
-                tone: 'text-[#14213D] dark:text-white',
-                tab: 'reviews' as LocalSeoTabId,
-                allowed: hasAny(['local_seo_reviews_300', 'local_seo_reactivation_300']),
-              },
-              {
-                label: lang === 'fr' ? 'Annuaires & citations' : 'Local Directories',
-                value: `${state.citationsActive}/${state.citationsTarget}`,
-                meta: state.protectionEnabled
-                  ? lang === 'fr' ? 'Protection 24/7 active' : '24/7 Protection ON'
-                  : lang === 'fr' ? 'Protection en pause' : 'Protection paused',
-                tone: 'text-[#14213D] dark:text-white',
-                tab: 'citations' as LocalSeoTabId,
-                allowed: hasAny(['local_seo_citations_120']),
-              },
-            ].map((kpi) => (
-              <button
-                key={kpi.label}
-                type="button"
-                disabled={!kpi.allowed}
-                onClick={() => kpi.allowed && setActiveTab(kpi.tab)}
-                className="text-left rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-5 hover:border-[#16B8A6] transition-colors disabled:opacity-60"
-              >
-                <p className="text-[11px] font-semibold text-[#64748B] dark:text-slate-400">{kpi.label}</p>
-                <p className={`mt-1.5 font-display text-3xl font-extrabold ${kpi.tone}`}>{kpi.value}</p>
-                <p className="mt-1 text-[11px] text-[#64748B] dark:text-slate-400 flex items-center gap-1">
-                  {!kpi.allowed && <Lock className="h-3 w-3" />}
-                  <span>{kpi.allowed ? kpi.meta : lang === 'fr' ? 'Non inclus dans l’accès' : 'Locked by admin'}</span>
-                </p>
-              </button>
-            ))}
-          </div>
+          <LocalSeoOverviewPanel
+            state={state}
+            auditScore={auditScore}
+            onNavigateTab={setActiveTab}
+            onLog={onLog}
+          />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            {/* Compact 7x7 Preview */}
-            <div className="lg:col-span-6 rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-5 space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <h3 className="font-display text-base font-bold text-[#14213D] dark:text-white">
-                    {lang === 'fr' ? 'Aperçu Grille Géo-Locale 49 pts' : '49-Point Geo-Grid Preview'}
-                  </h3>
-                  <p className="text-xs text-[#64748B] dark:text-slate-400">
-                    {state.primaryKeyword} · {state.city}
-                  </p>
-                </div>
-                {hasAny(['local_seo_geogrid_49']) && (
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('geogrid')}
-                    className="text-xs font-semibold text-[#0E7A6E] dark:text-[#2DD4BF] hover:underline"
-                  >
-                    {lang === 'fr' ? 'Ouvrir →' : 'Open →'}
-                  </button>
-                )}
-              </div>
-              <div className="grid grid-cols-7 gap-1.5 max-w-[330px] mx-auto">
-                {gridRanks.map((rank, i) => {
-                  const style = getRankPinStyle(rank);
-                  return (
-                    <div
-                      key={i}
-                      className="h-9 w-9 mx-auto rounded-full flex items-center justify-center font-mono-data text-[11px] font-bold shadow-xs"
-                      style={{ backgroundColor: style.fill, color: style.text }}
-                    >
-                      {rank}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Weekly Execution & AI Engines */}
-            <div className="lg:col-span-6 rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-5 space-y-4">
-              <h3 className="font-display text-base font-bold text-[#14213D] dark:text-white">
-                {lang === 'fr' ? 'Rythme hebdomadaire & visibilité IA' : 'Weekly Cadence & AI Visibility'}
-              </h3>
+          {/* Weekly Execution & AI Engines */}
+          <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-5 space-y-4">
+            <h3 className="font-display text-base font-bold text-[#14213D] dark:text-white">
+              {lang === 'fr' ? 'Rythme hebdomadaire & visibilité IA' : 'Weekly Cadence & AI Visibility'}
+            </h3>
               <div className="space-y-3 text-xs tabular-nums">
                 {[
                   { label: lang === 'fr' ? 'Google Posts publiés / semaine' : 'Google Posts / week', val: state.weeklyPostsPublished, max: state.weeklyPostsGoal, color: 'bg-[#16B8A6]' },
@@ -545,7 +461,6 @@ export function LocalSeoSuite({
                   </div>
                 ))}
               </div>
-            </div>
           </div>
         </div>
       )}
