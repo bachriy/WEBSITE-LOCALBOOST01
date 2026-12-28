@@ -374,12 +374,32 @@ function mapAuthError(code: string | undefined, lang: Lang): string {
         : lang === 'es'
         ? 'Se cerró la ventana de inicio de sesión de Google.'
         : 'The Google sign-in window was closed.';
-    default:
+    case 'auth/unauthorized-domain':
       return lang === 'fr'
-        ? 'Connexion impossible. Vérifiez vos identifiants et réessayez.'
+        ? 'Ce domaine n’est pas encore autorisé dans Firebase Authentication. Ajoutez l’URL de cet aperçu dans la console Firebase (Authentication → Settings → Authorized domains).'
         : lang === 'es'
-        ? 'No se pudo iniciar sesión. Revisa tus datos.'
-        : 'Unable to sign in. Please check your details and try again.';
+        ? 'Este dominio aún no está autorizado en Firebase Authentication. Añade la URL en la consola de Firebase (Authorized domains).'
+        : 'This domain is not yet authorized in Firebase Authentication. Add this preview URL in Firebase Console (Authentication → Settings → Authorized domains).';
+    case 'auth/operation-not-allowed':
+      return lang === 'fr'
+        ? 'La connexion Google n’est pas activée dans ce projet Firebase.'
+        : lang === 'es'
+        ? 'El inicio de sesión con Google no está habilitado en este proyecto de Firebase.'
+        : 'Google sign-in is not enabled in this Firebase project.';
+    case 'auth/network-request-failed':
+      return lang === 'fr'
+        ? 'Erreur réseau lors de la connexion à Google/Firebase. Réessayez dans un instant.'
+        : lang === 'es'
+        ? 'Error de red al conectar con Google/Firebase. Inténtalo de nuevo.'
+        : 'Network error while connecting to Google/Firebase. Please try again.';
+    default: {
+      const suffix = code ? ` (${code})` : '';
+      return lang === 'fr'
+        ? `Connexion impossible. Vérifiez vos identifiants et réessayez.${suffix}`
+        : lang === 'es'
+        ? `No se pudo iniciar sesión. Revisa tus datos.${suffix}`
+        : `Unable to sign in. Please check your details and try again.${suffix}`;
+    }
   }
 }
 

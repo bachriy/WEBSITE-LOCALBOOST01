@@ -617,30 +617,6 @@ export function DemoAppPage({
     {
       title: { en: 'Local SEO Hub', fr: 'Pilotage local', es: 'Gestión local' },
       items: [
-        ...(canSeo
-          ? [
-              {
-                id: 'prospecting' as AppSection,
-                icon: Search,
-                label: {
-                  en: '01 - Client Prospecting',
-                  fr: '01 - Prospection des clients',
-                  es: '01 - Prospección de clientes',
-                },
-                badge: '01',
-              },
-              {
-                id: 'mcp-autopilot' as AppSection,
-                icon: Plug,
-                label: {
-                  en: '02 - MCP & AI Autopilot',
-                  fr: '02 - MCP & Autopilote IA',
-                  es: '02 - MCP y Piloto IA',
-                },
-                badge: '02',
-              },
-            ]
-          : []),
         { id: 'local-seo', icon: Sparkles, label: { en: 'Local SEO & Reviews', fr: 'SEO Local & Avis', es: 'SEO Local y Reseñas' }, badge: 'SEO' },
         { id: 'overview', icon: LayoutDashboard, label: { en: 'Overview', fr: 'Vue d’ensemble', es: 'Resumen' } },
         ...(canSeo || canReports
@@ -651,16 +627,27 @@ export function DemoAppPage({
                 label: { en: 'Tasks & Updates', fr: 'Tâches & MAJ', es: 'Tareas y act.' },
                 badge: updateCount > 0 ? `N${updateLevel}` : undefined,
               },
-              { id: 'stats' as AppSection, icon: BarChart3, label: { en: 'Analytics', fr: 'Stats', es: 'Estadísticas' } },
             ]
+          : []),
+        ...(canSeo
+          ? [
+              {
+                id: 'prospecting' as AppSection,
+                icon: Search,
+                label: { en: 'Prospects', fr: 'Prospects', es: 'Prospectos' },
+              },
+              { id: 'rankings' as AppSection, icon: MapPin, label: { en: 'Geo-Grid Map', fr: 'Carte', es: 'Mapa Ranking' } },
+              { id: 'audit' as AppSection, icon: FileCheck2, label: { en: 'SEO Audit (116)', fr: 'Audit SEO', es: 'Auditoría SEO' } },
+            ]
+          : []),
+        ...(canSeo || canReports
+          ? [{ id: 'stats' as AppSection, icon: BarChart3, label: { en: 'Analytics', fr: 'Stats', es: 'Estadísticas' } }]
           : []),
         ...(canPosts ? [{ id: 'posts' as AppSection, icon: Megaphone, label: { en: 'Google Posts', fr: 'Posts', es: 'Publicaciones' } }] : []),
         ...(canReviews ? [{ id: 'reviews' as AppSection, icon: Star, label: { en: 'Reviews', fr: 'Avis', es: 'Reseñas' } }] : []),
         ...(canSeo
           ? [
               { id: 'competitors' as AppSection, icon: Users, label: { en: 'Competitors', fr: 'Concurrents', es: 'Competidores' } },
-              { id: 'rankings' as AppSection, icon: MapPin, label: { en: 'Geo-Grid Map', fr: 'Carte', es: 'Mapa Ranking' } },
-              { id: 'audit' as AppSection, icon: FileCheck2, label: { en: 'SEO Audit (116)', fr: 'Audit SEO', es: 'Auditoría SEO' } },
               { id: 'ai' as AppSection, icon: Sparkles, label: { en: 'AI Visibility', fr: 'Visibilité IA', es: 'Visibilidad IA' } },
             ]
           : []),
@@ -669,18 +656,13 @@ export function DemoAppPage({
     {
       title: { en: 'LocalBoost Services', fr: 'Services LocalBoost', es: 'Servicios LocalBoost' },
       items: [
-        ...(canWeb ? [{ id: 'websites' as AppSection, icon: Globe, label: { en: 'WEB SITES', fr: 'WEB SITES', es: 'WEB SITES' } }] : []),
+        ...(canCrm ? [{ id: 'crm' as AppSection, icon: UserPlus, label: { en: 'CRM & TOOLS', fr: 'CRM & OUTILS', es: 'CRM Y HERRAMIENTAS' } }] : []),
         ...(canVoice ? [{ id: 'ai-voice' as AppSection, icon: PhoneCall, label: { en: 'AI Voice', fr: 'IA Vocale (Voice AI)', es: 'Voz IA' } }] : []),
-        ...(canCrm
-          ? [
-              { id: 'crm' as AppSection, icon: UserPlus, label: { en: 'CRM & TOOLS', fr: 'CRM & TOOLS', es: 'CRM & TOOLS' } },
-              { id: 'card-scanner' as AppSection, icon: ScanLine, label: { en: 'Card Scanner', fr: 'Cartes de visite', es: 'Escáner tarjetas' } },
-            ]
-          : []),
+        ...(canWeb ? [{ id: 'websites' as AppSection, icon: Globe, label: { en: 'WEBSITES', fr: 'SITES WEB', es: 'SITIOS WEB' } }] : []),
+        ...(canCrm ? [{ id: 'card-scanner' as AppSection, icon: ScanLine, label: { en: 'Card Scanner', fr: 'Cartes de visite', es: 'Escáner tarjetas' } }] : []),
         { id: 'vcard-creator', icon: IdCard, label: { en: 'vCard Creator', fr: 'Créateur vCard', es: 'Creador vCard' } },
         { id: 'qr-codes', icon: QrCode, label: { en: 'Dynamic QR Codes', fr: 'Codes QR', es: 'Códigos QR' } },
         { id: 'logo-studio', icon: Sparkles, label: { en: 'Logo Studio (68)', fr: 'Logo Studio (68)', es: 'Logo Studio' } },
-        { id: 'seo-tools', icon: FileCheck2, label: { en: '8 Free SEO Tools', fr: '8 Outils SEO', es: '8 Herramientas' } },
       ],
     },
     ...(canReports || canSeo
@@ -688,7 +670,19 @@ export function DemoAppPage({
           {
             title: { en: 'Growth & Links', fr: 'Croissance', es: 'Crecimiento' },
             items: [
-              ...(isAdmin ? [{ id: 'integrations' as AppSection, icon: Plug, label: { en: 'API & MCP', fr: 'Connexion MCP', es: 'Conexión MCP' } }] : []),
+              ...(canSeo
+                ? [
+                    {
+                      id: 'mcp-autopilot' as AppSection,
+                      icon: Plug,
+                      label: {
+                        en: 'MCP & AI AUTOPILOT',
+                        fr: 'MCP & AUTOPILOTE IA',
+                        es: 'MCP Y PILOTO IA',
+                      },
+                    },
+                  ]
+                : []),
               { id: 'shared' as AppSection, icon: Share2, label: { en: 'Shared Board', fr: 'Rapport partagé', es: 'Panel compartido' } },
               { id: 'gbp' as AppSection, icon: Globe, label: { en: 'Google Profile', fr: 'Fiche Google', es: 'Ficha Google' } },
             ],
@@ -719,7 +713,7 @@ export function DemoAppPage({
                 id: 'access-control' as AppSection,
                 icon: ShieldCheck,
                 label: {
-                  en: 'Clients, Team & Logs',
+                  en: 'Customers, Team & Logs',
                   fr: 'Clients, Équipe & Logs',
                   es: 'Clientes y Equipo',
                 },
@@ -730,7 +724,7 @@ export function DemoAppPage({
                       id: 'crm-admin' as AppSection,
                       icon: ShieldCheck,
                       label: {
-                        en: 'Client CRM Modules',
+                        en: 'Customer CRM Modules',
                         fr: 'Modules CRM Clients',
                         es: 'Módulos CRM',
                       },
