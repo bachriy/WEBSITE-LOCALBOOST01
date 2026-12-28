@@ -69,7 +69,7 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
     SERVICES_DATA.find((service) => service.id === id)!;
 
   const FREE_TOOLS_ITEMS: Array<{
-    id: 'qr-codes' | 'card-scanner' | 'vcard';
+    id: 'qr-codes' | 'card-scanner' | 'vcard' | 'logo-studio';
     label: { en: string; fr: string; es: string };
     desc: { en: string; fr: string; es: string };
     route: RouteState;
@@ -91,6 +91,20 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
       label: getServiceItem('vcard').navLabel,
       desc: getServiceItem('vcard').subheadline,
       route: { page: 'tools', toolId: 'vcard' },
+    },
+    {
+      id: 'logo-studio',
+      label: {
+        en: 'Logo & Brand Studio',
+        fr: 'Logo & Identité Visuelle',
+        es: 'Logo e Identidad Visual',
+      },
+      desc: {
+        en: '60+ logos, 68 palettes, 16 mockups & free vector exports.',
+        fr: '60+ logos, 68 palettes, 16 mockups et exports vectoriels gratuits.',
+        es: '60+ logos, 68 paletas, 16 mockups y exportación vectorial gratis.',
+      },
+      route: { page: 'tools', toolId: 'logo-studio' },
     },
   ];
 

@@ -1,10 +1,12 @@
-import { useState, useEffect, useRef } from 'react';
-import { Wrench, QrCode, IdCard } from 'lucide-react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import { Wrench, QrCode, IdCard, Palette } from 'lucide-react';
 import type { CheckoutSelection, Lang } from '../types/site';
 import { FreeLocalSeoTools } from '../components/FreeLocalSeoTools';
 import { DynamicQrStudio } from '../components/DynamicQrStudio';
 import { VCardCreatorStudio, type VCardToQrPayload } from '../components/vcard/VCardCreatorStudio';
 import { SectionBackdrop, SectionOrnament } from '../components/SectionMotion';
+
+const LogoStudioApp = lazy(() => import('../components/logo-studio/LogoStudioApp'));
 
 interface ToolsPageProps {
   lang: Lang;
@@ -12,11 +14,12 @@ interface ToolsPageProps {
   onOpenAuth: (mode: 'login' | 'signup', selection?: CheckoutSelection) => void;
 }
 
-type HubTab = 'seo' | 'qr' | 'vcard';
+type HubTab = 'seo' | 'qr' | 'vcard' | 'logo-studio';
 
 const resolveTab = (toolId?: string): HubTab => {
   if (toolId === 'qr-codes' || toolId === 'qr') return 'qr';
   if (toolId === 'vcard') return 'vcard';
+  if (toolId === 'logo-studio' || toolId === 'logo' || toolId === 'brand') return 'logo-studio';
   return 'seo';
 };
 
@@ -66,6 +69,16 @@ export function ToolsPage({ lang, initialToolId, onOpenAuth }: ToolsPageProps) {
       icon: IdCard,
       label: lang === 'fr' ? 'Carte digitale vCard' : lang === 'es' ? 'Tarjeta vCard' : 'vCard Creator',
     },
+    {
+      id: 'logo-studio',
+      icon: Palette,
+      label:
+        lang === 'fr'
+          ? 'Logo & Identité'
+          : lang === 'es'
+          ? 'Logo e Identidad'
+          : 'Logo & Brand Studio',
+    },
   ];
 
   return (
@@ -101,10 +114,10 @@ export function ToolsPage({ lang, initialToolId, onOpenAuth }: ToolsPageProps) {
             </h1>
             <p className="mt-3 text-sm text-slate-300 max-w-2xl leading-relaxed animate-fade-up">
               {lang === 'fr'
-                ? 'Profitez librement de nos 8 outils SEO locaux, de notre générateur de Codes QR dynamiques et de notre créateur de cartes de visite digitales vCard — sans frais et sans engagement.'
+                ? 'Profitez librement de nos 8 outils SEO locaux, de notre générateur de Codes QR dynamiques, de notre créateur vCard et de notre Générateur de Logo & Identité Visuelle — 100 % gratuits et sans filigrane.'
                 : lang === 'es'
-                ? 'Accede gratis a nuestras 8 herramientas SEO locales, al generador de códigos QR dinámicos y al creador de tarjetas digitales vCard.'
-                : 'Access all 8 local SEO utilities, our dynamic QR Code studio, and our digital vCard creator — completely free right from your browser.'}
+                ? 'Accede gratis a nuestras 8 herramientas SEO locales, códigos QR dinámicos, tarjetas digitales vCard y al Generador de Logo e Identidad Visual.'
+                : 'Access all 8 local SEO utilities, our dynamic QR Code studio, digital vCard creator, and full Logo & Visual Identity Generator — completely free right from your browser.'}
             </p>
           </div>
 
@@ -118,7 +131,7 @@ export function ToolsPage({ lang, initialToolId, onOpenAuth }: ToolsPageProps) {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                  className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     active
                       ? 'bg-[#16B8A6] text-[#0B1426]'
                       : 'text-slate-200 hover:bg-white/10 hover:text-white'
@@ -159,6 +172,22 @@ export function ToolsPage({ lang, initialToolId, onOpenAuth }: ToolsPageProps) {
               onSendToQrStep={handleVCardToQr}
             />
           </div>
+        )}
+
+        {activeTab === 'logo-studio' && (
+          <Suspense
+            fallback={
+              <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D131C] p-12 text-center text-sm text-slate-500">
+                {lang === 'fr'
+                  ? 'Chargement du Studio Logo & Identité Visuelle...'
+                  : lang === 'es'
+                  ? 'Cargando el Estudio de Logo e Identidad Visual...'
+                  : 'Loading Logo & Visual Identity Studio...'}
+              </div>
+            }
+          >
+            <LogoStudioApp lang={lang} />
+          </Suspense>
         )}
         </div>
       </section>

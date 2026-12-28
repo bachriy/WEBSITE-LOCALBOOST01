@@ -1252,7 +1252,7 @@ export function buildLlmsTxt(rawOrigin: string): string {
 - [Features](${origin}/features): 8 capability suites covering audits, geo-grids, AI search visibility, reviews, websites, voice AI, and CRM.
 - [Pricing](${origin}/pricing): Pricing for all 3 core services — Local SEO & Reviews (Growth from $127/mo), Websites ($139/$189/$249/mo), CRM & AI Tools PRO ($149/mo, $126/mo 3-mo, $119/mo annual with 25 services + ServiceTitan, Jobber, Housecall Pro, Gingr & more), plus Free Tools ($0).
 - [Solutions by Industry](${origin}/solutions): Tailored stacks for Home Services, Local Businesses, SEO Agencies, Consultants, Multi-location Brands, Restaurants, Hotels, Professional Services, and Retail.
-- [Free Tools](${origin}/tools): 8 free browser-based local SEO utilities plus dynamic QR code generator and digital vCard creator.
+- [Free Tools](${origin}/tools): 8 free browser-based local SEO utilities plus dynamic QR code generator, digital vCard creator, and full Logo & Visual Identity Generator (60+ logos, 68 60/30/10 palettes, 16 mockups, SVG/PNG/PDF/ZIP exports).
 - [Blog & Practical Guides](${origin}/blog): ${SEO_ARTICLES.length} SEO & GEO guides covering every CRM, Voice AI, review automation, and local visibility service.
 - [Full AI Knowledge Base](${origin}/llms-full.txt): Complete structured overview of plans, features, SEO/GEO/AEO pillars, and guides.
 - [Contact](${origin}/legal/contact): Reach the LocalBoost team.

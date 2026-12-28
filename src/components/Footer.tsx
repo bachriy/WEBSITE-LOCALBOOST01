@@ -106,6 +106,11 @@ export function Footer({ lang, onLangChange, onNavigate, onOpenCookiePrefs }: Fo
                 </button>
               </li>
               <li>
+                <button type="button" onClick={() => go({ page: 'tools', toolId: 'logo-studio' })} className="hover:text-[#16B8A6] transition-colors">
+                  {lang === 'fr' ? 'Logo & Identité (Gratuit)' : lang === 'es' ? 'Logo e Identidad (Gratis)' : 'Logo Studio (Free)'}
+                </button>
+              </li>
+              <li>
                 <button type="button" onClick={() => go({ page: 'blog' })} className="hover:text-[#16B8A6] transition-colors">
                   {t(UI_COPY.nav.blog, lang)}
                 </button>
