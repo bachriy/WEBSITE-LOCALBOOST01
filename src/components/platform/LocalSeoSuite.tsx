@@ -11,6 +11,7 @@ import {
   Copy,
   Globe,
   Grid,
+  Layers,
   Lock,
   Plus,
   RefreshCw,
@@ -28,20 +29,25 @@ import { DEFAULT_LOCAL_SEO_STATE } from '../../data/serviceCatalog';
 import { useAuth } from '../../context/AuthContext';
 import { GeoRadialScanner } from './GeoRadialScanner';
 import { LocalSeoOverviewPanel } from './LocalSeoOverviewPanel';
-import { CompetitorsView, ReviewsInboxView, StatsView } from './GrowthModules';
+import { CompareProfileView } from './CompareProfileView';
+import { LocalSeoAuditView } from './LocalSeoAuditView';
+import { CompetitorsIntelligenceView } from './CompetitorsIntelligenceView';
+import { ReviewsInboxView, StatsView } from './GrowthModules';
 import { getRankPinStyle } from '../../utils/geoGrid';
 
 export type LocalSeoTabId =
   | 'overview'
-  | 'audit'
+  | 'stats'
+  | 'competitors'
+  | 'compare'
   | 'geogrid'
+  | 'audit'
   | 'reviews'
   | 'posts'
   | 'ai'
   | 'protection'
   | 'citations'
-  | 'schema'
-  | 'competitors';
+  | 'schema';
 
 interface LocalSeoSuiteProps {
   lang: Lang;
@@ -77,15 +83,17 @@ const TAB_CONFIG: Array<{
   label: { en: string; fr: string; es: string };
 }> = [
   { id: 'overview', icon: Activity, label: { en: 'Overview', fr: 'Vue d’ensemble', es: 'Resumen' } },
-  { id: 'audit', requiredService: ['local_seo_audit_116'], icon: ClipboardCheck, label: { en: '116 Audit', fr: 'Audit 116', es: 'Auditoría 116' } },
-  { id: 'geogrid', requiredService: ['local_seo_geogrid_49'], icon: Grid, label: { en: '49 Geo-Grid', fr: 'Grille 49 pts', es: 'Mapa 49 pts' } },
+  { id: 'stats', requiredService: ['local_seo_reports', 'local_seo_competitors'], icon: BarChart3, label: { en: 'Stats', fr: 'Stats', es: 'Estadísticas' } },
+  { id: 'competitors', requiredService: ['local_seo_competitors', 'local_seo_reports'], icon: Users, label: { en: 'Competitors', fr: 'Concurrents', es: 'Competidores' } },
+  { id: 'compare', requiredService: ['local_seo_competitors', 'local_seo_audit_116'], icon: Layers, label: { en: 'Compare Profile', fr: 'Comparer votre fiche', es: 'Comparar ficha' } },
+  { id: 'geogrid', requiredService: ['local_seo_geogrid_49'], icon: Grid, label: { en: 'Map (49 pts)', fr: 'Carte (49 pts)', es: 'Mapa (49 pts)' } },
+  { id: 'audit', requiredService: ['local_seo_audit_116'], icon: ClipboardCheck, label: { en: 'Local SEO Audit', fr: 'Audit SEO local', es: 'Auditoría SEO' } },
   { id: 'reviews', requiredService: ['local_seo_reviews_300', 'local_seo_reactivation_300'], icon: Star, label: { en: 'Reviews 300', fr: 'Avis 300/m', es: 'Reseñas 300' } },
   { id: 'posts', requiredService: ['local_seo_posts_photos'], icon: Calendar, label: { en: 'Posts 3/wk', fr: 'Posts 3/sem', es: 'Posts 3/sem' } },
   { id: 'ai', requiredService: ['local_seo_ai_visibility'], icon: Bot, label: { en: 'AI Visibility', fr: 'Visibilité IA', es: 'Visibilidad IA' } },
   { id: 'protection', requiredService: ['local_seo_gmb_protection'], icon: Shield, label: { en: 'GMB 24/7', fr: 'Protection 24/7', es: 'Protección' } },
   { id: 'citations', requiredService: ['local_seo_citations_120'], icon: Globe, label: { en: '120 Directories', fr: '120 Annuaires', es: '120 Directorios' } },
   { id: 'schema', requiredService: ['schema_review_widgets'], icon: Code2, label: { en: 'Schema & Widget', fr: 'Schema & Widget', es: 'Schema y Widget' } },
-  { id: 'competitors', requiredService: ['local_seo_competitors', 'local_seo_reports'], icon: Users, label: { en: 'Competitors & Stats', fr: 'Concurrents & Stats', es: 'Competidores' } },
 ];
 
 function build7x7Ranks(seedStr: string): number[] {
@@ -122,7 +130,7 @@ export function LocalSeoSuite({
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState('');
-  const [geoMode, setGeoMode] = useState<'grid49' | 'radial'>('grid49');
+  const [geoMode, setGeoMode] = useState<'grid49' | 'radial'>('radial');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [newPostTitle, setNewPostTitle] = useState('');
   const [newPostDay, setNewPostDay] = useState(16);
@@ -242,20 +250,6 @@ export function LocalSeoSuite({
   );
 
   const widgetSnippet = `<div id="localboost-reviews" data-business="${state.businessName.replace(/"/g, '')}" data-theme="light"></div>\n<script src="https://cdn.localboost.app/widgets/reviews.js" async></script>`;
-
-  const cycleAuditStatus = (id: string) => {
-    if (!canEdit) return;
-    const current = state.auditChecks[id] ?? 'warn';
-    const nextStatus: 'ok' | 'warn' | 'fix' = current === 'ok' ? 'warn' : current === 'warn' ? 'fix' : 'ok';
-    const next = {
-      ...state,
-      auditChecks: { ...state.auditChecks, [id]: nextStatus },
-    };
-    void persistState(
-      next,
-      lang === 'fr' ? `Facteur audit « ${id} » passé en ${nextStatus.toUpperCase()}` : `Audit factor "${id}" set to ${nextStatus.toUpperCase()}`,
-    );
-  };
 
   const sendReviewBatch = (kind: 'reviews' | 'reactivation') => {
     if (!canEdit) return;
@@ -419,7 +413,14 @@ export function LocalSeoSuite({
           <LocalSeoOverviewPanel
             state={state}
             auditScore={auditScore}
+            credits={credits}
+            onAddCredits={onAddCredits}
             onNavigateTab={setActiveTab}
+            onOpenMapWithKeyword={(kw) => {
+              setState((prev) => ({ ...prev, primaryKeyword: kw }));
+              setGeoMode('radial');
+              setActiveTab('geogrid');
+            }}
             onLog={onLog}
           />
 
@@ -465,55 +466,33 @@ export function LocalSeoSuite({
         </div>
       )}
 
-      {/* ── 116-FACTOR AUDIT TAB ─────────────────────────────────────────── */}
+      {/* ── LOCAL SEO AUDIT TAB ─────────────────────────────────────────── */}
       {activeTab === 'audit' && hasAny(['local_seo_audit_116']) && (
-        <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h3 className="font-display text-lg font-extrabold text-[#14213D] dark:text-white">
-                {lang === 'fr' ? 'Audit GBP en 116 facteurs & correctifs hebdomadaires' : '116-Factor GBP Audit & Weekly Fixes'}
-              </h3>
-              <p className="text-xs text-[#64748B] dark:text-slate-400">
-                {lang === 'fr' ? 'Cliquez sur un bloc pour mettre à jour son statut (OK / À surveiller / À corriger).' : 'Click any row to cycle status (OK / Warn / Fix).'}
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="text-right tabular-nums">
-                <p className="font-display text-3xl font-extrabold text-[#0E7A6E] dark:text-[#2DD4BF]">{auditScore}</p>
-                <p className="text-[10px] font-semibold text-[#64748B] uppercase tracking-wider">/ 100</p>
-              </div>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {AUDIT_LABELS.map((item) => {
-              const st = state.auditChecks[item.id] ?? 'warn';
-              const tone =
-                st === 'ok'
-                  ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                  : st === 'warn'
-                  ? 'border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300'
-                  : 'border-rose-500/35 bg-rose-500/10 text-rose-700 dark:text-rose-300';
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => cycleAuditStatus(item.id)}
-                  className="text-left rounded-xl border border-[#E5EAF1] dark:border-white/10 bg-[#F7F9FC] dark:bg-white/[0.03] p-4 hover:border-[#16B8A6] transition-colors flex flex-col justify-between gap-3"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="text-xs font-bold text-[#14213D] dark:text-white leading-snug">{item[lang]}</p>
-                    <span className={`shrink-0 rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase ${tone}`}>
-                      {st}
-                    </span>
-                  </div>
-                  <p className="text-[11px] font-mono-data text-[#64748B] dark:text-slate-400">
-                    {item.factorCount} {lang === 'fr' ? 'points vérifiés' : 'factors'}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <LocalSeoAuditView
+          lang={lang}
+          businessName={state.businessName}
+          primaryKeyword={state.primaryKeyword}
+          onAddCredits={onAddCredits}
+          onAction={(label, cat) => onLog(label, cat || 'SEO')}
+        />
+      )}
+
+      {/* ── COMPARE PROFILE TAB ─────────────────────────────────────────── */}
+      {activeTab === 'compare' && hasAny(['local_seo_competitors', 'local_seo_audit_116']) && (
+        <CompareProfileView
+          lang={lang}
+          businessName={state.businessName}
+          city={state.city}
+          primaryKeyword={state.primaryKeyword}
+          credits={credits}
+          onAddCredits={onAddCredits}
+          onAction={(label, cat) => onLog(label, cat || 'SEO')}
+        />
+      )}
+
+      {/* ── STATS TAB ───────────────────────────────────────────────────── */}
+      {activeTab === 'stats' && hasAny(['local_seo_reports', 'local_seo_competitors']) && (
+        <StatsView lang={lang} businessName={state.businessName} onAction={(label) => onLog(label, 'SEO')} />
       )}
 
       {/* ── 49-POINT GEO-GRID TAB ────────────────────────────────────────── */}
@@ -970,12 +949,15 @@ export function LocalSeoSuite({
         </div>
       )}
 
-      {/* ── COMPETITORS & STATS TAB ──────────────────────────────────────── */}
+      {/* ── COMPETITORS INTELLIGENCE TAB ─────────────────────────────────── */}
       {activeTab === 'competitors' && hasAny(['local_seo_competitors', 'local_seo_reports']) && (
-        <div className="space-y-5">
-          <StatsView lang={lang} businessName={state.businessName} onAction={(label) => onLog(label, 'SEO')} />
-          <CompetitorsView lang={lang} businessName={state.businessName} onAction={(label) => onLog(label, 'SEO')} />
-        </div>
+        <CompetitorsIntelligenceView
+          lang={lang}
+          businessName={state.businessName}
+          city={state.city}
+          primaryKeyword={state.primaryKeyword}
+          onAction={(label) => onLog(label, 'SEO')}
+        />
       )}
     </div>
   );

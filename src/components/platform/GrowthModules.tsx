@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Star,
   Calendar,
@@ -6,10 +6,16 @@ import {
   CheckCircle2,
   Send,
   Plus,
-  Users,
-  AlertCircle,
+  Image as ImageIcon,
+  Clock,
+  Sparkles,
 } from 'lucide-react';
 import type { Lang } from '../../types/site';
+import {
+  buildHistorySeries,
+  buildYouAndCompetitors,
+} from './localSeoIntelligenceData';
+import { CompetitorsIntelligenceView } from './CompetitorsIntelligenceView';
 
 interface ActionProps {
   lang: Lang;
@@ -17,108 +23,447 @@ interface ActionProps {
   onAction: (label: string, category?: 'SEO' | 'Posts' | 'Plateforme') => void;
 }
 
-/* ── 1. STATS & BENCHMARK ───────────────────────────────────────────────── */
-export function StatsView({ lang, businessName, onAction }: ActionProps) {
-  const rows = [
-    { name: businessName, rank: '#3.4', rating: '4.8', reviews: 128, isYou: true },
-    { name: lang === 'fr' ? 'Le Studio Central' : 'Central Studio', rank: '#1.8', rating: '4.9', reviews: 246, isYou: false },
-    { name: lang === 'fr' ? 'Atelier du Parc' : 'Parkside Atelier', rank: '#2.6', rating: '4.7', reviews: 184, isYou: false },
-    { name: lang === 'fr' ? 'Maison Saint-Claire' : 'Saint-Claire House', rank: '#5.1', rating: '4.5', reviews: 92, isYou: false },
-  ];
+type StatsTab = 'avis' | 'photos' | 'posts' | 'historique' | 'comparer';
 
-  const points = [8.2, 7.6, 6.9, 6.2, 5.4, 4.9, 4.3, 3.8, 3.4];
-  const polyline = points
-    .map((val, idx) => {
-      const x = 30 + (idx / (points.length - 1)) * 540;
-      const y = 20 + ((val - 1) / 9) * 110;
-      return `${x},${y}`;
-    })
-    .join(' ');
+function HistoryChart({
+  title,
+  dates,
+  values,
+  color,
+  unit = '',
+  invertY = false,
+}: {
+  title: string;
+  dates: string[];
+  values: number[];
+  color: string;
+  unit?: string;
+  invertY?: boolean;
+}) {
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = Math.max(0.1, max - min);
+
+  const coords = values.map((v, i) => {
+    const x = 36 + (i / Math.max(1, values.length - 1)) * 310;
+    const norm = (v - min) / span;
+    const y = invertY ? 18 + norm * 106 : 124 - norm * 106;
+    return { x, y, v, d: dates[i] };
+  });
+
+  const polyline = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+  const active = hoverIdx !== null ? coords[hoverIdx] : null;
+
+  return (
+    <div className="relative rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-4">
+      <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] mb-2">{title}</p>
+      <svg viewBox="0 0 364 148" className="w-full h-36 overflow-visible">
+        {[18, 71, 124].map((y, idx) => {
+          const val = invertY ? min + (idx / 2) * span : max - (idx / 2) * span;
+          return (
+            <g key={y}>
+              <line x1="36" y1={y} x2="346" y2={y} stroke="#E5EAF1" strokeDasharray="3 3" />
+              <text x="4" y={y + 3} fontSize="9" fill="#94A3B8" fontFamily="monospace">
+                {val >= 100 ? Math.round(val) : val.toFixed(1).replace(/\.0$/, '')}
+              </text>
+            </g>
+          );
+        })}
+        <polyline points={polyline} fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        {coords.map((c, idx) => (
+          <g key={c.d} onMouseEnter={() => setHoverIdx(idx)} onMouseLeave={() => setHoverIdx(null)} className="cursor-pointer">
+            <circle cx={c.x} cy={c.y} r="10" fill="transparent" />
+            <circle cx={c.x} cy={c.y} r={hoverIdx === idx ? 4.5 : 2.5} fill={color} stroke="#FFFFFF" strokeWidth="1.2" />
+          </g>
+        ))}
+        <text x="36" y="142" fontSize="9" fill="#94A3B8">{dates[0]}</text>
+        <text x="191" y="142" fontSize="9" fill="#94A3B8" textAnchor="middle">{dates[Math.floor(dates.length / 2)]}</text>
+        <text x="346" y="142" fontSize="9" fill="#94A3B8" textAnchor="end">{dates[dates.length - 1]}</text>
+      </svg>
+
+      {active && (
+        <div
+          className="pointer-events-none absolute top-9 right-4 rounded-lg border border-[#E5EAF1] dark:border-white/15 bg-white dark:bg-[#0F1B33] px-2.5 py-1.5 shadow-lg text-[11px]"
+        >
+          <p className="font-bold text-[#14213D] dark:text-white">{active.d}</p>
+          <p className="font-mono-data font-bold" style={{ color }}>
+            {active.v}{unit}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── 1. STATS & BENCHMARK (5 TABS: Avis, Photos, Posts, Historique, Comparer concurrents) ── */
+export function StatsView({ lang, businessName, onAction }: ActionProps) {
+  const [tab, setTab] = useState<StatsTab>('avis');
+  const [histPeriod, setHistPeriod] = useState<'Tout' | '90j' | '30j' | '7j'>('Tout');
+  const [photoAnalyzed, setPhotoAnalyzed] = useState(false);
+
+  const { you, competitors } = useMemo(
+    () => buildYouAndCompetitors(businessName, 'Paris, FR', 'services locaux'),
+    [businessName],
+  );
+  const fullHistory = useMemo(() => buildHistorySeries(), []);
+  const history = useMemo(() => {
+    if (histPeriod === '7j') return fullHistory.slice(-4);
+    if (histPeriod === '30j') return fullHistory.slice(-6);
+    if (histPeriod === '90j') return fullHistory.slice(-9);
+    return fullHistory;
+  }, [fullHistory, histPeriod]);
+
+  const dates = history.map((h) => h.date);
+  const starBars = [
+    { label: '5★', count: 6, pct: 22, color: 'bg-emerald-500' },
+    { label: '4★', count: 5, pct: 19, color: 'bg-lime-500' },
+    { label: '3★', count: 6, pct: 22, color: 'bg-amber-400' },
+    { label: '2★', count: 5, pct: 19, color: 'bg-orange-500' },
+    { label: '1★', count: 5, pct: 19, color: 'bg-rose-500' },
+  ];
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 rounded-2xl border border-[#E5EAF1] bg-white overflow-x-auto">
-          <div className="px-5 py-4 border-b border-[#E5EAF1] flex items-center justify-between">
-            <div>
-              <h2 className="font-display text-base font-bold text-[#14213D]">
-                {lang === 'fr' ? 'Comparaison locale (30 derniers jours)' : lang === 'es' ? 'Comparativa local (30 días)' : 'Local Benchmark (Last 30 days)'}
-              </h2>
-              <p className="text-xs text-[#64748B]">
-                {lang === 'fr' ? 'Données de démonstration' : 'Demo dataset'}
+      {/* Sub-navigation 5 tabs */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex flex-wrap rounded-xl border border-[#E5EAF1] dark:border-white/15 bg-white dark:bg-[#0B1426] p-1 gap-1 text-xs font-bold">
+          {(
+            [
+              { id: 'avis', label: 'Avis' },
+              { id: 'photos', label: 'Photos' },
+              { id: 'posts', label: 'Posts' },
+              { id: 'historique', label: 'Historique' },
+              { id: 'comparer', label: 'Comparer concurrents' },
+            ] as const
+          ).map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setTab(t.id)}
+              className={`rounded-lg px-3.5 py-1.5 transition-colors ${
+                tab === t.id
+                  ? 'bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]'
+                  : 'text-[#64748B] hover:text-[#14213D] dark:hover:text-white'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onAction('Statistiques locales actualisées', 'SEO')}
+          className="text-xs font-bold text-[#0E7A6E] dark:text-[#2DD4BF] hover:underline"
+        >
+          Actualiser
+        </button>
+      </div>
+
+      {/* TAB 1: AVIS */}
+      {tab === 'avis' && (
+        <div className="space-y-4 tabular-nums">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-5 flex items-center justify-between">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">Note sur Google Maps</p>
+                <p className="mt-1 font-display text-3xl font-extrabold text-[#14213D] dark:text-white">{you.rating.toFixed(1)}</p>
+                <div className="flex items-center gap-0.5 text-amber-400 mt-1">
+                  {[1, 2, 3, 4, 5].map((i) => (
+                    <Star key={i} className={`h-3.5 w-3.5 ${i <= Math.round(you.rating) ? 'fill-current' : 'text-slate-200'}`} />
+                  ))}
+                </div>
+              </div>
+              <div className="text-right text-xs space-y-1 text-[#64748B]">
+                <p>Moyenne <strong className="text-[#14213D] dark:text-white ml-2">4.1★</strong></p>
+                <p>Meilleur <strong className="text-[#0E7A6E] ml-2">4.8★</strong></p>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-5 space-y-3">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">Total des avis</p>
+              <p className="font-display text-3xl font-extrabold text-[#14213D] dark:text-white">
+                {you.reviews} <span className="text-xs font-normal text-[#64748B]">avis</span>
+              </p>
+              <div className="h-2 rounded-full bg-[#F1F5F9] dark:bg-white/10 overflow-hidden">
+                <div className="h-full rounded-full bg-[#0E7A6E]" style={{ width: `${Math.min(100, Math.round((you.reviews / 312) * 100))}%` }} />
+              </div>
+              <div className="flex justify-between text-[11px] text-[#64748B]">
+                <span>Moyenne : 189</span>
+                <span>Meilleur : 312</span>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-5 space-y-3">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">Récents (30j)</p>
+              <p className="font-display text-3xl font-extrabold text-amber-500">
+                {you.recent30d} <span className="text-xs font-normal text-[#64748B]">avis</span>
+              </p>
+              <div className="h-2 rounded-full bg-[#F1F5F9] dark:bg-white/10 overflow-hidden">
+                <div className="h-full rounded-full bg-emerald-500" style={{ width: '58%' }} />
+              </div>
+              <div className="flex justify-between text-[11px] text-[#64748B]">
+                <span>Moyenne : 22</span>
+                <span>Meilleur : 34</span>
+              </div>
+            </div>
+
+            {/* Review velocity arc gauge */}
+            <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-5 flex items-center gap-6">
+              <svg viewBox="0 0 110 70" className="w-28 h-20 shrink-0">
+                <path d="M 15 58 A 40 40 0 0 1 95 58" fill="none" stroke="#E5EAF1" strokeWidth="10" strokeLinecap="round" />
+                <path d="M 15 58 A 40 40 0 0 1 82 28" fill="none" stroke="#10B981" strokeWidth="10" strokeLinecap="round" />
+                <text x="55" y="50" textAnchor="middle" className="fill-[#14213D] dark:fill-white font-display font-extrabold text-[18px]">
+                  {you.velocityPerDay}
+                </text>
+                <text x="55" y="63" textAnchor="middle" className="fill-[#64748B] text-[9px]">avis/jour</text>
+              </svg>
+              <div className="flex-1 space-y-2 text-xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">Vélocité des avis</p>
+                <div className="flex justify-between">
+                  <span className="text-[#64748B]">Moyenne</span>
+                  <strong className="font-mono-data">0.7/j</strong>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#64748B]">Meilleur</span>
+                  <strong className="font-mono-data text-[#0E7A6E]">1.2/j</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Notes récentes (30j) donut + bars */}
+          <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-5">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] mb-4">Notes récentes (30j)</p>
+            <div className="flex flex-col md:flex-row items-center gap-6">
+              <div className="relative h-24 w-24 shrink-0">
+                <svg viewBox="0 0 100 100" className="h-24 w-24 -rotate-90">
+                  <circle cx="50" cy="50" r="38" fill="none" stroke="#10B981" strokeWidth="11" strokeDasharray="52 240" />
+                  <circle cx="50" cy="50" r="38" fill="none" stroke="#84CC16" strokeWidth="11" strokeDasharray="46 240" strokeDashoffset="-52" />
+                  <circle cx="50" cy="50" r="38" fill="none" stroke="#F59E0B" strokeWidth="11" strokeDasharray="52 240" strokeDashoffset="-98" />
+                  <circle cx="50" cy="50" r="38" fill="none" stroke="#F97316" strokeWidth="11" strokeDasharray="46 240" strokeDashoffset="-150" />
+                  <circle cx="50" cy="50" r="38" fill="none" stroke="#EF4444" strokeWidth="11" strokeDasharray="44 240" strokeDashoffset="-196" />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="font-display text-lg font-extrabold text-[#14213D] dark:text-white">3.1</span>
+                  <span className="text-[9px] text-[#64748B]">★ avg</span>
+                </div>
+              </div>
+              <div className="flex-1 w-full space-y-2 text-xs">
+                {starBars.map((sb) => (
+                  <div key={sb.label} className="flex items-center gap-3">
+                    <span className="w-7 font-bold text-[#14213D] dark:text-white">{sb.label}</span>
+                    <div className="flex-1 h-2 rounded-full bg-[#F1F5F9] dark:bg-white/10 overflow-hidden">
+                      <div className={`h-full rounded-full ${sb.color}`} style={{ width: `${sb.pct * 2.2}%` }} />
+                    </div>
+                    <span className="w-12 text-right font-mono-data text-[#64748B]">{sb.count} · {sb.pct}%</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* 3 mini cards: Avis avec photos / Local Guide / Longueur */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-5 space-y-2">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">Avis avec photos (30j)</p>
+              <p className="font-display text-2xl font-extrabold text-blue-600">1<span className="text-sm font-normal text-[#94A3B8]">/27</span></p>
+              <div className="h-1.5 rounded-full bg-[#F1F5F9] dark:bg-white/10 overflow-hidden">
+                <div className="h-full bg-blue-500 w-[18%]" />
+              </div>
+              <p className="text-[11px] text-[#64748B]">Moyenne : 1 · Meilleur : 5</p>
+            </div>
+            <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-5 space-y-2">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">Avis Local Guide (30j)</p>
+              <p className="font-display text-2xl font-extrabold text-emerald-600">{you.localGuide30d}<span className="text-sm font-normal text-[#94A3B8]">/27</span></p>
+              <div className="h-1.5 rounded-full bg-[#F1F5F9] dark:bg-white/10 overflow-hidden">
+                <div className="h-full bg-purple-500 w-[62%]" />
+              </div>
+              <p className="text-[11px] text-[#64748B]">Moyenne : 4 · Meilleur : 9</p>
+            </div>
+            <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-5 space-y-2 text-xs">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">Longueur des avis (30j)</p>
+              <div className="flex justify-between"><span>Longs (&gt;250 car.)</span><strong>6</strong></div>
+              <div className="flex justify-between"><span>Moyens (80–250)</span><strong>7</strong></div>
+              <div className="flex justify-between"><span>Courts (&lt;80)</span><strong>14</strong></div>
+            </div>
+          </div>
+
+          {/* Comparaison concurrents table */}
+          <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] overflow-x-auto">
+            <div className="px-5 py-3.5 border-b border-[#E5EAF1] dark:border-white/10">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">Comparaison concurrents</p>
+            </div>
+            <table className="w-full text-left text-xs min-w-[460px]">
+              <thead className="bg-[#F7F9FC] dark:bg-white/[0.03] text-[#64748B]">
+                <tr>
+                  <th className="py-2.5 px-5 font-semibold">Métrique</th>
+                  <th className="py-2.5 px-4 text-right font-semibold">Vous</th>
+                  <th className="py-2.5 px-4 text-right font-semibold">Moyenne</th>
+                  <th className="py-2.5 px-5 text-right font-semibold">Meilleur</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E5EAF1] dark:divide-white/10 font-mono-data">
+                {[
+                  { m: 'Total des avis', y: you.reviews, a: 189, b: 312 },
+                  { m: 'Récents (30j)', y: you.recent30d, a: 22, b: 34 },
+                  { m: 'Note', y: you.rating.toFixed(1), a: '4.1', b: '4.8' },
+                  { m: 'Photos (30j)', y: 1, a: 2, b: 6 },
+                  { m: 'Local Guide (30j)', y: you.localGuide30d, a: 4, b: 9 },
+                  { m: 'Commentaires longs', y: you.longReviews30d, a: 5, b: 14 },
+                  { m: 'Vélocité', y: `${you.velocityPerDay}/j`, a: '0.7/j', b: '1.2/j' },
+                ].map((r) => (
+                  <tr key={r.m}>
+                    <td className="py-3 px-5 font-sans font-semibold text-[#14213D] dark:text-white">{r.m}</td>
+                    <td className="py-3 px-4 text-right font-bold text-[#0E7A6E]">{r.y}</td>
+                    <td className="py-3 px-4 text-right text-[#64748B]">{r.a}</td>
+                    <td className="py-3 px-5 text-right text-[#14213D] dark:text-white">{r.b}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: PHOTOS */}
+      {tab === 'photos' && (
+        <div className="space-y-4 tabular-nums">
+          <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-6 space-y-3">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">Photos propriétaire</p>
+            <p className="font-display text-3xl font-extrabold text-[#14213D] dark:text-white">
+              {you.photos} <span className="text-xs font-normal text-[#64748B]">photos</span>
+            </p>
+            <div className="h-2.5 rounded-full bg-[#F1F5F9] dark:bg-white/10 overflow-hidden">
+              <div className="h-full rounded-full bg-[#0E7A6E]" style={{ width: `${Math.round((you.photos / 58) * 100)}%` }} />
+            </div>
+            <div className="flex justify-between text-xs text-[#64748B]">
+              <span>Moyenne : 28 photos</span>
+              <span>Meilleur concurrent : 58 photos</span>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-[#16B8A6]/35 bg-[#ECFDF5]/60 dark:bg-[#072220] p-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1 max-w-xl">
+              <h3 className="font-display text-base font-extrabold text-[#14213D] dark:text-white flex items-center gap-2">
+                <ImageIcon className="h-4 w-4 text-[#0E7A6E]" />
+                <span>Analyse approfondie des photos</span>
+              </h3>
+              <p className="text-xs text-[#475569] dark:text-teal-100/80">
+                {photoAnalyzed
+                  ? 'Diagnostic terminé : ajoutez 8 photos intérieures/équipe géolocalisées pour dépasser la moyenne locale.'
+                  : 'Comparez la qualité, les catégories (équipe, façade, réalisations) et la fréquence d’ajout de vos photos face au Top 10.'}
               </p>
             </div>
             <button
               type="button"
-              onClick={() => onAction(lang === 'fr' ? 'Statistiques locales actualisées' : 'Local stats refreshed', 'SEO')}
-              className="text-xs font-semibold text-[#0E7A6E] hover:underline"
+              onClick={() => {
+                setPhotoAnalyzed(true);
+                onAction('Analyse approfondie des photos terminée', 'SEO');
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0E7A6E] hover:bg-[#0b665c] px-4 py-2.5 text-xs font-bold text-white"
             >
-              {lang === 'fr' ? 'Actualiser' : 'Refresh'}
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>{photoAnalyzed ? 'Relancer l’analyse' : 'Analyser mes photos'}</span>
             </button>
           </div>
-          <table className="w-full text-left text-sm min-w-[460px] tabular-nums">
-            <thead className="border-b border-[#E5EAF1] bg-[#F7F9FC] text-xs font-semibold text-[#14213D]">
-              <tr>
-                <th className="py-2.5 px-5">{lang === 'fr' ? 'Établissement' : 'Business'}</th>
-                <th className="py-2.5 px-4">{lang === 'fr' ? 'Position' : 'Rank'}</th>
-                <th className="py-2.5 px-4">{lang === 'fr' ? 'Note' : 'Rating'}</th>
-                <th className="py-2.5 px-4">{lang === 'fr' ? 'Avis' : 'Reviews'}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5EAF1] text-xs sm:text-sm">
-              {rows.map((r) => (
-                <tr key={r.name} className={r.isYou ? 'bg-[#F0FDFA]' : ''}>
-                  <td className="py-3 px-5 font-semibold text-[#14213D]">
-                    {r.name} {r.isYou && <span className="ml-1.5 text-[11px] font-medium text-[#0E7A6E]">({lang === 'fr' ? 'Vous' : 'You'})</span>}
-                  </td>
-                  <td className="py-3 px-4 font-mono-data font-bold text-[#0E7A6E]">{r.rank}</td>
-                  <td className="py-3 px-4 font-mono-data">{r.rating}</td>
-                  <td className="py-3 px-4 font-mono-data">{r.reviews}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
         </div>
+      )}
 
-        <div className="lg:col-span-5 rounded-2xl border border-[#E5EAF1] bg-white p-5 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-emerald-500" />
-              <h3 className="font-display text-base font-bold text-[#14213D]">
-                {lang === 'fr' ? 'Évolution de position' : 'Ranking Evolution'}
-              </h3>
-            </div>
-            <p className="mt-1 text-xs text-[#64748B]">
-              {lang === 'fr' ? 'De #8.2 à #3.4 en 30 jours (aperçu)' : 'From #8.2 to #3.4 in 30 days (preview)'}
-            </p>
-          </div>
-          <svg viewBox="0 0 600 155" className="w-full h-36 mt-4">
-            {[20, 75, 130].map((y, idx) => (
-              <g key={y}>
-                <line x1="30" y1={y} x2="570" y2={y} stroke="#E5EAF1" strokeDasharray="3 4" />
-                <text x="6" y={y + 4} fontSize="10" fill="#64748B" fontFamily="JetBrains Mono, monospace">
-                  #{idx === 0 ? 1 : idx === 1 ? 5 : 9}
-                </text>
-              </g>
+      {/* TAB 3: POSTS */}
+      {tab === 'posts' && (
+        <div className="space-y-4 tabular-nums">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {[
+              { label: 'Fréquence de publication', val: `${you.postsPerWeek}/sem.` },
+              { label: 'Dernier post', val: you.lastPostLabel },
+              { label: 'Posts avec image', val: '100%' },
+              { label: 'Posts avec bouton d’action', val: '50%' },
+            ].map((k) => (
+              <div key={k.label} className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-4">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">{k.label}</p>
+                <p className="mt-1.5 font-display text-2xl font-extrabold text-[#14213D] dark:text-white">{k.val}</p>
+              </div>
             ))}
-            <polyline
-              points={polyline}
-              fill="none"
-              stroke="#10B981"
-              strokeWidth="3.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <circle cx="570" cy={20 + ((3.4 - 1) / 9) * 110} r="5.5" fill="#10B981" />
-          </svg>
-          <div className="flex items-center justify-between text-[11px] text-[#64748B] font-mono-data">
-            <span>-30j · #8.2</span>
-            <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-              {lang === 'fr' ? 'Aujourd’hui · #3.4' : 'Today · #3.4'}
-            </span>
+          </div>
+
+          <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] overflow-x-auto">
+            <div className="px-5 py-3.5 border-b border-[#E5EAF1] dark:border-white/10">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">Comparaison avec vos concurrents</p>
+            </div>
+            <table className="w-full text-left text-xs min-w-[460px]">
+              <thead className="bg-[#F7F9FC] dark:bg-white/[0.03] text-[#64748B]">
+                <tr>
+                  <th className="py-2.5 px-5 font-semibold">Établissement</th>
+                  <th className="py-2.5 px-4 text-right font-semibold">Posts 30j</th>
+                  <th className="py-2.5 px-4 text-right font-semibold">Posts/semaine</th>
+                  <th className="py-2.5 px-5 text-right font-semibold">Dernier post</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E5EAF1] dark:divide-white/10">
+                {[you, ...competitors.slice(0, 4)].map((c) => (
+                  <tr key={c.id} className={c.isYou ? 'bg-[#ECFDF5]/60 dark:bg-[#072220]' : ''}>
+                    <td className="py-3 px-5 font-bold text-[#14213D] dark:text-white">
+                      {c.name} {c.isYou && <span className="text-[10px] text-[#0E7A6E]">(Vous)</span>}
+                    </td>
+                    <td className="py-3 px-4 text-right font-mono-data">{c.posts30d}</td>
+                    <td className="py-3 px-4 text-right font-mono-data">{c.postsPerWeek.toFixed(1)}</td>
+                    <td className="py-3 px-5 text-right text-[#64748B]">{c.lastPostLabel}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
-      </div>
+      )}
+
+      {/* TAB 4: HISTORIQUE (10 interactive SVG charts) */}
+      {tab === 'historique' && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] px-4 py-2.5 text-xs">
+            <span className="inline-flex items-center gap-1.5 text-[#64748B] font-semibold">
+              <Clock className="h-3.5 w-3.5" />
+              Période :
+            </span>
+            <div className="inline-flex gap-1">
+              {(['7j', '30j', '90j', 'Tout'] as const).map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setHistPeriod(p)}
+                  className={`rounded-lg px-3 py-1 font-bold ${histPeriod === p ? 'bg-[#0E7A6E] text-white' : 'text-[#64748B]'}`}
+                >
+                  {p}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <HistoryChart title="Évolution de la position" dates={dates} values={history.map((h) => h.position)} color="#10B981" invertY />
+            <HistoryChart title="Évolution des avis" dates={dates} values={history.map((h) => h.reviews)} color="#10B981" />
+            <HistoryChart title="Avis récents (30j)" dates={dates} values={history.map((h) => h.recent30d)} color="#7C3AED" />
+            <HistoryChart title="Vélocité des avis" dates={dates} values={history.map((h) => h.velocity)} color="#F97316" unit="/j" />
+            <HistoryChart title="Avis avec photos (30j)" dates={dates} values={history.map((h) => h.reviewsWithPhotos)} color="#06B6D4" />
+            <HistoryChart title="Note moy. récente (30j)" dates={dates} values={history.map((h) => h.recentRating)} color="#EC4899" unit="★" />
+            <HistoryChart title="Évolution de la note" dates={dates} values={history.map((h) => h.rating)} color="#F59E0B" unit="★" />
+            <HistoryChart title="Avis Local Guide (30j)" dates={dates} values={history.map((h) => h.localGuide30d)} color="#10B981" />
+            <HistoryChart title="Photos propriétaire" dates={dates} values={history.map((h) => h.ownerPhotos)} color="#3B82F6" />
+            <HistoryChart title="Posts (30 derniers jours)" dates={dates} values={history.map((h) => h.posts30d)} color="#0E7A6E" />
+          </div>
+        </div>
+      )}
+
+      {/* TAB 5: COMPARER CONCURRENTS (direct VS view) */}
+      {tab === 'comparer' && (
+        <CompetitorsIntelligenceView
+          lang={lang}
+          businessName={businessName}
+          initialMode="vs"
+          onAction={onAction}
+        />
+      )}
     </div>
   );
 }
@@ -179,9 +524,7 @@ export function PostsCalendarView({ lang, businessName, onAction }: ActionProps)
                 type="button"
                 onClick={() => setSelectedDay(day)}
                 className={`min-h-[62px] rounded-lg border p-1.5 text-left transition-colors flex flex-col justify-between ${
-                  active
-                    ? 'border-[#16B8A6] bg-[#F0FDFA]'
-                    : 'border-[#E5EAF1] hover:bg-[#F7F9FC]'
+                  active ? 'border-[#16B8A6] bg-[#F0FDFA]' : 'border-[#E5EAF1] hover:bg-[#F7F9FC]'
                 }`}
               >
                 <span className="font-mono-data text-[11px] font-semibold text-[#14213D]">{day}</span>
@@ -329,76 +672,15 @@ export function ReviewsInboxView({ lang, businessName, onAction }: ActionProps) 
   );
 }
 
-/* ── 4. COMPETITORS TRACKING ────────────────────────────────────────────── */
-export function CompetitorsView({ lang, onAction }: ActionProps) {
-  const gaps = [
-    { label: lang === 'fr' ? 'Réservation en ligne' : 'Online booking', count: '8/10' },
-    { label: lang === 'fr' ? 'Photos intérieures récentes' : 'Recent interior photos', count: '9/10' },
-    { label: lang === 'fr' ? 'FAQ services détaillés' : 'Detailed service FAQ', count: '6/10' },
-  ];
-
+/* ── 4. COMPETITORS TRACKING (delegates to full weekly intelligence + VS view) ── */
+export function CompetitorsView({ lang, businessName, onAction }: ActionProps) {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <div className="lg:col-span-7 rounded-2xl border border-[#E5EAF1] bg-white p-6 space-y-4">
-        <div className="flex items-center gap-2">
-          <Users className="h-4 w-4 text-[#16B8A6]" />
-          <h2 className="font-display text-base font-bold text-[#14213D]">
-            {lang === 'fr' ? 'Activité récente des concurrents (7j)' : 'Competitor Activity (7d)'}
-          </h2>
-        </div>
-        <div className="grid grid-cols-3 gap-3 tabular-nums">
-          <div className="rounded-xl bg-[#F7F9FC] border border-[#E5EAF1] p-4">
-            <p className="font-display text-2xl font-extrabold text-[#14213D]">+12</p>
-            <p className="text-xs text-[#64748B]">{lang === 'fr' ? 'avis reçus' : 'new reviews'}</p>
-          </div>
-          <div className="rounded-xl bg-[#F7F9FC] border border-[#E5EAF1] p-4">
-            <p className="font-display text-2xl font-extrabold text-[#14213D]">+5</p>
-            <p className="text-xs text-[#64748B]">{lang === 'fr' ? 'photos ajoutées' : 'photos added'}</p>
-          </div>
-          <div className="rounded-xl bg-[#F7F9FC] border border-[#E5EAF1] p-4">
-            <p className="font-display text-2xl font-extrabold text-[#14213D]">+2</p>
-            <p className="text-xs text-[#64748B]">{lang === 'fr' ? 'posts publiés' : 'posts published'}</p>
-          </div>
-        </div>
-        <div className="pt-2 divide-y divide-[#E5EAF1] text-xs sm:text-sm">
-          <div className="py-2.5 flex justify-between">
-            <span className="font-medium text-[#14213D]">{lang === 'fr' ? 'Le Studio Central' : 'Central Studio'}</span>
-            <span className="text-[#0E7A6E] font-mono-data">234 → 246 avis</span>
-          </div>
-          <div className="py-2.5 flex justify-between">
-            <span className="font-medium text-[#14213D]">{lang === 'fr' ? 'Atelier du Parc' : 'Parkside Atelier'}</span>
-            <span className="text-[#64748B] font-mono-data">+3 photos · +1 post</span>
-          </div>
-        </div>
-      </div>
-
-      <div className="lg:col-span-5 rounded-2xl border border-[#E5EAF1] bg-white p-6 space-y-4">
-        <div className="flex items-center gap-2">
-          <AlertCircle className="h-4 w-4 text-[#F4B942]" />
-          <h3 className="font-display text-base font-bold text-[#14213D]">
-            {lang === 'fr' ? 'Écarts à combler' : 'Gaps to close'}
-          </h3>
-        </div>
-        <div className="space-y-2.5">
-          {gaps.map((gap) => (
-            <div key={gap.label} className="rounded-xl border border-[#E5EAF1] bg-[#F7F9FC] p-3.5 flex items-center justify-between gap-3">
-              <div>
-                <p className="text-sm font-semibold text-[#14213D]">{gap.label}</p>
-                <p className="text-[11px] text-[#64748B]">
-                  {lang === 'fr' ? `Présent chez ${gap.count} concurrents` : `Used by ${gap.count} competitors`}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => onAction(lang === 'fr' ? `Correction ajoutée : ${gap.label}` : `Gap queued: ${gap.label}`, 'SEO')}
-                className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline shrink-0"
-              >
-                {lang === 'fr' ? 'Rattraper →' : 'Fix →'}
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
+    <CompetitorsIntelligenceView
+      lang={lang}
+      businessName={businessName}
+      onAction={onAction}
+    />
   );
 }
+
+export { TrendingUp };

@@ -1,427 +1,338 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Activity,
-  AlertCircle,
   CheckCircle2,
-  ClipboardCheck,
-  Image as ImageIcon,
-  Layers,
+  ChevronDown,
+  ChevronRight,
+  Clock,
+  Coins,
+  ExternalLink,
+  Grid,
   MapPin,
+  Play,
   Plus,
   RefreshCw,
+  Share2,
   SlidersHorizontal,
   Star,
   Trash2,
-  TrendingDown,
-  TrendingUp,
-  Users,
+  X,
 } from 'lucide-react';
 import type { LocalSeoClientState } from '../../types/rbac';
-import { getRankPinStyle } from '../../utils/geoGrid';
 import type { LocalSeoTabId } from './LocalSeoSuite';
+import {
+  buildInitialKeywords,
+  buildYouAndCompetitors,
+  gridCreditCost,
+  gridPointCount,
+  type ScanFreq,
+  type TrackedKeyword,
+} from './localSeoIntelligenceData';
 
-type PeriodKey = '7d' | '30d' | '90d';
-type ScanFrequency = 'daily' | 'weekly' | 'bimonthly' | 'monthly';
-type SpacingOption = '0.5' | '1' | '2.5' | '5' | '10';
-type DetailTab = 'actions' | 'competitors';
-
-interface KeywordConfig {
-  id: string;
-  keyword: string;
-  rings: number; // 2..5 (3 recommended)
-  spacingKm: SpacingOption; // 0.5 km (dense) -> 10 km (rural)
-  frequency: ScanFrequency;
-  scansCount: number; // >= 2 unlocks competitor evolution
-  lastScanAt: string;
-  locationLabel: string;
-}
-
-interface PriorityAction {
-  id: string;
-  title: string;
-  impact: 'Critique #1' | 'Élevé' | 'Moyen';
-  category: string;
-  done: boolean;
-  targetTab?: LocalSeoTabId;
-}
+type PeriodFilter = '7j' | '30j' | '90j' | 'Tout';
 
 interface LocalSeoOverviewPanelProps {
   state: LocalSeoClientState;
   auditScore: number;
+  credits?: number;
+  onAddCredits?: (delta: number) => void;
   onNavigateTab: (tab: LocalSeoTabId) => void;
+  onOpenMapWithKeyword?: (keyword: string, rings: number, spacingKm: number) => void;
   onLog?: (label: string, category?: 'SEO' | 'Posts' | 'Plateforme') => void;
 }
 
-const STORAGE_KEY = 'localboost_seo_overview_v1';
+const STORAGE_KEY = 'localboost_seo_overview_v2';
+const SPACING_STEPS = [0.1, 0.2, 0.3, 0.5, 0.6, 0.8, 1.0, 1.2, 1.5, 2, 3, 5, 10, 15, 20, 30];
 
-const FREQUENCY_LABELS: Record<ScanFrequency, { label: string; hint: string }> = {
-  daily: { label: 'Quotidienne', hint: 'Niche très concurrentielle' },
-  weekly: { label: 'Hebdomadaire', hint: 'Minimum recommandé' },
-  bimonthly: { label: 'Bi-mensuelle', hint: 'Zone modérée' },
-  monthly: { label: 'Mensuelle', hint: 'Suivi léger' },
-};
-
-const SPACING_OPTIONS: Array<{ value: SpacingOption; label: string; zone: string }> = [
-  { value: '0.5', label: '0.3 mi (0.5 km)', zone: 'Centre-ville dense' },
-  { value: '1', label: '0.6 mi (1 km)', zone: 'Urbain concurrentiel' },
-  { value: '2.5', label: '1.5 mi (2.5 km)', zone: 'Banlieue / métropole' },
-  { value: '5', label: '3.1 mi (5 km)', zone: 'Zone élargie' },
-  { value: '10', label: '6.2 mi (10 km)', zone: 'Zone rurale / faible densité' },
-];
-
-const INITIAL_KEYWORDS: KeywordConfig[] = [
-  {
-    id: 'kw-1',
-    keyword: 'plumber',
-    rings: 3,
-    spacingKm: '0.5',
-    frequency: 'daily',
-    scansCount: 2,
-    lastScanAt: new Date(Date.now() - 2 * 3600 * 1000).toISOString(),
-    locationLabel: 'Austin, TX · South Congress',
-  },
-  {
-    id: 'kw-2',
-    keyword: 'plumber austin tx',
-    rings: 3,
-    spacingKm: '1',
-    frequency: 'weekly',
-    scansCount: 1,
-    lastScanAt: new Date(Date.now() - 18 * 3600 * 1000).toISOString(),
-    locationLabel: 'Austin, TX · Downtown',
-  },
-  {
-    id: 'kw-3',
-    keyword: 'emergency plumber south congress',
-    rings: 3,
-    spacingKm: '1',
-    frequency: 'daily',
-    scansCount: 2,
-    lastScanAt: new Date(Date.now() - 6 * 3600 * 1000).toISOString(),
-    locationLabel: 'Austin, TX · South Congress',
-  },
-  {
-    id: 'kw-4',
-    keyword: 'water heater repair austin',
-    rings: 3,
-    spacingKm: '2.5',
-    frequency: 'weekly',
-    scansCount: 1,
-    lastScanAt: new Date(Date.now() - 36 * 3600 * 1000).toISOString(),
-    locationLabel: 'Austin, TX · South Austin',
-  },
-  {
-    id: 'kw-5',
-    keyword: 'leak detection soco',
-    rings: 3,
-    spacingKm: '0.5',
-    frequency: 'weekly',
-    scansCount: 2,
-    lastScanAt: new Date(Date.now() - 12 * 3600 * 1000).toISOString(),
-    locationLabel: 'Austin, TX · South Congress',
-  },
-];
-
-const INITIAL_ACTIONS: PriorityAction[] = [
-  {
-    id: 'act-1',
-    title: 'Aligner la catégorie principale GBP sur les 3 leaders locaux',
-    impact: 'Critique #1',
-    category: 'Catégories',
-    done: false,
-    targetTab: 'audit',
-  },
-  {
-    id: 'act-2',
-    title: 'Nettoyer les catégories secondaires et ajouter les services manquants',
-    impact: 'Élevé',
-    category: 'Services',
-    done: false,
-    targetTab: 'audit',
-  },
-  {
-    id: 'act-3',
-    title: 'Répondre aux avis clients récents avec mots-clés locaux naturels',
-    impact: 'Élevé',
-    category: 'Avis',
-    done: false,
-    targetTab: 'reviews',
-  },
-  {
-    id: 'act-4',
-    title: 'Publier 3 Google Posts cette semaine avec photos géolocalisées',
-    impact: 'Élevé',
-    category: 'Posts & photos',
-    done: false,
-    targetTab: 'posts',
-  },
-  {
-    id: 'act-5',
-    title: 'Vérifier la cohérence NAP sur les 120 annuaires locaux US',
-    impact: 'Moyen',
-    category: 'Citations',
-    done: true,
-    targetTab: 'citations',
-  },
-];
-
-const COMPETITOR_POOLS: Record<string, string[]> = {
-  plumber: ['Lone Star Pipe Pros', 'Austin Rapid Rooter', 'Capital City Plumbing', 'Barton Creek Drain'],
-  austin: ['ATX Emergency Plumbing', 'Hill Country Plumbers', 'Congress Ave Plumbing', 'River City Pipe Co.'],
-  emergency: ['24/7 SoCo Pipe Rescue', 'Midnight Drain Experts', 'FlashFlow Plumbing TX', 'Metro Urgent Rooter'],
-  water: ['Texas Tankless Pros', 'Austin HotWater Techs', 'ClearStream Heaters', 'Southside Boiler Co.'],
-  leak: ['Pinpoint Leak Austin', 'HydroScan TX', 'SlabLeak Specialists', 'SoCo Moisture Pros'],
-};
-
-function hashStr(str: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < str.length; i += 1) {
-    h ^= str.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return Math.abs(h);
+function formatSpacing(km: number): string {
+  return km < 1 ? `${Math.round(km * 1000)}m` : `${km}km`;
 }
 
-function getCompetitorsForKeyword(kw: KeywordConfig) {
-  const lower = kw.keyword.toLowerCase();
-  const poolKey = lower.includes('emergency')
-    ? 'emergency'
-    : lower.includes('water') || lower.includes('heater')
-    ? 'water'
-    : lower.includes('leak')
-    ? 'leak'
-    : lower.includes('austin')
-    ? 'austin'
-    : 'plumber';
-  const names = COMPETITOR_POOLS[poolKey];
-  const baseSeed = hashStr(`${kw.id}|${kw.keyword}|${kw.spacingKm}|${kw.rings}`);
-  return names.map((name, idx) => {
-    const r = ((baseSeed + idx * 71) % 100) / 100;
-    const rank = Number((1.2 + idx * 0.9 + r * 0.7).toFixed(1));
-    const prevDeltaRaw = (((baseSeed + idx * 37 + kw.scansCount * 19) % 19) - 9) / 10; // -0.9..+0.9
-    return {
-      name,
-      avgRank: rank,
-      delta: kw.scansCount >= 2 ? Number(prevDeltaRaw.toFixed(1)) : null,
-      rating: Number((4.5 + ((idx + baseSeed) % 5) * 0.1).toFixed(1)),
-      reviews: 64 + ((baseSeed + idx * 43) % 190),
-      photos: 22 + ((baseSeed + idx * 29) % 85),
-    };
-  });
+function freqLabel(freq: ScanFreq, customDays?: number): string {
+  if (freq === 'daily') return 'Quotidien';
+  if (freq === 'weekly') return 'Hebdomadaire';
+  if (freq === 'biweekly') return 'Bimensuel';
+  if (freq === 'monthly') return 'Mensuel';
+  if (freq === 'custom') return `Tous les ${customDays || 5}j`;
+  return 'En pause';
 }
 
-function buildRadialPoints(kw: KeywordConfig) {
-  const seed = hashStr(`${kw.id}|${kw.keyword}|${kw.rings}|${kw.spacingKm}|${kw.scansCount}`);
-  const points: Array<{ x: number; y: number; ring: number; rank: number }> = [];
-  const spacingFactor = Number(kw.spacingKm) >= 5 ? 1.25 : Number(kw.spacingKm) <= 0.5 ? 0.85 : 1;
-
-  // Center point
-  const centerRank = Math.max(1, Math.min(8, 1 + (seed % 3)));
-  points.push({ x: 160, y: 160, ring: 0, rank: centerRank });
-
-  for (let r = 1; r <= kw.rings; r += 1) {
-    const count = 8;
-    const radiusPx = (r / kw.rings) * 124;
-    for (let i = 0; i < count; i += 1) {
-      const angle = (i / count) * Math.PI * 2;
-      const noise = ((seed + r * 31 + i * 17) % 5) - 2;
-      const rawRank = 1 + r * 1.9 * spacingFactor + noise * 0.8 - Math.min(1.5, (kw.scansCount - 1) * 0.4);
-      const rank = Math.max(1, Math.min(20, Math.round(rawRank)));
-      points.push({
-        x: 160 + Math.cos(angle) * radiusPx,
-        y: 160 + Math.sin(angle) * radiusPx,
-        ring: r,
-        rank,
-      });
-    }
+function MiniSparkline({ values, color = '#10B981', invert = false }: { values: number[]; color?: string; invert?: boolean }) {
+  if (!values || values.length < 2) {
+    return <div className="h-[2px] w-16 rounded-full bg-emerald-500/40" />;
   }
-  return points;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = Math.max(0.1, max - min);
+  const pts = values
+    .map((v, i) => {
+      const x = (i / (values.length - 1)) * 68;
+      const norm = (v - min) / span;
+      const y = invert ? 3 + norm * 16 : 19 - norm * 16;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(' ');
+  return (
+    <svg viewBox="0 0 68 22" className="w-16 h-5 overflow-visible" aria-hidden="true">
+      <polyline
+        points={pts}
+        fill="none"
+        stroke={color}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function HealthRing({ score }: { score: number }) {
+  const r = 24;
+  const c = 2 * Math.PI * r;
+  const offset = c * (1 - Math.max(0, Math.min(100, score)) / 100);
+  const stroke = score >= 70 ? '#10B981' : score >= 45 ? '#16B8A6' : '#0E7A6E';
+  return (
+    <svg viewBox="0 0 60 60" className="h-14 w-14 shrink-0 -rotate-90">
+      <circle cx="30" cy="30" r={r} fill="none" stroke="#E5EAF1" strokeWidth="5" />
+      <circle
+        cx="30"
+        cy="30"
+        r={r}
+        fill="none"
+        stroke={stroke}
+        strokeWidth="5"
+        strokeLinecap="round"
+        strokeDasharray={c}
+        strokeDashoffset={offset}
+      />
+      <text
+        x="30"
+        y="35"
+        textAnchor="middle"
+        className="fill-[#14213D] dark:fill-white font-display font-extrabold text-[15px] rotate-90 origin-center"
+      >
+        {score}
+      </text>
+    </svg>
+  );
 }
 
 export function LocalSeoOverviewPanel({
   state,
   auditScore,
+  credits = 1200,
+  onAddCredits,
   onNavigateTab,
+  onOpenMapWithKeyword,
   onLog = () => {},
 }: LocalSeoOverviewPanelProps) {
-  const [period, setPeriod] = useState<PeriodKey>('30d');
-  const [detailTab, setDetailTab] = useState<DetailTab>('actions');
-  const [keywords, setKeywords] = useState<KeywordConfig[]>(() => {
+  const [period, setPeriod] = useState<PeriodFilter>('7j');
+  const [keywords, setKeywords] = useState<TrackedKeyword[]>(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw) as { keywords?: KeywordConfig[] };
-        if (Array.isArray(parsed.keywords) && parsed.keywords.length > 0) return parsed.keywords;
+        const parsed = JSON.parse(raw) as TrackedKeyword[];
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       }
     } catch {
       // ignore
     }
-    return INITIAL_KEYWORDS;
-  });
-  const [actions, setActions] = useState<PriorityAction[]>(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as { actions?: PriorityAction[] };
-        if (Array.isArray(parsed.actions) && parsed.actions.length > 0) return parsed.actions;
-      }
-    } catch {
-      // ignore
-    }
-    return INITIAL_ACTIONS;
+    return buildInitialKeywords(state.primaryKeyword);
   });
 
-  const [activeKwId, setActiveKwId] = useState<string>(keywords[0]?.id || 'kw-1');
-  const [newKwInput, setNewKwInput] = useState('');
-  const [editingMap, setEditingMap] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [addingOpen, setAddingOpen] = useState(false);
+  const [newKw, setNewKw] = useState('');
+  const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
+  const [menuSub, setMenuSub] = useState<'main' | 'freq' | 'hour'>('main');
+  const [customDaysInput, setCustomDaysInput] = useState(5);
+  const [editingGridKw, setEditingGridKw] = useState<TrackedKeyword | null>(null);
   const [draftRings, setDraftRings] = useState(3);
-  const [draftSpacing, setDraftSpacing] = useState<SpacingOption>('1');
-  const [draftFreq, setDraftFreq] = useState<ScanFrequency>('weekly');
-  const [refreshing, setRefreshing] = useState(false);
+  const [draftSpacingIdx, setDraftSpacingIdx] = useState(7);
+  const [scanningId, setScanningId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ keywords, actions }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(keywords));
     } catch {
       // ignore
     }
-  }, [keywords, actions]);
-
-  const activeKw = useMemo(
-    () => keywords.find((k) => k.id === activeKwId) || keywords[0],
-    [keywords, activeKwId],
-  );
+  }, [keywords]);
 
   useEffect(() => {
-    if (!activeKw) return;
-    setDraftRings(activeKw.rings);
-    setDraftSpacing(activeKw.spacingKm);
-    setDraftFreq(activeKw.frequency);
-  }, [activeKw]);
+    const onOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpenId(null);
+        setMenuSub('main');
+      }
+    };
+    document.addEventListener('mousedown', onOutside);
+    return () => document.removeEventListener('mousedown', onOutside);
+  }, []);
 
   const flash = (msg: string) => {
     setToast(msg);
     window.setTimeout(() => setToast(null), 2600);
   };
 
-  const radialPoints = useMemo(() => buildRadialPoints(activeKw), [activeKw]);
-  const avgRankActive = useMemo(
-    () => Number((radialPoints.reduce((acc, p) => acc + p.rank, 0) / Math.max(1, radialPoints.length)).toFixed(1)),
-    [radialPoints],
-  );
-  const top3Pct = useMemo(
-    () => Math.round((radialPoints.filter((p) => p.rank <= 3).length / Math.max(1, radialPoints.length)) * 100),
-    [radialPoints],
-  );
-  const competitors = useMemo(() => getCompetitorsForKeyword(activeKw), [activeKw]);
-
-  const completedActionsCount = actions.filter((a) => a.done).length;
-  const profileHealth = Math.min(
-    99,
-    Math.round(auditScore * 0.65 + top3Pct * 0.25 + (completedActionsCount / Math.max(1, actions.length)) * 18),
+  const { you, competitors } = useMemo(
+    () => buildYouAndCompetitors(state.businessName, state.city, state.primaryKeyword),
+    [state.businessName, state.city, state.primaryKeyword],
   );
 
-  const periodStats = useMemo(() => {
-    const mult = period === '7d' ? 1 : period === '30d' ? 3 : 7;
-    const baseReviews = 68 + state.reviewRequestsSent;
-    const basePhotos = 26 + state.weeklyPhotosPublished * 2;
-    return {
-      avgRankDelta: Number((0.4 * mult * 0.55).toFixed(1)),
-      reviewsTotal: baseReviews,
-      reviewsDelta: Math.round(4 * mult),
-      rating: 4.6,
-      ratingDelta: period === '7d' ? '+0.1' : period === '30d' ? '+0.2' : '+0.4',
-      photosTotal: basePhotos,
-      photosDelta: Math.round(3 * mult),
-      label: period === '7d' ? '7 jours' : period === '30d' ? '30 jours' : '90 jours',
-    };
-  }, [period, state.reviewRequestsSent, state.weeklyPhotosPublished]);
+  const scannedKeywords = keywords.filter((k) => k.avgRank !== null);
+  const avgRank = scannedKeywords.length
+    ? scannedKeywords.reduce((s, k) => s + (k.avgRank || 0), 0) / scannedKeywords.length
+    : 10.8;
+  const totalRefreshCost = keywords.reduce((s, k) => s + gridCreditCost(k.rings), 0);
 
-  const handleRefresh = () => {
-    setRefreshing(true);
-    window.setTimeout(() => {
-      setKeywords((prev) =>
-        prev.map((k) =>
-          k.id === activeKw.id
-            ? { ...k, scansCount: k.scansCount + 1, lastScanAt: new Date().toISOString() }
-            : k,
-        ),
-      );
-      setRefreshing(false);
-      flash(`Données et concurrents rafraîchis pour « ${activeKw.keyword} ».`);
-      onLog(`Rafraîchissement mot-clé « ${activeKw.keyword} » (scan #${activeKw.scansCount + 1})`, 'SEO');
-    }, 450);
-  };
+  const healthLabel = auditScore >= 70 ? 'Bon' : auditScore >= 45 ? 'Moyen' : 'Faible';
 
-  const handleAddKeyword = (e: FormEvent) => {
-    e.preventDefault();
-    const clean = newKwInput.trim();
+  const handleAddAndScan = () => {
+    const clean = newKw.trim();
     if (!clean) return;
-    const created: KeywordConfig = {
+    const created: TrackedKeyword = {
       id: `kw-${Date.now()}`,
       keyword: clean,
       rings: 3,
-      spacingKm: '1',
+      spacingKm: 1.2,
       frequency: 'weekly',
+      scanHour: 'Auto',
+      avgRank: Number((4.5 + (clean.length % 7) * 0.9).toFixed(1)),
+      prevAvgRank: Number((6.2 + (clean.length % 5) * 0.7).toFixed(1)),
       scansCount: 1,
-      lastScanAt: new Date().toISOString(),
-      locationLabel: state.city || 'Austin, TX · South Congress',
+      lastScanLabel: 'À l’instant',
+      nextScanLabel: 'dans 7 j',
+      trend: [8.4, 7.6, 6.9, 6.2, 5.8, 5.4, 4.9],
     };
-    setKeywords((prev) => [...prev, created]);
-    setActiveKwId(created.id);
-    setNewKwInput('');
-    flash(`Mot-clé « ${clean} » ajouté — lancez un 2ᵉ scan pour voir l’évolution des concurrents.`);
-    onLog(`Nouveau mot-clé suivi : « ${clean} »`, 'SEO');
+    setKeywords((prev) => [created, ...prev]);
+    setNewKw('');
+    setAddingOpen(false);
+    onAddCredits?.(-gridCreditCost(3));
+    flash(`Mot-clé « ${clean} » ajouté et scanné (99 crédits).`);
+    onLog(`Nouveau mot-clé scanné : ${clean}`, 'SEO');
   };
 
-  const handleDeleteKeyword = (id: string) => {
-    if (keywords.length <= 1) {
-      flash('Conservez au moins 1 mot-clé suivi.');
-      return;
-    }
-    const next = keywords.filter((k) => k.id !== id);
-    setKeywords(next);
-    if (activeKwId === id) setActiveKwId(next[0].id);
-  };
-
-  const handleSaveMapEdit = (asNewScan: boolean) => {
-    if (asNewScan) {
-      const clone: KeywordConfig = {
-        ...activeKw,
-        id: `kw-${Date.now()}`,
-        rings: draftRings,
-        spacingKm: draftSpacing,
-        frequency: draftFreq,
-        scansCount: 1,
-        lastScanAt: new Date().toISOString(),
-      };
-      setKeywords((prev) => [...prev, clone]);
-      setActiveKwId(clone.id);
-      flash(`Nouvelle carte créée pour « ${clone.keyword} » (${clone.rings} anneaux · ${clone.spacingKm} km).`);
-      onLog(`Nouvelle carte lancée : « ${clone.keyword} » (${clone.spacingKm} km)`, 'SEO');
-    } else {
+  const handleRefreshOne = (kw: TrackedKeyword) => {
+    const cost = gridCreditCost(kw.rings);
+    setScanningId(kw.id);
+    window.setTimeout(() => {
       setKeywords((prev) =>
-        prev.map((k) =>
-          k.id === activeKw.id
-            ? {
-                ...k,
-                rings: draftRings,
-                spacingKm: draftSpacing,
-                frequency: draftFreq,
-                scansCount: k.scansCount + 1,
-                lastScanAt: new Date().toISOString(),
-              }
-            : k,
-        ),
+        prev.map((item) => {
+          if (item.id !== kw.id) return item;
+          const prevRank = item.avgRank ?? 11.2;
+          const nextRank = Math.max(1, Number((prevRank - 0.6).toFixed(1)));
+          return {
+            ...item,
+            prevAvgRank: prevRank,
+            avgRank: nextRank,
+            scansCount: item.scansCount + 1,
+            lastScanLabel: 'À l’instant',
+            trend: [...item.trend.slice(-7), nextRank],
+          };
+        }),
       );
-      flash(`Carte mise à jour et rescan lancé pour « ${activeKw.keyword} ».`);
-    }
-    setEditingMap(false);
+      setScanningId(null);
+      onAddCredits?.(-cost);
+      flash(`Scan relancé pour « ${kw.keyword} » (${cost} crédits).`);
+      onLog(`Rescan mot-clé « ${kw.keyword} »`, 'SEO');
+    }, 650);
   };
 
-  const toggleAction = (id: string) => {
-    setActions((prev) => prev.map((a) => (a.id === id ? { ...a, done: !a.done } : a)));
+  const handleRefreshAll = () => {
+    setScanningId('all');
+    window.setTimeout(() => {
+      setKeywords((prev) =>
+        prev.map((item) => {
+          const base = item.avgRank ?? 10.4;
+          const next = Math.max(1, Number((base - 0.3).toFixed(1)));
+          return {
+            ...item,
+            prevAvgRank: item.avgRank ?? base,
+            avgRank: next,
+            scansCount: item.scansCount + 1,
+            lastScanLabel: 'À l’instant',
+            trend: [...item.trend.slice(-7), next],
+          };
+        }),
+      );
+      setScanningId(null);
+      onAddCredits?.(-totalRefreshCost);
+      flash(`Tous les mots-clés actualisés (${totalRefreshCost} crédits).`);
+      onLog(`Actualisation complète (${keywords.length} mots-clés)`, 'SEO');
+    }, 800);
+  };
+
+  const updateFreq = (id: string, freq: ScanFreq, customDays?: number) => {
+    setKeywords((prev) =>
+      prev.map((k) =>
+        k.id === id
+          ? {
+              ...k,
+              frequency: freq,
+              customDays: freq === 'custom' ? customDays || 5 : undefined,
+              nextScanLabel: freq === 'paused' ? 'En pause' : freq === 'daily' ? 'dans 24 h' : freq === 'weekly' ? 'dans 7 j' : freq === 'biweekly' ? 'dans 14 j' : freq === 'monthly' ? 'dans 30 j' : `dans ${customDays || 5} j`,
+            }
+          : k,
+      ),
+    );
+    setMenuOpenId(null);
+    setMenuSub('main');
+    flash(`Fréquence mise à jour : ${freqLabel(freq, customDays)}.`);
+  };
+
+  const updateHour = (id: string, hour: string) => {
+    setKeywords((prev) => prev.map((k) => (k.id === id ? { ...k, scanHour: hour } : k)));
+    setMenuOpenId(null);
+    setMenuSub('main');
+    flash(`Heure de scan définie sur ${hour}.`);
+  };
+
+  const deleteKeyword = (id: string) => {
+    setKeywords((prev) => prev.filter((k) => k.id !== id));
+    setMenuOpenId(null);
+    setMenuSub('main');
+    flash('Mot-clé supprimé.');
+  };
+
+  const openGridEditor = (kw: TrackedKeyword) => {
+    setEditingGridKw(kw);
+    setDraftRings(kw.rings);
+    const closestIdx = SPACING_STEPS.reduce(
+      (best, val, idx) => (Math.abs(val - kw.spacingKm) < Math.abs(SPACING_STEPS[best] - kw.spacingKm) ? idx : best),
+      0,
+    );
+    setDraftSpacingIdx(closestIdx);
+    setMenuOpenId(null);
+    setMenuSub('main');
+  };
+
+  const saveGridEditor = () => {
+    if (!editingGridKw) return;
+    const spacingKm = SPACING_STEPS[draftSpacingIdx];
+    setKeywords((prev) =>
+      prev.map((k) => (k.id === editingGridKw.id ? { ...k, rings: draftRings, spacingKm } : k)),
+    );
+    flash(`Grille mise à jour : ${draftRings} anneaux · ${formatSpacing(spacingKm)}.`);
+    onLog(`Grille modifiée pour « ${editingGridKw.keyword} » (${draftRings} anneaux)`, 'SEO');
+    setEditingGridKw(null);
+  };
+
+  const handleShare = () => {
+    const url = `${window.location.origin}/?report=${encodeURIComponent(state.businessName.toLowerCase().replace(/\s+/g, '-'))}`;
+    navigator.clipboard?.writeText(url).catch(() => {});
+    flash('Lien de rapport partageable copié !');
+    onLog(`Lien de rapport généré pour ${state.businessName}`, 'Plateforme');
+  };
+
+  const toggleAll = () => {
+    if (selectedIds.length === keywords.length) setSelectedIds([]);
+    else setSelectedIds(keywords.map((k) => k.id));
+  };
+
+  const toggleRow = (id: string) => {
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
   return (
@@ -433,476 +344,711 @@ export function LocalSeoOverviewPanel({
         </div>
       )}
 
-      {/* Top Bar: Profile Health + Period Switcher (7d / 30d / 90d) + Refresh */}
-      <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-5 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="relative h-16 w-16 rounded-2xl bg-[#ECFDF5] dark:bg-[#072220] border border-[#16B8A6]/35 flex flex-col items-center justify-center tabular-nums">
-            <span className="font-display text-2xl font-extrabold text-[#0E7A6E] dark:text-[#2DD4BF] leading-none">
-              {profileHealth}
+      {/* Business Header + Share Report + View Demo */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="font-display text-2xl font-extrabold text-[#14213D] dark:text-white tracking-tight">
+            {state.businessName}
+          </h2>
+          <p className="text-xs text-[#64748B] mt-0.5 flex flex-wrap items-center gap-1.5">
+            <MapPin className="h-3.5 w-3.5 text-[#16B8A6]" />
+            <span>{state.city}</span>
+            <span>·</span>
+            <span>{keywords.length} mots-clés suivis</span>
+            <span>·</span>
+            <span className="inline-flex items-center gap-1 font-mono-data text-[#0E7A6E] dark:text-[#2DD4BF] font-semibold">
+              <Coins className="h-3 w-3 text-[#F4B942]" />
+              {credits.toLocaleString('fr-FR')} crédits
             </span>
-            <span className="text-[9px] font-bold text-[#065F46] dark:text-teal-300 mt-0.5">/100</span>
-          </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="font-display text-lg font-extrabold text-[#14213D] dark:text-white">
-                Santé du profil LocalBoost
-              </h3>
-              <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300">
-                Aperçu pilote
-              </span>
-            </div>
-            <p className="text-xs text-[#64748B] mt-0.5">
-              Visibilité estimée sur Google Maps selon vos {keywords.length} mots-clés suivis, vos avis, votre note et vos photos.
-            </p>
-          </div>
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl border border-[#E5EAF1] dark:border-white/10 bg-[#F7F9FC] dark:bg-white/5 p-1">
-            {([
-              { id: '7d' as PeriodKey, label: '7 j' },
-              { id: '30d' as PeriodKey, label: '30 j' },
-              { id: '90d' as PeriodKey, label: '90 j' },
-            ]).map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => setPeriod(p.id)}
-                className={`rounded-lg px-3 py-1 text-xs font-bold transition-colors ${
-                  period === p.id
-                    ? 'bg-[#0E7A6E] text-white'
-                    : 'text-[#475569] dark:text-slate-300 hover:text-[#14213D]'
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
           <button
             type="button"
-            disabled={refreshing}
-            onClick={handleRefresh}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#14213D] dark:bg-[#16B8A6] px-3.5 py-2 text-xs font-bold text-white dark:text-[#04231f] hover:opacity-90 disabled:opacity-60"
+            onClick={handleShare}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5EAF1] dark:border-white/15 bg-white dark:bg-[#0B1426] px-3.5 py-2 text-xs font-bold text-[#14213D] dark:text-white hover:border-[#16B8A6] transition-colors"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-            <span>Rafraîchir</span>
+            <Share2 className="h-3.5 w-3.5 text-[#16B8A6]" />
+            <span>Partager le rapport</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigateTab('geogrid')}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5EAF1] dark:border-white/15 bg-white dark:bg-[#0B1426] px-3.5 py-2 text-xs font-bold text-[#14213D] dark:text-white hover:border-[#16B8A6] transition-colors"
+          >
+            <Play className="h-3.5 w-3.5 text-[#0E7A6E]" />
+            <span>Ouvrir la carte</span>
           </button>
         </div>
       </div>
 
-      {/* 4 Trend KPI Cards driven by 7d / 30d / 90d */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
-        <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-4">
-          <div className="flex items-center justify-between text-[11px] font-semibold text-[#64748B]">
-            <span>Position moyenne</span>
-            <MapPin className="h-3.5 w-3.5 text-[#0E7A6E]" />
+      {/* 5 KPI Strip + Profile Health Ring */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 tabular-nums">
+        {/* Santé du profil */}
+        <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-4 flex items-center gap-3">
+          <HealthRing score={auditScore} />
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">Santé du profil</p>
+            <p className="font-display text-sm font-extrabold text-[#14213D] dark:text-white mt-0.5">{healthLabel}</p>
           </div>
-          <p className="mt-1.5 font-display text-3xl font-extrabold text-[#0E7A6E] dark:text-[#2DD4BF]">
-            #{avgRankActive.toFixed(1)}
-          </p>
-          <p className="mt-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-            <TrendingUp className="h-3 w-3" />
-            <span>+{periodStats.avgRankDelta} places sur {periodStats.label}</span>
+        </div>
+
+        {/* Rang moyen */}
+        <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-4 flex flex-col justify-between">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">Rang moyen</p>
+          <div className="flex items-baseline gap-1.5 mt-1">
+            <span className="font-display text-xl font-extrabold text-[#14213D] dark:text-white">#{avgRank.toFixed(1)}</span>
+            <span className="text-[10px] font-bold text-rose-500">−2.7</span>
+          </div>
+          <div className="my-1">
+            <MiniSparkline values={[5.4, 5.6, 5.8, 6.2, 7.1, 8.1]} color="#EF4444" invert />
+          </div>
+          <p className="text-[10px] text-[#64748B]">
+            Moy. <strong className="text-rose-500">#7.0</strong> · Top <strong className="text-[#0E7A6E]">#1.9</strong>
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-4">
-          <div className="flex items-center justify-between text-[11px] font-semibold text-[#64748B]">
-            <span>Avis clients</span>
-            <Activity className="h-3.5 w-3.5 text-emerald-500" />
+        {/* Avis */}
+        <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-4 flex flex-col justify-between">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">Avis</p>
+          <div className="flex items-baseline gap-1.5 mt-1">
+            <span className="font-display text-xl font-extrabold text-[#14213D] dark:text-white">{you.reviews}</span>
+            <span className="text-[10px] font-bold text-emerald-600">+{you.reviewsDelta}</span>
           </div>
-          <p className="mt-1.5 font-display text-3xl font-extrabold text-[#14213D] dark:text-white">
-            {periodStats.reviewsTotal}
-          </p>
-          <p className="mt-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-            +{periodStats.reviewsDelta} nouveaux avis ({periodStats.label})
+          <div className="my-1">
+            <MiniSparkline values={[122, 125, 130, 136, 145, you.reviews]} color="#10B981" />
+          </div>
+          <p className="text-[10px] text-[#64748B]">
+            Moy. <strong>189</strong> · Top <strong>312</strong>
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-4">
-          <div className="flex items-center justify-between text-[11px] font-semibold text-[#64748B]">
-            <span>Note moyenne</span>
-            <Star className="h-3.5 w-3.5 text-amber-500" />
+        {/* Note */}
+        <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-4 flex flex-col justify-between">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">Note</p>
+          <div className="flex items-baseline gap-1 mt-1">
+            <span className="font-display text-xl font-extrabold text-[#14213D] dark:text-white">{you.rating.toFixed(1)}</span>
+            <Star className="h-3.5 w-3.5 text-amber-400 fill-amber-400" />
           </div>
-          <p className="mt-1.5 font-display text-3xl font-extrabold text-[#14213D] dark:text-white">
-            {periodStats.rating.toFixed(1)}★
-          </p>
-          <p className="mt-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-            {periodStats.ratingDelta} étoile sur {periodStats.label}
+          <div className="my-2">
+            <div className="h-[2px] w-full rounded-full bg-emerald-500/45" />
+          </div>
+          <p className="text-[10px] text-[#64748B]">
+            Moy. <strong className="text-rose-500">4.2</strong> · Top <strong className="text-[#0E7A6E]">4.8</strong>
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-4">
-          <div className="flex items-center justify-between text-[11px] font-semibold text-[#64748B]">
-            <span>Photos publiées</span>
-            <ImageIcon className="h-3.5 w-3.5 text-indigo-500" />
+        {/* Photos */}
+        <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-4 flex flex-col justify-between">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">Photos</p>
+          <div className="flex items-baseline gap-1.5 mt-1">
+            <span className="font-display text-xl font-extrabold text-[#14213D] dark:text-white">{you.photos}</span>
+            <span className="text-[10px] font-semibold text-[#64748B]">0</span>
           </div>
-          <p className="mt-1.5 font-display text-3xl font-extrabold text-[#14213D] dark:text-white">
-            {periodStats.photosTotal}
+          <div className="my-2">
+            <div className="h-[2px] w-full rounded-full bg-emerald-500/45" />
+          </div>
+          <p className="text-[10px] text-[#64748B]">
+            Moy. <strong>28</strong> · Top <strong>58</strong>
           </p>
-          <p className="mt-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
-            +{periodStats.photosDelta} photos ajoutées ({periodStats.label})
+        </div>
+
+        {/* Posts (30J) */}
+        <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-4 flex flex-col justify-between">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">Posts (30j)</p>
+          <div className="flex items-baseline gap-1.5 mt-1">
+            <span className="font-display text-xl font-extrabold text-[#14213D] dark:text-white">{you.posts30d}</span>
+            <span className="text-[10px] font-semibold text-[#64748B]">0</span>
+          </div>
+          <div className="my-2">
+            <div className="h-[2px] w-full rounded-full bg-emerald-500/45" />
+          </div>
+          <p className="text-[10px] text-[#64748B]">
+            Moy. <strong>3</strong> · Top <strong>8</strong>
           </p>
         </div>
       </div>
 
-      {/* Keyword Tracker Bar (5 recommended by default + add/remove) */}
-      <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* Suivi des mots-clés Table */}
+      <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] overflow-visible">
+        <div className="p-4 sm:p-5 border-b border-[#E5EAF1] dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h4 className="font-display text-sm font-extrabold text-[#14213D] dark:text-white">
-              Mots-clés suivis ({keywords.length})
-            </h4>
-            <p className="text-[11px] text-[#64748B]">
-              5 mots-clés rentables recommandés en moyenne. Chaque mot-clé affiche sa propre carte et ses propres concurrents.
-            </p>
-          </div>
-          <form onSubmit={handleAddKeyword} className="flex items-center gap-1.5">
-            <input
-              type="text"
-              value={newKwInput}
-              onChange={(e) => setNewKwInput(e.target.value)}
-              placeholder="Ajouter (ex. plumber austin)…"
-              className="w-48 sm:w-56 rounded-lg border border-[#E5EAF1] dark:border-white/15 bg-white dark:bg-[#0B1426] px-3 py-1.5 text-xs text-[#14213D] dark:text-white"
-            />
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1 rounded-lg bg-[#0E7A6E] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#0b665c]"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>Ajouter</span>
-            </button>
-          </form>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          {keywords.map((kw) => {
-            const active = kw.id === activeKw.id;
-            return (
-              <div
-                key={kw.id}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  active
-                    ? 'border-[#0E7A6E] bg-[#ECFDF5] dark:bg-[#072220] text-[#065F46] dark:text-[#2DD4BF]'
-                    : 'border-[#E5EAF1] dark:border-white/10 bg-[#F7F9FC] dark:bg-white/5 text-[#334155] dark:text-slate-300'
-                }`}
-              >
-                <button type="button" onClick={() => setActiveKwId(kw.id)} className="text-left flex items-center gap-1.5">
-                  <span>{kw.keyword}</span>
-                  <span className="rounded bg-black/5 dark:bg-white/10 px-1.5 py-0.5 text-[10px] font-bold">
-                    {kw.rings} ann. · {kw.spacingKm} km
-                  </span>
-                </button>
-                {keywords.length > 1 && (
-                  <button
-                    type="button"
-                    aria-label={`Supprimer ${kw.keyword}`}
-                    onClick={() => handleDeleteKeyword(kw.id)}
-                    className="text-[#94A3B8] hover:text-rose-500 ml-0.5"
-                  >
-                    <Trash2 className="h-3 w-3" />
-                  </button>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Main Split: Radial Ring Map + Map Editor | Actions Prioritaires / Concurrents */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left: Concentric radial ring map + Frequency / Spacing editor */}
-        <div className="lg:col-span-6 rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-5 space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h3 className="font-display text-base font-extrabold text-[#14213D] dark:text-white">
-                Carte radiale — « {activeKw.keyword} »
-              </h3>
-              <p className="text-[11px] text-[#64748B]">
-                {activeKw.locationLabel} · {activeKw.rings} anneaux ({radialPoints.length} pts) · espacement {activeKw.spacingKm} km · suivi {FREQUENCY_LABELS[activeKw.frequency].label.toLowerCase()}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setEditingMap((v) => !v)}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#E5EAF1] dark:border-white/15 px-2.5 py-1.5 text-[11px] font-bold text-[#14213D] dark:text-white hover:border-[#0E7A6E]"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5 text-[#0E7A6E]" />
-              <span>Modifier la carte</span>
-            </button>
+            <h3 className="font-display text-base font-extrabold text-[#14213D] dark:text-white">
+              Suivi des mots-clés{' '}
+              <span className="font-normal text-xs text-[#64748B]">· {keywords.length} mots-clés</span>
+            </h3>
           </div>
 
-          {editingMap && (
-            <div className="rounded-xl border border-[#16B8A6]/40 bg-[#ECFDF5]/60 dark:bg-[#072220]/70 p-3.5 space-y-3 text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div>
-                  <label className="block font-bold text-[#14213D] dark:text-white mb-1">Anneaux</label>
-                  <select
-                    value={draftRings}
-                    onChange={(e) => setDraftRings(Number(e.target.value))}
-                    className="w-full rounded-lg border border-[#E5EAF1] dark:border-white/15 bg-white dark:bg-[#0B1426] px-2.5 py-1.5"
-                  >
-                    <option value={2}>2 anneaux (17 pts)</option>
-                    <option value={3}>3 anneaux (25 pts · recommandé)</option>
-                    <option value={4}>4 anneaux (33 pts)</option>
-                    <option value={5}>5 anneaux (41 pts)</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block font-bold text-[#14213D] dark:text-white mb-1">Espacement</label>
-                  <select
-                    value={draftSpacing}
-                    onChange={(e) => setDraftSpacing(e.target.value as SpacingOption)}
-                    className="w-full rounded-lg border border-[#E5EAF1] dark:border-white/15 bg-white dark:bg-[#0B1426] px-2.5 py-1.5"
-                  >
-                    {SPACING_OPTIONS.map((o) => (
-                      <option key={o.value} value={o.value}>
-                        {o.label} — {o.zone}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block font-bold text-[#14213D] dark:text-white mb-1">Fréquence</label>
-                  <select
-                    value={draftFreq}
-                    onChange={(e) => setDraftFreq(e.target.value as ScanFrequency)}
-                    className="w-full rounded-lg border border-[#E5EAF1] dark:border-white/15 bg-white dark:bg-[#0B1426] px-2.5 py-1.5"
-                  >
-                    {(Object.keys(FREQUENCY_LABELS) as ScanFrequency[]).map((f) => (
-                      <option key={f} value={f}>
-                        {FREQUENCY_LABELS[f].label} ({FREQUENCY_LABELS[f].hint})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Period Filter */}
+            <div className="inline-flex rounded-lg border border-[#E5EAF1] dark:border-white/10 bg-[#F7F9FC] dark:bg-white/5 p-0.5 text-xs">
+              {(['7j', '30j', '90j', 'Tout'] as PeriodFilter[]).map((p) => (
                 <button
+                  key={p}
                   type="button"
-                  onClick={() => handleSaveMapEdit(false)}
-                  className="rounded-lg border border-[#0E7A6E] bg-white dark:bg-transparent px-3 py-1.5 font-bold text-[#0E7A6E]"
-                >
-                  Appliquer sur cette carte
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSaveMapEdit(true)}
-                  className="rounded-lg bg-[#0E7A6E] px-3 py-1.5 font-bold text-white hover:bg-[#0b665c]"
-                >
-                  Lancer comme nouvelle carte
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Concentric Ring SVG */}
-          <div className="relative rounded-xl border border-[#E5EAF1] dark:border-white/10 bg-[#EAECE6] dark:bg-[#0D1A30] p-3">
-            <svg viewBox="0 0 320 320" className="w-full max-w-[330px] mx-auto block">
-              {Array.from({ length: activeKw.rings }, (_, idx) => {
-                const rPx = ((idx + 1) / activeKw.rings) * 124;
-                return (
-                  <circle
-                    key={idx}
-                    cx="160"
-                    cy="160"
-                    r={rPx}
-                    fill="none"
-                    stroke="#0E7A6E"
-                    strokeOpacity="0.28"
-                    strokeDasharray="4 4"
-                    strokeWidth="1.2"
-                  />
-                );
-              })}
-              {radialPoints.map((pt, idx) => {
-                const st = getRankPinStyle(pt.rank);
-                return (
-                  <g key={idx}>
-                    <circle cx={pt.x} cy={pt.y} r={pt.ring === 0 ? 13 : 11} fill={st.fill} stroke="#FFFFFF" strokeWidth="1.5" />
-                    <text
-                      x={pt.x}
-                      y={pt.y + 4}
-                      textAnchor="middle"
-                      fontSize="9.5"
-                      fontWeight="700"
-                      fill={st.text}
-                    >
-                      {pt.rank}
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-[#334155] dark:text-slate-300 tabular-nums px-1">
-              <span>Top 3 : <strong className="text-[#0E7A6E]">{top3Pct}%</strong></span>
-              <span>Scans effectués : <strong>{activeKw.scansCount}</strong></span>
-              <button
-                type="button"
-                onClick={() => onNavigateTab('geogrid')}
-                className="text-[#0E7A6E] dark:text-[#2DD4BF] hover:underline font-bold"
-              >
-                Ouvrir grille 49 pts →
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Right: Dual Tab — Actions prioritaires & Activité des concurrents */}
-        <div className="lg:col-span-6 rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-5 flex flex-col space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex rounded-xl border border-[#E5EAF1] dark:border-white/10 bg-[#F7F9FC] dark:bg-white/5 p-1">
-              <button
-                type="button"
-                onClick={() => setDetailTab('actions')}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
-                  detailTab === 'actions'
-                    ? 'bg-[#14213D] text-white dark:bg-[#16B8A6] dark:text-[#04231f]'
-                    : 'text-[#475569] dark:text-slate-300'
-                }`}
-              >
-                <ClipboardCheck className="h-3.5 w-3.5" />
-                <span>Actions prioritaires ({actions.filter((a) => !a.done).length})</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setDetailTab('competitors')}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
-                  detailTab === 'competitors'
-                    ? 'bg-[#14213D] text-white dark:bg-[#16B8A6] dark:text-[#04231f]'
-                    : 'text-[#475569] dark:text-slate-300'
-                }`}
-              >
-                <Users className="h-3.5 w-3.5" />
-                <span>Concurrents · « {activeKw.keyword} »</span>
-              </button>
-            </div>
-          </div>
-
-          {detailTab === 'actions' ? (
-            <div className="space-y-2.5 flex-1">
-              <p className="text-[11px] text-[#64748B]">
-                Votre feuille de route issue de l’audit SEO local : cochez les actions réalisées pour suivre la progression de votre fiche.
-              </p>
-              {actions.map((act) => (
-                <div
-                  key={act.id}
-                  className={`rounded-xl border p-3 flex items-start justify-between gap-3 transition-colors ${
-                    act.done
-                      ? 'border-emerald-500/25 bg-emerald-50/40 dark:bg-emerald-950/15'
-                      : 'border-[#E5EAF1] dark:border-white/10 bg-[#FAFCFB] dark:bg-white/[0.02]'
+                  onClick={() => setPeriod(p)}
+                  className={`rounded-md px-2.5 py-1 font-bold transition-colors ${
+                    period === p
+                      ? 'bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]'
+                      : 'text-[#64748B] hover:text-[#14213D] dark:hover:text-white'
                   }`}
                 >
-                  <button
-                    type="button"
-                    onClick={() => toggleAction(act.id)}
-                    className="flex items-start gap-2.5 text-left min-w-0 flex-1"
-                  >
-                    <span
-                      className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
-                        act.done
-                          ? 'border-emerald-500 bg-emerald-500 text-white'
-                          : 'border-[#CBD5E1] bg-white dark:bg-transparent'
-                      }`}
-                    >
-                      {act.done && <CheckCircle2 className="h-3 w-3" />}
-                    </span>
-                    <div className="min-w-0">
-                      <p className={`text-xs font-bold ${act.done ? 'line-through text-[#64748B]' : 'text-[#14213D] dark:text-white'}`}>
-                        {act.title}
-                      </p>
-                      <div className="mt-1 flex items-center gap-2 text-[10px]">
-                        <span
-                          className={`rounded px-1.5 py-0.5 font-extrabold ${
-                            act.impact === 'Critique #1'
-                              ? 'bg-rose-500/15 text-rose-600'
-                              : act.impact === 'Élevé'
-                              ? 'bg-amber-500/15 text-amber-700'
-                              : 'bg-sky-500/15 text-sky-700'
-                          }`}
-                        >
-                          {act.impact}
-                        </span>
-                        <span className="text-[#64748B] font-medium">{act.category}</span>
-                      </div>
-                    </div>
-                  </button>
-                  {act.targetTab && (
-                    <button
-                      type="button"
-                      onClick={() => onNavigateTab(act.targetTab!)}
-                      className="shrink-0 text-[11px] font-bold text-[#0E7A6E] hover:underline"
-                    >
-                      Ouvrir →
-                    </button>
-                  )}
-                </div>
+                  {p}
+                </button>
               ))}
             </div>
-          ) : (
-            <div className="space-y-3 flex-1">
-              <div className="flex items-center gap-2 text-[11px] text-[#64748B]">
-                <Layers className="h-3.5 w-3.5 text-[#0E7A6E]" />
-                <span>
-                  Concurrents spécifiques au mot-clé <strong>« {activeKw.keyword} »</strong> (différents d’un mot-clé à l’autre).
-                </span>
-              </div>
 
-              {activeKw.scansCount < 2 && (
-                <div className="rounded-xl border border-amber-400/60 bg-amber-50 dark:bg-amber-950/25 p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div className="flex items-start gap-2 text-amber-900 dark:text-amber-200 max-w-sm">
-                    <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                    <span>
-                      <strong>1 seul scan effectué.</strong> Lancez au moins <strong>2 scans</strong> pour afficher la hausse ou la baisse des concurrents.
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleRefresh}
-                    className="rounded-lg bg-amber-600 px-3 py-1.5 font-bold text-white hover:bg-amber-700"
-                  >
-                    Lancer le 2ᵉ scan
-                  </button>
-                </div>
-              )}
+            <button
+              type="button"
+              onClick={() => setAddingOpen((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5EAF1] dark:border-white/15 px-3 py-1.5 text-xs font-bold text-[#14213D] dark:text-white hover:border-[#16B8A6]"
+            >
+              <Plus className="h-3.5 w-3.5 text-[#16B8A6]" />
+              <span>Ajouter un mot-clé</span>
+            </button>
 
-              <div className="space-y-2.5 tabular-nums">
-                {competitors.map((c, idx) => (
-                  <div
-                    key={c.name}
-                    className="rounded-xl border border-[#E5EAF1] dark:border-white/10 p-3 flex items-center justify-between gap-3"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-[#14213D] dark:text-white truncate">
-                        {idx + 1}. {c.name}
+            <button
+              type="button"
+              disabled={scanningId === 'all'}
+              onClick={handleRefreshAll}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0E7A6E] hover:bg-[#0b665c] px-3 py-1.5 text-xs font-bold text-white disabled:opacity-60"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${scanningId === 'all' ? 'animate-spin' : ''}`} />
+              <span>Tout rafraîchir</span>
+              <span className="rounded bg-white/15 px-1.5 py-0.5 font-mono-data text-[10px]">
+                {totalRefreshCost}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* Inline Add Keyword Row */}
+        {addingOpen && (
+          <div className="px-5 py-3.5 bg-[#ECFDF5]/60 dark:bg-[#072220]/60 border-b border-[#16B8A6]/30 flex flex-wrap items-center gap-2.5">
+            <input
+              type="text"
+              value={newKw}
+              onChange={(e) => setNewKw(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleAddAndScan();
+              }}
+              placeholder="Ex. nettoyage de vitres versailles"
+              className="flex-1 min-w-[220px] rounded-lg border border-[#16B8A6]/40 bg-white dark:bg-[#0B1426] px-3.5 py-2 text-xs text-[#14213D] dark:text-white focus:outline-none focus:border-[#0E7A6E]"
+            />
+            <button
+              type="button"
+              onClick={handleAddAndScan}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-bold text-[#052E16] hover:bg-emerald-400"
+            >
+              <Play className="h-3.5 w-3.5" />
+              <span>Ajouter et scanner (99 crédits)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAddingOpen(false);
+                setNewKw('');
+              }}
+              className="rounded-lg border border-[#E5EAF1] dark:border-white/15 px-3 py-2 text-xs font-semibold text-[#64748B]"
+            >
+              Annuler
+            </button>
+          </div>
+        )}
+
+        {/* Table */}
+        <div className="overflow-x-auto">
+          <table className="w-full text-left min-w-[820px]">
+            <thead className="border-b border-[#E5EAF1] dark:border-white/10 bg-[#F7F9FC] dark:bg-white/[0.03] text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
+              <tr>
+                <th className="py-2.5 pl-5 pr-2 w-8">
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.length === keywords.length && keywords.length > 0}
+                    onChange={toggleAll}
+                    className="rounded accent-[#0E7A6E]"
+                  />
+                </th>
+                <th className="py-2.5 px-3">Mot-clé</th>
+                <th className="py-2.5 px-3">Rang moyen</th>
+                <th className="py-2.5 px-3">Δ</th>
+                <th className="py-2.5 px-3">Tendance</th>
+                <th className="py-2.5 px-3">Suivi auto</th>
+                <th className="py-2.5 pr-5 pl-3 text-right">Gérer</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E5EAF1] dark:divide-white/10 text-xs tabular-nums">
+              {keywords.map((kw) => {
+                const delta =
+                  kw.avgRank !== null && kw.prevAvgRank !== null
+                    ? Number((kw.prevAvgRank - kw.avgRank).toFixed(1))
+                    : null;
+                const cost = gridCreditCost(kw.rings);
+                const isMenuOpen = menuOpenId === kw.id;
+                const isScanning = scanningId === kw.id || scanningId === 'all';
+
+                return (
+                  <tr key={kw.id} className="hover:bg-[#F7F9FC]/70 dark:hover:bg-white/[0.02] transition-colors">
+                    <td className="py-3.5 pl-5 pr-2">
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.includes(kw.id)}
+                        onChange={() => toggleRow(kw.id)}
+                        className="rounded accent-[#0E7A6E]"
+                      />
+                    </td>
+                    <td className="py-3.5 px-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-bold text-[#14213D] dark:text-white">{kw.keyword}</span>
+                        <span className="rounded-md bg-[#F1F5F9] dark:bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-[#64748B] dark:text-slate-300">
+                          {kw.rings} anneaux · {formatSpacing(kw.spacingKm)}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#64748B] mt-0.5">
+                        Dernier : {kw.lastScanLabel}
                       </p>
-                      <p className="text-[11px] text-[#64748B]">
-                        {c.rating.toFixed(1)}★ ({c.reviews} avis) · {c.photos} photos
-                      </p>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <p className="font-display text-sm font-extrabold text-[#0E7A6E]">#{c.avgRank.toFixed(1)}</p>
-                      {c.delta === null ? (
-                        <p className="text-[10px] font-semibold text-[#94A3B8]">2 scans requis</p>
-                      ) : c.delta > 0 ? (
-                        <p className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-600">
-                          <TrendingUp className="h-3 w-3" /> +{c.delta.toFixed(1)}
-                        </p>
-                      ) : c.delta < 0 ? (
-                        <p className="inline-flex items-center gap-0.5 text-[10px] font-bold text-rose-600">
-                          <TrendingDown className="h-3 w-3" /> {c.delta.toFixed(1)}
-                        </p>
+                    </td>
+                    <td className="py-3.5 px-3 font-mono-data">
+                      {kw.avgRank === null ? (
+                        <span className="text-[#94A3B8]">Pas de scan</span>
+                      ) : kw.prevAvgRank !== null && kw.prevAvgRank !== kw.avgRank ? (
+                        <span>
+                          <span className="text-[#94A3B8]">#{kw.prevAvgRank.toFixed(1)} → </span>
+                          <strong className="text-[#14213D] dark:text-white">#{kw.avgRank.toFixed(1)}</strong>
+                        </span>
                       ) : (
-                        <p className="text-[10px] font-bold text-[#64748B]">Stable</p>
+                        <strong className="text-[#14213D] dark:text-white">#{kw.avgRank.toFixed(1)}</strong>
                       )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+                    </td>
+                    <td className="py-3.5 px-3 font-mono-data font-bold">
+                      {delta === null ? (
+                        <span className="text-[#94A3B8]">—</span>
+                      ) : delta > 0 ? (
+                        <span className="text-emerald-600">↗ +{delta.toFixed(1)}</span>
+                      ) : delta < 0 ? (
+                        <span className="text-rose-500">↘ {delta.toFixed(1)}</span>
+                      ) : (
+                        <span className="text-[#64748B]">— 0.0</span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-3">
+                      <MiniSparkline
+                        values={kw.trend}
+                        color={delta !== null && delta < 0 ? '#EF4444' : '#10B981'}
+                        invert
+                      />
+                    </td>
+                    <td className="py-3.5 px-3">
+                      <p
+                        className={`font-bold ${
+                          kw.frequency === 'paused'
+                            ? 'text-[#64748B]'
+                            : 'text-[#0E7A6E] dark:text-[#2DD4BF]'
+                        }`}
+                      >
+                        {freqLabel(kw.frequency, kw.customDays)}
+                      </p>
+                      {kw.frequency !== 'paused' && (
+                        <p className="text-[10px] text-[#64748B]">Prochain : {kw.nextScanLabel}</p>
+                      )}
+                    </td>
+                    <td className="py-3.5 pr-5 pl-3">
+                      <div className="flex items-center justify-end gap-1.5 relative">
+                        {/* Gérer Popover */}
+                        <div className="relative" ref={isMenuOpen ? menuRef : undefined}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMenuOpenId(isMenuOpen ? null : kw.id);
+                              setMenuSub('main');
+                            }}
+                            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold transition-colors ${
+                              isMenuOpen
+                                ? 'bg-[#14213D] text-white border-[#14213D]'
+                                : 'border-[#E5EAF1] dark:border-white/15 text-[#14213D] dark:text-white hover:border-[#16B8A6]'
+                            }`}
+                          >
+                            <SlidersHorizontal className="h-3 w-3" />
+                            <span>Gérer</span>
+                            <ChevronDown className="h-3 w-3" />
+                          </button>
+
+                          {isMenuOpen && (
+                            <div className="absolute right-0 top-full mt-1.5 z-40 w-60 rounded-xl border border-[#E5EAF1] dark:border-white/15 bg-white dark:bg-[#0F1B33] p-1.5 shadow-2xl text-left">
+                              {menuSub === 'main' && (
+                                <div className="space-y-0.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => openGridEditor(kw)}
+                                    className="w-full flex items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold text-[#14213D] dark:text-white hover:bg-[#F7F9FC] dark:hover:bg-white/10"
+                                  >
+                                    <span className="inline-flex items-center gap-2">
+                                      <Grid className="h-3.5 w-3.5 text-[#0E7A6E]" />
+                                      Modifier la carte
+                                    </span>
+                                    <span className="text-[10px] text-[#64748B]">
+                                      {kw.rings}a · {formatSpacing(kw.spacingKm)}
+                                    </span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setMenuSub('freq')}
+                                    className="w-full flex items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold text-[#14213D] dark:text-white hover:bg-[#F7F9FC] dark:hover:bg-white/10"
+                                  >
+                                    <span className="inline-flex items-center gap-2">
+                                      <Clock className="h-3.5 w-3.5 text-[#0E7A6E]" />
+                                      Fréquence de suivi
+                                    </span>
+                                    <span className="inline-flex items-center gap-1 text-[10px] text-[#64748B]">
+                                      {freqLabel(kw.frequency, kw.customDays)}
+                                      <ChevronRight className="h-3 w-3" />
+                                    </span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setMenuSub('hour')}
+                                    className="w-full flex items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold text-[#14213D] dark:text-white hover:bg-[#F7F9FC] dark:hover:bg-white/10"
+                                  >
+                                    <span className="inline-flex items-center gap-2">
+                                      <Clock className="h-3.5 w-3.5 text-[#64748B]" />
+                                      Heure de scan
+                                    </span>
+                                    <span className="inline-flex items-center gap-1 text-[10px] text-[#64748B]">
+                                      {kw.scanHour}
+                                      <ChevronRight className="h-3 w-3" />
+                                    </span>
+                                  </button>
+                                  <div className="my-1 border-t border-[#E5EAF1] dark:border-white/10" />
+                                  <button
+                                    type="button"
+                                    onClick={() => deleteKeyword(kw.id)}
+                                    className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                    <span>Supprimer le mot-clé</span>
+                                  </button>
+                                </div>
+                              )}
+
+                              {menuSub === 'freq' && (
+                                <div className="space-y-1 p-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => setMenuSub('main')}
+                                    className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] px-2 pb-1 hover:text-[#14213D]"
+                                  >
+                                    ← Fréquence de scan
+                                  </button>
+                                  {(
+                                    [
+                                      { id: 'daily', title: 'Quotidien', sub: 'toutes les 24h' },
+                                      { id: 'weekly', title: 'Hebdomadaire', sub: 'tous les 7 jours' },
+                                      { id: 'biweekly', title: 'Bimensuel', sub: 'tous les 14 jours' },
+                                      { id: 'monthly', title: 'Mensuel', sub: 'tous les 30 jours' },
+                                    ] as const
+                                  ).map((opt) => (
+                                    <button
+                                      key={opt.id}
+                                      type="button"
+                                      onClick={() => updateFreq(kw.id, opt.id)}
+                                      className={`w-full flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs ${
+                                        kw.frequency === opt.id
+                                          ? 'bg-[#ECFDF5] dark:bg-[#072220] text-[#0E7A6E] font-bold'
+                                          : 'hover:bg-[#F7F9FC] dark:hover:bg-white/10 text-[#14213D] dark:text-white'
+                                      }`}
+                                    >
+                                      <span className={`h-3 w-3 rounded-full border-2 ${kw.frequency === opt.id ? 'border-[#0E7A6E] bg-[#0E7A6E]' : 'border-slate-300'}`} />
+                                      <span>{opt.title}</span>
+                                      <span className="text-[10px] text-[#64748B]">· {opt.sub}</span>
+                                    </button>
+                                  ))}
+                                  <div className="flex items-center gap-1.5 px-2.5 py-1.5">
+                                    <span className="text-[11px] text-[#64748B]">Tous les</span>
+                                    <input
+                                      type="number"
+                                      min={2}
+                                      max={60}
+                                      value={customDaysInput}
+                                      onChange={(e) => setCustomDaysInput(Math.max(2, Number(e.target.value) || 5))}
+                                      className="w-12 rounded border border-[#E5EAF1] dark:border-white/20 bg-white dark:bg-[#0B1426] px-1.5 py-0.5 text-xs text-center"
+                                    />
+                                    <span className="text-[11px] text-[#64748B]">j</span>
+                                    <button
+                                      type="button"
+                                      onClick={() => updateFreq(kw.id, 'custom', customDaysInput)}
+                                      className="ml-auto rounded bg-[#0E7A6E] px-2 py-0.5 text-[10px] font-bold text-white"
+                                    >
+                                      OK
+                                    </button>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => updateFreq(kw.id, 'paused')}
+                                    className={`w-full flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs ${
+                                      kw.frequency === 'paused'
+                                        ? 'bg-slate-100 dark:bg-white/10 font-bold text-[#14213D] dark:text-white'
+                                        : 'hover:bg-[#F7F9FC] dark:hover:bg-white/10 text-[#64748B]'
+                                    }`}
+                                  >
+                                    <span className={`h-3 w-3 rounded-full border-2 ${kw.frequency === 'paused' ? 'border-[#0E7A6E] bg-[#0E7A6E]' : 'border-slate-300'}`} />
+                                    <span>En pause · suivi désactivé</span>
+                                  </button>
+                                </div>
+                              )}
+
+                              {menuSub === 'hour' && (
+                                <div className="space-y-0.5 p-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => setMenuSub('main')}
+                                    className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] px-2 pb-1 hover:text-[#14213D]"
+                                  >
+                                    ← Heure de scan
+                                  </button>
+                                  {['Auto', '07:00', '09:30', '12:00', '15:30', '19:00'].map((hr) => (
+                                    <button
+                                      key={hr}
+                                      type="button"
+                                      onClick={() => updateHour(kw.id, hr)}
+                                      className={`w-full text-left rounded-lg px-2.5 py-1.5 text-xs ${
+                                        kw.scanHour === hr
+                                          ? 'bg-[#ECFDF5] dark:bg-[#072220] text-[#0E7A6E] font-bold'
+                                          : 'hover:bg-[#F7F9FC] dark:hover:bg-white/10 text-[#14213D] dark:text-white'
+                                      }`}
+                                    >
+                                      {hr}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (onOpenMapWithKeyword) {
+                              onOpenMapWithKeyword(kw.keyword, kw.rings, kw.spacingKm);
+                            } else {
+                              onNavigateTab('geogrid');
+                            }
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#E5EAF1] dark:border-white/15 px-2.5 py-1.5 text-[11px] font-bold text-[#14213D] dark:text-white hover:border-[#16B8A6]"
+                        >
+                          <ExternalLink className="h-3 w-3 text-[#64748B]" />
+                          <span>Ouvrir la carte</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={isScanning}
+                          onClick={() => handleRefreshOne(kw)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#0E7A6E] hover:bg-[#0b665c] px-2.5 py-1.5 text-[11px] font-bold text-white disabled:opacity-60"
+                        >
+                          {kw.avgRank === null ? (
+                            <Play className="h-3 w-3" />
+                          ) : (
+                            <RefreshCw className={`h-3 w-3 ${isScanning ? 'animate-spin' : ''}`} />
+                          )}
+                          <span className="font-mono-data">{cost}</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       </div>
+
+      {/* Bottom 2-column strip: Prochaines actions & Activité des concurrents */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="font-display text-sm font-extrabold text-[#14213D] dark:text-white">
+              Prochaines actions
+            </h3>
+            <button
+              type="button"
+              onClick={() => onNavigateTab('audit')}
+              className="text-xs font-bold text-[#0E7A6E] dark:text-[#2DD4BF] hover:underline"
+            >
+              Voir plus →
+            </button>
+          </div>
+          <div className="space-y-2">
+            {[
+              { title: 'Catégorie principale GBP', tag: 'IMPACT ÉLEVÉ' },
+              { title: 'Mots-clés dans le titre GBP', tag: 'IMPACT ÉLEVÉ' },
+              { title: 'Activer HTTPS sur le site lié', tag: 'IMPACT ÉLEVÉ' },
+            ].map((item) => (
+              <button
+                key={item.title}
+                type="button"
+                onClick={() => onNavigateTab('audit')}
+                className="w-full rounded-xl border border-[#E5EAF1] dark:border-white/10 bg-[#F7F9FC] dark:bg-white/[0.03] px-4 py-3 flex items-center justify-between gap-2 text-left hover:border-[#16B8A6] transition-colors"
+              >
+                <span className="text-xs font-bold text-[#14213D] dark:text-white">{item.title}</span>
+                <span className="text-[10px] font-extrabold tracking-wide text-rose-500 shrink-0">
+                  {item.tag} →
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="font-display text-sm font-extrabold text-[#14213D] dark:text-white">
+              Activité des concurrents{' '}
+              <span className="font-normal text-xs text-[#64748B]">· 6 événements</span>
+            </h3>
+            <button
+              type="button"
+              onClick={() => onNavigateTab('competitors')}
+              className="text-xs font-bold text-[#0E7A6E] dark:text-[#2DD4BF] hover:underline"
+            >
+              Voir plus →
+            </button>
+          </div>
+          <div className="space-y-2 tabular-nums">
+            {[you, ...competitors.slice(0, 2)].map((comp) => (
+              <button
+                key={comp.id}
+                type="button"
+                onClick={() => onNavigateTab('competitors')}
+                className="w-full rounded-xl border border-[#E5EAF1] dark:border-white/10 bg-[#F7F9FC] dark:bg-white/[0.03] px-4 py-2.5 flex items-center justify-between gap-3 text-left hover:border-[#16B8A6] transition-colors"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="h-8 w-8 rounded-lg bg-[#14213D] dark:bg-white/10 text-white font-display text-xs font-bold flex items-center justify-center shrink-0">
+                    {comp.name.charAt(0)}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-[#14213D] dark:text-white truncate flex items-center gap-1.5">
+                      <span>{comp.name}</span>
+                      <span
+                        className={`rounded px-1.5 py-0.5 text-[9px] font-bold ${
+                          comp.isYou
+                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                            : 'bg-slate-200/80 dark:bg-white/10 text-[#64748B]'
+                        }`}
+                      >
+                        {comp.isYou ? 'VOUS' : 'DÉTECTÉ'}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-4 text-[11px] shrink-0">
+                  <div className="text-right">
+                    <p className="text-[9px] text-[#64748B] uppercase">Position</p>
+                    <p className="font-mono-data font-bold text-[#14213D] dark:text-white">#{comp.avgRank.toFixed(1)}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-[9px] text-[#64748B] uppercase">Avis</p>
+                    <p className="font-mono-data font-bold text-[#14213D] dark:text-white">{comp.reviews}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-[9px] text-[#64748B] uppercase">Note</p>
+                    <p className="font-mono-data font-bold text-[#14213D] dark:text-white">{comp.rating.toFixed(1)}★</p>
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Edit Grid Configuration Modal */}
+      {editingGridKw && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1426]/65 backdrop-blur-xs p-4">
+          <div className="w-full max-w-md rounded-2xl border border-[#E5EAF1] dark:border-white/15 bg-white dark:bg-[#0B1426] p-6 space-y-5 shadow-2xl">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h3 className="font-display text-lg font-extrabold text-[#14213D] dark:text-white">
+                  Modifier la configuration de la grille
+                </h3>
+                <p className="text-xs text-[#64748B] mt-0.5">« {editingGridKw.keyword} »</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingGridKw(null)}
+                className="h-8 w-8 rounded-lg border border-[#E5EAF1] dark:border-white/15 flex items-center justify-center text-[#64748B]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <div className="flex justify-between text-xs font-bold mb-1.5">
+                  <span className="text-[#14213D] dark:text-white">Espacement des points</span>
+                  <span className="text-[#0E7A6E] font-mono-data">{formatSpacing(SPACING_STEPS[draftSpacingIdx])}</span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={SPACING_STEPS.length - 1}
+                  value={draftSpacingIdx}
+                  onChange={(e) => setDraftSpacingIdx(Number(e.target.value))}
+                  className="w-full accent-[#0E7A6E]"
+                />
+                <div className="flex justify-between text-[10px] text-[#64748B] mt-1">
+                  <span>100m</span>
+                  <span>30km</span>
+                </div>
+              </div>
+
+              <div>
+                <div className="flex justify-between text-xs font-bold mb-1.5">
+                  <span className="text-[#14213D] dark:text-white">Nombre d’anneaux</span>
+                  <span className="text-[#0E7A6E] font-mono-data">{draftRings} anneaux</span>
+                </div>
+                <input
+                  type="range"
+                  min={2}
+                  max={10}
+                  value={draftRings}
+                  onChange={(e) => setDraftRings(Number(e.target.value))}
+                  className="w-full accent-[#0E7A6E]"
+                />
+                <div className="flex justify-between text-[10px] text-[#64748B] mt-1">
+                  <span>2 anneaux (25 pts)</span>
+                  <span>10 anneaux</span>
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-[#ECFDF5] dark:bg-[#072220] border border-[#16B8A6]/30 px-4 py-3 flex items-center justify-between text-xs">
+                <span className="font-semibold text-[#065F46] dark:text-teal-200">
+                  {gridPointCount(draftRings)} points de scan
+                </span>
+                <span className="font-mono-data font-extrabold text-[#0E7A6E] dark:text-[#2DD4BF]">
+                  {gridCreditCost(draftRings)} crédits
+                </span>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setEditingGridKw(null)}
+                className="rounded-xl border border-[#E5EAF1] dark:border-white/15 px-4 py-2 text-xs font-semibold text-[#64748B]"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                onClick={saveGridEditor}
+                className="rounded-xl bg-[#0E7A6E] px-4 py-2 text-xs font-bold text-white hover:bg-[#0b665c]"
+              >
+                Enregistrer la grille
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

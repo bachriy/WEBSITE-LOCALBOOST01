@@ -36,6 +36,7 @@ import {
   LogIn,
   IdCard,
   ShieldCheck,
+  Layers,
 } from 'lucide-react';
 import {
   collection,
@@ -55,14 +56,17 @@ import {
 } from '../lib/localStore';
 import type { Lang, RouteState } from '../types/site';
 import { BrandLogo } from '../components/BrandLogo';
-import { AuditScoreMockup, AiVisibilityMockup } from '../components/InteractiveMockups';
+import { AiVisibilityMockup } from '../components/InteractiveMockups';
 import { GeoRadialScanner } from '../components/platform/GeoRadialScanner';
 import { UpdateLevelBar } from '../components/platform/UpdateLevelBar';
+import { AddLocationWizardModal, type NewLocationPayload } from '../components/platform/AddLocationWizardModal';
+import { CompareProfileView } from '../components/platform/CompareProfileView';
+import { LocalSeoAuditView } from '../components/platform/LocalSeoAuditView';
+import { CompetitorsIntelligenceView } from '../components/platform/CompetitorsIntelligenceView';
 import {
   StatsView,
   PostsCalendarView,
   ReviewsInboxView,
-  CompetitorsView,
 } from '../components/platform/GrowthModules';
 import {
   CardScannerServiceView,
@@ -119,6 +123,7 @@ type AppSection =
   | 'posts'
   | 'reviews'
   | 'competitors'
+  | 'compare-profile'
   | 'websites'
   | 'ai-voice'
   | 'crm'
@@ -226,6 +231,8 @@ export function DemoAppPage({
   const [inspectedClient, setInspectedClient] = useState<ManagedUserSummary | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [locDropdownOpen, setLocDropdownOpen] = useState(false);
+  const [locDropdownSearch, setLocDropdownSearch] = useState('');
+  const [addLocOpen, setAddLocOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const autoSwitchedAdminRef = useRef(false);
 
@@ -648,6 +655,7 @@ export function DemoAppPage({
         ...(canSeo
           ? [
               { id: 'competitors' as AppSection, icon: Users, label: { en: 'Competitors', fr: 'Concurrents', es: 'Competidores' } },
+              { id: 'compare-profile' as AppSection, icon: Layers, label: { en: 'Compare Profile', fr: 'Comparer votre fiche', es: 'Comparar ficha' } },
               { id: 'ai' as AppSection, icon: Sparkles, label: { en: 'AI Visibility', fr: 'Visibilité IA', es: 'Visibilidad IA' } },
             ]
           : []),
@@ -833,26 +841,60 @@ export function DemoAppPage({
           </button>
 
           {locDropdownOpen && (
-            <div className="absolute left-0 right-0 top-full mt-1.5 z-30 rounded-xl border border-white/12 bg-[#0F1B33] p-1.5 shadow-2xl space-y-0.5">
-              {clients.map((loc) => (
+            <div className="absolute left-0 right-0 top-full mt-1.5 z-30 rounded-xl border border-white/12 bg-[#0F1B33] p-1.5 shadow-2xl space-y-1">
+              <div className="relative px-1 pt-0.5">
+                <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={locDropdownSearch}
+                  onChange={(e) => setLocDropdownSearch(e.target.value)}
+                  placeholder={lang === 'fr' ? 'Rechercher un établissement...' : 'Search location...'}
+                  className="w-full rounded-lg bg-white/5 border border-white/10 pl-8 pr-2.5 py-1.5 text-[11px] text-white placeholder:text-slate-400 focus:outline-none focus:border-[#16B8A6]"
+                />
+              </div>
+              <div className="max-h-52 overflow-y-auto space-y-0.5">
+                {clients
+                  .filter(
+                    (loc) =>
+                      !locDropdownSearch.trim() ||
+                      loc.name.toLowerCase().includes(locDropdownSearch.toLowerCase()) ||
+                      loc.city.toLowerCase().includes(locDropdownSearch.toLowerCase()),
+                  )
+                  .map((loc) => (
+                    <button
+                      key={loc.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveLocId(loc.id);
+                        setLocDropdownOpen(false);
+                        setLocDropdownSearch('');
+                      }}
+                      className={`w-full flex items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${
+                        loc.id === activeLoc.id ? 'bg-[#16B8A6]/20 text-white' : 'text-slate-300 hover:bg-white/5'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p className="font-semibold truncate">{loc.name}</p>
+                        <p className="text-[10px] text-slate-400 truncate">{loc.city} · {loc.plan}</p>
+                      </div>
+                      {loc.id === activeLoc.id && <CheckCircle2 className="h-3.5 w-3.5 text-[#16B8A6] shrink-0" />}
+                    </button>
+                  ))}
+              </div>
+              <div className="pt-1 border-t border-white/10">
                 <button
-                  key={loc.id}
                   type="button"
                   onClick={() => {
-                    setActiveLocId(loc.id);
                     setLocDropdownOpen(false);
+                    setLocDropdownSearch('');
+                    setAddLocOpen(true);
                   }}
-                  className={`w-full flex items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${
-                    loc.id === activeLoc.id ? 'bg-[#16B8A6]/20 text-white' : 'text-slate-300 hover:bg-white/5'
-                  }`}
+                  className="w-full flex items-center justify-center gap-1.5 rounded-lg bg-[#16B8A6]/15 hover:bg-[#16B8A6]/25 text-[#2DD4BF] px-2.5 py-2 text-xs font-semibold transition-colors"
                 >
-                  <div className="min-w-0">
-                    <p className="font-semibold truncate">{loc.name}</p>
-                    <p className="text-[10px] text-slate-400 truncate">{loc.city} · {loc.plan}</p>
-                  </div>
-                  {loc.id === activeLoc.id && <CheckCircle2 className="h-3.5 w-3.5 text-[#16B8A6] shrink-0" />}
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>{lang === 'fr' ? 'Ajouter un établissement' : lang === 'es' ? 'Añadir ubicación' : 'Add location'}</span>
                 </button>
-              ))}
+              </div>
             </div>
           )}
         </div>
@@ -1484,12 +1526,39 @@ export function DemoAppPage({
               onScanComplete={handleScanComplete}
             />
           )}
-          {section === 'audit' && <AuditScoreMockup lang={lang} />}
+          {section === 'audit' && (
+            <LocalSeoAuditView
+              lang={lang}
+              businessName={activeLoc.name}
+              primaryKeyword={keyword}
+              onAddCredits={handleAddCredits}
+              onAction={pushUpdate}
+            />
+          )}
+          {section === 'compare-profile' && (
+            <CompareProfileView
+              lang={lang}
+              businessName={activeLoc.name}
+              city={activeLoc.city}
+              primaryKeyword={keyword}
+              credits={credits}
+              onAddCredits={handleAddCredits}
+              onAction={pushUpdate}
+            />
+          )}
           {section === 'ai' && <AiVisibilityMockup lang={lang} />}
           {section === 'stats' && <StatsView lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
           {section === 'posts' && <PostsCalendarView lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
           {section === 'reviews' && <ReviewsInboxView lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
-          {section === 'competitors' && <CompetitorsView lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
+          {section === 'competitors' && (
+            <CompetitorsIntelligenceView
+              lang={lang}
+              businessName={activeLoc.name}
+              city={activeLoc.city}
+              primaryKeyword={keyword}
+              onAction={pushUpdate}
+            />
+          )}
 
           {/* CORE LOCALBOOST SERVICES */}
           {section === 'websites' && <AiWebsiteBuilderApp lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
@@ -1629,6 +1698,38 @@ export function DemoAppPage({
           </div>
         </footer>
       </div>
+
+      {addLocOpen && (
+        <AddLocationWizardModal
+          lang={lang}
+          onClose={() => setAddLocOpen(false)}
+          onComplete={(payload: NewLocationPayload) => {
+            const newId = `loc-${Date.now()}`;
+            const created: ClientLocation = {
+              id: newId,
+              name: payload.name,
+              address: payload.address,
+              city: payload.city,
+              keyword: payload.keyword,
+              score: '—',
+              reviews: 0,
+              plan: 'Professional',
+              status: 'active',
+              persisted: false,
+            };
+            setClients((prev) => [created, ...prev]);
+            setActiveLocId(newId);
+            setKeyword(payload.keyword);
+            setAddLocOpen(false);
+            pushUpdate(
+              lang === 'fr'
+                ? `Nouvel établissement ajouté : ${payload.name} (${payload.keywords.length} mots-clés)`
+                : `New location added: ${payload.name} (${payload.keywords.length} keywords)`,
+              'Plateforme',
+            );
+          }}
+        />
+      )}
     </div>
   );
 }

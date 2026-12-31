@@ -33,7 +33,7 @@ interface AuthModalProps {
   onNavigate?: (route: RouteState) => void;
 }
 
-type PlanFamily = 'website' | 'saas';
+type PlanFamily = 'website' | 'saas' | 'bundle';
 type BillingCycle = 'monthly' | 'quarterly' | 'annual' | 'buyout';
 
 const COPY = {
@@ -97,9 +97,14 @@ const COPY = {
     fr: 'Plateforme LocalBoost',
     es: 'Plataforma LocalBoost',
   },
+  bundleTab: {
+    en: 'System Pro',
+    fr: 'System Pro',
+    es: 'System Pro',
+  },
   monthly: { en: 'Monthly', fr: 'Mensuel', es: 'Mensual' },
-  quarterly: { en: 'Quarterly', fr: 'Trimestriel', es: 'Trimestral' },
-  annual: { en: 'Annual', fr: 'Annuel', es: 'Anual' },
+  quarterly: { en: '3 months', fr: '3 mois', es: '3 meses' },
+  annual: { en: '12 months', fr: '12 mois', es: '12 meses' },
   buyout: { en: 'One-time buyout', fr: 'Achat unique', es: 'Compra única' },
   companyLabel: {
     en: 'Business name',
@@ -487,8 +492,8 @@ export function AuthModal({
     initialMode === 'signup' && hasPlanSelection ? 'plan' : 'auth',
   );
   const [family, setFamily] = useState<PlanFamily>('website');
-  const [selectedWebPlanId, setSelectedWebPlanId] = useState<string>('web-standard');
-  const [selectedSaasPlanId, setSelectedSaasPlanId] = useState<string>('professional');
+  const [selectedWebPlanId, setSelectedWebPlanId] = useState<string>('web-pro');
+  const [selectedSaasPlanId, setSelectedSaasPlanId] = useState<string>('pro');
   const [billing, setBilling] = useState<BillingCycle>('monthly');
   const [businessName, setBusinessName] = useState('');
   const [email, setEmail] = useState('');
@@ -535,27 +540,37 @@ export function AuthModal({
       setFamily('website');
       if (selection.planId && WEBSITE_PLANS.some((p) => p.id === selection.planId)) {
         setSelectedWebPlanId(selection.planId);
+      } else {
+        setSelectedWebPlanId('web-pro');
       }
       setBilling(selection.billing === 'buyout' ? 'buyout' : 'monthly');
+    } else if (selection.source === 'saas-plan' && selection.planId === 'system-pro') {
+      setFamily('bundle');
+      setSelectedSaasPlanId('system-pro');
+      setBilling(
+        selection.billing === 'monthly' || selection.billing === 'quarterly' || selection.billing === 'annual'
+          ? selection.billing
+          : 'annual',
+      );
     } else if (selection.source === 'saas-plan') {
       setFamily('saas');
       const paidTier =
         selection.planId && PRICING_TIERS.some((p) => p.id === selection.planId && p.id !== 'free')
           ? selection.planId
-          : 'professional';
+          : 'pro';
       setSelectedSaasPlanId(paidTier);
       setBilling(
-        selection.billing === 'quarterly' || selection.billing === 'annual'
+        selection.billing === 'monthly' || selection.billing === 'quarterly' || selection.billing === 'annual'
           ? selection.billing
           : 'annual',
       );
     } else if (selection.serviceId === 'websites') {
       setFamily('website');
-      setSelectedWebPlanId('web-standard');
+      setSelectedWebPlanId('web-pro');
       setBilling('monthly');
     } else if (selection.source === 'service') {
       setFamily('saas');
-      setSelectedSaasPlanId('professional');
+      setSelectedSaasPlanId('pro');
       setBilling('annual');
     }
   }, [open, initialMode, selection]);
@@ -594,31 +609,74 @@ export function AuthModal({
       };
     }
 
+    if (family === 'bundle') {
+      const systemTier = paidSaasTiers.find((p) => p.id === 'system-pro') ?? paidSaasTiers[paidSaasTiers.length - 1];
+      const cycle: 'monthly' | 'quarterly' | 'annual' =
+        billing === 'quarterly' || billing === 'annual' ? billing : 'monthly';
+      const cycleMonths = cycle === 'annual' ? 12 : cycle === 'quarterly' ? 3 : 1;
+      const monthlyRate = Math.round(systemTier[cycle] / cycleMonths);
+      return {
+        title: t(systemTier.name, lang),
+        subtitle:
+          cycle === 'monthly'
+            ? lang === 'fr'
+              ? 'SEO Local PRO + Sites Web PRO SEO + CRM PRO'
+              : lang === 'es'
+              ? 'SEO Local PRO + Web PRO SEO + CRM PRO'
+              : 'Local SEO PRO + Website PRO SEO + CRM PRO'
+            : lang === 'fr'
+            ? `Soit ${monthlyRate} $/mois (${cycle === 'quarterly' ? 'engagement 3 mois' : 'engagement 12 mois'})`
+            : lang === 'es'
+            ? `Equivale a $${monthlyRate}/mes (${cycle === 'quarterly' ? '3 meses' : '12 meses'})`
+            : `$${monthlyRate}/mo equiv. (${cycle === 'quarterly' ? '3-month plan' : '12-month plan'})`,
+        priceDisplay: `$${systemTier[cycle].toLocaleString()}`,
+        cycleSuffix:
+          cycle === 'quarterly'
+            ? lang === 'fr'
+              ? '/ 3 mois'
+              : lang === 'es'
+              ? '/ 3 meses'
+              : '/ 3 mo'
+            : cycle === 'annual'
+            ? lang === 'fr'
+              ? '/ 12 mois'
+              : lang === 'es'
+              ? '/ 12 meses'
+              : '/ 12 mo'
+            : lang === 'fr'
+            ? '/ mois'
+            : lang === 'es'
+            ? '/ mes'
+            : '/ mo',
+      };
+    }
+
     const tier = paidSaasTiers.find((p) => p.id === selectedSaasPlanId) ?? paidSaasTiers[1];
     const cycle: 'monthly' | 'quarterly' | 'annual' =
       billing === 'quarterly' || billing === 'annual' ? billing : 'monthly';
+    const isSystemPro = tier.id === 'system-pro';
     return {
-      title: `LocalBoost ${t(tier.name, lang)}`,
+      title: isSystemPro ? t(tier.name, lang) : `LocalBoost ${t(tier.name, lang)}`,
       subtitle: t(tier.audience, lang),
       priceDisplay: `$${tier[cycle].toLocaleString()}`,
       cycleSuffix:
         cycle === 'quarterly'
           ? lang === 'fr'
-            ? '/fiche/trim.'
+            ? '/trim.'
             : lang === 'es'
-            ? '/local/trim.'
-            : '/loc/qtr'
+            ? '/trim.'
+            : '/qtr'
           : cycle === 'annual'
           ? lang === 'fr'
-            ? '/fiche/an'
+            ? '/an'
             : lang === 'es'
-            ? '/local/año'
-            : '/loc/yr'
+            ? '/año'
+            : '/yr'
           : lang === 'fr'
-          ? '/fiche/mois'
+          ? '/mois'
           : lang === 'es'
-          ? '/local/mes'
-          : '/loc/mo',
+          ? '/mes'
+          : '/mo',
     };
   }, [family, selectedWebPlanId, selectedSaasPlanId, billing, lang, paidSaasTiers]);
 
@@ -645,6 +703,7 @@ export function AuthModal({
   const resolveSignupPlanId = (): PlanTierId => {
     if (!hasPlanSelection) return 'free';
     if (family === 'website') return 'websites';
+    if (family === 'bundle') return 'pro';
     if (selectedSaasPlanId === 'growth') return 'growth';
     if (selectedSaasPlanId === 'professional' || selectedSaasPlanId === 'pro' || selectedSaasPlanId === 'system-pro') return 'pro';
     return 'free';
@@ -786,14 +845,14 @@ export function AuthModal({
           </div>
 
           <div className="mt-5 space-y-4">
-            <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-[#F7F9FC] dark:bg-white/5 border border-[#E5EAF1] dark:border-white/10 p-1">
+            <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-[#F7F9FC] dark:bg-white/5 border border-[#E5EAF1] dark:border-white/10 p-1">
               <button
                 type="button"
                 onClick={() => {
                   setFamily('website');
                   setBilling('monthly');
                 }}
-                className={`rounded-lg py-2 text-xs font-semibold transition-colors ${
+                className={`rounded-lg py-2 px-1.5 text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap ${
                   family === 'website'
                     ? 'bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]'
                     : 'text-[#475569] dark:text-slate-300'
@@ -805,9 +864,10 @@ export function AuthModal({
                 type="button"
                 onClick={() => {
                   setFamily('saas');
+                  if (selectedSaasPlanId === 'system-pro') setSelectedSaasPlanId('pro');
                   setBilling('annual');
                 }}
-                className={`rounded-lg py-2 text-xs font-semibold transition-colors ${
+                className={`rounded-lg py-2 px-1.5 text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap truncate ${
                   family === 'saas'
                     ? 'bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]'
                     : 'text-[#475569] dark:text-slate-300'
@@ -815,92 +875,176 @@ export function AuthModal({
               >
                 {COPY.saasTab[lang]}
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setFamily('bundle');
+                  setSelectedSaasPlanId('system-pro');
+                  if (billing === 'buyout') setBilling('annual');
+                }}
+                className={`rounded-lg py-2 px-1.5 text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap ${
+                  family === 'bundle'
+                    ? 'bg-[#F4B942] text-[#0B1426]'
+                    : 'text-[#B45309] dark:text-[#F4B942]'
+                }`}
+              >
+                {COPY.bundleTab[lang]}
+              </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              {family === 'website'
-                ? WEBSITE_PLANS.map((plan) => {
-                    const active = selectedWebPlanId === plan.id;
-                    const price = billing === 'buyout' ? plan.buyout : plan.monthly;
-                    return (
-                      <button
-                        key={plan.id}
-                        type="button"
-                        onClick={() => setSelectedWebPlanId(plan.id)}
-                        className={`rounded-xl border p-3.5 text-left transition-all ${
-                          active
-                            ? 'border-[#16B8A6] bg-[#F0FDFA] dark:bg-[#072220] ring-1 ring-[#16B8A6]'
-                            : 'border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-white/[0.03]'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="font-display text-sm font-bold text-[#14213D] dark:text-white">
-                            {t(plan.name, lang)}
-                          </span>
-                          {active && <Check className="h-4 w-4 text-[#0E7A6E] dark:text-[#2DD4BF] shrink-0" />}
-                        </div>
-                        <p className="mt-1 font-display text-xl font-extrabold text-[#14213D] dark:text-white tabular-nums">
-                          ${price.toLocaleString()}
-                          {billing !== 'buyout' && (
-                            <span className="text-[11px] font-normal text-[#64748B] dark:text-slate-400">
-                              {lang === 'fr' ? '/mois' : lang === 'es' ? '/mes' : '/mo'}
-                            </span>
-                          )}
-                        </p>
-                        <p className="mt-1 text-[11px] text-[#64748B] dark:text-slate-400 leading-snug">
-                          {t(plan.pages, lang)}
-                        </p>
-                      </button>
-                    );
-                  })
-                : paidSaasTiers.map((tier) => {
-                    const active = selectedSaasPlanId === tier.id;
-                    const cycle: 'monthly' | 'quarterly' | 'annual' =
-                      billing === 'quarterly' || billing === 'annual' ? billing : 'monthly';
-                    const shortSuffix =
-                      cycle === 'quarterly'
-                        ? '/trim.'
-                        : cycle === 'annual'
-                        ? lang === 'fr'
-                          ? '/an'
-                          : lang === 'es'
-                          ? '/año'
-                          : '/yr'
-                        : lang === 'fr'
-                        ? '/mois'
+            {family === 'bundle' ? (
+              <div className="rounded-xl border border-[#F4B942]/55 bg-[#FFFBEB] dark:bg-[#19160A] p-4 space-y-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wide text-[#B45309] dark:text-[#F4B942]">
+                      {lang === 'fr' ? 'Pack tout-en-un' : lang === 'es' ? 'Pack todo en uno' : 'All-in-one bundle'}
+                    </p>
+                    <h3 className="font-display text-lg font-extrabold text-[#14213D] dark:text-white">
+                      {lang === 'fr' ? 'Offre System Pro' : lang === 'es' ? 'Plan System Pro' : 'System Pro'}
+                    </h3>
+                  </div>
+                  <div className="text-right tabular-nums shrink-0">
+                    <p className="font-display text-2xl font-extrabold text-[#14213D] dark:text-white">
+                      ${billing === 'quarterly' ? '249' : billing === 'annual' ? '237' : '297'}
+                      <span className="text-[11px] font-normal text-[#64748B] dark:text-slate-400">
+                        {lang === 'fr' ? '/mois' : lang === 'es' ? '/mes' : '/mo'}
+                      </span>
+                    </p>
+                    {billing !== 'monthly' && (
+                      <p className="text-[10px] font-medium text-[#B45309] dark:text-[#F4B942]">
+                        {billing === 'quarterly'
+                          ? lang === 'fr' ? '747 $ / 3 mois' : lang === 'es' ? '$747 / 3 meses' : '$747 / 3 mo'
+                          : lang === 'fr' ? '2 844 $ / 12 mois' : lang === 'es' ? '$2,844 / 12 meses' : '$2,844 / 12 mo'}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-[#334155] dark:text-slate-200">
+                  {[
+                    { en: 'Local SEO & Reviews — PRO', fr: 'SEO Local & Avis — PRO', es: 'SEO Local y Reseñas — PRO' },
+                    { en: 'Websites — PRO SEO (20 pages)', fr: 'Sites Web — PRO SEO (20 pages)', es: 'Sitios Web — PRO SEO (20 págs.)' },
+                    { en: 'CRM & AI Tools — PRO (25 services)', fr: 'CRM & Outils IA — PRO (25 services)', es: 'CRM e IA — PRO (25 servicios)' },
+                    { en: 'All free tools included', fr: 'Tous les outils gratuits inclus', es: 'Herramientas gratis incluidas' },
+                  ].map((item) => (
+                    <li key={item.en} className="flex items-start gap-1.5">
+                      <Check className="h-3.5 w-3.5 text-[#16B8A6] shrink-0 mt-0.5" />
+                      <span>{t(item, lang)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {family === 'website'
+                    ? WEBSITE_PLANS.map((plan) => {
+                        const active = selectedWebPlanId === plan.id;
+                        const price = billing === 'buyout' ? plan.buyout : plan.monthly;
+                        return (
+                          <button
+                            key={plan.id}
+                            type="button"
+                            onClick={() => setSelectedWebPlanId(plan.id)}
+                            className={`rounded-xl border p-3.5 text-left transition-all ${
+                              active
+                                ? 'border-[#16B8A6] bg-[#F0FDFA] dark:bg-[#072220] ring-1 ring-[#16B8A6]'
+                                : 'border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-white/[0.03]'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-1">
+                              <span className="font-display text-sm font-bold text-[#14213D] dark:text-white">
+                                {t(plan.name, lang)}
+                              </span>
+                              {active && <Check className="h-4 w-4 text-[#0E7A6E] dark:text-[#2DD4BF] shrink-0" />}
+                            </div>
+                            <p className="mt-1 font-display text-xl font-extrabold text-[#14213D] dark:text-white tabular-nums">
+                              ${price.toLocaleString()}
+                              {billing !== 'buyout' && (
+                                <span className="text-[11px] font-normal text-[#64748B] dark:text-slate-400">
+                                  {lang === 'fr' ? '/mois' : lang === 'es' ? '/mes' : '/mo'}
+                                </span>
+                              )}
+                            </p>
+                            <p className="mt-1 text-[11px] text-[#64748B] dark:text-slate-400 leading-snug">
+                              {t(plan.pages, lang)}
+                            </p>
+                          </button>
+                        );
+                      })
+                    : paidSaasTiers.map((tier) => {
+                        const active = selectedSaasPlanId === tier.id;
+                        const cycle: 'monthly' | 'quarterly' | 'annual' =
+                          billing === 'quarterly' || billing === 'annual' ? billing : 'monthly';
+                        const cycleMonths = cycle === 'annual' ? 12 : cycle === 'quarterly' ? 3 : 1;
+                        const perMonth = Math.round(tier[cycle] / cycleMonths);
+                        const isBundle = tier.id === 'system-pro';
+                        return (
+                          <button
+                            key={tier.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedSaasPlanId(tier.id);
+                              if (tier.id === 'system-pro') setFamily('bundle');
+                            }}
+                            className={`rounded-xl border p-3.5 text-left transition-all ${
+                              active
+                                ? isBundle
+                                  ? 'border-[#F4B942] bg-[#FFFBEB] dark:bg-[#19160A] ring-1 ring-[#F4B942]'
+                                  : 'border-[#16B8A6] bg-[#F0FDFA] dark:bg-[#072220] ring-1 ring-[#16B8A6]'
+                                : isBundle
+                                ? 'border-[#F4B942]/45 bg-[#FFFBEB]/40 dark:bg-[#19160A]/50'
+                                : 'border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-white/[0.03]'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-1">
+                              <span className="font-display text-sm font-bold text-[#14213D] dark:text-white leading-tight">
+                                {isBundle ? 'System Pro' : t(tier.name, lang)}
+                              </span>
+                              {active && (
+                                <Check
+                                  className={`h-4 w-4 shrink-0 ${
+                                    isBundle ? 'text-[#B45309] dark:text-[#F4B942]' : 'text-[#0E7A6E] dark:text-[#2DD4BF]'
+                                  }`}
+                                />
+                              )}
+                            </div>
+                            <p className="mt-1 font-display text-xl font-extrabold text-[#14213D] dark:text-white tabular-nums">
+                              ${perMonth.toLocaleString()}
+                              <span className="text-[11px] font-normal text-[#64748B] dark:text-slate-400">
+                                {lang === 'fr' ? '/mois' : lang === 'es' ? '/mes' : '/mo'}
+                              </span>
+                            </p>
+                            <p className="mt-1 text-[11px] text-[#64748B] dark:text-slate-400 leading-snug">
+                              {cycle === 'monthly'
+                                ? `${tier.locations} ${lang === 'fr' ? 'fiche(s)' : lang === 'es' ? 'local(es)' : 'loc.'}`
+                                : `$${tier[cycle].toLocaleString()}${cycle === 'quarterly' ? '/3m' : '/12m'}`}
+                            </p>
+                          </button>
+                        );
+                      })}
+                </div>
+                {family === 'website' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFamily('bundle');
+                      setSelectedSaasPlanId('system-pro');
+                      setBilling('annual');
+                    }}
+                    className="w-full rounded-xl border border-[#F4B942]/40 bg-[#FFFBEB]/60 dark:bg-[#19160A]/60 px-3.5 py-2 text-left text-[11px] text-[#92400E] dark:text-[#FDE68A] hover:border-[#F4B942] transition-colors flex items-center justify-between gap-2"
+                  >
+                    <span>
+                      {lang === 'fr'
+                        ? 'Tout regrouper : Offre System Pro (Sites Web PRO SEO + SEO Local PRO + CRM PRO) dès 237 $/mois'
                         : lang === 'es'
-                        ? '/mes'
-                        : '/mo';
-                    return (
-                      <button
-                        key={tier.id}
-                        type="button"
-                        onClick={() => setSelectedSaasPlanId(tier.id)}
-                        className={`rounded-xl border p-3.5 text-left transition-all ${
-                          active
-                            ? 'border-[#16B8A6] bg-[#F0FDFA] dark:bg-[#072220] ring-1 ring-[#16B8A6]'
-                            : 'border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-white/[0.03]'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="font-display text-sm font-bold text-[#14213D] dark:text-white">
-                            {t(tier.name, lang)}
-                          </span>
-                          {active && <Check className="h-4 w-4 text-[#0E7A6E] dark:text-[#2DD4BF] shrink-0" />}
-                        </div>
-                        <p className="mt-1 font-display text-xl font-extrabold text-[#14213D] dark:text-white tabular-nums">
-                          ${tier[cycle].toLocaleString()}
-                          <span className="text-[11px] font-normal text-[#64748B] dark:text-slate-400">
-                            {shortSuffix}
-                          </span>
-                        </p>
-                        <p className="mt-1 text-[11px] text-[#64748B] dark:text-slate-400 leading-snug">
-                          {tier.locations} {lang === 'fr' ? 'fiche(s)' : lang === 'es' ? 'local(es)' : 'loc.'}
-                        </p>
-                      </button>
-                    );
-                  })}
-            </div>
+                        ? 'Todo en uno: Plan System Pro (Web PRO SEO + SEO Local PRO + CRM PRO) desde $237/mes'
+                        : 'Bundle all offers: System Pro (Website PRO SEO + Local SEO PRO + CRM PRO) from $237/mo'}
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+                  </button>
+                )}
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="inline-flex rounded-lg bg-[#F7F9FC] dark:bg-white/5 border border-[#E5EAF1] dark:border-white/10 p-0.5 text-xs font-semibold">
