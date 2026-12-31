@@ -7,6 +7,7 @@ import { CRM_CHAPTERS, CRM_INTEGRATION_PARTNERS } from '../data/crmServicesGuide
 import { CRM_ARTICLE_SLUG_BY_SERVICE_NUM } from '../data/crmBlogArticles';
 import { t } from '../data/translations';
 import { CrmProPricingSection } from '../components/CrmProPricingSection';
+import { SystemProPricingSection } from '../components/SystemProPricingSection';
 import { FeatureInfoTooltip } from '../components/FeatureInfoTooltip';
 import { RevealBlock, SectionBackdrop, SectionOrnament } from '../components/SectionMotion';
 
@@ -28,6 +29,16 @@ const FREE_TOOL_ITEMS = [
       es: 'Enlaces editables para reseñas Google, menús y folletos con conteo de escaneos.',
     },
     route: { page: 'service', serviceId: 'qr-codes' } as RouteState,
+  },
+  {
+    id: 'card-scanner',
+    title: { en: 'Card Scanner (OCR + AI)', fr: 'Scanner de cartes (OCR + IA)', es: 'Escáner de tarjetas (OCR + IA)' },
+    desc: {
+      en: 'Extract name, phone, email, address, website, WhatsApp, and socials in seconds.',
+      fr: 'Extrayez nom, téléphone, e-mail, adresse, site, WhatsApp et réseaux en secondes.',
+      es: 'Extrae nombre, teléfono, email, dirección, web, WhatsApp y redes en segundos.',
+    },
+    route: { page: 'service', serviceId: 'card-scanner' } as RouteState,
   },
   {
     id: 'vcard',
@@ -156,6 +167,22 @@ export function PricingPage({ lang, onNavigate, onOpenAuth }: PricingPageProps) 
         fr: '25 services + ServiceTitan, Jobber, Housecall Pro, Gingr & plus.',
         es: '25 servicios + ServiceTitan, Jobber, Housecall Pro, Gingr y más.',
       },
+      accent: '#2DD4BF',
+    },
+    {
+      num: 'PRO',
+      target: 'pricing-system-pro',
+      title: { en: 'System Pro Bundle', fr: 'Offre System Pro', es: 'Plan System Pro' },
+      price: {
+        en: 'From $237 / mo',
+        fr: 'Dès 237 $ / mois',
+        es: 'Desde $237 / mes',
+      },
+      detail: {
+        en: 'All-in-one: SEO PRO + Website PRO SEO + CRM PRO ($297 mo / $249 3-mo / $237 12-mo).',
+        fr: 'Tout-en-un : SEO PRO + Site PRO SEO + CRM PRO (297 $ / 249 $ 3 mois / 237 $ 12 mois).',
+        es: 'Todo en uno: SEO PRO + Web PRO SEO + CRM PRO ($297 / $249 3m / $237 12m).',
+      },
       accent: '#F4B942',
     },
   ];
@@ -173,22 +200,22 @@ export function PricingPage({ lang, onNavigate, onOpenAuth }: PricingPageProps) 
               style={{ fontSize: 'clamp(2.2rem, 4.4vw, 3.6rem)' }}
             >
               {lang === 'fr'
-                ? 'Tarifs clairs pour nos trois pôles de croissance.'
+                ? 'Tarifs clairs pour nos trois pôles et notre Offre System Pro tout-en-un.'
                 : lang === 'es'
-                ? 'Precios claros para nuestros tres pilares de crecimiento.'
-                : 'Clear pricing for our three core services.'}
+                ? 'Precios claros para nuestros tres pilares y el plan System Pro todo en uno.'
+                : 'Clear pricing for our three pillars and all-in-one System Pro bundle.'}
             </h1>
             <p className="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mx-auto">
               {lang === 'fr'
-                ? 'Comparez nos formules SEO local & avis, Sites web SEO/GEO/AEO, CRM & outils IA (offre unique PRO à 25 services + intégrations) ainsi que nos outils gratuits à 0 $.'
+                ? 'Comparez nos formules SEO local & avis, Sites web SEO/GEO/AEO, CRM & outils IA, ou regroupez tout dans l’Offre System Pro (297 $/mois · 249 $ sur 3 mois · 237 $ sur 12 mois).'
                 : lang === 'es'
-                ? 'Compara nuestros planes de SEO local y reseñas, Sitios web SEO/GEO/AEO, CRM y herramientas IA (plan único PRO con 25 servicios + integraciones) y utilidades gratuitas.'
-                : 'Compare Local SEO & Reviews, SEO/GEO/AEO Websites, our single PRO CRM & AI Tools plan (25 services + integrations), and free browser tools.'}
+                ? 'Compara nuestros planes de SEO local, Sitios web SEO/GEO/AEO, CRM e IA, o agrupa todo en System Pro ($297/mes · $249 a 3 meses · $237 a 12 meses).'
+                : 'Compare Local SEO & Reviews, SEO/GEO/AEO Websites, and CRM & AI Tools — or bundle everything with System Pro ($297/mo · $249 3-mo · $237 12-mo).'}
             </p>
           </div>
 
-          {/* 3-Column Headline Pricing Strip + Free Tools Anchor */}
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-5">
+          {/* 4-Column Headline Pricing Strip + Free Tools Anchor */}
+          <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {summaryPillars.map((pillar) => (
               <button
                 key={pillar.num}
@@ -235,16 +262,19 @@ export function PricingPage({ lang, onNavigate, onOpenAuth }: PricingPageProps) 
             >
               <span>
                 {lang === 'fr'
-                  ? 'Ou commencez avec nos outils gratuits (0 $ · Codes QR, vCard, Logo & 68 palettes, 8 outils SEO)'
+                  ? 'Ou commencez avec nos outils gratuits (0 $ · Codes QR, Scanner, vCard, Logo & 68 palettes, 8 outils SEO)'
                   : lang === 'es'
-                  ? 'O empieza con nuestras herramientas gratuitas ($0 · QR, vCard, Logo y 68 paletas, 8 utilidades SEO)'
-                  : 'Or start with free tools ($0 · Dynamic QR, vCard, Logo & 68 Palettes, 8 SEO utilities)'}
+                  ? 'O empieza con nuestras herramientas gratuitas ($0 · QR, Escáner, vCard, Logo y 68 paletas, 8 utilidades SEO)'
+                  : 'Or start with free tools ($0 · Dynamic QR, Card Scanner, vCard, Logo & Brand Studio, 8 SEO utilities)'}
               </span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
         </div>
       </section>
+
+      {/* FLAGSHIP ALL-IN-ONE BUNDLE — OFFRE SYSTEM PRO */}
+      <SystemProPricingSection lang={lang} onOpenAuth={onOpenAuth} />
 
       {/* 2. PILLAR 01 — SEO LOCAL & AVIS */}
       <section
@@ -696,7 +726,7 @@ export function PricingPage({ lang, onNavigate, onOpenAuth }: PricingPageProps) 
             </button>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {FREE_TOOL_ITEMS.map((item) => (
               <button
                 key={item.id}
@@ -868,11 +898,11 @@ export function PricingPage({ lang, onNavigate, onOpenAuth }: PricingPageProps) 
               <button
                 type="button"
                 onClick={() =>
-                  onOpenAuth('signup', { source: 'saas-plan', planId: 'pro', billing: 'annual' })
+                  onOpenAuth('signup', { source: 'saas-plan', planId: 'system-pro', billing: 'annual' })
                 }
-                className="rounded-full bg-[#16B8A6] px-6 py-3 text-sm font-bold text-[#0B1426] hover:bg-[#19ccb8] transition-colors whitespace-nowrap"
+                className="rounded-full bg-[#F4B942] px-6 py-3 text-sm font-bold text-[#0B1426] hover:bg-[#f7c861] transition-colors whitespace-nowrap"
               >
-                {lang === 'fr' ? 'Choisir l’offre PRO' : lang === 'es' ? 'Elegir el plan PRO' : 'Start with PRO'}
+                {lang === 'fr' ? 'Choisir l’Offre System Pro' : lang === 'es' ? 'Elegir System Pro' : 'Choose System Pro'}
               </button>
               <button
                 type="button"

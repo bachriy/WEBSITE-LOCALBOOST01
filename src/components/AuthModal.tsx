@@ -646,7 +646,7 @@ export function AuthModal({
     if (!hasPlanSelection) return 'free';
     if (family === 'website') return 'websites';
     if (selectedSaasPlanId === 'growth') return 'growth';
-    if (selectedSaasPlanId === 'professional' || selectedSaasPlanId === 'pro') return 'pro';
+    if (selectedSaasPlanId === 'professional' || selectedSaasPlanId === 'pro' || selectedSaasPlanId === 'system-pro') return 'pro';
     return 'free';
   };
 

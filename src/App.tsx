@@ -242,7 +242,9 @@ export default function App() {
         ) : (
           <Suspense fallback={<PageFallback />}>
             {route.page === 'service' &&
-              (route.serviceId === 'qr-codes' || route.serviceId === 'vcard' ? (
+              (route.serviceId === 'qr-codes' ||
+              route.serviceId === 'vcard' ||
+              route.serviceId === 'logo-studio' ? (
                 <ToolsPage lang={lang} initialToolId={route.serviceId} onOpenAuth={openAuth} />
               ) : (
                 <ServiceDetailPage

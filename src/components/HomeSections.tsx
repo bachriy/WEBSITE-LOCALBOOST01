@@ -6,6 +6,7 @@ import {
   Globe,
   IdCard,
   MapPin,
+  Palette,
   PhoneCall,
   QrCode,
   ScanLine,
@@ -31,6 +32,7 @@ const SERVICE_ICONS: Record<ServiceId, typeof MapPin> = {
   'card-scanner': ScanLine,
   'qr-codes': QrCode,
   vcard: IdCard,
+  'logo-studio': Palette,
 };
 
 const CARD_ACCENTS = [
@@ -71,10 +73,10 @@ export function CoreServicesSection({ lang, onNavigate }: CoreServicesSectionPro
 
   const titleParts =
     lang === 'fr'
-      ? { before: 'Sept services dédiés aux', highlight: 'services à domicile et pros locaux' }
+      ? { before: 'Huit services dédiés aux', highlight: 'services à domicile et pros locaux' }
       : lang === 'es'
-      ? { before: 'Siete servicios dedicados a', highlight: 'servicios del hogar y locales' }
-      : { before: 'Seven dedicated services built for', highlight: 'home services & local pros' };
+      ? { before: 'Ocho servicios dedicados a', highlight: 'servicios del hogar y locales' }
+      : { before: 'Eight dedicated services built for', highlight: 'home services & local pros' };
 
   return (
     <section ref={ref} className="relative overflow-hidden bg-[#F7F9FC]">

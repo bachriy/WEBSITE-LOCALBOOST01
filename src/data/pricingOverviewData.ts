@@ -33,8 +33,9 @@ export const OVERVIEW_PACKAGES: OverviewPackage[] = [
     },
     features: [
       { en: 'Dynamic QR Codes', fr: 'Codes QR dynamiques', es: 'Códigos QR dinámicos' },
+      { en: 'Business Card Scanner (OCR + AI)', fr: 'Scanner de cartes de visite (OCR + IA)', es: 'Escáner de tarjetas (OCR + IA)' },
       { en: 'Digital vCard', fr: 'vCard digitale', es: 'vCard digital' },
-      { en: 'Logo & Visual Identity Studio (68 palettes)', fr: 'Logo & Identité Visuelle (68 palettes)', es: 'Logo e Identidad Visual (68 paletas)' },
+      { en: 'Logo & Brand Studio (60+ logos, 68 palettes, 16 mockups)', fr: 'Logo & Identité Visuelle (60+ logos, 68 palettes, 16 mockups)', es: 'Logo e Identidad Visual (60+ logos, 68 paletas, 16 mockups)' },
       { en: '8 free tools for your local business', fr: '8 outils gratuits pour votre activité locale', es: '8 herramientas gratuitas para tu negocio local' },
       { en: 'Initial Google Business Profile audit', fr: 'Audit initial fiche Google Business', es: 'Auditoría inicial de tu ficha Google Business' },
       { en: 'Interactive client portal preview', fr: 'Aperçu portail client interactif', es: 'Vista previa interactiva del portal cliente' },
@@ -124,6 +125,33 @@ export const OVERVIEW_PACKAGES: OverviewPackage[] = [
     cta: { en: 'Explore WEB SITES', fr: 'Voir WEB SITES', es: 'Ver WEB SITES' },
     detailLabel: { en: 'Every detail on WEB SITES', fr: 'Tout le détail WEB SITES', es: 'Todos los detalles WEB SITES' },
     selection: { source: 'website-plan', planId: 'web-pro', billing: 'monthly' },
+  },
+  {
+    id: 'pkg-system-pro',
+    anchorId: 'pricing-system-pro',
+    highlight: true,
+    popularTag: { en: 'All-in-one bundle', fr: 'Tout-en-un', es: 'Todo en uno' },
+    quote: {
+      en: '“I want every LocalBoost service in one single plan”',
+      fr: '« Je veux toutes les offres LocalBoost réunies dans un seul forfait »',
+      es: '“Quiero todos los servicios de LocalBoost en un solo plan”',
+    },
+    title: { en: 'System Pro', fr: 'Offre System Pro', es: 'Plan System Pro' },
+    priceDisplay: { en: '$297 / mo', fr: '297 $ / mois', es: '$297 / mes' },
+    priceNote: {
+      en: '3-month $249/mo ($747) · 12-month $237/mo ($2,844/yr).',
+      fr: '3 mois 249 $/mois (747 $) · 12 mois 237 $/mois (2 844 $/an).',
+      es: '3 meses $249/mes ($747) · 12 meses $237/mes ($2,844/año).',
+    },
+    features: [
+      { en: 'Local SEO & Reviews — PRO plan included', fr: 'SEO Local & Avis — Offre PRO incluse', es: 'SEO Local y Reseñas — Plan PRO incluido' },
+      { en: 'Websites — PRO SEO plan included (20 pages)', fr: 'Sites Web — Offre PRO SEO incluse (20 pages)', es: 'Sitios Web — Plan PRO SEO incluido (20 páginas)' },
+      { en: 'CRM & AI Tools — PRO plan included (25 services)', fr: 'CRM & Outils IA — Offre PRO incluse (25 services)', es: 'CRM y Herramientas IA — Plan PRO incluido (25 servicios)' },
+      { en: 'All free tools included (QR, Card Scanner, vCard, Logo Studio)', fr: 'Tous les outils gratuits inclus (QR, Scanner, vCard, Logo Studio)', es: 'Todas las herramientas gratis incluidas' },
+    ],
+    cta: { en: 'Choose System Pro', fr: 'Choisir Offre System Pro', es: 'Elegir System Pro' },
+    detailLabel: { en: 'See System Pro details', fr: 'Voir le détail System Pro', es: 'Ver detalles System Pro' },
+    selection: { source: 'saas-plan', planId: 'system-pro', billing: 'annual' },
   },
 ];
 
@@ -293,7 +321,8 @@ export interface MatrixRow {
 
 export const COMPARISON_MATRIX: MatrixRow[] = [
   { label: { en: 'Dynamic QR Codes & vCard', fr: 'Codes QR dynamiques & vCard', es: 'QR dinámicos y vCard' }, seo: true, websites: true, growthBundle: true, pro: true },
-  { label: { en: 'Logo & Brand Studio (68 palettes)', fr: 'Logo & Identité (68 palettes)', es: 'Logo e Identidad (68 paletas)' }, seo: true, websites: true, growthBundle: true, pro: true },
+  { label: { en: 'Business Card Scanner (OCR + AI)', fr: 'Scanner de cartes (OCR + IA)', es: 'Escáner de tarjetas (OCR + IA)' }, seo: true, websites: true, growthBundle: true, pro: true },
+  { label: { en: 'Logo & Brand Studio (60+ logos, 68 palettes)', fr: 'Logo & Identité (60+ logos, 68 palettes)', es: 'Logo e Identidad (60+ logos, 68 paletas)' }, seo: true, websites: true, growthBundle: true, pro: true },
   { label: { en: '8 free local SEO tools', fr: '8 outils SEO locaux gratuits', es: '8 herramientas SEO gratis' }, seo: true, websites: true, growthBundle: true, pro: true },
   { label: { en: '116-factor audit & weekly fixes', fr: 'Audit 116 facteurs & correctifs hebdo', es: 'Auditoría 116 factores' }, seo: true, websites: false, growthBundle: true, pro: true },
   { label: { en: '49-point geo-grid + custom radius', fr: 'Grille 49 points + rayon personnalisé', es: 'Mapa geo 49 puntos' }, seo: true, websites: false, growthBundle: true, pro: true },
@@ -347,6 +376,18 @@ export const BUSINESS_SCENARIOS: BusinessScenario[] = [
 ];
 
 export const PRICING_FAQS: Array<{ q: LocalizedText; a: LocalizedText }> = [
+  {
+    q: {
+      en: 'What is included in the System Pro bundle and how much does it cost?',
+      fr: 'Que comprend l’Offre System Pro et quels sont ses tarifs ?',
+      es: '¿Qué incluye el plan System Pro y cuáles son sus precios?',
+    },
+    a: {
+      en: 'System Pro combines every LocalBoost offer in one single subscription: the PRO plan for Local SEO & Reviews, the PRO SEO plan for Websites (20 pages SEO/GEO/AEO), the PRO CRM & AI Tools suite (25 services + integrations), and all free tools. Pricing is $297/month billed monthly, $249/month on a 3-month plan ($747/quarter), or $237/month on a 12-month plan ($2,844/year).',
+      fr: 'L’Offre System Pro regroupe toutes nos offres dans un seul abonnement : l’offre PRO du service SEO Local & Avis, l’offre PRO SEO du service Sites Web (20 pages SEO/GEO/AEO), l’offre PRO CRM & Outils IA (25 services + intégrations) ainsi que tous les outils gratuits. Tarifs : 297 $/mois en mensuel, 249 $/mois sur 3 mois (747 $/trimestre) ou 237 $/mois sur 12 mois (2 844 $/an).',
+      es: 'El plan System Pro agrupa todas las ofertas en una sola suscripción: plan PRO de SEO Local y Reseñas, plan PRO SEO de Sitios Web (20 páginas), suite PRO CRM e IA (25 servicios + integraciones) y herramientas gratuitas. Precios: $297/mes mensual, $249/mes a 3 meses ($747/trimestre) o $237/mes a 12 meses ($2,844/año).',
+    },
+  },
   {
     q: {
       en: 'What is included in the single PRO plan and how much does it cost?',

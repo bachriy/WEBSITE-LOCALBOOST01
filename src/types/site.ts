@@ -13,7 +13,8 @@ export type ServiceId =
   | 'crm'
   | 'card-scanner'
   | 'qr-codes'
-  | 'vcard';
+  | 'vcard'
+  | 'logo-studio';
 
 export type LegalPageId =
   | 'privacy'

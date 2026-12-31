@@ -25,9 +25,9 @@ export const UI_COPY = {
       es: 'Aparece primero en Google Maps y convierte búsquedas en clientes.',
     },
     subheadline: {
-      en: 'LocalBoost brings together managed Google Business Profile optimization, automated 5-star reviews, conversion websites, AI voice reception, CRM & tools, QR codes, and digital vCards.',
-      fr: 'LocalBoost réunit l’optimisation Google Business Profile, l’automatisation des avis 5 étoiles, les sites web orientés conversion, l’IA vocale, le CRM & outils, les QR codes et les vCards.',
-      es: 'LocalBoost reúne optimización de Google Business Profile, reseñas 5 estrellas automáticas, sitios web, IA de voz, CRM y herramientas, códigos QR y vCards.',
+      en: 'LocalBoost brings together managed Google Business Profile optimization, automated 5-star reviews, conversion websites, AI voice reception, CRM & tools, card scanning, QR codes, digital vCards, and our Logo & Brand Studio.',
+      fr: 'LocalBoost réunit l’optimisation Google Business Profile, l’automatisation des avis 5 étoiles, les sites web orientés conversion, l’IA vocale, le CRM & outils, le scanner de cartes, les QR codes, les vCards et le Studio Logo & Identité.',
+      es: 'LocalBoost reúne optimización de Google Business Profile, reseñas 5 estrellas automáticas, sitios web, IA de voz, CRM y herramientas, escáner de tarjetas, códigos QR, vCards y el Estudio de Logo e Identidad.',
     },
     searchPlaceholder: {
       en: 'Enter your business name & city (e.g. Martin Plumbing Austin)',
@@ -37,9 +37,9 @@ export const UI_COPY = {
     searchCta: { en: 'Free Audit', fr: 'Audit gratuit', es: 'Auditoría gratis' },
     secondaryCta: { en: 'Explore all features', fr: 'Voir toutes les fonctionnalités', es: 'Explorar funciones' },
     demoNote: {
-      en: 'No credit card required · Try live local SEO, QR code & vCard tools free.',
-      fr: 'Aucune carte requise · Testez gratuitement les outils SEO, QR et vCard.',
-      es: 'Sin tarjeta de crédito · Prueba gratis las herramientas SEO, QR y vCard.',
+      en: 'No credit card required · Try SEO, QR code, card scanner, vCard & Logo Studio free.',
+      fr: 'Aucune carte requise · Testez gratuitement SEO, QR, scanner, vCard et Logo Studio.',
+      es: 'Sin tarjeta de crédito · Prueba gratis SEO, QR, escáner, vCard y Logo Studio.',
     },
     proofLabels: [
       {
@@ -186,9 +186,9 @@ export const UI_COPY = {
       {
         q: { en: 'What is included in the Free plan?', fr: 'Que comprend exactement le forfait Gratuit ?', es: '¿Qué incluye exactamente el plan Gratis?' },
         a: {
-          en: 'Dynamic QR codes, digital vCards, the Logo & Visual Identity Generator (60+ logos, 68 color palettes & 16 mockups), 8 free local SEO tools for your business, an initial Google Business Profile audit, and an interactive client portal preview — with no credit card required.',
-          fr: 'Les codes QR dynamiques, la vCard digitale, le Générateur de Logo & Identité Visuelle (60+ logos, 68 palettes de couleurs et 16 mockups), 8 outils gratuits pour votre activité locale, un audit initial de votre fiche Google Business et un aperçu interactif du portail client — sans carte bancaire.',
-          es: 'Códigos QR dinámicos, vCard digital, el Generador de Logo e Identidad Visual (60+ logos, 68 paletas y 16 mockups), 8 herramientas gratuitas para tu negocio local, auditoría inicial de tu ficha Google Business y vista previa interactiva del portal cliente — sin tarjeta de crédito.',
+          en: 'Dynamic QR codes, the Business Card Scanner (OCR + AI), digital vCards, the Logo & Brand Studio (60+ logos, 68 color palettes & 16 mockups), 8 free local SEO tools for your business, an initial Google Business Profile audit, and an interactive client portal preview — with no credit card required.',
+          fr: 'Les codes QR dynamiques, le scanner de cartes de visite (OCR + IA), la vCard digitale, le Studio Logo & Identité Visuelle (60+ logos, 68 palettes de couleurs et 16 mockups), 8 outils gratuits pour votre activité locale, un audit initial de votre fiche Google Business et un aperçu interactif du portail client — sans carte bancaire.',
+          es: 'Códigos QR dinámicos, el escáner de tarjetas (OCR + IA), vCard digital, el Estudio de Logo e Identidad Visual (60+ logos, 68 paletas y 16 mockups), 8 herramientas gratuitas para tu negocio local, auditoría inicial de tu ficha Google Business y vista previa interactiva del portal cliente — sin tarjeta de crédito.',
         },
       },
       {
@@ -257,9 +257,9 @@ export const UI_COPY = {
   },
   footer: {
     desc: {
-      en: 'All-in-one local SEO, reviews, conversion websites, AI voice reception, and CRM tools for local businesses.',
-      fr: 'La suite tout-en-un de SEO local, avis Google, sites web, accueil vocal IA et CRM pour entreprises locales.',
-      es: 'La suite todo en uno de SEO local, reseñas, sitios web, voz IA y CRM para negocios locales.',
+      en: 'All-in-one local SEO, reviews, conversion websites, AI voice reception, CRM tools, QR codes, vCards, and Logo & Brand Studio for local businesses.',
+      fr: 'La suite tout-en-un de SEO local, avis Google, sites web, accueil vocal IA, CRM, QR codes, vCards et Logo & Identité pour entreprises locales.',
+      es: 'La suite todo en uno de SEO local, reseñas, sitios web, voz IA, CRM, códigos QR, vCards y Estudio de Logo para negocios locales.',
     },
     colServices: { en: 'Services', fr: 'Services', es: 'Servicios' },
     colPlatform: { en: 'Platform', fr: 'Plateforme', es: 'Plataforma' },

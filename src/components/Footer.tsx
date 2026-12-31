@@ -101,13 +101,18 @@ export function Footer({ lang, onLangChange, onNavigate, onOpenCookiePrefs }: Fo
                 </button>
               </li>
               <li>
+                <button type="button" onClick={() => go({ page: 'service', serviceId: 'card-scanner' })} className="hover:text-[#16B8A6] transition-colors">
+                  {lang === 'fr' ? 'Scanner de cartes (Gratuit)' : lang === 'es' ? 'Escáner (Gratis)' : 'Card Scanner (Free)'}
+                </button>
+              </li>
+              <li>
                 <button type="button" onClick={() => go({ page: 'tools', toolId: 'vcard' })} className="hover:text-[#16B8A6] transition-colors">
                   {lang === 'fr' ? 'vCard (Gratuit)' : lang === 'es' ? 'vCard (Gratis)' : 'vCard (Free)'}
                 </button>
               </li>
               <li>
                 <button type="button" onClick={() => go({ page: 'tools', toolId: 'logo-studio' })} className="hover:text-[#16B8A6] transition-colors">
-                  {lang === 'fr' ? 'Logo & Identité (Gratuit)' : lang === 'es' ? 'Logo e Identidad (Gratis)' : 'Logo Studio (Free)'}
+                  {lang === 'fr' ? 'Logo & Identité (Gratuit)' : lang === 'es' ? 'Logo e Identidad (Gratis)' : 'Logo & Brand Studio (Free)'}
                 </button>
               </li>
               <li>

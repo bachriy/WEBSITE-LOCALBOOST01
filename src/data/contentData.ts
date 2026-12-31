@@ -5,7 +5,7 @@ export interface PricingFeature extends LocalizedText {
 }
 
 export interface PricingTier {
-  id: 'free' | 'growth' | 'pro';
+  id: 'free' | 'growth' | 'pro' | 'system-pro';
   name: LocalizedText;
   audience: LocalizedText;
   monthly: number;
@@ -38,11 +38,12 @@ export const PRICING_TIERS: PricingTier[] = [
     aiCredits: '25',
     features: [
       { en: 'Dynamic QR Codes', fr: 'Codes QR dynamiques', es: 'Códigos QR dinámicos' },
+      { en: 'Business Card Scanner (OCR + AI)', fr: 'Scanner de cartes de visite (OCR + IA)', es: 'Escáner de tarjetas (OCR + IA)' },
       { en: 'Digital vCard', fr: 'vCard digitale', es: 'vCard digital' },
       {
-        en: 'Logo & Visual Identity Studio (68 color palettes)',
-        fr: 'Logo & Identité Visuelle (68 palettes de couleurs)',
-        es: 'Logo e Identidad Visual (68 paletas de colores)',
+        en: 'Logo & Brand Studio (60+ logos, 68 palettes, 16 mockups)',
+        fr: 'Logo & Identité Visuelle (60+ logos, 68 palettes, 16 mockups)',
+        es: 'Logo e Identidad Visual (60+ logos, 68 paletas, 16 mockups)',
       },
       {
         en: '8 free tools for your local business',
@@ -380,6 +381,81 @@ export const PRICING_TIERS: PricingTier[] = [
       },
     ],
     cta: { en: 'Choose PRO', fr: 'Choisir l’offre PRO', es: 'Elegir PRO' },
+  },
+  {
+    id: 'system-pro',
+    name: { en: 'System Pro', fr: 'Offre System Pro', es: 'Plan System Pro' },
+    audience: {
+      en: 'All-in-one bundle · every offer combined',
+      fr: 'Offre complète · toutes nos offres réunies',
+      es: 'Pack todo en uno · todos los planes reunidos',
+    },
+    monthly: 297,
+    quarterly: 747,
+    annual: 2844,
+    locations: '1+',
+    keywords: '250+',
+    audits: 'Unlimited',
+    aiCredits: '15,000',
+    highlight: true,
+    features: [
+      {
+        en: 'Includes Local SEO & Reviews — PRO plan',
+        fr: 'Inclut l’offre « PRO » — SEO Local & Avis',
+        es: 'Incluye plan «PRO» — SEO Local y Reseñas',
+        info: {
+          en: '116-factor weekly audit, 49-pt geo-grid, SMS review automation (300/mo), Google Posts & Photos (3/wk), AI visibility, and 24/7 GMB WhatsApp protection.',
+          fr: 'Audit 116 facteurs hebdo, grille 49 pts, avis SMS (300/mois), Google Posts & Photos (3/sem.), visibilité IA et protection GMB 24/7 WhatsApp.',
+          es: 'Auditoría 116 factores, mapa geo 49 pts, reseñas SMS (300/mes), Google Posts y Fotos (3/sem.), visibilidad IA y protección GMB 24/7.',
+        },
+      },
+      {
+        en: 'Includes Websites — PRO SEO plan (20 pages)',
+        fr: 'Inclut l’offre « PRO SEO » — Sites Web (20 pages)',
+        es: 'Incluye plan «PRO SEO» — Sitios Web (20 páginas)',
+        info: {
+          en: '20-page SEO/GEO/AEO site with zero setup fee, CRM lead routing, AI Design Style Transfer, review widget, WhatsApp chat, and priority 48h edits.',
+          fr: 'Site 20 pages SEO/GEO/AEO sans frais d’installation, envoi leads CRM, AI Design Style Transfer, widget avis, WhatsApp et retouches prioritaires 48h.',
+          es: 'Web de 20 páginas SEO/GEO/AEO sin cuota de alta, leads al CRM, AI Design Style Transfer, widget de reseñas, WhatsApp y cambios en 48h.',
+        },
+      },
+      {
+        en: 'Includes CRM & AI Tools — PRO plan (25 services)',
+        fr: 'Inclut l’offre « PRO » — CRM & Outils IA (25 services)',
+        es: 'Incluye plan «PRO» — CRM y Herramientas IA (25 servicios)',
+        info: {
+          en: 'All 25 CRM, Voice AI, reputation, and social services plus ServiceTitan, Jobber, Housecall Pro, Gingr, and more.',
+          fr: 'Les 25 services CRM, IA vocale, réputation et planning social + intégrations ServiceTitan, Jobber, Housecall Pro, Gingr et plus.',
+          es: 'Los 25 servicios CRM, voz IA, reputación y social más ServiceTitan, Jobber, Housecall Pro, Gingr y más.',
+        },
+      },
+      {
+        en: 'All free tools included (QR, Card Scanner, vCard, Logo Studio)',
+        fr: 'Tous les outils gratuits inclus (QR, Scanner, vCard, Logo Studio)',
+        es: 'Todas las herramientas gratis incluidas (QR, Escáner, vCard, Logo Studio)',
+      },
+      {
+        en: 'AI visibility: ChatGPT, Claude, Perplexity & Gemini',
+        fr: 'Visibilité IA : ChatGPT, Claude, Perplexity & Gemini',
+        es: 'Visibilidad IA: ChatGPT, Claude, Perplexity y Gemini',
+      },
+      {
+        en: '24/7 GMB protection, missed-call SMS & Voice AI',
+        fr: 'Protection GMB 24/7, SMS appels manqués & IA vocale',
+        es: 'Protección GMB 24/7, SMS llamadas perdidas y voz IA',
+      },
+      {
+        en: 'Real-time sync, offline mode & installable PWA',
+        fr: 'Synchro temps réel, hors ligne & PWA installable',
+        es: 'Sincronización en tiempo real, offline y PWA',
+      },
+      {
+        en: 'Flexible cycle: $297/mo · 3-mo $249/mo · 12-mo $237/mo',
+        fr: 'Mensuel 297 $ · 3 mois 249 $/mois · 12 mois 237 $/mois',
+        es: 'Mensual $297 · 3 meses $249/mes · 12 meses $237/mes',
+      },
+    ],
+    cta: { en: 'Choose System Pro', fr: 'Choisir Offre System Pro', es: 'Elegir System Pro' },
   },
 ];
 

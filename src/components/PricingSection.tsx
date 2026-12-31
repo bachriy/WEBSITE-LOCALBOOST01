@@ -88,7 +88,7 @@ export function PricingSection({ lang, onNavigate, onOpenAuth }: PricingSectionP
       </section>
 
       <section className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6" style={{ perspective: '1400px' }}>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6" style={{ perspective: '1400px' }}>
           {PRICING_TIERS.map((tier, idx) => {
             const perUnit = Math.round(tier[billing] * discountFactor);
             const total = perUnit * (tier.id === 'free' ? 1 : locations);

@@ -62,10 +62,10 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const HIDDEN_SERVICE_IDS = ['card-scanner', 'qr-codes', 'vcard'];
+  const HIDDEN_SERVICE_IDS = ['card-scanner', 'qr-codes', 'vcard', 'logo-studio'];
   const NAV_SERVICES = SERVICES_DATA.filter((service) => !HIDDEN_SERVICE_IDS.includes(service.id));
 
-  const getServiceItem = (id: 'qr-codes' | 'card-scanner' | 'vcard') =>
+  const getServiceItem = (id: 'qr-codes' | 'card-scanner' | 'vcard' | 'logo-studio') =>
     SERVICES_DATA.find((service) => service.id === id)!;
 
   const FREE_TOOLS_ITEMS: Array<{
@@ -94,16 +94,8 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
     },
     {
       id: 'logo-studio',
-      label: {
-        en: 'Logo & Brand Studio',
-        fr: 'Logo & Identité Visuelle',
-        es: 'Logo e Identidad Visual',
-      },
-      desc: {
-        en: '60+ logos, 68 palettes, 16 mockups & free vector exports.',
-        fr: '60+ logos, 68 palettes, 16 mockups et exports vectoriels gratuits.',
-        es: '60+ logos, 68 paletas, 16 mockups y exportación vectorial gratis.',
-      },
+      label: getServiceItem('logo-studio').navLabel,
+      desc: getServiceItem('logo-studio').subheadline,
       route: { page: 'tools', toolId: 'logo-studio' },
     },
   ];

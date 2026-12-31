@@ -494,6 +494,91 @@ export const SERVICES_DATA: ServiceData[] = [
       },
     ],
   },
+  {
+    id: 'logo-studio',
+    order: '08',
+    navLabel: { en: 'Logo & Brand Studio', fr: 'Logo & Identité Visuelle', es: 'Logo e Identidad Visual' },
+    shortTitle: { en: 'Free Logo Studio', fr: 'Studio Logo Gratuit', es: 'Estudio Logo Gratis' },
+    kicker: { en: 'Service 08 · Free Tool', fr: 'Service 08 · Outil gratuit', es: 'Servicio 08 · Gratis' },
+    headline: {
+      en: 'Design Your Logo, Color Palette & Brand Kit in Minutes',
+      fr: 'Créez votre logo, vos palettes et votre identité visuelle en quelques minutes',
+      es: 'Diseña tu logo, paleta de colores e identidad de marca en minutos',
+    },
+    subheadline: {
+      en: '60+ logos, 68 palettes, 16 mockups & free vector exports — customize typography, layouts, and download crisp SVG, PNG, PDF & ZIP kits.',
+      fr: '60+ logos, 68 palettes, 16 mockups et exports vectoriels gratuits — personnalisez les polices et téléchargez en SVG, PNG, PDF et ZIP.',
+      es: '60+ logos, 68 paletas, 16 mockups y exportación vectorial gratis — personaliza tipografías y descarga kits SVG, PNG, PDF y ZIP.',
+    },
+    image: ASSETS.websitesStudio,
+    imageAlt: {
+      en: 'Logo and visual identity studio workspace',
+      fr: 'Atelier de création de logo et d’identité visuelle',
+      es: 'Estudio de diseño de logo e identidad visual',
+    },
+    metrics: [
+      { value: '60+', label: { en: 'Vector logo concepts', fr: 'Concepts vectoriels', es: 'Conceptos vectoriales' } },
+      { value: '68', label: { en: '60/30/10 palettes', fr: 'Palettes 60/30/10', es: 'Paletas 60/30/10' } },
+      { value: '16', label: { en: 'Live brand mockups', fr: 'Mockups en direct', es: 'Mockups en vivo' } },
+    ],
+    benefits: [
+      { en: 'Free SVG, PNG, PDF brand guidelines & ZIP exports', fr: 'Exports gratuits SVG, PNG, charte PDF et ZIP', es: 'Descarga gratis SVG, PNG, PDF de marca y ZIP' },
+      { en: '60+ vector logos, 68 palettes & 16 real-world mockups', fr: '60+ logos vectoriels, 68 palettes et 16 mockups réalistes', es: '60+ logos vectoriales, 68 paletas y 16 mockups reales' },
+    ],
+    features: [
+      {
+        title: {
+          en: 'Lettermark & Symbol Vector Library',
+          fr: 'Bibliothèque vectorielle de monogrammes & symboles',
+          es: 'Biblioteca vectorial de monogramas y símbolos',
+        },
+        description: {
+          en: 'Pick from 60+ clean geometric symbols and lettermarks, adjust proportions, alignment, and pairings live.',
+          fr: 'Choisissez parmi plus de 60 symboles géométriques et monogrammes avec réglage précis des proportions et polices.',
+          es: 'Elige entre más de 60 símbolos geométricos y monogramas con ajuste en tiempo real.',
+        },
+        highlights: [
+          { en: 'Zero watermark vector SVG exports', fr: 'Exports vectoriels SVG sans filigrane', es: 'Exportación vectorial SVG sin marca de agua' },
+          { en: 'Undo/redo, dark/light canvas & comparison view', fr: 'Historique, fond clair/sombre et comparateur', es: 'Deshacer/rehacer, vista clara/oscura y comparador' },
+        ],
+        image: ASSETS.websitesStudio,
+        group: 'core',
+      },
+      {
+        title: {
+          en: '68 Palettes, 16 Mockups & Brand Guide PDF',
+          fr: '68 palettes, 16 mockups & charte PDF',
+          es: '68 paletas, 16 mockups y guía de marca PDF',
+        },
+        description: {
+          en: 'Preview your logo on business cards, websites, stationery, and social icons, then export the complete brand kit.',
+          fr: 'Testez votre logo sur cartes de visite, site web, papeterie et réseaux sociaux puis exportez tout votre kit.',
+          es: 'Visualiza tu logo en tarjetas, web, papelería y redes sociales y descarga todo el kit.',
+        },
+        highlights: [
+          { en: 'Ready-to-use 60/30/10 color systems', fr: 'Systèmes de couleurs équilibrés 60/30/10', es: 'Sistemas de color 60/30/10 listos para usar' },
+          { en: 'One-click downloadable ZIP bundle', fr: 'Pack complet téléchargeable en ZIP en 1 clic', es: 'Paquete completo descargable en ZIP' },
+        ],
+        image: ASSETS.websitesStudio,
+        group: 'core',
+      },
+    ],
+    roadmap: [
+      { step: '01', title: { en: 'Enter your brand', fr: 'Saisir la marque', es: 'Define tu marca' }, desc: { en: 'Add name, slogan, and industry.', fr: 'Nom, slogan et secteur d’activité.', es: 'Nombre, eslogan y sector.' } },
+      { step: '02', title: { en: 'Customize identity', fr: 'Personnaliser', es: 'Personaliza' }, desc: { en: 'Pick symbol, font & 60/30/10 palette.', fr: 'Symbole, police et palette 60/30/10.', es: 'Símbolo, fuente y paleta 60/30/10.' } },
+      { step: '03', title: { en: 'Export brand kit', fr: 'Exporter le kit', es: 'Descarga el kit' }, desc: { en: 'Download SVG, PNG, PDF & mockups.', fr: 'SVG, PNG, PDF et mockups en 1 clic.', es: 'SVG, PNG, PDF y mockups.' } },
+    ],
+    faqs: [
+      {
+        q: { en: 'Is the Logo & Brand Studio free with no watermark?', fr: 'Le Studio Logo & Identité est-il gratuit et sans filigrane ?', es: '¿El Estudio de Logo es gratis y sin marca de agua?' },
+        a: { en: 'Yes — create logos, test 68 palettes and 16 mockups, and export crisp SVG, PNG, PDF, and ZIP brand kits for free with no credit card required.', fr: 'Oui — créez vos logos, testez 68 palettes et 16 mockups, et exportez en SVG, PNG, PDF et ZIP gratuitement sans carte bancaire.', es: 'Sí — crea logos, prueba 68 paletas y 16 mockups y descarga SVG, PNG, PDF y ZIP gratis sin tarjeta.' },
+      },
+      {
+        q: { en: 'Are the exported files ready for print and web?', fr: 'Les fichiers exportés sont-ils prêts pour le web et l’impression ?', es: '¿Los archivos sirven para web e impresión?' },
+        a: { en: 'Yes — vector SVG files scale cleanly for signage and print, while PNG assets and PDF brand guides work everywhere online.', fr: 'Oui — les SVG vectoriels s’agrandissent sans perte pour l’impression, tandis que les PNG et PDF fonctionnent partout en ligne.', es: 'Sí — los SVG vectoriales escalan sin pérdida y los PNG/PDF funcionan en cualquier canal digital.' },
+      },
+    ],
+  },
 ];
 
 export function getServiceById(id: ServiceId): ServiceData {

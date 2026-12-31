@@ -21,6 +21,7 @@ const VALID_SERVICE_IDS: readonly ServiceId[] = [
   'card-scanner',
   'qr-codes',
   'vcard',
+  'logo-studio',
 ];
 
 const VALID_LEGAL_IDS: readonly LegalPageId[] = [
@@ -550,6 +551,19 @@ export const SEO_SERVICE_META: Record<
       en: 'Design mobile-friendly digital business cards with one-tap contact save, social links, Google Maps button, and matching QR codes.',
       fr: 'Créez votre carte de visite numérique vCard avec ajout contact en un clic, réseaux sociaux, Google Maps et QR code associé.',
       es: 'Diseña tarjetas vCard digitales con guardado rápido de contacto, redes sociales, Google Maps y código QR vinculado.',
+    },
+  },
+  'logo-studio': {
+    name: { en: 'Free Logo & Brand Studio', fr: 'Logo & Identité Visuelle gratuit', es: 'Logo e Identidad Visual gratis' },
+    title: {
+      en: 'Free Logo & Brand Identity Studio (68 Palettes) | LocalBoost',
+      fr: 'Studio Logo & Identité Visuelle gratuit (68 palettes) | LocalBoost',
+      es: 'Estudio de Logo e Identidad Visual gratis (68 paletas) | LocalBoost',
+    },
+    description: {
+      en: 'Create custom logos with 60+ vector concepts, 68 60/30/10 color palettes, 16 brand mockups, and free SVG, PNG, PDF & ZIP exports.',
+      fr: 'Créez votre logo avec 60+ concepts vectoriels, 68 palettes 60/30/10, 16 mockups et exports gratuits SVG, PNG, PDF et ZIP.',
+      es: 'Crea tu logo con 60+ conceptos vectoriales, 68 paletas 60/30/10, 16 mockups y descarga gratis SVG, PNG, PDF y ZIP.',
     },
   },
 };
@@ -1289,13 +1303,13 @@ Languages: English (en), French (fr), Spanish (es)
 Website: ${origin}
 
 ## Platform Summary
-LocalBoost is an all-in-one local search visibility, Google Maps ranking, review automation, conversion websites (WEB SITES), AI voice receptionist, local CRM (CRM & TOOLS), dynamic QR code, and digital vCard platform built for home services, clinics, restaurants, retail businesses, and multi-location agencies.
+LocalBoost is an all-in-one local search visibility, Google Maps ranking, review automation, conversion websites (WEB SITES), AI voice receptionist, local CRM (CRM & TOOLS), business card scanner, dynamic QR code, digital vCard, and Logo & Brand Studio platform built for home services, clinics, restaurants, retail businesses, and multi-location agencies.
 
 ## Plans & Transparent Pricing
 - **Local SEO & Reviews — Growth ($169/mo monthly · $139/mo quarterly · $127/mo annual)**: GMB optimization, 116-factor audit, 49-pt geo-grid, SMS review requests & reactivation (300/mo each), Google Posts & Photos (3/week), AI visibility, and 24/7 GMB WhatsApp protection.
 - **WEB SITES (Essential $139/mo · PRO SEO $189/mo · Signature 3D $249/mo)**: 15, 20, or 40-page SEO/GEO/AEO conversion sites. Zero setup fee, unlimited revisions in 48 business hours, full ownership after 24 months (or buyout option).
 - **CRM & AI Tools — PRO ($149/mo monthly · $126/mo 3-month [$378] · $119/mo annual [$1,428])**: Single all-inclusive offer covering all 25 CRM, Voice AI, omnichannel messaging, reputation, review automation, and social planning services — plus field-service software integrations with **ServiceTitan, Jobber, Housecall Pro, Gingr, and more**.
-- **Free Tools ($0)**: Dynamic QR Codes, Digital vCard, Logo & Visual Identity Generator (60+ logos, 68 60/30/10 palettes, 16 mockups, SVG/PNG/PDF/ZIP exports), initial Google Business Profile audit, and 8 free browser-based local SEO utilities with no credit card.
+- **Free Tools ($0)**: Dynamic QR Codes, Business Card Scanner (OCR + AI), Digital vCard, Logo & Brand Studio (60+ logos, 68 60/30/10 palettes, 16 mockups, SVG/PNG/PDF/ZIP exports), initial Google Business Profile audit, and 8 free browser-based local SEO utilities with no credit card.
 
 ## 6-Pillar SEO, Local & AI Search (GEO/AEO) Architecture
 1. **Content & Search Intent**: Keyword research, search intent mapping, helpful blog posts (${SEO_ARTICLES.length} guides), updating old pages.

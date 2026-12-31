@@ -186,7 +186,7 @@ export function PricingPreviewSection({
 
         {/* 3D perspective stage for staggered depth reveal */}
         <div
-          className="grid grid-cols-1 md:grid-cols-3 gap-6"
+          className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6"
           style={{ perspective: '1400px' }}
         >
           {PRICING_TIERS.map((tier, idx) => {
@@ -237,7 +237,9 @@ export function PricingPreviewSection({
                     {tier.highlight && (
                       <span className="inline-flex items-center gap-1 rounded-full border border-[#16B8A6]/45 bg-[#16B8A6]/18 px-2 py-0.5 text-[10px] font-bold text-[#5EEAD4] whitespace-nowrap shrink-0">
                         <Sparkles className="h-2.5 w-2.5" />
-                        {lang === 'fr' ? 'Populaire' : lang === 'es' ? 'Popular' : 'Popular'}
+                        {tier.id === 'system-pro'
+                          ? lang === 'fr' ? 'Tout-en-un' : lang === 'es' ? 'Todo en uno' : 'All-in-one'
+                          : lang === 'fr' ? 'Populaire' : lang === 'es' ? 'Popular' : 'Popular'}
                       </span>
                     )}
                   </div>
