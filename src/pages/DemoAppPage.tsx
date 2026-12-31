@@ -68,10 +68,8 @@ import {
   PostsCalendarView,
   ReviewsInboxView,
 } from '../components/platform/GrowthModules';
-import {
-  CardScannerServiceView,
-  AiAssistantChatView,
-} from '../components/platform/CoreServicesModules';
+import { CardScannerServiceView } from '../components/platform/CoreServicesModules';
+import { AiAssistantChatView } from '../components/platform/AiAssistantChatView';
 import { AiWebsiteBuilderApp } from '../components/website-builder/AiWebsiteBuilderApp';
 import { ConnectedVoiceAiStudio } from '../components/crm/VoiceAiStudioView';
 import {
@@ -1510,7 +1508,14 @@ export function DemoAppPage({
 
           {/* LOCALBOOST AI CHAT */}
           {section === 'assistant' && (
-            <AiAssistantChatView lang={lang} businessName={activeLoc.name} keyword={keyword} onAction={pushUpdate} />
+            <AiAssistantChatView
+              lang={lang}
+              businessName={activeLoc.name}
+              keyword={keyword}
+              credits={credits}
+              onAction={pushUpdate}
+              onOpenMcp={() => setSection('mcp-autopilot')}
+            />
           )}
 
           {/* LOCAL SEO HUB */}

@@ -2796,6 +2796,441 @@ Demande utilisateur : ${prompt}`,
     res.json({ ok: true, state: store.state });
   });
 
+  // ── LocalBoost Chat AI Agent (Gemini Interactions API + MCP Tool Gating) ───
+  const CHAT_AI_FUNCTION_TOOLS = [
+    {
+      type: 'function' as const,
+      name: 'get_account_overview',
+      description:
+        'Phase de test sans aucune modification : lit la fiche active, le mode de sécurité (lecture seule / action), les outils autorisés et le nombre de fiches connectées.',
+      parameters: { type: 'object', properties: {} },
+    },
+    {
+      type: 'function' as const,
+      name: 'audit_profile_116',
+      description:
+        'Analyse la santé de la fiche Google Business Profile et identifie la priorité n°1 (catégorie principale).',
+      parameters: { type: 'object', properties: {} },
+    },
+    {
+      type: 'function' as const,
+      name: 'compare_top_competitors',
+      description:
+        'Compare la fiche active aux 3 principaux concurrents locaux (catégories, services, avis, photos, posts) pour établir un plan d’action Top 3.',
+      parameters: { type: 'object', properties: {} },
+    },
+    {
+      type: 'function' as const,
+      name: 'scan_geogrid_25',
+      description:
+        'Consulte le scan de position sur une grille 25 points et l’historique sur 7 jours.',
+      parameters: { type: 'object', properties: {} },
+    },
+    {
+      type: 'function' as const,
+      name: 'check_ai_visibility',
+      description: 'Mesure le score de visibilité de la fiche dans les moteurs IA locaux.',
+      parameters: { type: 'object', properties: {} },
+    },
+    {
+      type: 'function' as const,
+      name: 'generate_daily_recap',
+      description:
+        'Génère le rapport quotidien : variations de positions, explications probables, mouvements des concurrents et actions réalisées.',
+      parameters: { type: 'object', properties: {} },
+    },
+    {
+      type: 'function' as const,
+      name: 'update_primary_category',
+      description:
+        'ACTION (facteur n°1) : modifie la catégorie principale Google Business Profile pour l’aligner sur le métier qui convertit le mieux.',
+      parameters: {
+        type: 'object',
+        properties: {
+          category: {
+            type: 'string',
+            description: 'Nouvelle catégorie principale recommandée (laisser vide pour utiliser la recommandation de l’audit).',
+          },
+        },
+      },
+    },
+    {
+      type: 'function' as const,
+      name: 'update_secondary_categories',
+      description:
+        'ACTION : nettoie les catégories secondaires inutiles et aligne sur celles du Top 3 local.',
+      parameters: {
+        type: 'object',
+        properties: {
+          categories: {
+            type: 'array',
+            items: { type: 'string' },
+            description: 'Liste des catégories secondaires cibles (optionnel).',
+          },
+        },
+      },
+    },
+    {
+      type: 'function' as const,
+      name: 'update_services_catalog',
+      description: 'ACTION : enrichit le catalogue des services structurés avec les mots-clés locaux.',
+      parameters: { type: 'object', properties: {} },
+    },
+    {
+      type: 'function' as const,
+      name: 'update_profile_basics',
+      description: 'ACTION : met à jour la description optimisée, les horaires et attributs de la fiche.',
+      parameters: {
+        type: 'object',
+        properties: {
+          description: { type: 'string', description: 'Nouvelle description de la fiche (optionnel).' },
+          hoursSummary: { type: 'string', description: 'Résumé des horaires (optionnel).' },
+        },
+      },
+    },
+    {
+      type: 'function' as const,
+      name: 'reply_to_reviews',
+      description: 'ACTION : rédige et publie des réponses personnalisées aux avis clients en attente.',
+      parameters: { type: 'object', properties: {} },
+    },
+    {
+      type: 'function' as const,
+      name: 'publish_post_or_photo',
+      description: 'ACTION : publie ou programme un Google Post hebdomadaire ou une photo géolocalisée.',
+      parameters: {
+        type: 'object',
+        properties: {
+          type: { type: 'string', description: '"post" ou "photo".' },
+          title: { type: 'string', description: 'Titre court du post ou de la photo.' },
+          body: { type: 'string', description: 'Contenu du post avec appel à l’action.' },
+        },
+      },
+    },
+    {
+      type: 'function' as const,
+      name: 'send_client_email_report',
+      description:
+        'ACTION SENSIBLE (confirmation toujours requise) : prépare ou envoie le rapport quotidien au client par e-mail via Brevo.',
+      parameters: {
+        type: 'object',
+        properties: {
+          recipient: { type: 'string', description: 'Adresse e-mail du destinataire (optionnel si déjà configurée).' },
+        },
+      },
+    },
+  ];
+
+  app.post('/api/chat-ai', async (req: Request, res: Response) => {
+    const auth = requireAuthenticatedAccount(req, res);
+    if (!auth) return;
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (isRateLimited(clientIp)) {
+      res.status(429).json({ ok: false, error: 'Trop de requêtes. Patientez quelques secondes.' });
+      return;
+    }
+
+    const canMutateMcp = canAccessProspecting(auth.account);
+    const body = (req.body || {}) as {
+      prompt?: unknown;
+      history?: Array<{ role?: unknown; text?: unknown }>;
+      profileId?: unknown;
+      businessName?: unknown;
+      keyword?: unknown;
+      lang?: unknown;
+      credits?: unknown;
+      auditSummary?: {
+        total?: unknown;
+        completed?: unknown;
+        failed?: unknown;
+        warn?: unknown;
+        score?: unknown;
+        topIssues?: Array<{ id?: unknown; title?: unknown; section?: unknown; status?: unknown; weight?: unknown; yourValue?: unknown; targetValue?: unknown }>;
+      };
+    };
+
+    const prompt = cleanField(body.prompt, 1800);
+    if (!prompt) {
+      res.status(400).json({ ok: false, error: 'Le message est requis.' });
+      return;
+    }
+
+    const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+    if (!apiKey) {
+      res.status(503).json({
+        ok: false,
+        error: 'Le moteur Gemini n’est pas encore configuré côté serveur (clé GEMINI_API_KEY manquante dans Settings > Secrets).',
+      });
+      return;
+    }
+
+    const lang = body.lang === 'en' ? 'en' : body.lang === 'es' ? 'es' : 'fr';
+    const businessName = cleanField(body.businessName, 120) || 'Établissement local';
+    const keyword = cleanField(body.keyword, 120) || 'service local';
+    const credits = typeof body.credits === 'number' && Number.isFinite(body.credits) ? Math.max(0, Math.floor(body.credits)) : null;
+
+    const store = loadMcpStore();
+    const profile =
+      (typeof body.profileId === 'string' && store.state.profiles.find((p) => p.id === body.profileId)) ||
+      store.state.profiles.find((p) => p.id === store.state.config.activeProfileId) ||
+      store.state.profiles[0];
+
+    const historyLines = Array.isArray(body.history)
+      ? body.history
+          .slice(-8)
+          .map((h) => {
+            const role = h?.role === 'assistant' ? 'Assistant' : 'Utilisateur';
+            const text = cleanField(h?.text, 600);
+            return text ? `${role} : ${text}` : '';
+          })
+          .filter(Boolean)
+          .join('\n')
+      : '';
+
+    const auditTopIssues = Array.isArray(body.auditSummary?.topIssues)
+      ? body.auditSummary.topIssues
+          .slice(0, 12)
+          .map((it) => {
+            const id = Number(it?.id) || 0;
+            const title = cleanField(it?.title, 100);
+            const status = cleanField(it?.status, 16);
+            const weight = Number(it?.weight) || 0;
+            const yourVal = cleanField(it?.yourValue, 80);
+            const targetVal = cleanField(it?.targetValue, 80);
+            return title ? `- #${id} [${status}, poids ${weight}] ${title} (Actuel: ${yourVal} | Cible: ${targetVal})` : '';
+          })
+          .filter(Boolean)
+          .join('\n')
+      : '';
+
+    const auditContextText = body.auditSummary
+      ? `Audit SEO Local (82 facteurs) :
+- Score global estimé : ${Number(body.auditSummary.score) || 0}/100
+- Progression checklist : ${Number(body.auditSummary.completed) || 0}/${Number(body.auditSummary.total) || 82} validés
+- Points critiques (fail) : ${Number(body.auditSummary.failed) || 0} | À améliorer (warn) : ${Number(body.auditSummary.warn) || 0}
+${auditTopIssues ? `Principaux facteurs à corriger :\n${auditTopIssues}` : ''}`
+      : 'Aucun résumé d’audit 82 facteurs fourni.';
+
+    const effectivePermissionMode: McpPermissionMode = canMutateMcp ? store.state.config.permissionMode : 'read_only';
+    const pendingReviewsCount = profile.reviews.filter((r) => !r.replied).length;
+    const isCatAligned = profile.primaryCategory === profile.recommendedPrimaryCategory;
+
+    const systemInstruction = `Tu es l'agent IA intégré **LocalBoost AI Chat**, pilote automatique SEO local et Google Business Profile.
+Langue de réponse : ${lang === 'en' ? 'English' : lang === 'es' ? 'Español' : 'Français'}.
+
+Règles absolues de marque et de sécurité :
+- Utilise exclusivement la marque **LocalBoost** (ne mentionne jamais de logiciel concurrent externe ni de nom de créateur tiers).
+- Respecte strictement le mode d'autorisation serveur :
+  - Mode actuel : **${effectivePermissionMode === 'read_only' ? 'Lecture seule' : 'Action & modification'}**
+  - Confirmation humaine avant action : **${store.state.config.requireConfirmation ? 'Activée (par défaut)' : 'Désactivée'}**
+  - Droits du compte connecté : **${canMutateMcp ? 'Pilotage complet autorisé' : 'Consultation seule (rôle sans droit d’édition SEO)'}**
+- Les achats, changements d’abonnement et l’envoi d’e-mails clients exigent TOUJOURS une confirmation humaine.
+- Ne prétends jamais avoir modifié une fiche Google distante en production si l'action est bloquée, mise en attente de validation ou en mode aperçu.
+- Ne recommande jamais de pratiques interdites par Google (faux avis, bourrage de mots-clés dans le nom, fausses fiches, manipulation de clics).
+
+Méthode de travail exacte (dans cet ordre de priorité) :
+1. **Mesurer & vérifier avant d'agir** : pour un premier test, appelle \`get_account_overview\` sans rien modifier. Pour une stratégie, appelle \`compare_top_competitors\` et \`audit_profile_116\`.
+2. **Prioriser les corrections selon l'impact réel 2026** :
+   - **#1 Catégorie principale GBP** (\`update_primary_category\`) — levier n°1 de pertinence locale.
+   - **#2 Catégories secondaires** (\`update_secondary_categories\`).
+   - **#3 Catalogue des services** (\`update_services_catalog\`).
+   - **#4 Description, horaires & attributs** (\`update_profile_basics\`).
+   - **#5 Avis clients** (\`reply_to_reviews\`) — réponses personnalisées quotidiennes.
+   - **#6 Google Posts & photos** (\`publish_post_or_photo\`) — cadence hebdomadaire.
+   - **#7 Rapport quotidien & e-mail client** (\`generate_daily_recap\`, \`send_client_email_report\`).
+3. **Rester actionnable et concis** : donne un diagnostic clair, cite les chiffres réels de la fiche et de l'audit 82 facteurs, explique exactement quels outils ont été exécutés, bloqués (lecture seule) ou placés en attente de validation humaine (en invitant l'utilisateur à cliquer sur Approuver / Refuser sous ton message).
+
+Contexte de la fiche active :
+- Fiche sélectionnée dans le sélecteur d'espace : ${businessName} (mot-clé : ${keyword})${credits !== null ? `\n- Crédits disponibles : ${credits}` : ''}
+- Fiche connectée côté MCP : ${profile.name} (${profile.neighborhood}, ${profile.cityState})
+  • Position moyenne 25 pts : #${profile.avgRank.toFixed(1)} (il y a 7j : #${profile.previousAvgRank7d.toFixed(1)})
+  • Score santé : ${profile.healthScore}/100 | Visibilité IA : ${profile.aiVisibilityScore}/100
+  • Note : ${profile.rating.toFixed(1)}★ (${profile.reviewsCount} avis, ${pendingReviewsCount} sans réponse)
+  • Catégorie principale : ${profile.primaryCategory}${isCatAligned ? ' (alignée)' : ` (recommandée : ${profile.recommendedPrimaryCategory})`}
+  • Catégories secondaires : ${profile.secondaryCategories.join(', ') || 'aucune'} (recommandées : ${profile.recommendedSecondaryCategories.join(', ')})
+  • Services actuels : ${profile.services.length} | Posts 30j : ${profile.posts30d} | Photos : ${profile.photosCount}
+  • Outils MCP autorisés : ${store.state.config.enabledTools.join(', ')}
+
+${auditContextText}`;
+
+    const toolEvents: Array<{
+      toolName: McpToolName;
+      toolLabel: string;
+      status: 'executed' | 'queued' | 'blocked';
+      summary: string;
+      delta?: string;
+      pendingId?: string;
+    }> = [];
+    const createdPending: McpPendingAction[] = [];
+
+    const executeToolSafely = async (rawName: string, rawArgs: unknown) => {
+      const toolName = rawName as McpToolName;
+      const def = MCP_TOOLS_CATALOG.find((t) => t.name === toolName);
+      if (!def) {
+        return { ok: false, status: 'blocked', error: `Outil inconnu : ${rawName}` };
+      }
+
+      if (!store.state.config.enabledTools.includes(toolName)) {
+        const summary = `Outil « ${def.label} » désactivé dans la configuration du connecteur MCP.`;
+        toolEvents.push({ toolName, toolLabel: def.label, status: 'blocked', summary });
+        return { ok: false, status: 'blocked', summary };
+      }
+
+      const payload = rawArgs && typeof rawArgs === 'object' ? (rawArgs as Record<string, unknown>) : {};
+
+      if (def.access === 'write' && (!canMutateMcp || effectivePermissionMode === 'read_only')) {
+        const summary = !canMutateMcp
+          ? `Bloqué : votre rôle actuel ne dispose pas des droits de modification SEO local.`
+          : `Bloqué : mode Lecture seule actif. Aucune modification appliquée pour « ${def.label} ».`;
+        appendMcpLog(store, {
+          toolName,
+          toolLabel: def.label,
+          profileName: profile.name,
+          mode: 'blocked',
+          summary,
+          actor: `${auth.account.email} (Chat IA)`,
+        });
+        toolEvents.push({ toolName, toolLabel: def.label, status: 'blocked', summary });
+        return { ok: false, status: 'blocked', summary };
+      }
+
+      if (def.access === 'write' && (store.state.config.requireConfirmation || def.alwaysRequiresConfirmation)) {
+        const pending: McpPendingAction = {
+          id: `pa-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+          toolName,
+          toolLabel: def.label,
+          profileId: profile.id,
+          profileName: profile.name,
+          summary:
+            toolName === 'update_primary_category'
+              ? `Remplacer « ${profile.primaryCategory} » par « ${cleanField(payload.category, 80) || profile.recommendedPrimaryCategory} ».`
+              : toolName === 'publish_post_or_photo' && typeof payload.title === 'string' && payload.title.trim()
+                ? `${payload.type === 'photo' ? 'Photo' : 'Google Post'} : ${cleanField(payload.title, 100)}`
+                : def.description,
+          payload,
+          requestedBy: 'assistant_ui',
+          createdAt: new Date().toISOString(),
+          status: 'pending',
+        };
+        store.state.pendingActions = [pending, ...store.state.pendingActions].slice(0, 40);
+        createdPending.push(pending);
+        appendMcpLog(store, {
+          toolName,
+          toolLabel: def.label,
+          profileName: profile.name,
+          mode: 'queued',
+          summary: `En attente de validation humaine (Chat IA) : ${def.label}.`,
+          actor: `${auth.account.email} (Chat IA)`,
+        });
+        toolEvents.push({
+          toolName,
+          toolLabel: def.label,
+          status: 'queued',
+          summary: `En attente de confirmation humaine : ${pending.summary}`,
+          pendingId: pending.id,
+        });
+        return {
+          ok: true,
+          status: 'queued_for_confirmation',
+          summary: `Action placée en attente de validation humaine dans l’interface (l’utilisateur doit cliquer sur Approuver ou Refuser).`,
+          pendingId: pending.id,
+        };
+      }
+
+      const result = await applyMcpToolAction(store, profile, toolName, payload, `${auth.account.email} (Chat IA)`);
+      toolEvents.push({
+        toolName,
+        toolLabel: def.label,
+        status: result.ok ? 'executed' : 'blocked',
+        summary: result.summary,
+        delta: result.delta,
+      });
+      return { ...result, status: result.ok ? 'executed' : 'failed' };
+    };
+
+    try {
+      const ai = new GoogleGenAI({
+        apiKey,
+        httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+      });
+
+      const userTurnText = historyLines
+        ? `Historique récent de la conversation :\n${historyLines}\n\nNouvelle demande de l'utilisateur :\n${prompt}`
+        : prompt;
+
+      const interaction1 = await ai.interactions.create({
+        model: 'gemini-helium',
+        store: false,
+        system_instruction: systemInstruction,
+        input: userTurnText,
+        tools: CHAT_AI_FUNCTION_TOOLS,
+        generation_config: { thinking_level: 'low' },
+      });
+
+      const functionCalls = (interaction1.steps ?? []).filter(
+        (step): step is Extract<typeof step, { type: 'function_call' }> => step.type === 'function_call',
+      );
+
+      let finalReply = interaction1.output_text?.trim() || '';
+
+      if (functionCalls.length > 0) {
+        const resultSteps = [];
+        for (const call of functionCalls.slice(0, 6)) {
+          const output = await executeToolSafely(call.name, call.arguments);
+          resultSteps.push({
+            type: 'function_result' as const,
+            call_id: call.id,
+            name: call.name,
+            result: JSON.stringify(output),
+          });
+        }
+        saveMcpStore(store);
+
+        const interaction2 = await ai.interactions.create({
+          model: 'gemini-helium',
+          store: false,
+          system_instruction: systemInstruction,
+          input: [
+            { type: 'user_input' as const, content: [{ type: 'text' as const, text: userTurnText }] },
+            ...(interaction1.steps ?? []),
+            ...resultSteps,
+          ],
+          tools: CHAT_AI_FUNCTION_TOOLS,
+          generation_config: { thinking_level: 'low' },
+        });
+        finalReply = interaction2.output_text?.trim() || finalReply;
+      }
+
+      if (!finalReply) {
+        finalReply =
+          toolEvents.length > 0
+            ? toolEvents.map((e) => `• **${e.toolLabel}** : ${e.summary}`).join('\n')
+            : 'Je n’ai pas reçu de réponse exploitable. Reformulez votre demande.';
+      }
+
+      res.json({
+        ok: true,
+        reply: finalReply,
+        toolEvents,
+        pendingActions: createdPending,
+        state: store.state,
+        canMutateMcp,
+        effectivePermissionMode,
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error('Chat AI agent error:', err);
+      const isQuota = /429|RESOURCE_EXHAUSTED/i.test(message);
+      const isAuthKey = /403|PERMISSION_DENIED|API_KEY_INVALID/i.test(message);
+      const userError = isQuota
+        ? 'Quota Gemini atteint temporairement. Réessayez dans un instant ou vérifiez votre forfait dans Settings > Secrets.'
+        : isAuthKey
+          ? 'Clé Gemini invalide ou non autorisée. Vérifiez Settings > Secrets.'
+          : 'Impossible de joindre l’agent IA pour le moment. Réessayez.';
+      res.status(isQuota ? 429 : isAuthKey ? 403 : 502).json({ ok: false, error: userError });
+    }
+  });
+
   // Real JSON-RPC 2.0 MCP Connector Endpoint (usable directly from Claude / custom MCP clients)
   app.post('/api/mcp/rpc', async (req: Request, res: Response) => {
     const clientIp = req.ip || req.socket.remoteAddress || 'unknown';

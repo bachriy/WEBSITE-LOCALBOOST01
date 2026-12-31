@@ -3,7 +3,6 @@ import {
   Globe,
   PhoneCall,
   ScanLine,
-  Sparkles,
   Send,
   CheckCircle2,
   ExternalLink,
@@ -262,106 +261,5 @@ export function QrCodesServiceView({
       onAction={onAction}
       compact
     />
-  );
-}
-
-/* ── 5. LOCALBOOST AI ASSISTANT CHAT TAB ────────────────────────────────── */
-export function AiAssistantChatView({ lang, businessName, keyword, onAction }: ServiceProps & { keyword: string }) {
-  const [input, setInput] = useState('');
-  const [messages, setMessages] = useState<Array<{ role: 'user' | 'assistant'; text: string }>>([]);
-
-  const sendPrompt = (promptText: string) => {
-    const clean = promptText.trim();
-    if (!clean) return;
-    const reply =
-      lang === 'fr'
-        ? `Aperçu LocalBoost : pour « ${businessName} » sur « ${keyword} », je recommande de vérifier vos photos récentes, planifier 1 post hebdomadaire et répondre aux 2 avis en attente.`
-        : `LocalBoost preview: for "${businessName}" (${keyword}), focus on fresh photos, 1 weekly Google post, and replying to the 2 pending reviews.`;
-    setMessages((prev) => [...prev, { role: 'user', text: clean }, { role: 'assistant', text: reply }]);
-    onAction(lang === 'fr' ? `Action Assistant IA préparée : ${clean.slice(0, 32)}` : `AI Assistant prompt logged`, 'Plateforme');
-    setInput('');
-  };
-
-  return (
-    <div className="rounded-2xl border border-[#E5EAF1] bg-white min-h-[520px] flex flex-col justify-between overflow-hidden">
-      <div className="p-6 sm:p-8 flex-1 overflow-y-auto space-y-5">
-        {messages.length === 0 ? (
-          <div className="max-w-xl mx-auto text-center py-10 space-y-4">
-            <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#16B8A6]/15 text-[#16B8A6]">
-              <Sparkles className="h-6 w-6" />
-            </span>
-            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#14213D]">
-              {lang === 'fr' ? 'Bonjour, je suis LocalBoost AI' : 'Hello, I’m LocalBoost AI'}
-            </h2>
-            <p className="text-sm text-[#64748B]">
-              {lang === 'fr'
-                ? 'Préparez vos audits, planifiez vos posts Google, analysez vos avis et pilotez vos actions en mode aperçu.'
-                : 'Draft audits, schedule posts, review feedback, and prepare local SEO tasks inside this preview chat.'}
-            </p>
-            <div className="pt-2 flex flex-wrap items-center justify-center gap-2">
-              {[
-                lang === 'fr' ? 'Analyser ma visibilité locale' : 'Analyze my local visibility',
-                lang === 'fr' ? 'Préparer un post de la semaine' : 'Draft a weekly post',
-                lang === 'fr' ? 'Vérifier mes avis en attente' : 'Check pending reviews',
-              ].map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => sendPrompt(s)}
-                  className="rounded-lg border border-[#E5EAF1] bg-[#F7F9FC] px-3 py-1.5 text-xs font-medium text-[#334155] hover:border-[#16B8A6] transition-colors"
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <div className="max-w-2xl mx-auto space-y-3">
-            {messages.map((m, idx) => (
-              <div
-                key={idx}
-                className={`rounded-xl px-4 py-3 text-sm ${
-                  m.role === 'user'
-                    ? 'ml-auto max-w-[85%] bg-[#14213D] text-white'
-                    : 'mr-auto max-w-[90%] bg-[#F7F9FC] border border-[#E5EAF1] text-[#202B3C]'
-                }`}
-              >
-                {m.text}
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          sendPrompt(input);
-        }}
-        className="border-t border-[#E5EAF1] p-4 bg-[#F7F9FC]"
-      >
-        <div className="max-w-2xl mx-auto flex items-center gap-2.5">
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder={lang === 'fr' ? `Poser une question sur ${businessName}...` : `Ask about ${businessName}...`}
-            className="flex-1 rounded-xl border border-[#E5EAF1] bg-white px-4 py-2.5 text-sm focus:outline-none focus:border-[#16B8A6]"
-          />
-          <button
-            type="submit"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500 text-[#052E16] hover:bg-emerald-400 shrink-0"
-            aria-label="Send"
-          >
-            <Send className="h-4 w-4" />
-          </button>
-        </div>
-        <p className="text-center mt-2 text-[11px] text-[#64748B]">
-          {lang === 'fr'
-            ? 'Réponses de démonstration avant connexion du fournisseur IA côté serveur.'
-            : 'Demonstration replies shown until server-side AI provider is connected.'}
-        </p>
-      </form>
-    </div>
   );
 }
