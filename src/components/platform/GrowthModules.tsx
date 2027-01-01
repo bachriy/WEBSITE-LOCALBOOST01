@@ -9,6 +9,10 @@ import {
   Image as ImageIcon,
   Clock,
   Sparkles,
+  MessageSquare,
+  Copy,
+  Check,
+  Mail,
 } from 'lucide-react';
 import type { Lang } from '../../types/site';
 import {
@@ -570,8 +574,57 @@ export function PostsCalendarView({ lang, businessName, onAction }: ActionProps)
 }
 
 /* ── 3. REVIEWS INBOX ───────────────────────────────────────────────────── */
+const REVIEW_LINK_KEY = 'localboost_google_review_link_v1';
+const NATIVE_SMS_LOG_KEY = 'localboost_native_sms_log_v1';
+
+interface NativeSmsLogEntry {
+  id: string;
+  name: string;
+  phone: string;
+  sentAt: string;
+}
+
+function readReviewLink(): string {
+  try {
+    return window.localStorage.getItem(REVIEW_LINK_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+function readNativeSmsLog(): NativeSmsLogEntry[] {
+  try {
+    const raw = window.localStorage.getItem(NATIVE_SMS_LOG_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? (parsed as NativeSmsLogEntry[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function cleanSmsPhone(raw: string): string {
+  return raw.replace(/[^\d+]/g, '');
+}
+
 export function ReviewsInboxView({ lang, businessName, onAction }: ActionProps) {
+  const isFr = lang === 'fr';
+  const isEs = lang === 'es';
+  const tr = (fr: string, en: string, es: string) => (isFr ? fr : isEs ? es : en);
+
   const [autoReply, setAutoReply] = useState(true);
+  const [customerName, setCustomerName] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
+  const [customerEmail, setCustomerEmail] = useState('');
+  const [reviewLink, setReviewLink] = useState<string>(() =>
+    typeof window === 'undefined' ? '' : readReviewLink(),
+  );
+  const [smsCopied, setSmsCopied] = useState(false);
+  const [smsLog, setSmsLog] = useState<NativeSmsLogEntry[]>(() =>
+    typeof window === 'undefined' ? [] : readNativeSmsLog(),
+  );
+  const [customMessage, setCustomMessage] = useState('');
+
   const [reviews, setReviews] = useState([
     {
       id: 'r1',
@@ -599,6 +652,61 @@ export function ReviewsInboxView({ lang, businessName, onAction }: ActionProps) 
     },
   ]);
 
+  const defaultInviteMessage = useMemo(() => {
+    const firstName = customerName.trim().split(/\s+/)[0] || '';
+    const linkText = reviewLink.trim() || tr('[VOTRE LIEN AVIS GOOGLE]', '[YOUR GOOGLE REVIEW LINK]', '[TU ENLACE DE RESEÑA GOOGLE]');
+    return tr(
+      `Bonjour${firstName ? ` ${firstName}` : ''}, merci d’avoir fait confiance à ${businessName} ! Votre avis nous aide énormément. Vous pouvez le partager directement sur Google ici : ${linkText}`,
+      `Hi${firstName ? ` ${firstName}` : ''}, thank you for choosing ${businessName}! Your feedback means a lot. Feel free to leave us a Google review here: ${linkText}`,
+      `Hola${firstName ? ` ${firstName}` : ''}, ¡gracias por confiar en ${businessName}! Puedes dejar tu reseña en Google directamente aquí: ${linkText}`,
+    );
+  }, [customerName, reviewLink, businessName, isFr, isEs]);
+
+  const activeMessage = customMessage.trim() ? customMessage : defaultInviteMessage;
+  const cleanedPhone = cleanSmsPhone(customerPhone);
+  const smsHref = cleanedPhone ? `sms:${cleanedPhone}?body=${encodeURIComponent(activeMessage)}` : '';
+  const mailHref = customerEmail.trim()
+    ? `mailto:${encodeURIComponent(customerEmail.trim())}?subject=${encodeURIComponent(
+        tr(`Merci de votre visite — ${businessName}`, `Thank you — ${businessName}`, `Gracias — ${businessName}`),
+      )}&body=${encodeURIComponent(activeMessage)}`
+    : '';
+
+  const saveReviewLink = (value: string) => {
+    setReviewLink(value);
+    try {
+      window.localStorage.setItem(REVIEW_LINK_KEY, value);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const recordNativeInvite = (channel: 'SMS' | 'E-mail') => {
+    const labelName = customerName.trim() || customerPhone.trim() || customerEmail.trim() || tr('Client', 'Customer', 'Cliente');
+    const entry: NativeSmsLogEntry = {
+      id: `nsms-${Date.now()}`,
+      name: labelName,
+      phone: customerPhone.trim() || customerEmail.trim() || '—',
+      sentAt: new Date().toISOString(),
+    };
+    const next = [entry, ...smsLog].slice(0, 8);
+    setSmsLog(next);
+    try {
+      window.localStorage.setItem(NATIVE_SMS_LOG_KEY, JSON.stringify(next));
+    } catch {
+      // ignore storage errors
+    }
+    onAction(
+      tr(`Demande d’avis ${channel} (1 clic) ouverte pour ${labelName}`, `1-click ${channel} review request opened for ${labelName}`, `Solicitud de reseña ${channel} abierta para ${labelName}`),
+      'SEO',
+    );
+  };
+
+  const handleCopyInvite = () => {
+    navigator.clipboard?.writeText(activeMessage).catch(() => {});
+    setSmsCopied(true);
+    window.setTimeout(() => setSmsCopied(false), 1800);
+  };
+
   const sendReply = (id: string, author: string) => {
     setReviews((prev) => prev.map((r) => (r.id === id ? { ...r, sent: true } : r)));
     onAction(lang === 'fr' ? `Réponse envoyée à l’avis de ${author}` : `Reply sent to ${author}`, 'SEO');
@@ -606,12 +714,171 @@ export function ReviewsInboxView({ lang, businessName, onAction }: ActionProps) 
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-[#E5EAF1] bg-white p-5 flex flex-wrap items-center justify-between gap-4">
+      {/* 1-click Native SMS Review Request Launcher (0 € / no Twilio / no A2P 10DLC) */}
+      <div className="rounded-2xl border border-emerald-200 dark:border-emerald-800/70 bg-gradient-to-br from-emerald-50/80 via-white to-white dark:from-emerald-950/30 dark:via-slate-900 dark:to-slate-900 p-5 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 dark:border-emerald-800 bg-emerald-100/80 dark:bg-emerald-950/60 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">
+              <MessageSquare className="h-3 w-3" />
+              <span>{tr('0 € · Sans Twilio ni A2P 10DLC', 'Free · No Twilio or 10DLC needed', 'Gratis · Sin Twilio')}</span>
+            </div>
+            <h2 className="mt-1.5 font-display text-base sm:text-lg font-bold text-[#14213D] dark:text-white">
+              {tr('Demander un avis par SMS natif (1 clic)', 'Request a review via native SMS (1-click)', 'Solicitar reseña por SMS nativo (1 clic)')}
+            </h2>
+            <p className="text-xs text-[#64748B] dark:text-slate-400">
+              {tr(
+                'Ouvre directement l’app SMS de votre téléphone avec le message prêt à envoyer (lien direct Google, sans filtrage d’avis).',
+                'Opens your phone’s native SMS app with a ready-to-send Google review invite (no review gating).',
+                'Abre la app SMS nativa de tu teléfono con el mensaje listo para enviar.',
+              )}
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+              {tr('Nom du client', 'Customer name', 'Nombre del cliente')}
+            </label>
+            <input
+              type="text"
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              placeholder="Ex. Sophie Martin"
+              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-[#14213D] dark:text-white focus:outline-none focus:border-emerald-500"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+              {tr('Téléphone (US / FR / Intl)', 'Phone (US / Intl)', 'Teléfono')}
+            </label>
+            <input
+              type="tel"
+              value={customerPhone}
+              onChange={(e) => setCustomerPhone(e.target.value)}
+              placeholder="+1 512 555 0148"
+              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-[#14213D] dark:text-white focus:outline-none focus:border-emerald-500"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+              {tr('E-mail client (optionnel)', 'Customer email (optional)', 'Correo (opcional)')}
+            </label>
+            <input
+              type="email"
+              value={customerEmail}
+              onChange={(e) => setCustomerEmail(e.target.value)}
+              placeholder="client@exemple.com"
+              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-[#14213D] dark:text-white focus:outline-none focus:border-emerald-500"
+            />
+          </div>
+        </div>
+
         <div>
-          <h2 className="font-display text-lg font-bold text-[#14213D]">
+          <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+            {tr('Lien direct d’avis Google (sauvegardé automatiquement)', 'Direct Google review link (saved automatically)', 'Enlace directo de reseña Google')}
+          </label>
+          <input
+            type="url"
+            value={reviewLink}
+            onChange={(e) => saveReviewLink(e.target.value)}
+            placeholder="https://g.page/r/VOTRE-LIEN/review"
+            className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-[#14213D] dark:text-white focus:outline-none focus:border-emerald-500"
+          />
+        </div>
+
+        <div>
+          <div className="mb-1 flex items-center justify-between gap-2">
+            <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              {tr('Message prêt à envoyer', 'Ready-to-send message', 'Mensaje listo para enviar')}
+            </label>
+            {customMessage.trim() && (
+              <button
+                type="button"
+                onClick={() => setCustomMessage('')}
+                className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 hover:underline"
+              >
+                {tr('Réinitialiser le modèle', 'Reset template', 'Restablecer')}
+              </button>
+            )}
+          </div>
+          <textarea
+            rows={2}
+            value={activeMessage}
+            onChange={(e) => setCustomMessage(e.target.value)}
+            className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-[#14213D] dark:text-white focus:outline-none focus:border-emerald-500"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {smsHref ? (
+            <a
+              href={smsHref}
+              onClick={() => recordNativeInvite('SMS')}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+            >
+              <MessageSquare className="h-3.5 w-3.5" />
+              <span>{tr('Envoyer par SMS natif (1 clic)', 'Send via native SMS (1-click)', 'Enviar por SMS nativo (1 clic)')}</span>
+            </a>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600/50 px-4 py-2 text-xs font-semibold text-white cursor-not-allowed"
+            >
+              <MessageSquare className="h-3.5 w-3.5" />
+              <span>{tr('Saisir un téléphone pour envoyer par SMS', 'Enter a phone number to send SMS', 'Introduce un teléfono')}</span>
+            </button>
+          )}
+
+          {mailHref && (
+            <a
+              href={mailHref}
+              onClick={() => recordNativeInvite('E-mail')}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-slate-50 dark:hover:bg-slate-700"
+            >
+              <Mail className="h-3.5 w-3.5" />
+              <span>{tr('Ouvrir E-mail (1 clic)', 'Open Email (1-click)', 'Abrir Correo')}</span>
+            </a>
+          )}
+
+          <button
+            type="button"
+            onClick={handleCopyInvite}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
+          >
+            {smsCopied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+            <span>{smsCopied ? tr('Message copié', 'Copied', 'Copiado') : tr('Copier le message', 'Copy message', 'Copiar mensaje')}</span>
+          </button>
+        </div>
+
+        {smsLog.length > 0 && (
+          <div className="border-t border-emerald-200/70 dark:border-emerald-900/60 pt-3">
+            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              {tr('Derniers envois rapides ouverts', 'Recent quick invites opened', 'Últimas invitaciones abiertas')}
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {smsLog.map((entry) => (
+                <span
+                  key={entry.id}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-0.5 text-[11px] text-slate-700 dark:text-slate-300"
+                >
+                  <span className="font-semibold">{entry.name}</span>
+                  <span className="text-slate-400">·</span>
+                  <span>{entry.phone}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="rounded-2xl border border-[#E5EAF1] dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="font-display text-lg font-bold text-[#14213D] dark:text-white">
             {lang === 'fr' ? 'Boîte de réception des avis' : 'Customer Reviews Inbox'}
           </h2>
-          <p className="text-xs text-[#64748B]">
+          <p className="text-xs text-[#64748B] dark:text-slate-400">
             {lang === 'fr' ? 'Validez vos réponses avant envoi ou activez le mode automatique.' : 'Approve drafted replies or enable auto-reply.'}
           </p>
         </div>
@@ -624,7 +891,7 @@ export function ReviewsInboxView({ lang, businessName, onAction }: ActionProps) 
           className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${
             autoReply
               ? 'border-emerald-500/40 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-              : 'border-[#E5EAF1] bg-[#F7F9FC] text-[#475569]'
+              : 'border-[#E5EAF1] dark:border-slate-700 bg-[#F7F9FC] dark:bg-slate-800 text-[#475569] dark:text-slate-300'
           }`}
         >
           <CheckCircle2 className="h-3.5 w-3.5" />

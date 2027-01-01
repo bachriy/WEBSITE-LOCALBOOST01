@@ -40,6 +40,7 @@ import {
   FilePlus2,
   KeyRound,
   ShieldAlert,
+  PenTool,
 } from 'lucide-react';
 import {
   collection,
@@ -69,6 +70,7 @@ import { CompetitorsIntelligenceView } from '../components/platform/CompetitorsI
 import { GmbProfileCreatorView } from '../components/platform/GmbProfileCreatorView';
 import { LocalKeywordsView } from '../components/platform/LocalKeywordsView';
 import { GmbProtectionShieldView } from '../components/platform/GmbProtectionShieldView';
+import { ContentStudioView } from '../components/platform/ContentStudioView';
 import { buildAuditFactors } from '../components/platform/localSeoIntelligenceData';
 import {
   StatsView,
@@ -132,6 +134,7 @@ type AppSection =
   | 'gmb-creator'
   | 'keywords'
   | 'gbp-shield'
+  | 'content-studio'
   | 'websites'
   | 'ai-voice'
   | 'crm'
@@ -680,7 +683,12 @@ export function DemoAppPage({
         ...(canSeo || canReports
           ? [{ id: 'stats' as AppSection, icon: BarChart3, label: { en: 'Analytics', fr: 'Stats', es: 'Estadísticas' } }]
           : []),
-        ...(canPosts ? [{ id: 'posts' as AppSection, icon: Megaphone, label: { en: 'Google Posts', fr: 'Posts', es: 'Publicaciones' } }] : []),
+        ...(canPosts
+          ? [
+              { id: 'posts' as AppSection, icon: Megaphone, label: { en: 'Google Posts', fr: 'Posts', es: 'Publicaciones' } },
+              { id: 'content-studio' as AppSection, icon: PenTool, label: { en: 'Content Studio', fr: 'Studio contenu', es: 'Estudio contenido' }, badge: 'IA' },
+            ]
+          : []),
         ...(canReviews ? [{ id: 'reviews' as AppSection, icon: Star, label: { en: 'Reviews', fr: 'Avis', es: 'Reseñas' } }] : []),
         ...(canSeo
           ? [
@@ -1622,6 +1630,15 @@ export function DemoAppPage({
           {section === 'ai' && <AiVisibilityMockup lang={lang} />}
           {section === 'stats' && <StatsView lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
           {section === 'posts' && <PostsCalendarView lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
+          {section === 'content-studio' && (
+            <ContentStudioView
+              lang={lang}
+              businessName={activeLoc.name}
+              city={activeLoc.city}
+              primaryKeyword={keyword}
+              onAction={pushUpdate}
+            />
+          )}
           {section === 'reviews' && <ReviewsInboxView lang={lang} businessName={activeLoc.name} onAction={pushUpdate} />}
           {section === 'competitors' && (
             <CompetitorsIntelligenceView

@@ -3844,6 +3844,301 @@ Fournis : 10 à 12 opportunités variées (1 primary, 3 quick_win, 3-4 secondary
     };
   }
 
+  app.post('/api/content-studio/generate', async (req: Request, res: Response) => {
+    const auth = requireAuthenticatedAccount(req, res);
+    if (!auth) return;
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (isRateLimited(clientIp)) {
+      res.status(429).json({ ok: false, error: 'Trop de requêtes. Patientez quelques secondes.' });
+      return;
+    }
+
+    const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+    if (!apiKey) {
+      res.status(503).json({
+        ok: false,
+        error: 'Clé GEMINI_API_KEY manquante côté serveur. Configurez-la dans Settings > Secrets.',
+      });
+      return;
+    }
+
+    const body = (req.body || {}) as {
+      mode?: unknown;
+      businessName?: unknown;
+      city?: unknown;
+      topic?: unknown;
+      keyword?: unknown;
+      tone?: unknown;
+      lang?: unknown;
+      postCount?: unknown;
+    };
+
+    const mode: 'article' | 'gbp_post' | 'social_pack' =
+      body.mode === 'gbp_post' ? 'gbp_post' : body.mode === 'social_pack' ? 'social_pack' : 'article';
+    const tone: 'professional' | 'friendly' | 'urgent' | 'expert' =
+      body.tone === 'friendly'
+        ? 'friendly'
+        : body.tone === 'urgent'
+          ? 'urgent'
+          : body.tone === 'expert'
+            ? 'expert'
+            : 'professional';
+    const lang: Lang = body.lang === 'en' ? 'en' : body.lang === 'es' ? 'es' : 'fr';
+    const langName = lang === 'en' ? 'English' : lang === 'es' ? 'Spanish' : 'French';
+    const businessName = cleanField(body.businessName, 120) || 'Établissement local';
+    const city = cleanField(body.city, 120) || 'Paris';
+    const keyword = cleanField(body.keyword, 120) || 'service local';
+    const topic = cleanField(body.topic, 240) || `${keyword} à ${city}`;
+    const postCount = Math.min(4, Math.max(1, Number(body.postCount) || 1));
+
+    const toneInstruction =
+      tone === 'friendly'
+        ? 'chaleureux, proche et humain'
+        : tone === 'urgent'
+          ? 'réactif, direct et orienté action immédiate'
+          : tone === 'expert'
+            ? 'pédagogique, précis et rassurant'
+            : 'professionnel, clair et crédible';
+
+    const schemaByMode =
+      mode === 'article'
+        ? {
+            type: 'object',
+            properties: {
+              seoTitle: { type: 'string' },
+              metaDescription: { type: 'string' },
+              h1: { type: 'string' },
+              intro: { type: 'string' },
+              estimatedReadMinutes: { type: 'integer' },
+              targetKeywords: { type: 'array', items: { type: 'string' } },
+              sections: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: { heading: { type: 'string' }, body: { type: 'string' } },
+                  required: ['heading', 'body'],
+                },
+              },
+              faq: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: { question: { type: 'string' }, answer: { type: 'string' } },
+                  required: ['question', 'answer'],
+                },
+              },
+              cta: { type: 'string' },
+              imagePromptSuggestion: { type: 'string' },
+              visualHeadline: { type: 'string' },
+              visualSubtitle: { type: 'string' },
+              visualBadge: { type: 'string' },
+            },
+            required: [
+              'seoTitle',
+              'metaDescription',
+              'h1',
+              'intro',
+              'estimatedReadMinutes',
+              'targetKeywords',
+              'sections',
+              'faq',
+              'cta',
+              'imagePromptSuggestion',
+              'visualHeadline',
+              'visualSubtitle',
+              'visualBadge',
+            ],
+          }
+        : mode === 'gbp_post'
+          ? {
+              type: 'object',
+              properties: {
+                gbpPosts: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      title: { type: 'string' },
+                      postType: { type: 'string', enum: ['update', 'offer', 'event'] },
+                      body: { type: 'string' },
+                      ctaLabel: { type: 'string' },
+                      hashtags: { type: 'array', items: { type: 'string' } },
+                      imagePromptSuggestion: { type: 'string' },
+                    },
+                    required: ['title', 'postType', 'body', 'ctaLabel', 'hashtags', 'imagePromptSuggestion'],
+                  },
+                },
+                visualHeadline: { type: 'string' },
+                visualSubtitle: { type: 'string' },
+                visualBadge: { type: 'string' },
+              },
+              required: ['gbpPosts', 'visualHeadline', 'visualSubtitle', 'visualBadge'],
+            }
+          : {
+              type: 'object',
+              properties: {
+                socialPosts: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      platform: { type: 'string', enum: ['facebook', 'instagram', 'linkedin'] },
+                      headline: { type: 'string' },
+                      caption: { type: 'string' },
+                      hashtags: { type: 'array', items: { type: 'string' } },
+                      bestTimeHint: { type: 'string' },
+                    },
+                    required: ['platform', 'headline', 'caption', 'hashtags', 'bestTimeHint'],
+                  },
+                },
+                visualHeadline: { type: 'string' },
+                visualSubtitle: { type: 'string' },
+                visualBadge: { type: 'string' },
+              },
+              required: ['socialPosts', 'visualHeadline', 'visualSubtitle', 'visualBadge'],
+            };
+
+    const promptTask =
+      mode === 'article'
+        ? `Rédige un article de blog SEO local complet et prêt à publier (en ${langName}) avec 4 à 5 sections riches, une FAQ locale de 3 questions, un appel à l'action clair, un prompt photo réaliste (imagePromptSuggestion) et des textes courts pour un visuel bannière (visualHeadline max 55 car., visualSubtitle max 90 car., visualBadge max 22 car.).`
+        : mode === 'gbp_post'
+          ? `Rédige exactement ${postCount} Google Post(s) conformes aux règles Google Business Profile (en ${langName}, sans bourrage de mots-clés ni numéro de téléphone forcé dans le corps, ~100-180 mots par post, variés entre update/offer/event si plusieurs posts), avec bouton CTA recommandé, 3-5 hashtags locaux, un prompt photo réaliste et des textes courts pour le visuel (visualHeadline max 55 car., visualSubtitle max 90 car., visualBadge max 22 car.).`
+          : `Rédige un pack de 3 publications réseaux sociaux adaptées à la plateforme (facebook, instagram, linkedin — exactement 1 par plateforme, en ${langName}), chacune avec accroche, légende engageante, hashtags pertinents et créneau conseillé, plus des textes courts pour le visuel (visualHeadline max 55 car., visualSubtitle max 90 car., visualBadge max 22 car.).`;
+
+    try {
+      const ai = new GoogleGenAI({
+        apiKey,
+        httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+      });
+      const interaction = await ai.interactions.create({
+        model: 'gemini-helium',
+        store: false,
+        system_instruction: `Tu es un directeur éditorial et expert SEO local pour LocalBoost. Réponds exclusivement en ${langName} avec un ton ${toneInstruction}. N'invente jamais de faux avis ni de statistiques chiffrées trompeuses.`,
+        input: `Entreprise : ${businessName}\nVille : ${city}\nMot-clé principal : ${keyword}\nSujet / angle : ${topic}\n\n${promptTask}\nRéponds strictement en JSON conforme au schéma.`,
+        generation_config: { thinking_level: 'low' },
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: schemaByMode,
+        },
+      });
+
+      const raw = (interaction.output_text || '').trim();
+      const parsed = JSON.parse(raw) as Record<string, unknown>;
+
+      const resultPayload = {
+        id: `cnt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        mode,
+        businessName,
+        city,
+        topic,
+        keyword,
+        tone,
+        createdAt: new Date().toISOString(),
+        visualHeadline: cleanField(parsed.visualHeadline, 70) || topic.slice(0, 60),
+        visualSubtitle: cleanField(parsed.visualSubtitle, 120) || `${businessName} · ${city}`,
+        visualBadge: cleanField(parsed.visualBadge, 28) || city.toUpperCase().slice(0, 22),
+        ...(mode === 'article'
+          ? {
+              article: {
+                seoTitle: cleanField(parsed.seoTitle, 80) || topic,
+                metaDescription: cleanField(parsed.metaDescription, 180),
+                h1: cleanField(parsed.h1, 120) || topic,
+                intro: cleanField(parsed.intro, 1200),
+                estimatedReadMinutes: Math.max(2, Math.min(15, Number(parsed.estimatedReadMinutes) || 4)),
+                targetKeywords: Array.isArray(parsed.targetKeywords)
+                  ? parsed.targetKeywords.slice(0, 8).map((k) => cleanField(k, 80)).filter(Boolean)
+                  : [],
+                sections: Array.isArray(parsed.sections)
+                  ? parsed.sections
+                      .slice(0, 6)
+                      .map((s) => {
+                        const sec = (s || {}) as { heading?: unknown; body?: unknown };
+                        return { heading: cleanField(sec.heading, 140), body: cleanField(sec.body, 2200) };
+                      })
+                      .filter((s) => s.heading && s.body)
+                  : [],
+                faq: Array.isArray(parsed.faq)
+                  ? parsed.faq
+                      .slice(0, 5)
+                      .map((f) => {
+                        const item = (f || {}) as { question?: unknown; answer?: unknown };
+                        return { question: cleanField(item.question, 200), answer: cleanField(item.answer, 800) };
+                      })
+                      .filter((f) => f.question && f.answer)
+                  : [],
+                cta: cleanField(parsed.cta, 400),
+                imagePromptSuggestion: cleanField(parsed.imagePromptSuggestion, 400),
+              },
+            }
+          : {}),
+        ...(mode === 'gbp_post'
+          ? {
+              gbpPosts: Array.isArray(parsed.gbpPosts)
+                ? parsed.gbpPosts.slice(0, 4).map((p) => {
+                    const post = (p || {}) as {
+                      title?: unknown;
+                      postType?: unknown;
+                      body?: unknown;
+                      ctaLabel?: unknown;
+                      hashtags?: unknown;
+                      imagePromptSuggestion?: unknown;
+                    };
+                    const pt: 'update' | 'offer' | 'event' =
+                      post.postType === 'offer' ? 'offer' : post.postType === 'event' ? 'event' : 'update';
+                    return {
+                      title: cleanField(post.title, 110),
+                      postType: pt,
+                      body: cleanField(post.body, 1500),
+                      ctaLabel: cleanField(post.ctaLabel, 40) || 'En savoir plus',
+                      hashtags: Array.isArray(post.hashtags)
+                        ? post.hashtags.slice(0, 6).map((h) => cleanField(h, 50)).filter(Boolean)
+                        : [],
+                      imagePromptSuggestion: cleanField(post.imagePromptSuggestion, 350),
+                    };
+                  })
+                : [],
+            }
+          : {}),
+        ...(mode === 'social_pack'
+          ? {
+              socialPosts: Array.isArray(parsed.socialPosts)
+                ? parsed.socialPosts.slice(0, 3).map((s) => {
+                    const sp = (s || {}) as {
+                      platform?: unknown;
+                      headline?: unknown;
+                      caption?: unknown;
+                      hashtags?: unknown;
+                      bestTimeHint?: unknown;
+                    };
+                    const plat: 'facebook' | 'instagram' | 'linkedin' =
+                      sp.platform === 'instagram' ? 'instagram' : sp.platform === 'linkedin' ? 'linkedin' : 'facebook';
+                    return {
+                      platform: plat,
+                      headline: cleanField(sp.headline, 120),
+                      caption: cleanField(sp.caption, 1800),
+                      hashtags: Array.isArray(sp.hashtags)
+                        ? sp.hashtags.slice(0, 10).map((h) => cleanField(h, 50)).filter(Boolean)
+                        : [],
+                      bestTimeHint: cleanField(sp.bestTimeHint, 80),
+                    };
+                  })
+                : [],
+            }
+          : {}),
+      };
+
+      res.json({ ok: true, content: resultPayload });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Erreur Gemini inattendue.';
+      console.error('Content studio generation failed:', msg);
+      res.status(502).json({
+        ok: false,
+        error: 'Impossible de générer le contenu pour le moment. Réessayez dans quelques instants.',
+      });
+    }
+  });
+
   app.get('/api/gbp-shield/providers', (_req: Request, res: Response) => {
     res.json({ ok: true, status: getShieldProviderStatus() });
   });
