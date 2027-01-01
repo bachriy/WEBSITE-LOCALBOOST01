@@ -4,12 +4,26 @@ import {
   AdvancedMarker,
   Map as GoogleMap,
 } from '@vis.gl/react-google-maps';
-import { Crosshair, Layers, Minus, Plus } from 'lucide-react';
+import { Crosshair, Layers } from 'lucide-react';
 import type { ProspectActivityItem, ProspectBatch, ProspectRecord } from '../../types/prospecting';
 import { getRankPinStyle } from '../../utils/geoGrid';
+import {
+  InteractiveStreetMap,
+  type StreetMapPin,
+  type StreetMapRect,
+} from '../platform/InteractiveStreetMap';
 
 const MAPS_API_KEY = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined)?.trim() || '';
 const ATTRIBUTION_IDS = ['gmp_mcp_codeassist_v1_aistudio'];
+
+function escapeHtml(raw: string): string {
+  return raw
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 interface ProspectDiscoveryMapProps {
   batch: ProspectBatch;
@@ -23,8 +37,8 @@ interface ProspectDiscoveryMapProps {
 
 /**
  * Interactive discovery map for "La découverte en direct".
- * Renders real Google Maps via @vis.gl/react-google-maps + AdvancedMarker when VITE_GOOGLE_MAPS_API_KEY
- * is set, and falls back to an interactive cartographic SVG radar grid in preview mode.
+ * Renders real Google Maps when VITE_GOOGLE_MAPS_API_KEY is configured, and otherwise
+ * renders a real interactive OpenStreetMap/CARTO street map via Leaflet (zero flat SVG fallback).
  */
 export function ProspectDiscoveryMap({
   batch,
@@ -35,27 +49,15 @@ export function ProspectDiscoveryMap({
   onResetView,
   onSelectProspect,
 }: ProspectDiscoveryMapProps) {
-  const [zoom, setZoom] = useState(1);
+  const [fitTick, setFitTick] = useState(0);
 
   const cityLabel = batch.criteria.locations[0] || 'Austin, TX · South Congress, USA';
+  const centerLat = batch.centerLat || 30.2496;
+  const centerLng = batch.centerLng || -97.7495;
   const batchProspects = useMemo(
     () => prospects.filter((p) => p.batchId === batch.id),
     [prospects, batch.id],
   );
-
-  // Convert lat/lng deltas into SVG coordinates inside 640x360 viewport
-  const projected = useMemo(() => {
-    const centerLat = batch.centerLat || 30.2496;
-    const centerLng = batch.centerLng || -97.7495;
-    const span = 0.045 / zoom;
-    return batchProspects.map((p, idx) => {
-      const dx = (p.lng - centerLng) / span;
-      const dy = -(p.lat - centerLat) / (span * 0.65);
-      const x = Math.max(48, Math.min(592, 320 + dx * 220));
-      const y = Math.max(48, Math.min(312, 180 + dy * 135));
-      return { prospect: p, x, y, idx };
-    });
-  }, [batch.centerLat, batch.centerLng, batchProspects, zoom]);
 
   const activeCallout = selectedActivity || batch.activities[0] || null;
   const activeGridDone = activeCallout?.gridProgress
@@ -64,31 +66,108 @@ export function ProspectDiscoveryMap({
     ? 25
     : Math.min(25, Math.max(1, Math.round((batch.deliveredCount / Math.max(1, batch.criteria.targetCount)) * 25)));
 
-  const renderRealMap = Boolean(MAPS_API_KEY) && batch.source === 'google_places_live';
+  const renderRealGoogleMap = Boolean(MAPS_API_KEY) && batch.source === 'google_places_live';
+
+  const zoneRects = useMemo<StreetMapRect[]>(
+    () => [
+      {
+        id: 'outer-zone',
+        bounds: [
+          [centerLat - 0.022, centerLng - 0.03],
+          [centerLat + 0.022, centerLng + 0.03],
+        ],
+        color: '#334155',
+        weight: 1.5,
+        dashArray: '6 5',
+        fillColor: '#334155',
+        fillOpacity: 0.03,
+      },
+      {
+        id: 'active-subzone',
+        bounds: [
+          [centerLat - 0.011, centerLng - 0.013],
+          [centerLat + 0.011, centerLng + 0.013],
+        ],
+        color: batch.status === 'running' ? '#0E7A6E' : '#4F46E5',
+        weight: 2,
+        fillColor: batch.status === 'running' ? '#0E7A6E' : '#4F46E5',
+        fillOpacity: 0.08,
+      },
+    ],
+    [centerLat, centerLng, batch.status],
+  );
+
+  const streetPins = useMemo<StreetMapPin[]>(() => {
+    const out: StreetMapPin[] = [];
+
+    // 25 scanning grid points inside the active sub-zone
+    for (let i = 0; i < 25; i += 1) {
+      const row = Math.floor(i / 5);
+      const col = i % 5;
+      const lat = centerLat + 0.0085 - row * 0.00425;
+      const lng = centerLng - 0.0105 + col * 0.00525;
+      const received = i < activeGridDone;
+      out.push({
+        id: `scan-dot-${i}`,
+        lat,
+        lng,
+        size: [10, 10],
+        zIndexOffset: 10,
+        html: `<div style="width:${received ? 9 : 7}px;height:${received ? 9 : 7}px;border-radius:9999px;background:${received ? '#0E7A6E' : '#FFFFFF'};border:1.5px solid ${received ? '#FFFFFF' : '#64748B'};box-shadow:0 1px 4px rgba(15,23,42,0.2);"></div>`,
+      });
+    }
+
+    // Prospect markers
+    for (const p of batchProspects) {
+      const isAuditing = p.auditStatus === 'auditing';
+      const fill = isAuditing ? '#4F46E5' : !p.hasOwnWebsite ? '#D97706' : '#0E7A6E';
+      out.push({
+        id: `prospect-${p.id}`,
+        lat: p.lat,
+        lng: p.lng,
+        size: [18, 18],
+        zIndexOffset: 300,
+        title: `${p.name} · ${p.category} · #${p.avgRank}`,
+        html: `<div style="position:relative;width:18px;height:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;" title="${escapeHtml(p.name)}"><span style="position:absolute;inset:0;border-radius:9999px;background:${fill};opacity:0.22;"></span><span style="width:11px;height:11px;border-radius:9999px;background:${fill};border:2px solid #FFFFFF;box-shadow:0 2px 6px rgba(15,23,42,0.3);"></span></div>`,
+        onClick: () => onSelectProspect?.(p),
+      });
+    }
+
+    return out;
+  }, [batchProspects, centerLat, centerLng, activeGridDone, onSelectProspect]);
+
+  const fitBoundsPoints = useMemo(() => {
+    const pts = [
+      { lat: centerLat - 0.025, lng: centerLng - 0.033 },
+      { lat: centerLat + 0.025, lng: centerLng + 0.033 },
+    ];
+    for (const p of batchProspects) pts.push({ lat: p.lat, lng: p.lng });
+    return pts;
+  }, [centerLat, centerLng, batchProspects]);
 
   return (
-    <div className="relative h-[360px] w-full overflow-hidden rounded-xl border border-[#E5EAF1] bg-[#EAECE6] lb-keep-light select-none">
-      {/* Top-left city & follow chips */}
-      <div className="absolute left-3 top-3 z-20 flex flex-wrap items-center gap-2">
-        <span className="rounded-lg border border-slate-200 bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[#14213D] shadow-xs">
+    <div className="relative h-[380px] w-full overflow-hidden rounded-xl border border-[#E5EAF1] dark:border-white/10 bg-[#EAECE6] dark:bg-[#0F172A] select-none">
+      {/* Top-left city & source chips */}
+      <div className="absolute left-3 top-3 z-[520] flex flex-wrap items-center gap-2">
+        <span className="rounded-lg border border-slate-200 dark:border-white/15 bg-white/95 dark:bg-[#0F1B33]/95 backdrop-blur-md px-2.5 py-1 text-[11px] font-semibold text-[#14213D] dark:text-white shadow-xs">
           {cityLabel}
         </span>
         {batch.source !== 'google_places_live' && (
-          <span className="rounded-lg border border-amber-300/80 bg-amber-50/95 px-2 py-1 text-[10px] font-bold text-amber-800 shadow-xs">
-            Aperçu démo (API Maps non connectée)
+          <span className="rounded-lg border border-emerald-200/80 dark:border-emerald-500/30 bg-emerald-50/95 dark:bg-emerald-950/80 px-2 py-1 text-[10px] font-bold text-emerald-800 dark:text-emerald-300 shadow-xs">
+            Carte OpenStreetMap réelle
           </span>
         )}
       </div>
 
-      {/* Top-right controls matching screenshot */}
-      <div className="absolute right-3 top-3 z-20 flex items-center gap-1.5">
+      {/* Top-right controls */}
+      <div className="absolute right-3 top-3 z-[520] flex items-center gap-1.5">
         <button
           type="button"
           onClick={onToggleFollow}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold shadow-xs transition-colors ${
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold shadow-xs transition-colors backdrop-blur-md ${
             followActivity
-              ? 'border-[#16B8A6] bg-[#ECFDF5] text-[#0E7A6E]'
-              : 'border-slate-200 bg-white/95 text-[#334155] hover:border-[#16B8A6]'
+              ? 'border-[#16B8A6] bg-[#ECFDF5] dark:bg-[#072220] text-[#0E7A6E] dark:text-[#2DD4BF]'
+              : 'border-slate-200 dark:border-white/15 bg-white/95 dark:bg-[#0F1B33]/95 text-[#334155] dark:text-slate-200 hover:border-[#16B8A6]'
           }`}
         >
           <Crosshair className="h-3.5 w-3.5" />
@@ -97,40 +176,20 @@ export function ProspectDiscoveryMap({
         <button
           type="button"
           onClick={() => {
-            setZoom(1);
+            setFitTick((t) => t + 1);
             onResetView();
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[#334155] shadow-xs hover:border-[#16B8A6]"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/15 bg-white/95 dark:bg-[#0F1B33]/95 backdrop-blur-md px-2.5 py-1 text-[11px] font-semibold text-[#334155] dark:text-slate-200 shadow-xs hover:border-[#16B8A6]"
         >
           <Layers className="h-3.5 w-3.5" />
           <span>Toute la zone</span>
         </button>
       </div>
 
-      {/* Right zoom stack */}
-      <div className="absolute right-3 top-14 z-20 flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white/95 shadow-xs">
-        <button
-          type="button"
-          onClick={() => setZoom((z) => Math.min(2.4, Number((z + 0.3).toFixed(1))))}
-          className="p-1.5 text-[#334155] hover:bg-slate-100 border-b border-slate-200"
-          aria-label="Zoom avant"
-        >
-          <Plus className="h-3.5 w-3.5" />
-        </button>
-        <button
-          type="button"
-          onClick={() => setZoom((z) => Math.max(0.7, Number((z - 0.3).toFixed(1))))}
-          className="p-1.5 text-[#334155] hover:bg-slate-100"
-          aria-label="Zoom arrière"
-        >
-          <Minus className="h-3.5 w-3.5" />
-        </button>
-      </div>
-
       {/* Floating active inspection tooltip */}
       {activeCallout && (
-        <div className="absolute left-3 top-14 z-20 max-w-[235px] rounded-xl border border-slate-200/90 bg-white/95 backdrop-blur-sm p-3 shadow-md">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-[#14213D]">
+        <div className="absolute left-3 top-14 z-[520] max-w-[235px] rounded-xl border border-slate-200/90 dark:border-white/15 bg-white/95 dark:bg-[#0F1B33]/95 backdrop-blur-sm p-3 shadow-md">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-[#14213D] dark:text-white">
             <span
               className={`h-2 w-2 rounded-full ${
                 activeCallout.kind === 'delivered'
@@ -142,11 +201,11 @@ export function ProspectDiscoveryMap({
             />
             <span className="truncate">{activeCallout.category}</span>
           </div>
-          <p className="mt-0.5 text-[11px] font-medium text-[#475569] leading-snug">
+          <p className="mt-0.5 text-[11px] font-medium text-[#475569] dark:text-slate-300 leading-snug">
             {activeCallout.businessName ? `${activeCallout.businessName} · ` : ''}
             {activeCallout.statusText}
           </p>
-          <p className="mt-1 font-mono-data text-[10px] text-[#64748B]">
+          <p className="mt-1 font-mono-data text-[10px] text-[#64748B] dark:text-slate-400">
             {activeCallout.gridProgress
               ? `${activeCallout.gridProgress} points de recherche reçus`
               : `${activeGridDone}/25 points · Depuis ${activeCallout.elapsedSec} s`}
@@ -154,12 +213,12 @@ export function ProspectDiscoveryMap({
         </div>
       )}
 
-      {renderRealMap ? (
+      {renderRealGoogleMap ? (
         <APIProvider apiKey={MAPS_API_KEY} libraries={['marker']}>
           <GoogleMap
             mapId="DEMO_MAP_ID"
             internalUsageAttributionIds={ATTRIBUTION_IDS}
-            defaultCenter={{ lat: batch.centerLat || 30.2496, lng: batch.centerLng || -97.7495 }}
+            defaultCenter={{ lat: centerLat, lng: centerLng }}
             defaultZoom={12}
             gestureHandling="greedy"
             streetViewControl={false}
@@ -188,107 +247,15 @@ export function ProspectDiscoveryMap({
           </GoogleMap>
         </APIProvider>
       ) : (
-        <svg viewBox="0 0 640 360" className="h-full w-full block" role="img" aria-label={`Carte de prospection ${cityLabel}`}>
-          {/* Cartographic terrain */}
-          <rect width="640" height="360" fill="#EAECE6" />
-          {/* Parks & green belts */}
-          <polygon points="-20,130 140,85 168,210 25,245" fill="#CFE6C3" />
-          <polygon points="445,25 650,15 650,150 475,165" fill="#CFE6C3" />
-          <polygon points="490,260 650,245 650,375 510,375" fill="#D5E9CB" />
-          <polygon points="10,275 180,255 210,360 10,360" fill="#D5E9CB" />
-          {/* Water feature */}
-          <path d="M 110 215 Q 170 205, 195 250 T 145 315 L 88 280 Z" fill="#A7D8EB" opacity="0.72" />
-          <path d="M 410 -15 Q 378 88, 398 188 T 360 385" fill="none" stroke="#9BD3E8" strokeWidth="14" opacity="0.55" />
-          {/* Fine street grid */}
-          <g stroke="#FFFFFF" strokeWidth="2.5" opacity="0.9">
-            <line x1="-10" y1="68" x2="650" y2="95" />
-            <line x1="-10" y1="145" x2="650" y2="128" />
-            <line x1="-10" y1="220" x2="650" y2="232" />
-            <line x1="-10" y1="295" x2="650" y2="280" />
-            <line x1="125" y1="-10" x2="95" y2="370" />
-            <line x1="255" y1="-10" x2="275" y2="370" />
-            <line x1="388" y1="-10" x2="412" y2="370" />
-            <line x1="518" y1="-10" x2="540" y2="370" />
-          </g>
-          {/* Main arterial roads */}
-          <g stroke="#F9E3A6" strokeWidth="6" opacity="0.92">
-            <line x1="-20" y1="45" x2="660" y2="305" />
-            <line x1="140" y1="-15" x2="495" y2="380" />
-          </g>
-
-          {/* Dashed overall search zone boundary */}
-          <rect
-            x="92"
-            y="42"
-            width="456"
-            height="276"
-            rx="8"
-            fill="none"
-            stroke="#334155"
-            strokeWidth="1.5"
-            strokeDasharray="6 5"
-            opacity="0.45"
-          />
-
-          {/* Active 25-point scanning sub-zone rectangle */}
-          <g transform={`translate(${320 - 82 * zoom}, ${180 - 72 * zoom}) scale(${zoom})`}>
-            <rect
-              x="0"
-              y="0"
-              width="164"
-              height="144"
-              fill={batch.status === 'running' ? 'rgba(14, 122, 110, 0.08)' : 'rgba(59, 130, 246, 0.07)'}
-              stroke={batch.status === 'running' ? '#0E7A6E' : '#4F46E5'}
-              strokeWidth="1.75"
-              rx="4"
-            />
-            {Array.from({ length: 25 }).map((_, i) => {
-              const row = Math.floor(i / 5);
-              const col = i % 5;
-              const px = 20 + col * 31;
-              const py = 18 + row * 27;
-              const received = i < activeGridDone;
-              return (
-                <circle
-                  key={i}
-                  cx={px}
-                  cy={py}
-                  r={received ? 4.2 : 3.2}
-                  fill={received ? '#0E7A6E' : '#FFFFFF'}
-                  stroke={received ? '#FFFFFF' : '#64748B'}
-                  strokeWidth="1.5"
-                />
-              );
-            })}
-          </g>
-
-          {/* Prospect pins */}
-          {projected.map(({ prospect, x, y }) => {
-            const isAuditing = prospect.auditStatus === 'auditing';
-            const fill = isAuditing ? '#4F46E5' : !prospect.hasOwnWebsite ? '#D97706' : '#0E7A6E';
-            return (
-              <g
-                key={prospect.id}
-                onClick={() => onSelectProspect?.(prospect)}
-                className="cursor-pointer"
-              >
-                <title>{`${prospect.name} · ${prospect.category} · #${prospect.avgRank}`}</title>
-                <circle cx={x} cy={y} r="10" fill={fill} opacity="0.2" />
-                <circle cx={x} cy={y} r="5.5" fill={fill} stroke="#FFFFFF" strokeWidth="2" />
-              </g>
-            );
-          })}
-
-          {/* Subtle cluster indicator if many prospects */}
-          {batchProspects.length >= 6 && (
-            <g transform="translate(268, 250)">
-              <circle r="11" fill="#1E293B" stroke="#FFFFFF" strokeWidth="2" />
-              <text textAnchor="middle" y="3.5" fontSize="10" fontWeight="700" fill="#FFFFFF">
-                {Math.min(batchProspects.length, 4)}
-              </text>
-            </g>
-          )}
-        </svg>
+        <InteractiveStreetMap
+          center={{ lat: centerLat, lng: centerLng }}
+          fitBoundsPoints={fitBoundsPoints}
+          fitKey={`${batch.id}-${fitTick}`}
+          pins={streetPins}
+          rects={zoneRects}
+          heightClass="h-[380px]"
+          controlsTopClass="top-14"
+        />
       )}
     </div>
   );

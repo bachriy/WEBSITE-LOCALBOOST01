@@ -37,6 +37,9 @@ import {
   IdCard,
   ShieldCheck,
   Layers,
+  FilePlus2,
+  KeyRound,
+  ShieldAlert,
 } from 'lucide-react';
 import {
   collection,
@@ -63,6 +66,10 @@ import { AddLocationWizardModal, type NewLocationPayload } from '../components/p
 import { CompareProfileView } from '../components/platform/CompareProfileView';
 import { LocalSeoAuditView } from '../components/platform/LocalSeoAuditView';
 import { CompetitorsIntelligenceView } from '../components/platform/CompetitorsIntelligenceView';
+import { GmbProfileCreatorView } from '../components/platform/GmbProfileCreatorView';
+import { LocalKeywordsView } from '../components/platform/LocalKeywordsView';
+import { GmbProtectionShieldView } from '../components/platform/GmbProtectionShieldView';
+import { buildAuditFactors } from '../components/platform/localSeoIntelligenceData';
 import {
   StatsView,
   PostsCalendarView,
@@ -122,6 +129,9 @@ type AppSection =
   | 'reviews'
   | 'competitors'
   | 'compare-profile'
+  | 'gmb-creator'
+  | 'keywords'
+  | 'gbp-shield'
   | 'websites'
   | 'ai-voice'
   | 'crm'
@@ -642,7 +652,29 @@ export function DemoAppPage({
                 label: { en: 'Prospects', fr: 'Prospects', es: 'Prospectos' },
               },
               { id: 'rankings' as AppSection, icon: MapPin, label: { en: 'Geo-Grid Map', fr: 'Carte', es: 'Mapa Ranking' } },
-              { id: 'audit' as AppSection, icon: FileCheck2, label: { en: 'SEO Audit (116)', fr: 'Audit SEO', es: 'Auditoría SEO' } },
+              {
+                id: 'keywords' as AppSection,
+                icon: KeyRound,
+                label: { en: 'Local Keywords', fr: 'Mots-clés locaux', es: 'Palabras clave' },
+                badge: 'IA',
+              },
+              {
+                id: 'audit' as AppSection,
+                icon: FileCheck2,
+                label: { en: 'Local SEO Audit', fr: 'Audit SEO local', es: 'Auditoría SEO local' },
+                badge: (() => {
+                  try {
+                    const raw = window.localStorage.getItem('localboost_audit_82_done_v1');
+                    const done = new Set<number>(raw ? JSON.parse(raw) : []);
+                    const remaining = buildAuditFactors(activeLoc.name, keyword).filter(
+                      (f) => f.status !== 'pass' && !done.has(f.id),
+                    ).length;
+                    return remaining > 0 ? String(remaining) : undefined;
+                  } catch {
+                    return undefined;
+                  }
+                })(),
+              },
             ]
           : []),
         ...(canSeo || canReports
@@ -654,6 +686,8 @@ export function DemoAppPage({
           ? [
               { id: 'competitors' as AppSection, icon: Users, label: { en: 'Competitors', fr: 'Concurrents', es: 'Competidores' } },
               { id: 'compare-profile' as AppSection, icon: Layers, label: { en: 'Compare Profile', fr: 'Comparer votre fiche', es: 'Comparar ficha' } },
+              { id: 'gmb-creator' as AppSection, icon: FilePlus2, label: { en: 'GBP Creator', fr: 'Créateur fiche GMB', es: 'Creador ficha GBP' }, badge: '82F' },
+              { id: 'gbp-shield' as AppSection, icon: ShieldAlert, label: { en: 'GBP Shield', fr: 'Bouclier GMB', es: 'Escudo GBP' }, badge: 'ALERTE' },
               { id: 'ai' as AppSection, icon: Sparkles, label: { en: 'AI Visibility', fr: 'Visibilité IA', es: 'Visibilidad IA' } },
             ]
           : []),
@@ -1308,7 +1342,7 @@ export function DemoAppPage({
                   </p>
                 </div>
                 <div className="rounded-xl border border-[#E5EAF1] bg-white p-5">
-                  <p className="text-xs text-[#64748B]">{lang === 'fr' ? 'Score audit (116 facteurs)' : 'Audit Score (116)'}</p>
+                  <p className="text-xs text-[#64748B]">{lang === 'fr' ? 'Score audit (82 facteurs)' : 'Audit Score (82)'}</p>
                   <p className="mt-1 font-display text-3xl font-extrabold text-[#0E7A6E]">{activeLoc.score}</p>
                 </div>
                 <div className="rounded-xl border border-[#E5EAF1] bg-white p-5">
@@ -1511,6 +1545,7 @@ export function DemoAppPage({
             <AiAssistantChatView
               lang={lang}
               businessName={activeLoc.name}
+              city={activeLoc.city}
               keyword={keyword}
               credits={credits}
               onAction={pushUpdate}
@@ -1548,6 +1583,39 @@ export function DemoAppPage({
               primaryKeyword={keyword}
               credits={credits}
               onAddCredits={handleAddCredits}
+              onAction={pushUpdate}
+            />
+          )}
+          {section === 'gmb-creator' && (
+            <GmbProfileCreatorView
+              lang={lang}
+              businessName={activeLoc.name}
+              address={activeLoc.address}
+              city={activeLoc.city}
+              primaryKeyword={keyword}
+              onAction={pushUpdate}
+            />
+          )}
+          {section === 'gbp-shield' && (
+            <GmbProtectionShieldView
+              lang={lang}
+              businessName={activeLoc.name}
+              address={activeLoc.address}
+              city={activeLoc.city}
+              primaryKeyword={keyword}
+              onAction={pushUpdate}
+            />
+          )}
+          {section === 'keywords' && (
+            <LocalKeywordsView
+              lang={lang}
+              businessName={activeLoc.name}
+              city={activeLoc.city}
+              primaryKeyword={keyword}
+              onSelectPrimaryKeyword={(kw, openMap) => {
+                setKeyword(kw);
+                if (openMap) setSection('rankings');
+              }}
               onAction={pushUpdate}
             />
           )}

@@ -38,6 +38,12 @@ import {
   MCP_TOOLS_CATALOG,
   createInitialMcpState,
 } from './src/data/mcpAutopilotCatalog.ts';
+import type { GmbBlueprintCompetitorInput, GmbBlueprintResult } from './src/types/gmbBlueprint.ts';
+import type {
+  KeywordProviderStatus,
+  LocalKeywordAnalysisResult,
+  LocalKeywordOpportunity,
+} from './src/types/localKeywords.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
 const ALLOWED_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -1895,6 +1901,207 @@ async function startServer() {
     res.json({ ok: true, state: saved });
   });
 
+  // In-memory TTL cache for public OpenStreetMap geocoding & nearby business lookups
+  const geoCache = new Map<string, { expiresAt: number; payload: unknown }>();
+  const GEO_CACHE_TTL_MS = 30 * 60 * 1000;
+  function readGeoCache<T>(key: string): T | null {
+    const entry = geoCache.get(key);
+    if (!entry) return null;
+    if (Date.now() > entry.expiresAt) {
+      geoCache.delete(key);
+      return null;
+    }
+    return entry.payload as T;
+  }
+  function writeGeoCache(key: string, payload: unknown): void {
+    if (geoCache.size >= 250) {
+      const oldestKey = geoCache.keys().next().value;
+      if (oldestKey) geoCache.delete(oldestKey);
+    }
+    geoCache.set(key, { expiresAt: Date.now() + GEO_CACHE_TTL_MS, payload });
+  }
+
+  app.get('/api/geocode', async (req: Request, res: Response) => {
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (isRateLimited(clientIp)) {
+      res.status(429).json({ ok: false, error: 'Too many geocoding requests.' });
+      return;
+    }
+    const q = cleanField(typeof req.query.q === 'string' ? req.query.q : '', 180);
+    if (q.length < 2) {
+      res.status(400).json({ ok: false, error: 'Missing query parameter q.' });
+      return;
+    }
+    const cacheKey = `geo:${q.toLowerCase()}`;
+    const cached = readGeoCache<{ lat: number; lng: number; displayName: string }>(cacheKey);
+    if (cached) {
+      res.json({ ok: true, cached: true, ...cached });
+      return;
+    }
+    try {
+      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&addressdetails=1&q=${encodeURIComponent(q)}`;
+      const upstream = await fetch(url, {
+        headers: { 'User-Agent': 'LocalBoost-App/1.0 (https://localboost.app)' },
+        signal: AbortSignal.timeout(6000),
+      });
+      if (!upstream.ok) {
+        res.status(502).json({ ok: false, error: 'Geocoding upstream error.' });
+        return;
+      }
+      const rows = (await upstream.json()) as Array<{ lat?: string; lon?: string; display_name?: string }>;
+      const first = rows[0];
+      if (!first || !first.lat || !first.lon) {
+        res.status(404).json({ ok: false, error: 'Location not found.' });
+        return;
+      }
+      const lat = Number(first.lat);
+      const lng = Number(first.lon);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+        res.status(502).json({ ok: false, error: 'Invalid coordinates returned.' });
+        return;
+      }
+      const payload = { lat, lng, displayName: cleanField(first.display_name || q, 220) };
+      writeGeoCache(cacheKey, payload);
+      res.json({ ok: true, ...payload });
+    } catch {
+      res.status(504).json({ ok: false, error: 'Geocoding lookup timed out.' });
+    }
+  });
+
+  function keywordToOsmSelectors(rawKeyword: string): string[] {
+    const k = rawKeyword.toLowerCase();
+    if (/barb|coiff|hair|salon|cheveu/.test(k)) {
+      return ['["shop"="hairdresser"]', '["amenity"="barber"]', '["shop"="beauty"]'];
+    }
+    if (/dentist|dentaire|dental/.test(k)) {
+      return ['["amenity"="dentist"]', '["healthcare"="dentist"]'];
+    }
+    if (/caf[eé]|coffee|boulanger|bakery/.test(k)) {
+      return ['["amenity"="cafe"]', '["shop"="bakery"]', '["shop"="coffee"]'];
+    }
+    if (/restaurant|pizza|bistro|brasserie|burger/.test(k)) {
+      return ['["amenity"="restaurant"]', '["amenity"="fast_food"]'];
+    }
+    if (/plomb|plumb|chauffag|hvac|electri|serrur|locksmith|artisan/.test(k)) {
+      return ['["craft"="plumber"]', '["craft"="electrician"]', '["craft"="locksmith"]', '["craft"]'];
+    }
+    if (/nettoy|tapis|vitre|clean|m[eé]nag|pressing|laundr|carpet/.test(k)) {
+      return ['["shop"="dry_cleaning"]', '["shop"="laundry"]', '["craft"="cleaning"]', '["office"="company"]'];
+    }
+    if (/immo|real estate|agence/.test(k)) {
+      return ['["office"="estate_agent"]', '["office"="company"]'];
+    }
+    if (/auto|garage|carrosser|mechanic|voiture/.test(k)) {
+      return ['["shop"="car_repair"]', '["shop"="car"]', '["craft"="car_painter"]'];
+    }
+    if (/avocat|lawyer|notair|comptab|account/.test(k)) {
+      return ['["office"="lawyer"]', '["office"="accountant"]', '["office"="notary"]'];
+    }
+    if (/pharmaci|optic|m[eé]decin|clinic|doctor|kin[eé]/.test(k)) {
+      return ['["amenity"="pharmacy"]', '["amenity"="clinic"]', '["amenity"="doctors"]', '["shop"="optician"]'];
+    }
+    if (/hotel|h[oô]tel/.test(k)) {
+      return ['["tourism"="hotel"]', '["tourism"="guest_house"]'];
+    }
+    return ['["shop"]', '["office"]', '["craft"]'];
+  }
+
+  app.get('/api/nearby-places', async (req: Request, res: Response) => {
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (isRateLimited(clientIp)) {
+      res.status(429).json({ ok: false, error: 'Too many nearby place requests.' });
+      return;
+    }
+    const lat = Number(req.query.lat);
+    const lng = Number(req.query.lng);
+    const radius = Math.max(500, Math.min(12000, Math.round(Number(req.query.radius) || 3500)));
+    const keyword = cleanField(typeof req.query.keyword === 'string' ? req.query.keyword : '', 100);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+      res.status(400).json({ ok: false, error: 'Invalid lat/lng parameters.' });
+      return;
+    }
+    const selectors = keywordToOsmSelectors(keyword);
+    const cacheKey = `osm:${lat.toFixed(3)}:${lng.toFixed(3)}:${radius}:${selectors.join(',')}`;
+    const cached = readGeoCache<{ places: Array<{ id: string; name: string; category: string; address: string; lat: number; lng: number; website?: string; phone?: string }> }>(cacheKey);
+    if (cached) {
+      res.json({ ok: true, source: 'openstreetmap_live', cached: true, ...cached });
+      return;
+    }
+
+    const queryParts = selectors
+      .slice(0, 4)
+      .map((sel) => `nwr${sel}["name"](around:${radius},${lat.toFixed(5)},${lng.toFixed(5)});`)
+      .join('');
+    const overpassQuery = `[out:json][timeout:6];(${queryParts});out center 24;`;
+    try {
+      const upstream = await fetch('https://overpass-api.de/api/interpreter', {
+        method: 'POST',
+        headers: {
+          'User-Agent': 'LocalBoost-App/1.0 (https://localboost.app)',
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `data=${encodeURIComponent(overpassQuery)}`,
+        signal: AbortSignal.timeout(7000),
+      });
+      if (!upstream.ok) {
+        res.status(502).json({ ok: false, error: 'Overpass upstream error.' });
+        return;
+      }
+      const data = (await upstream.json()) as {
+        elements?: Array<{
+          id: number;
+          type: string;
+          lat?: number;
+          lon?: number;
+          center?: { lat: number; lon: number };
+          tags?: Record<string, string>;
+        }>;
+      };
+      const seen = new Set<string>();
+      const places: Array<{
+        id: string;
+        name: string;
+        category: string;
+        address: string;
+        lat: number;
+        lng: number;
+        website?: string;
+        phone?: string;
+      }> = [];
+      for (const el of data.elements || []) {
+        const tags = el.tags || {};
+        const name = cleanField(tags.name || '', 90);
+        const pLat = el.lat ?? el.center?.lat;
+        const pLng = el.lon ?? el.center?.lon;
+        if (!name || typeof pLat !== 'number' || typeof pLng !== 'number') continue;
+        const norm = name.toLowerCase();
+        if (seen.has(norm)) continue;
+        seen.add(norm);
+        const street = [tags['addr:housenumber'], tags['addr:street']].filter(Boolean).join(' ');
+        const city = tags['addr:city'] || '';
+        const address = [street, city].filter(Boolean).join(', ');
+        const categoryRaw = tags.shop || tags.amenity || tags.craft || tags.office || tags.tourism || 'local_business';
+        const category = categoryRaw.replace(/_/g, ' ');
+        places.push({
+          id: `osm-${el.type}-${el.id}`,
+          name,
+          category,
+          address,
+          lat: pLat,
+          lng: pLng,
+          website: tags.website || tags['contact:website'] || undefined,
+          phone: tags.phone || tags['contact:phone'] || undefined,
+        });
+        if (places.length >= 16) break;
+      }
+      const payload = { places };
+      writeGeoCache(cacheKey, payload);
+      res.json({ ok: true, source: 'openstreetmap_live', ...payload });
+    } catch {
+      res.status(504).json({ ok: false, error: 'Nearby business lookup timed out.' });
+    }
+  });
+
   app.post('/api/prospecting/discover', async (req: Request, res: Response) => {
     const current = getAuthenticatedAccount(req);
     if (!current) {
@@ -2405,6 +2612,80 @@ Demande utilisateur : ${prompt}`,
       return { ok: true, summary: recap.headline, data: recap };
     }
 
+    if (toolName === 'generate_gmb_profile_blueprint') {
+      const businessName = cleanField(payload.businessName, 120) || profile.name;
+      const city = cleanField(payload.city, 120) || profile.cityState;
+      const primaryKeyword = cleanField(payload.primaryKeyword, 120) || profile.trackedKeywords[0]?.keyword || profile.primaryCategory;
+      const serviceMode = payload.serviceMode === 'service_area' || payload.serviceMode === 'hybrid' ? payload.serviceMode : 'physical';
+      const competitors: GmbBlueprintCompetitorInput[] = profile.competitors.slice(0, 3).map((c) => ({
+        name: c.name,
+        primaryCategory: c.primaryCategory,
+        rating: String(c.rating),
+        reviewsCount: String(c.reviewsCount),
+        notes: `${c.servicesCount} services · ${c.photosCount} photos · ${c.posts30d} posts/30j`,
+      }));
+      const generated = await buildGmbBlueprintWithGemini({
+        businessName,
+        city,
+        address: profile.neighborhood ? `${profile.neighborhood}, ${city}` : city,
+        phone: '',
+        website: '',
+        primaryKeyword,
+        serviceMode,
+        serviceAreas: city,
+        uniqueStrengths: profile.services.slice(0, 6).join(', '),
+        lang: 'fr',
+        competitors,
+      });
+      if (!generated.ok) {
+        appendMcpLog(store, { toolName, toolLabel, profileName: businessName, mode: 'blocked', summary: generated.error, actor });
+        return { ok: false, summary: generated.error };
+      }
+      const bp = generated.blueprint;
+      const summary = `Dossier GMB complet créé pour « ${bp.businessName} » (catégorie : ${bp.primaryCategory}, ${bp.secondaryCategories.length} secondaires, ${bp.services.length} services, description ${bp.description.length}/750 car.).`;
+      appendMcpLog(store, { toolName, toolLabel, profileName: bp.businessName, mode: 'read', summary, delta: `${bp.estimatedReadinessScore}/100`, actor });
+      return { ok: true, summary, delta: `${bp.estimatedReadinessScore}/100`, data: bp };
+    }
+
+    if (toolName === 'analyze_local_keywords') {
+      const businessName = cleanField(payload.businessName, 120) || profile.name;
+      const city = cleanField(payload.city, 120) || profile.cityState;
+      const niche = cleanField(payload.niche, 120) || profile.primaryCategory;
+      const currentKeyword = cleanField(payload.currentKeyword, 120) || profile.trackedKeywords[0]?.keyword || profile.primaryCategory;
+      const generated = await buildLocalKeywordsWithGemini({
+        businessName,
+        city,
+        niche,
+        currentKeyword,
+        competitorContext: profile.competitors.slice(0, 3).map((c) => `${c.name} (${c.primaryCategory})`).join(', '),
+        lang: 'fr',
+      });
+      if (!generated.ok) {
+        appendMcpLog(store, { toolName, toolLabel, profileName: businessName, mode: 'blocked', summary: generated.error, actor });
+        return { ok: false, summary: generated.error };
+      }
+      const analysis = generated.analysis;
+      const summary = `Mot-clé n°1 recommandé : « ${analysis.recommendedPrimaryKeyword} » (catégorie : ${analysis.recommendedPrimaryCategory}, ${analysis.opportunities.length} opportunités analysées).`;
+      appendMcpLog(store, { toolName, toolLabel, profileName: businessName, mode: 'read', summary, delta: `${analysis.opportunities.length} mots-clés`, actor });
+      return { ok: true, summary, delta: `${analysis.opportunities.length} mots-clés`, data: analysis };
+    }
+
+    if (toolName === 'check_profile_changes') {
+      const gbpConnected = Boolean((process.env.GBP_OAUTH_ACCESS_TOKEN || '').trim());
+      const brevoConnected = Boolean((process.env.BREVO_API_KEY || '').trim() && (process.env.BREVO_SENDER_EMAIL || '').trim());
+      const whatsappConnected = Boolean((process.env.WHATSAPP_API_TOKEN || '').trim() && (process.env.WHATSAPP_PHONE_NUMBER_ID || '').trim());
+      const summary = gbpConnected
+        ? `Contrôle Bouclier GMB actif sur « ${profile.name} ». Connecteurs d’alerte — In-app : OK · E-mail Brevo : ${brevoConnected ? 'connecté' : 'à connecter'} · WhatsApp : ${whatsappConnected ? 'connecté' : 'à connecter'}.`
+        : `Bouclier GMB prêt pour « ${profile.name} » (connectez l’API officielle Google Business Profile pour la surveillance 24/7 en direct). Alertes — In-app : OK · E-mail Brevo : ${brevoConnected ? 'connecté' : 'à connecter'} · WhatsApp : ${whatsappConnected ? 'connecté' : 'à connecter'}.`;
+      appendMcpLog(store, { toolName, toolLabel, profileName: profile.name, mode: 'read', summary, delta: gbpConnected ? 'Veille live' : 'Prêt', actor });
+      return {
+        ok: true,
+        summary,
+        delta: gbpConnected ? 'Veille live' : 'Prêt',
+        data: { gbpConnected, brevoConnected, whatsappConnected, profileName: profile.name },
+      };
+    }
+
     if (toolName === 'update_primary_category') {
       const prev = profile.primaryCategory;
       const next = cleanField(payload.category, 80) || profile.recommendedPrimaryCategory;
@@ -2809,7 +3090,7 @@ Demande utilisateur : ${prompt}`,
       type: 'function' as const,
       name: 'audit_profile_116',
       description:
-        'Analyse la santé de la fiche Google Business Profile et identifie la priorité n°1 (catégorie principale).',
+        'Analyse la santé de la fiche Google Business Profile sur les 82 facteurs SEO locaux et identifie la priorité n°1 (catégorie principale).',
       parameters: { type: 'object', properties: {} },
     },
     {
@@ -2919,7 +3200,788 @@ Demande utilisateur : ${prompt}`,
         },
       },
     },
+    {
+      type: 'function' as const,
+      name: 'generate_gmb_profile_blueprint',
+      description:
+        'Génère un dossier complet de fiche Google Business Profile prêt à publier (nom conforme, catégorie principale & secondaires, description SEO <=750 car., services, attributs, Q&R, plan photos, posts de lancement, checklist vérif et 82 facteurs) à partir des 3 principaux concurrents.',
+      parameters: {
+        type: 'object',
+        properties: {
+          businessName: { type: 'string', description: 'Nom exact de l’établissement.' },
+          city: { type: 'string', description: 'Ville ou zone cible.' },
+          primaryKeyword: { type: 'string', description: 'Mot-clé métier prioritaire.' },
+          serviceMode: { type: 'string', description: 'physical, service_area ou hybrid.' },
+        },
+      },
+    },
+    {
+      type: 'function' as const,
+      name: 'analyze_local_keywords',
+      description:
+        'Analyse et recommande le mot-clé principal le plus rentable, la catégorie Google correspondante, les quick wins, clusters et mots-clés à éviter pour une fiche locale.',
+      parameters: {
+        type: 'object',
+        properties: {
+          businessName: { type: 'string', description: 'Nom de l’établissement.' },
+          city: { type: 'string', description: 'Ville cible.' },
+          niche: { type: 'string', description: 'Activité ou métier.' },
+          currentKeyword: { type: 'string', description: 'Mot-clé actuel à challenger.' },
+        },
+      },
+    },
+    {
+      type: 'function' as const,
+      name: 'check_profile_changes',
+      description:
+        'Vérifie l’état du Bouclier anti-modifications Google Business Profile et la disponibilité des alertes (in-app, e-mail Brevo, WhatsApp Business API).',
+      parameters: { type: 'object', properties: {} },
+    },
   ];
+
+  async function buildGmbBlueprintWithGemini(params: {
+    businessName: string;
+    city: string;
+    address: string;
+    phone: string;
+    website: string;
+    primaryKeyword: string;
+    serviceMode: 'physical' | 'service_area' | 'hybrid';
+    serviceAreas: string;
+    uniqueStrengths: string;
+    lang: Lang;
+    competitors: GmbBlueprintCompetitorInput[];
+  }): Promise<{ ok: true; blueprint: GmbBlueprintResult } | { ok: false; error: string; status?: number }> {
+    const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+    if (!apiKey) {
+      return {
+        ok: false,
+        status: 503,
+        error: 'Clé GEMINI_API_KEY manquante côté serveur (Settings > Secrets).',
+      };
+    }
+
+    const langLabel = params.lang === 'en' ? 'English' : params.lang === 'es' ? 'Español' : 'Français';
+    const compLines = params.competitors
+      .slice(0, 3)
+      .map(
+        (c, i) =>
+          `${i + 1}. ${cleanField(c.name, 90) || `Concurrent ${i + 1}`} | Catégorie principale: ${cleanField(c.primaryCategory, 80) || 'Non précisée'} | Note: ${cleanField(c.rating, 10) || 'N/A'} | Avis: ${cleanField(c.reviewsCount, 12) || 'N/A'}${c.notes ? ` | Notes: ${cleanField(c.notes, 180)}` : ''}`,
+      )
+      .join('\n');
+
+    const prompt = `Tu es un architecte senior Google Business Profile & SEO Local.
+Génère un dossier COMPLET de création de fiche Google Business Profile prêt à publier, en ${langLabel}, strictement basé sur les 82 facteurs du SEO local (complétude fiche, site web & SEO local, avis & e-réputation, citations/annuaires, netlinking local, engagement utilisateur, suivi/rapports, conformité Google anti-suspension) et sur l'analyse des 3 principaux concurrents ci-dessous.
+
+RÈGLES STRICTES GOOGLE :
+- Respecte les règles de nommage Google (ne pas bourrer artificiellement le nom d'établissement de mots-clés ; alerter clairement dans titleComplianceNote).
+- La description DOIT faire entre 450 et 735 caractères maximum (limite stricte Google : 750 caractères).
+- Propose une catégorie principale Google réaliste et 3 à 6 catégories secondaires pertinentes.
+- Ne propose aucune pratique interdite (faux avis, fausse adresse, keyword stuffing).
+- Réponds UNIQUEMENT avec un objet JSON valide, sans markdown ni texte autour.
+
+Données de l'établissement :
+- Nom : ${params.businessName}
+- Ville : ${params.city}
+- Adresse : ${params.address || 'Non précisée'}
+- Téléphone : ${params.phone || 'Non précisé'}
+- Site web : ${params.website || 'Non précisé'}
+- Mot-clé métier prioritaire : ${params.primaryKeyword}
+- Mode d'exercice : ${params.serviceMode === 'physical' ? 'Adresse physique visible (recommandé pour le classement local)' : params.serviceMode === 'service_area' ? 'Zone de service (adresse masquée)' : 'Hybride (adresse physique + zone de service)'}
+- Zones desservies : ${params.serviceAreas || params.city}
+- Points forts / prestations : ${params.uniqueStrengths || 'Service client réactif, travail soigné, transparence tarifaire'}
+
+Top 3 concurrents à dépasser :
+${compLines || 'Aucun concurrent précis fourni : base-toi sur les standards des 3 leaders locaux de ce métier.'}
+
+Schéma JSON EXACT attendu :
+{
+  "optimizedTitle": "string",
+  "titleComplianceNote": "string",
+  "primaryCategory": "string",
+  "primaryCategoryReason": "string",
+  "secondaryCategories": ["string"],
+  "description": "string (<= 735 caractères)",
+  "attributes": ["string"],
+  "hoursRecommendation": "string",
+  "serviceAreas": ["string"],
+  "priorityKeywords": ["string"],
+  "services": [{ "name": "string", "description": "string", "priceHint": "string" }],
+  "qaItems": [{ "question": "string", "answer": "string" }],
+  "photoPlan": [{ "category": "string", "recommendedCount": "string", "guidance": "string" }],
+  "launchPosts": [{ "type": "update|offer|event", "title": "string", "body": "string", "ctaLabel": "string" }],
+  "competitorGaps": [{ "competitorName": "string", "strength": "string", "opportunityToBeat": "string" }],
+  "factorActions": [{ "section": "string", "factor": "string", "priority": "critical|high|medium", "action": "string" }],
+  "verificationChecklist": ["string"],
+  "estimatedReadinessScore": 88
+}
+
+Quantités cibles : 4 à 6 catégories secondaires, 6 à 8 services détaillés, 6 à 8 attributs, 8 à 10 mots-clés prioritaires, 5 Q&R prêtes à publier, 5 catégories photo, 3 posts de lancement, 3 lignes competitorGaps (une par concurrent), 8 à 10 factorActions couvrant les sections clés des 82 facteurs, et 5 à 6 points verificationChecklist.`;
+
+    try {
+      const ai = new GoogleGenAI({
+        apiKey,
+        httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+      });
+      const interaction = await ai.interactions.create({
+        model: 'gemini-helium',
+        store: false,
+        input: prompt,
+        generation_config: { thinking_level: 'low' },
+      });
+      const rawText = (interaction.output_text || '').trim();
+      const cleaned = rawText
+        .replace(/^```json\s*/i, '')
+        .replace(/^```\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+      const start = cleaned.indexOf('{');
+      const end = cleaned.lastIndexOf('}');
+      if (start === -1 || end <= start) {
+        return { ok: false, status: 502, error: 'Le générateur n’a pas renvoyé un JSON exploitable. Réessayez.' };
+      }
+      const parsed = JSON.parse(cleaned.slice(start, end + 1)) as Partial<GmbBlueprintResult>;
+      const strArr = (v: unknown, max = 12, maxLen = 180): string[] =>
+        Array.isArray(v)
+          ? v
+              .map((item) => cleanField(item, maxLen))
+              .filter(Boolean)
+              .slice(0, max)
+          : [];
+
+      const descriptionRaw = typeof parsed.description === 'string' ? parsed.description.trim() : '';
+      const description = descriptionRaw.length > 750 ? `${descriptionRaw.slice(0, 747).trimEnd()}…` : descriptionRaw;
+
+      const blueprint: GmbBlueprintResult = {
+        id: `gbp-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        businessName: params.businessName,
+        city: params.city,
+        primaryKeyword: params.primaryKeyword,
+        serviceMode: params.serviceMode,
+        optimizedTitle: cleanField(parsed.optimizedTitle, 110) || params.businessName,
+        titleComplianceNote:
+          cleanField(parsed.titleComplianceNote, 260) ||
+          'Utilisez le nom commercial réel (enseigne, site, factures) pour éviter toute suspension Google.',
+        primaryCategory: cleanField(parsed.primaryCategory, 100) || params.primaryKeyword,
+        primaryCategoryReason: cleanField(parsed.primaryCategoryReason, 280),
+        secondaryCategories: strArr(parsed.secondaryCategories, 8, 90),
+        description: description || `${params.businessName} accompagne les clients à ${params.city} pour ${params.primaryKeyword}.`,
+        attributes: strArr(parsed.attributes, 10, 80),
+        hoursRecommendation: cleanField(parsed.hoursRecommendation, 220),
+        serviceAreas: strArr(parsed.serviceAreas, 10, 80),
+        priorityKeywords: strArr(parsed.priorityKeywords, 12, 80),
+        services: Array.isArray(parsed.services)
+          ? parsed.services
+              .slice(0, 10)
+              .map((s) => ({
+                name: cleanField(s?.name, 100),
+                description: cleanField(s?.description, 260),
+                priceHint: cleanField(s?.priceHint, 40) || undefined,
+              }))
+              .filter((s) => s.name)
+          : [],
+        qaItems: Array.isArray(parsed.qaItems)
+          ? parsed.qaItems
+              .slice(0, 8)
+              .map((q) => ({
+                question: cleanField(q?.question, 200),
+                answer: cleanField(q?.answer, 400),
+              }))
+              .filter((q) => q.question && q.answer)
+          : [],
+        photoPlan: Array.isArray(parsed.photoPlan)
+          ? parsed.photoPlan
+              .slice(0, 8)
+              .map((p) => ({
+                category: cleanField(p?.category, 80),
+                recommendedCount: cleanField(p?.recommendedCount, 40),
+                guidance: cleanField(p?.guidance, 260),
+              }))
+              .filter((p) => p.category)
+          : [],
+        launchPosts: Array.isArray(parsed.launchPosts)
+          ? parsed.launchPosts
+              .slice(0, 4)
+              .map((p) => {
+                const postType: 'update' | 'offer' | 'event' =
+                  p?.type === 'offer' ? 'offer' : p?.type === 'event' ? 'event' : 'update';
+                return {
+                  type: postType,
+                  title: cleanField(p?.title, 100),
+                  body: cleanField(p?.body, 600),
+                  ctaLabel: cleanField(p?.ctaLabel, 40) || 'En savoir plus',
+                };
+              })
+              .filter((p) => p.title && p.body)
+          : [],
+        competitorGaps: Array.isArray(parsed.competitorGaps)
+          ? parsed.competitorGaps
+              .slice(0, 5)
+              .map((g) => ({
+                competitorName: cleanField(g?.competitorName, 90),
+                strength: cleanField(g?.strength, 220),
+                opportunityToBeat: cleanField(g?.opportunityToBeat, 260),
+              }))
+              .filter((g) => g.competitorName)
+          : [],
+        factorActions: Array.isArray(parsed.factorActions)
+          ? parsed.factorActions
+              .slice(0, 14)
+              .map((f) => {
+                const priority: 'critical' | 'high' | 'medium' =
+                  f?.priority === 'critical' ? 'critical' : f?.priority === 'medium' ? 'medium' : 'high';
+                return {
+                  section: cleanField(f?.section, 80),
+                  factor: cleanField(f?.factor, 120),
+                  priority,
+                  action: cleanField(f?.action, 280),
+                };
+              })
+              .filter((f) => f.factor && f.action)
+          : [],
+        verificationChecklist: strArr(parsed.verificationChecklist, 10, 220),
+        generatedAt: new Date().toISOString(),
+        estimatedReadinessScore:
+          typeof parsed.estimatedReadinessScore === 'number' && Number.isFinite(parsed.estimatedReadinessScore)
+            ? Math.max(60, Math.min(99, Math.round(parsed.estimatedReadinessScore)))
+            : 88,
+        source: 'gemini_live',
+      };
+      return { ok: true, blueprint };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Erreur Gemini inattendue.';
+      console.error('GMB Blueprint generation failed:', msg);
+      return { ok: false, status: 502, error: 'Impossible de générer la fiche pour le moment. Vérifiez GEMINI_API_KEY et réessayez.' };
+    }
+  }
+
+  app.post('/api/gmb-blueprint/generate', async (req: Request, res: Response) => {
+    const auth = requireAuthenticatedAccount(req, res);
+    if (!auth) return;
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (isRateLimited(clientIp)) {
+      res.status(429).json({ ok: false, error: 'Trop de requêtes. Patientez quelques secondes.' });
+      return;
+    }
+
+    const body = (req.body || {}) as {
+      businessName?: unknown;
+      city?: unknown;
+      address?: unknown;
+      phone?: unknown;
+      website?: unknown;
+      primaryKeyword?: unknown;
+      serviceMode?: unknown;
+      serviceAreas?: unknown;
+      uniqueStrengths?: unknown;
+      lang?: unknown;
+      competitors?: Array<Partial<GmbBlueprintCompetitorInput>>;
+    };
+
+    const businessName = cleanField(body.businessName, 120);
+    const city = cleanField(body.city, 120);
+    const primaryKeyword = cleanField(body.primaryKeyword, 120);
+    if (!businessName || !city || !primaryKeyword) {
+      res.status(400).json({ ok: false, error: 'Le nom, la ville et le mot-clé principal sont requis.' });
+      return;
+    }
+
+    const serviceMode =
+      body.serviceMode === 'service_area' || body.serviceMode === 'hybrid' ? body.serviceMode : 'physical';
+    const lang: Lang = body.lang === 'en' ? 'en' : body.lang === 'es' ? 'es' : 'fr';
+    const competitors: GmbBlueprintCompetitorInput[] = Array.isArray(body.competitors)
+      ? body.competitors.slice(0, 3).map((c) => ({
+          name: cleanField(c?.name, 90),
+          primaryCategory: cleanField(c?.primaryCategory, 80),
+          rating: cleanField(c?.rating, 10),
+          reviewsCount: cleanField(c?.reviewsCount, 12),
+          notes: cleanField(c?.notes, 180),
+        })).filter((c) => c.name || c.primaryCategory)
+      : [];
+
+    const result = await buildGmbBlueprintWithGemini({
+      businessName,
+      city,
+      address: cleanField(body.address, 160),
+      phone: cleanField(body.phone, 40),
+      website: cleanField(body.website, 160),
+      primaryKeyword,
+      serviceMode,
+      serviceAreas: cleanField(body.serviceAreas, 200),
+      uniqueStrengths: cleanField(body.uniqueStrengths, 400),
+      lang,
+      competitors,
+    });
+
+    if (!result.ok) {
+      res.status(result.status || 500).json({ ok: false, error: result.error });
+      return;
+    }
+
+    res.json({ ok: true, blueprint: result.blueprint });
+  });
+
+  // ── Local Keywords Intelligence + Pluggable Live SEO/Ads Provider Adapters ──
+  function getKeywordProviderStatus(): KeywordProviderStatus {
+    const geminiConfigured = Boolean((process.env.GEMINI_API_KEY || '').trim());
+    const dataForSeoConfigured = Boolean(
+      (process.env.DATAFORSEO_LOGIN || '').trim() && (process.env.DATAFORSEO_PASSWORD || '').trim(),
+    );
+    const googleAdsConfigured = Boolean(
+      (process.env.GOOGLE_ADS_DEVELOPER_TOKEN || '').trim() && (process.env.GOOGLE_ADS_CUSTOMER_ID || '').trim(),
+    );
+    const searchConsoleConfigured = Boolean(
+      (process.env.GOOGLE_SEARCH_CONSOLE_SITE_URL || '').trim() &&
+        (process.env.GOOGLE_SEARCH_CONSOLE_ACCESS_TOKEN || '').trim(),
+    );
+    const activeSource = dataForSeoConfigured
+      ? 'dataforseo'
+      : googleAdsConfigured
+        ? 'google_ads'
+        : searchConsoleConfigured
+          ? 'search_console'
+          : 'gemini_strategy';
+    return {
+      geminiConfigured,
+      dataForSeoConfigured,
+      googleAdsConfigured,
+      searchConsoleConfigured,
+      activeSource,
+    };
+  }
+
+  async function tryEnrichWithDataForSeo(
+    keywords: string[],
+    city: string,
+    lang: Lang,
+  ): Promise<Map<string, { volume: number | null; cpc: number | null; competition: number | null }>> {
+    const out = new Map<string, { volume: number | null; cpc: number | null; competition: number | null }>();
+    const login = (process.env.DATAFORSEO_LOGIN || '').trim();
+    const password = (process.env.DATAFORSEO_PASSWORD || '').trim();
+    if (!login || !password || keywords.length === 0) return out;
+
+    const authHeader = `Basic ${Buffer.from(`${login}:${password}`).toString('base64')}`;
+    const languageCode = lang === 'en' ? 'en' : lang === 'es' ? 'es' : 'fr';
+    const isFrance = /paris|versailles|lyon|marseille|lille|bordeaux|toulouse|nantes|nice|france/i.test(city);
+    const isSpain = /madrid|barcelon|valencia|sevill|espagne|spain/i.test(city);
+    const locationCode = isFrance ? 2250 : isSpain ? 2724 : 2840; // FR / ES / US
+
+    try {
+      const upstream = await fetch('https://api.dataforseo.com/v3/keywords_data/google_ads/search_volume/live', {
+        method: 'POST',
+        headers: {
+          Authorization: authHeader,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify([
+          {
+            keywords: keywords.slice(0, 30),
+            language_code: languageCode,
+            location_code: locationCode,
+          },
+        ]),
+        signal: AbortSignal.timeout(9000),
+      });
+      if (!upstream.ok) return out;
+      const json = (await upstream.json()) as {
+        tasks?: Array<{
+          result?: Array<{
+            keyword?: string;
+            search_volume?: number | null;
+            cpc?: number | null;
+            competition_index?: number | null;
+          }>;
+        }>;
+      };
+      const items = json.tasks?.[0]?.result || [];
+      for (const item of items) {
+        if (!item.keyword) continue;
+        out.set(item.keyword.toLowerCase(), {
+          volume: typeof item.search_volume === 'number' ? item.search_volume : null,
+          cpc: typeof item.cpc === 'number' ? item.cpc : null,
+          competition: typeof item.competition_index === 'number' ? item.competition_index : null,
+        });
+      }
+    } catch {
+      // Safe fallback to strategy-only mode if DataForSEO is unreachable
+    }
+    return out;
+  }
+
+  async function buildLocalKeywordsWithGemini(params: {
+    businessName: string;
+    city: string;
+    niche: string;
+    currentKeyword: string;
+    competitorContext: string;
+    lang: Lang;
+  }): Promise<{ ok: true; analysis: LocalKeywordAnalysisResult } | { ok: false; error: string; status?: number }> {
+    const providerStatus = getKeywordProviderStatus();
+    if (!providerStatus.geminiConfigured) {
+      return {
+        ok: false,
+        status: 503,
+        error: 'Clé GEMINI_API_KEY manquante côté serveur (Settings > Secrets).',
+      };
+    }
+
+    const langLabel = params.lang === 'en' ? 'English' : params.lang === 'es' ? 'Español' : 'Français';
+    const prompt = `Tu es un expert senior en SEO Local & Google Business Profile.
+Ta mission est d'analyser le marché local et de sélectionner LE mot-clé principal le plus rentable, plus 10 à 12 opportunités stratégiques pour atteindre le Top 3 Google Maps, en ${langLabel}.
+
+IMPORTANT : N'invente JAMAIS de faux volumes de recherche mensuels ni de faux CPC. Concentre-toi sur l'intention d'achat, la rentabilité business, la difficulté locale estimée, et l'alignement exact avec la catégorie principale Google Business Profile.
+Réponds UNIQUEMENT avec un objet JSON valide (sans markdown ni texte autour).
+
+Contexte client :
+- Établissement : ${params.businessName}
+- Métier / activité : ${params.niche}
+- Ville / zone : ${params.city}
+- Mot-clé actuellement ciblé : ${params.currentKeyword}
+- Concurrents connus : ${params.competitorContext || 'Non précisés'}
+
+Schéma JSON EXACT :
+{
+  "recommendedPrimaryKeyword": "string",
+  "recommendedPrimaryCategory": "string",
+  "primaryRationale": "string",
+  "secondaryCategories": ["string"],
+  "opportunities": [
+    {
+      "keyword": "string",
+      "intent": "urgent|transactional|local_comparison|informational",
+      "intentScore": 92,
+      "commercialValue": "very_high|high|medium",
+      "difficulty": "low|medium|high",
+      "priorityTier": "primary|quick_win|secondary|long_tail",
+      "recommendedPrimaryCategory": "string",
+      "whereToUse": ["Catégorie principale", "Services", "Description", "Google Posts", "Page site web"],
+      "rationale": "string"
+    }
+  ],
+  "clusters": [
+    {
+      "name": "string",
+      "intent": "string",
+      "keywords": ["string"],
+      "recommendedAction": "string"
+    }
+  ],
+  "avoidKeywords": [
+    { "keyword": "string", "reason": "string" }
+  ]
+}
+
+Fournis : 10 à 12 opportunités variées (1 primary, 3 quick_win, 3-4 secondary, 3-4 long_tail), 3 à 4 clusters, 3 à 5 catégories secondaires et 3 avoidKeywords.`;
+
+    try {
+      const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+      const ai = new GoogleGenAI({
+        apiKey,
+        httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+      });
+      const interaction = await ai.interactions.create({
+        model: 'gemini-helium',
+        store: false,
+        input: prompt,
+        generation_config: { thinking_level: 'low' },
+      });
+      const rawText = (interaction.output_text || '').trim();
+      const cleaned = rawText
+        .replace(/^```json\s*/i, '')
+        .replace(/^```\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+      const start = cleaned.indexOf('{');
+      const end = cleaned.lastIndexOf('}');
+      if (start === -1 || end <= start) {
+        return { ok: false, status: 502, error: 'Le moteur IA n’a pas renvoyé un JSON exploitable. Réessayez.' };
+      }
+      const parsed = JSON.parse(cleaned.slice(start, end + 1)) as Partial<LocalKeywordAnalysisResult>;
+
+      const rawOps = Array.isArray(parsed.opportunities) ? parsed.opportunities.slice(0, 15) : [];
+      const kwList = rawOps.map((o) => cleanField(o?.keyword, 100)).filter(Boolean);
+      const dfsMap = providerStatus.dataForSeoConfigured
+        ? await tryEnrichWithDataForSeo(kwList, params.city, params.lang)
+        : new Map<string, { volume: number | null; cpc: number | null; competition: number | null }>();
+
+      const opportunities: LocalKeywordOpportunity[] = rawOps
+        .map((o) => {
+          const kw = cleanField(o?.keyword, 100);
+          if (!kw) return null;
+          const intent: LocalKeywordOpportunity['intent'] =
+            o?.intent === 'urgent' || o?.intent === 'local_comparison' || o?.intent === 'informational'
+              ? o.intent
+              : 'transactional';
+          const commercialValue: LocalKeywordOpportunity['commercialValue'] =
+            o?.commercialValue === 'very_high' || o?.commercialValue === 'medium' ? o.commercialValue : 'high';
+          const difficulty: LocalKeywordOpportunity['difficulty'] =
+            o?.difficulty === 'low' || o?.difficulty === 'high' ? o.difficulty : 'medium';
+          const priorityTier: LocalKeywordOpportunity['priorityTier'] =
+            o?.priorityTier === 'primary' || o?.priorityTier === 'quick_win' || o?.priorityTier === 'long_tail'
+              ? o.priorityTier
+              : 'secondary';
+          const live = dfsMap.get(kw.toLowerCase());
+          const hasLive = Boolean(live && (live.volume !== null || live.cpc !== null));
+          const item: LocalKeywordOpportunity = {
+            keyword: kw,
+            intent,
+            intentScore:
+              typeof o?.intentScore === 'number' && Number.isFinite(o.intentScore)
+                ? Math.max(20, Math.min(100, Math.round(o.intentScore)))
+                : 78,
+            commercialValue,
+            difficulty,
+            priorityTier,
+            recommendedPrimaryCategory: cleanField(o?.recommendedPrimaryCategory, 90) || params.niche,
+            whereToUse: Array.isArray(o?.whereToUse)
+              ? o.whereToUse.map((w) => cleanField(w, 50)).filter(Boolean).slice(0, 5)
+              : ['Services', 'Description'],
+            rationale: cleanField(o?.rationale, 260),
+            monthlyVolume: live?.volume ?? null,
+            cpcEstimate: live?.cpc ?? null,
+            competitionIndex: live?.competition ?? null,
+            searchConsoleClicks: null,
+            searchConsoleImpressions: null,
+            searchConsoleAvgPosition: null,
+            metricSource: hasLive ? 'dataforseo' : 'gemini_strategy',
+          };
+          return item;
+        })
+        .filter((item): item is LocalKeywordOpportunity => item !== null);
+
+      const analysis: LocalKeywordAnalysisResult = {
+        id: `kw-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        businessName: params.businessName,
+        city: params.city,
+        niche: params.niche,
+        currentKeyword: params.currentKeyword,
+        recommendedPrimaryKeyword: cleanField(parsed.recommendedPrimaryKeyword, 100) || opportunities[0]?.keyword || params.currentKeyword,
+        recommendedPrimaryCategory: cleanField(parsed.recommendedPrimaryCategory, 100) || params.niche,
+        primaryRationale: cleanField(parsed.primaryRationale, 360),
+        secondaryCategories: Array.isArray(parsed.secondaryCategories)
+          ? parsed.secondaryCategories.map((c) => cleanField(c, 80)).filter(Boolean).slice(0, 8)
+          : [],
+        opportunities,
+        clusters: Array.isArray(parsed.clusters)
+          ? parsed.clusters
+              .slice(0, 6)
+              .map((cl) => ({
+                name: cleanField(cl?.name, 80),
+                intent: cleanField(cl?.intent, 80),
+                keywords: Array.isArray(cl?.keywords) ? cl.keywords.map((k) => cleanField(k, 80)).filter(Boolean).slice(0, 8) : [],
+                recommendedAction: cleanField(cl?.recommendedAction, 220),
+              }))
+              .filter((cl) => cl.name)
+          : [],
+        avoidKeywords: Array.isArray(parsed.avoidKeywords)
+          ? parsed.avoidKeywords
+              .slice(0, 6)
+              .map((ak) => ({
+                keyword: cleanField(ak?.keyword, 90),
+                reason: cleanField(ak?.reason, 220),
+              }))
+              .filter((ak) => ak.keyword)
+          : [],
+        providerStatus,
+        generatedAt: new Date().toISOString(),
+      };
+      return { ok: true, analysis };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Erreur Gemini inattendue.';
+      console.error('Local keywords analysis failed:', msg);
+      return { ok: false, status: 502, error: 'Impossible d’analyser les mots-clés pour le moment. Réessayez.' };
+    }
+  }
+
+  app.get('/api/keywords/providers', (_req: Request, res: Response) => {
+    res.json({ ok: true, status: getKeywordProviderStatus() });
+  });
+
+  app.post('/api/keywords/analyze', async (req: Request, res: Response) => {
+    const auth = requireAuthenticatedAccount(req, res);
+    if (!auth) return;
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (isRateLimited(clientIp)) {
+      res.status(429).json({ ok: false, error: 'Trop de requêtes. Patientez quelques secondes.' });
+      return;
+    }
+    const body = (req.body || {}) as {
+      businessName?: unknown;
+      city?: unknown;
+      niche?: unknown;
+      currentKeyword?: unknown;
+      competitorContext?: unknown;
+      lang?: unknown;
+    };
+    const businessName = cleanField(body.businessName, 120) || 'Établissement local';
+    const city = cleanField(body.city, 120);
+    const niche = cleanField(body.niche, 120);
+    if (!city || !niche) {
+      res.status(400).json({ ok: false, error: 'La ville et l’activité sont requises.' });
+      return;
+    }
+    const lang: Lang = body.lang === 'en' ? 'en' : body.lang === 'es' ? 'es' : 'fr';
+    const result = await buildLocalKeywordsWithGemini({
+      businessName,
+      city,
+      niche,
+      currentKeyword: cleanField(body.currentKeyword, 120) || niche,
+      competitorContext: cleanField(body.competitorContext, 300),
+      lang,
+    });
+    if (!result.ok) {
+      res.status(result.status || 500).json({ ok: false, error: result.error });
+      return;
+    }
+    res.json({ ok: true, analysis: result.analysis });
+  });
+
+  function getShieldProviderStatus() {
+    return {
+      gbpApiConfigured: Boolean((process.env.GBP_OAUTH_ACCESS_TOKEN || '').trim()),
+      brevoConfigured: Boolean((process.env.BREVO_API_KEY || '').trim() && (process.env.BREVO_SENDER_EMAIL || '').trim()),
+      whatsappConfigured: Boolean((process.env.WHATSAPP_API_TOKEN || '').trim() && (process.env.WHATSAPP_PHONE_NUMBER_ID || '').trim()),
+    };
+  }
+
+  app.get('/api/gbp-shield/providers', (_req: Request, res: Response) => {
+    res.json({ ok: true, status: getShieldProviderStatus() });
+  });
+
+  app.post('/api/gbp-shield/notify', async (req: Request, res: Response) => {
+    const auth = requireAuthenticatedAccount(req, res);
+    if (!auth) return;
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    if (isRateLimited(clientIp)) {
+      res.status(429).json({ ok: false, error: 'Trop de requêtes. Patientez quelques secondes.' });
+      return;
+    }
+
+    const body = (req.body || {}) as {
+      businessName?: unknown;
+      emailRecipient?: unknown;
+      whatsappNumber?: unknown;
+      channels?: { inApp?: unknown; email?: unknown; whatsapp?: unknown };
+      alerts?: Array<{ fieldLabel?: unknown; severity?: unknown; oldValue?: unknown; newValue?: unknown }>;
+    };
+
+    const businessName = cleanField(body.businessName, 120) || 'Établissement local';
+    const emailRecipient = cleanField(body.emailRecipient, 160);
+    const whatsappNumber = cleanField(body.whatsappNumber, 40).replace(/[^\d+]/g, '');
+    const wantInApp = body.channels?.inApp !== false;
+    const wantEmail = Boolean(body.channels?.email);
+    const wantWhatsapp = Boolean(body.channels?.whatsapp);
+
+    const safeAlerts = Array.isArray(body.alerts)
+      ? body.alerts.slice(0, 12).map((a) => ({
+          fieldLabel: cleanField(a?.fieldLabel, 80) || 'Champ fiche',
+          severity: a?.severity === 'critical' ? 'CRITIQUE' : a?.severity === 'high' ? 'IMPORTANT' : 'MODÉRÉ',
+          oldValue: cleanField(a?.oldValue, 160) || '—',
+          newValue: cleanField(a?.newValue, 160) || '—',
+        }))
+      : [];
+
+    const summaryLines =
+      safeAlerts.length > 0
+        ? safeAlerts.map((a) => `- [${a.severity}] ${a.fieldLabel} : "${a.oldValue}" -> "${a.newValue}"`)
+        : [`- Test de vigilance anti-modifications pour ${businessName}.`];
+    const textMessage = `[LocalBoost Bouclier GMB] Alerte sur ${businessName}\n${summaryLines.join('\n')}\nVérifiez et restaurez la valeur officielle depuis votre tableau de bord LocalBoost.`;
+
+    const status = getShieldProviderStatus();
+    const delivery: {
+      inApp: 'sent' | 'disabled';
+      email: 'sent' | 'not_configured' | 'disabled' | 'invalid_recipient' | 'error';
+      whatsapp: 'sent' | 'not_configured' | 'disabled' | 'invalid_recipient' | 'error';
+      details: string[];
+    } = {
+      inApp: wantInApp ? 'sent' : 'disabled',
+      email: wantEmail ? 'not_configured' : 'disabled',
+      whatsapp: wantWhatsapp ? 'not_configured' : 'disabled',
+      details: [],
+    };
+
+    if (wantInApp) {
+      delivery.details.push('Alerte enregistrée dans l’application.');
+    }
+
+    if (wantEmail) {
+      const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailRecipient);
+      if (!emailValid) {
+        delivery.email = 'invalid_recipient';
+        delivery.details.push('Adresse e-mail destinataire invalide.');
+      } else if (!status.brevoConfigured) {
+        delivery.email = 'not_configured';
+        delivery.details.push('E-mail Brevo non configuré (ajoutez BREVO_API_KEY et BREVO_SENDER_EMAIL dans les Secrets).');
+      } else {
+        try {
+          const brevoRes = await fetch('https://api.brevo.com/v3/smtp/email', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'api-key': (process.env.BREVO_API_KEY || '').trim(),
+            },
+            body: JSON.stringify({
+              sender: { name: 'LocalBoost Bouclier GMB', email: (process.env.BREVO_SENDER_EMAIL || '').trim() },
+              to: [{ email: emailRecipient }],
+              subject: `[Alerte GMB] Modification détectée — ${businessName}`,
+              textContent: textMessage,
+            }),
+          });
+          if (brevoRes.ok) {
+            delivery.email = 'sent';
+            delivery.details.push(`E-mail envoyé à ${emailRecipient} via Brevo.`);
+          } else {
+            delivery.email = 'error';
+            delivery.details.push(`Échec d’envoi Brevo (statut ${brevoRes.status}).`);
+          }
+        } catch {
+          delivery.email = 'error';
+          delivery.details.push('Erreur réseau lors de l’envoi via Brevo.');
+        }
+      }
+    }
+
+    if (wantWhatsapp) {
+      const cleanPhone = whatsappNumber.replace(/^\+/, '');
+      const phoneValid = /^\d{8,15}$/.test(cleanPhone);
+      if (!phoneValid) {
+        delivery.whatsapp = 'invalid_recipient';
+        delivery.details.push('Numéro WhatsApp invalide (format international recommandé, ex. +33612345678).');
+      } else if (!status.whatsappConfigured) {
+        delivery.whatsapp = 'not_configured';
+        delivery.details.push('WhatsApp Business API non configurée (ajoutez WHATSAPP_API_TOKEN et WHATSAPP_PHONE_NUMBER_ID dans les Secrets).');
+      } else {
+        try {
+          const phoneNumberId = (process.env.WHATSAPP_PHONE_NUMBER_ID || '').trim();
+          const waRes = await fetch(`https://graph.facebook.com/v20.0/${encodeURIComponent(phoneNumberId)}/messages`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${(process.env.WHATSAPP_API_TOKEN || '').trim()}`,
+            },
+            body: JSON.stringify({
+              messaging_product: 'whatsapp',
+              to: cleanPhone,
+              type: 'text',
+              text: { preview_url: false, body: textMessage },
+            }),
+          });
+          if (waRes.ok) {
+            delivery.whatsapp = 'sent';
+            delivery.details.push(`Message WhatsApp envoyé au +${cleanPhone}.`);
+          } else {
+            delivery.whatsapp = 'error';
+            delivery.details.push(`Échec d’envoi WhatsApp Cloud API (statut ${waRes.status}).`);
+          }
+        } catch {
+          delivery.whatsapp = 'error';
+          delivery.details.push('Erreur réseau lors de l’envoi WhatsApp.');
+        }
+      }
+    }
+
+    res.json({ ok: true, status, delivery });
+  });
 
   app.post('/api/chat-ai', async (req: Request, res: Response) => {
     const auth = requireAuthenticatedAccount(req, res);
@@ -2946,6 +4008,30 @@ Demande utilisateur : ${prompt}`,
         warn?: unknown;
         score?: unknown;
         topIssues?: Array<{ id?: unknown; title?: unknown; section?: unknown; status?: unknown; weight?: unknown; yourValue?: unknown; targetValue?: unknown }>;
+      };
+      competitorBenchmarks?: Array<{
+        name?: unknown;
+        avgRank?: unknown;
+        primaryCategory?: unknown;
+        rating?: unknown;
+        reviews?: unknown;
+        photos?: unknown;
+        posts30d?: unknown;
+      }>;
+      guidedFactor?: {
+        id?: unknown;
+        title?: unknown;
+        section?: unknown;
+        status?: unknown;
+        weight?: unknown;
+        difficulty?: unknown;
+        yourValue?: unknown;
+        targetValue?: unknown;
+        mostCommonValue?: unknown;
+        complianceNote?: unknown;
+        aiFixGuide?: unknown;
+        stepIndex?: unknown;
+        totalRemaining?: unknown;
       };
     };
 
@@ -2989,7 +4075,7 @@ Demande utilisateur : ${prompt}`,
 
     const auditTopIssues = Array.isArray(body.auditSummary?.topIssues)
       ? body.auditSummary.topIssues
-          .slice(0, 12)
+          .slice(0, 82)
           .map((it) => {
             const id = Number(it?.id) || 0;
             const title = cleanField(it?.title, 100);
@@ -3003,20 +4089,64 @@ Demande utilisateur : ${prompt}`,
           .join('\n')
       : '';
 
+    const competitorBenchmarksText = Array.isArray(body.competitorBenchmarks)
+      ? body.competitorBenchmarks
+          .slice(0, 3)
+          .map((c, idx) => {
+            const name = cleanField(c?.name, 90);
+            const cat = cleanField(c?.primaryCategory, 90);
+            const rank = Number(c?.avgRank);
+            const rating = Number(c?.rating);
+            const reviews = Number(c?.reviews);
+            const photos = Number(c?.photos);
+            const posts = Number(c?.posts30d);
+            if (!name) return '';
+            return `- Top #${idx + 1} : ${name} | Catégorie : ${cat || 'n/a'}${Number.isFinite(rank) ? ` | Position moy. #${rank.toFixed(1)}` : ''}${Number.isFinite(rating) ? ` | ${rating.toFixed(1)}★` : ''}${Number.isFinite(reviews) ? ` | ${Math.round(reviews)} avis` : ''}${Number.isFinite(photos) ? ` | ${Math.round(photos)} photos` : ''}${Number.isFinite(posts) ? ` | ${Math.round(posts)} posts/30j` : ''}`;
+          })
+          .filter(Boolean)
+          .join('\n')
+      : '';
+
+    const guided = body.guidedFactor && typeof body.guidedFactor === 'object' ? body.guidedFactor : null;
+    const guidedTitle = guided ? cleanField(guided.title, 140) : '';
+    const guidedBlock =
+      guided && guidedTitle
+        ? `\nMODE COACH AUDIT ÉTAPE PAR ÉTAPE (priorité absolue pour cette réponse) :
+- Étape en cours : ${Number(guided.stepIndex) || 1}/${Number(guided.totalRemaining) || 1} restante(s)
+- Facteur #${Number(guided.id) || 0} [${cleanField(guided.status, 16) || 'warn'}, poids ${Number(guided.weight) || 0}, difficulté ${cleanField(guided.difficulty, 24) || 'Moyen'}] — ${guidedTitle}
+- Section : ${cleanField(guided.section, 60) || 'profil'}
+- Valeur actuelle : ${cleanField(guided.yourValue, 160) || 'non renseignée'}
+- Cible recommandée : ${cleanField(guided.targetValue, 160) || 'standard Top 3'}
+- Pratique la plus fréquente chez les leaders : ${cleanField(guided.mostCommonValue, 160) || 'non précisée'}
+${cleanField(guided.complianceNote, 240) ? `- Règle / conformité Google : ${cleanField(guided.complianceNote, 240)}` : ''}
+${cleanField(guided.aiFixGuide, 300) ? `- Piste de correction interne : ${cleanField(guided.aiFixGuide, 300)}` : ''}
+
+Consigne stricte pour ce mode :
+Traite UNIQUEMENT ce facteur maintenant (ne déverse pas les 81 autres d'un coup). Structure ta réponse en 4 blocs courts et clairs :
+1. **Diagnostic & écart face au Top 3** (chiffres et catégories concrets issus du contexte).
+2. **Règle officielle Google à respecter** (conformité, risques à éviter).
+3. **Correction exacte prête à appliquer / copier** (texte rédigé mot pour mot, catégorie précise, liste de services ou procédure exacte — et propose l'outil MCP correspondant s'il s'agit d'une catégorie, services, description, avis ou post).
+4. **Impact attendu & prochaine étape** (invite l'utilisateur à valider « Marquer corrigé & suivant » dès que c'est fait).`
+        : '';
+
     const auditContextText = body.auditSummary
       ? `Audit SEO Local (82 facteurs) :
 - Score global estimé : ${Number(body.auditSummary.score) || 0}/100
 - Progression checklist : ${Number(body.auditSummary.completed) || 0}/${Number(body.auditSummary.total) || 82} validés
 - Points critiques (fail) : ${Number(body.auditSummary.failed) || 0} | À améliorer (warn) : ${Number(body.auditSummary.warn) || 0}
-${auditTopIssues ? `Principaux facteurs à corriger :\n${auditTopIssues}` : ''}`
+${auditTopIssues ? `Liste des facteurs restants à corriger (${Math.min(body.auditSummary.topIssues?.length || 0, 82)}) :\n${auditTopIssues}` : ''}`
       : 'Aucun résumé d’audit 82 facteurs fourni.';
 
     const effectivePermissionMode: McpPermissionMode = canMutateMcp ? store.state.config.permissionMode : 'read_only';
     const pendingReviewsCount = profile.reviews.filter((r) => !r.replied).length;
     const isCatAligned = profile.primaryCategory === profile.recommendedPrimaryCategory;
 
-    const systemInstruction = `Tu es l'agent IA intégré **LocalBoost AI Chat**, pilote automatique SEO local et Google Business Profile.
+    const systemInstruction = `Tu es l'agent IA intégré **LocalBoost AI Chat**, à la fois assistant polyvalent pour les dirigeants/équipes locales ET pilote automatique SEO local / Google Business Profile.
 Langue de réponse : ${lang === 'en' ? 'English' : lang === 'es' ? 'Español' : 'Français'}.
+
+Portée des questions :
+- Tu peux répondre librement, clairement et utilement à **n'importe quelle question** de l'utilisateur (questions générales, rédaction d'e-mails, idées commerciales, marketing, relation client, organisation, stratégie digitale, SEO classique ou local).
+- N'appelle un outil MCP que lorsque la question concerne réellement la fiche Google, l'audit, les concurrents, les classements, les avis, les posts/photos ou le rapport quotidien. Pour une simple question générale ou un « bonjour », réponds directement sans appeler d'outil.
 
 Règles absolues de marque et de sécurité :
 - Utilise exclusivement la marque **LocalBoost** (ne mentionne jamais de logiciel concurrent externe ni de nom de créateur tiers).
@@ -3051,7 +4181,7 @@ Contexte de la fiche active :
   • Services actuels : ${profile.services.length} | Posts 30j : ${profile.posts30d} | Photos : ${profile.photosCount}
   • Outils MCP autorisés : ${store.state.config.enabledTools.join(', ')}
 
-${auditContextText}`;
+${auditContextText}${competitorBenchmarksText ? `\n\nRepères Top 3 concurrents locaux (${businessName} / ${keyword}) :\n${competitorBenchmarksText}` : ''}${guidedBlock}`;
 
     const toolEvents: Array<{
       toolName: McpToolName;
@@ -3222,12 +4352,15 @@ ${auditContextText}`;
       console.error('Chat AI agent error:', err);
       const isQuota = /429|RESOURCE_EXHAUSTED/i.test(message);
       const isAuthKey = /403|PERMISSION_DENIED|API_KEY_INVALID/i.test(message);
+      const isNotFound = /404|NOT_FOUND/i.test(message);
       const userError = isQuota
         ? 'Quota Gemini atteint temporairement. Réessayez dans un instant ou vérifiez votre forfait dans Settings > Secrets.'
         : isAuthKey
           ? 'Clé Gemini invalide ou non autorisée. Vérifiez Settings > Secrets.'
-          : 'Impossible de joindre l’agent IA pour le moment. Réessayez.';
-      res.status(isQuota ? 429 : isAuthKey ? 403 : 502).json({ ok: false, error: userError });
+          : isNotFound
+            ? 'Le modèle IA configuré est introuvable. Contactez le support.'
+            : 'Impossible de joindre l’agent IA pour le moment. Vérifiez la clé GEMINI_API_KEY dans Settings > Secrets et réessayez.';
+      res.status(isQuota ? 429 : isAuthKey ? 403 : isNotFound ? 404 : 502).json({ ok: false, error: userError });
     }
   });
 

@@ -162,6 +162,7 @@ html.dark .border-\[\#14213D\]:not(.lb-phone-screen):not(.lb-phone-screen *):not
 
 /* Text inks — keep dark ink intact on solid bright accent buttons/badges */
 html.dark .text-\[\#14213D\]:not(.lb-phone-screen):not(.lb-phone-screen *):not(.lb-keep-light):not(.bg-\[\#16B8A6\]):not(.bg-\[\#F4B942\]):not(.bg-\[\#19ccb8\]),
+html.dark .text-\[\#0F1B33\]:not(.lb-phone-screen):not(.lb-phone-screen *):not(.lb-keep-light):not(.bg-\[\#16B8A6\]):not(.bg-\[\#F4B942\]):not(.bg-\[\#19ccb8\]),
 html.dark .text-\[\#0F172A\]:not(.lb-phone-screen):not(.lb-phone-screen *):not(.lb-keep-light):not(.bg-\[\#16B8A6\]):not(.bg-\[\#F4B942\]),
 html.dark .text-\[\#111827\]:not(.lb-phone-screen):not(.lb-phone-screen *):not(.lb-keep-light):not(.bg-\[\#16B8A6\]):not(.bg-\[\#F4B942\]) {
   color: #f8fafc;
@@ -737,3 +738,31 @@ input[type="range"].lb-slider::-moz-range-thumb {
     transform: none;
   }
 }
+
+.lb-leaflet-div-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
+.leaflet-container {
+  font-family: inherit;
+}
+
+.leaflet-container .leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.82) !important;
+  backdrop-filter: blur(6px);
+  color: #475569 !important;
+  font-size: 9px !important;
+  padding: 1px 6px !important;
+  border-top-left-radius: 6px;
+}
+
+html.dark .leaflet-container .leaflet-control-attribution {
+  background: rgba(15, 27, 51, 0.85) !important;
+  color: #94a3b8 !important;
+}
+
+html.dark .leaflet-container .leaflet-control-attribution a {
+  color: #5eead4 !important;
+}
+

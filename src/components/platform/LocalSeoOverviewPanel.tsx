@@ -27,6 +27,7 @@ import {
   type ScanFreq,
   type TrackedKeyword,
 } from './localSeoIntelligenceData';
+import { CompetitorAvatar } from './CompetitorAvatar';
 
 type PeriodFilter = '7j' | '30j' | '90j' | 'Tout';
 
@@ -923,9 +924,7 @@ export function LocalSeoOverviewPanel({
                 className="w-full rounded-xl border border-[#E5EAF1] dark:border-white/10 bg-[#F7F9FC] dark:bg-white/[0.03] px-4 py-2.5 flex items-center justify-between gap-3 text-left hover:border-[#16B8A6] transition-colors"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="h-8 w-8 rounded-lg bg-[#14213D] dark:bg-white/10 text-white font-display text-xs font-bold flex items-center justify-center shrink-0">
-                    {comp.name.charAt(0)}
-                  </span>
+                  <CompetitorAvatar profile={comp} sizeClass="h-8 w-8 rounded-lg text-xs" />
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-[#14213D] dark:text-white truncate flex items-center gap-1.5">
                       <span>{comp.name}</span>

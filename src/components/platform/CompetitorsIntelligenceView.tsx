@@ -14,6 +14,7 @@ import {
   type CompetitorEvent,
   type CompetitorProfile,
 } from './localSeoIntelligenceData';
+import { CompetitorAvatar } from './CompetitorAvatar';
 
 interface CompetitorsIntelligenceViewProps {
   lang: Lang;
@@ -65,24 +66,24 @@ function EventTimelineList({ events }: { events: CompetitorEvent[] }) {
               <span
                 className={`h-5 w-5 rounded-full flex items-center justify-center shrink-0 text-[10px] font-bold ${
                   ev.type === 'reviews'
-                    ? 'bg-amber-50 text-amber-600'
+                    ? 'bg-amber-50 text-amber-600 dark:bg-amber-500/20 dark:text-amber-300'
                     : ev.type === 'position'
                     ? ev.positive
-                      ? 'bg-emerald-50 text-emerald-600'
-                      : 'bg-rose-50 text-rose-500'
-                    : 'bg-slate-100 text-[#64748B]'
+                      ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300'
+                      : 'bg-rose-50 text-rose-500 dark:bg-rose-500/20 dark:text-rose-300'
+                    : 'bg-slate-100 text-[#64748B] dark:bg-white/10 dark:text-slate-300'
                 }`}
               >
                 {ev.type === 'reviews' ? '★' : ev.type === 'position' ? (ev.positive ? '↗' : '↘') : '⇄'}
               </span>
               <span className="font-bold text-[#14213D] dark:text-white truncate">{ev.title}</span>
-              <span className="rounded bg-[#F1F5F9] dark:bg-white/10 px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#64748B] shrink-0">
+              <span className="rounded bg-[#F1F5F9] dark:bg-white/10 px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#64748B] dark:text-slate-300 shrink-0">
                 {ev.type}
               </span>
             </div>
             <div className="flex items-center gap-2 shrink-0 font-mono-data text-[11px]">
               {ev.delta && (
-                <span className={ev.positive ? 'text-emerald-600 font-bold' : 'text-rose-500 font-bold'}>
+                <span className={ev.positive ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-rose-500 dark:text-rose-400 font-bold'}>
                   {ev.delta}
                 </span>
               )}
@@ -96,10 +97,10 @@ function EventTimelineList({ events }: { events: CompetitorEvent[] }) {
                   key={`${ev.id}-c-${idx}`}
                   className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
                     ch.kind === 'added'
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80'
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30'
                       : ch.kind === 'removed'
-                      ? 'bg-rose-50 text-rose-600 border border-rose-200/80 line-through'
-                      : 'bg-slate-100 text-slate-600'
+                      ? 'bg-rose-50 text-rose-600 border border-rose-200/80 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30 line-through'
+                      : 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300'
                   }`}
                 >
                   {ch.label}
@@ -192,13 +193,11 @@ export function CompetitorsIntelligenceView({
         <div className="rounded-2xl border border-[#E5EAF1] dark:border-white/10 bg-white dark:bg-[#0B1426] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
-              <span className="h-11 w-11 rounded-xl bg-[#14213D] text-white font-display text-sm font-extrabold flex items-center justify-center shrink-0">
-                {you.name.charAt(0)}
-              </span>
+              <CompetitorAvatar profile={you} sizeClass="h-11 w-11 rounded-xl text-sm" />
               <div className="min-w-0">
                 <p className="font-display text-sm font-extrabold text-[#14213D] dark:text-white flex items-center gap-2">
                   <span className="truncate">{you.name}</span>
-                  <span className="rounded bg-emerald-100 text-emerald-700 px-1.5 py-0.5 text-[9px] font-extrabold">VOUS</span>
+                  <span className="rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 text-[9px] font-extrabold">VOUS</span>
                 </p>
                 <p className="text-[11px] text-[#64748B] tabular-nums">
                   Classement #{you.avgRank.toFixed(1)} · {you.rating.toFixed(1)}★ · {you.reviews} avis
@@ -219,9 +218,7 @@ export function CompetitorsIntelligenceView({
                   Classement #{rival.avgRank.toFixed(1)} · {rival.rating.toFixed(1)}★ · {rival.reviews} avis
                 </p>
               </div>
-              <span className="h-11 w-11 rounded-xl bg-[#0E7A6E] text-white font-display text-sm font-extrabold flex items-center justify-center shrink-0">
-                {rival.name.charAt(0)}
-              </span>
+              <CompetitorAvatar profile={rival} sizeClass="h-11 w-11 rounded-xl text-sm" />
             </div>
           </div>
 
@@ -569,18 +566,12 @@ export function CompetitorsIntelligenceView({
                 className="w-full px-5 py-4 flex flex-wrap items-center justify-between gap-4 hover:bg-[#F7F9FC]/60 dark:hover:bg-white/[0.02] transition-colors text-left"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <span
-                    className={`h-10 w-10 rounded-xl font-display text-sm font-extrabold flex items-center justify-center text-white shrink-0 ${
-                      comp.isYou ? 'bg-[#14213D]' : 'bg-[#0E7A6E]'
-                    }`}
-                  >
-                    {comp.name.charAt(0)}
-                  </span>
+                  <CompetitorAvatar profile={comp} sizeClass="h-10 w-10 rounded-xl text-sm" />
                   <div className="min-w-0">
                     <p className="font-display text-sm font-extrabold text-[#14213D] dark:text-white flex flex-wrap items-center gap-2">
                       <span>{comp.name}</span>
                       {comp.isYou && (
-                        <span className="rounded bg-emerald-100 text-emerald-700 px-1.5 py-0.5 text-[9px] font-extrabold">
+                        <span className="rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 text-[9px] font-extrabold">
                           VOUS
                         </span>
                       )}

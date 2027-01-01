@@ -15,7 +15,10 @@ export type McpToolName =
   | 'reply_to_reviews'
   | 'publish_post_or_photo'
   | 'generate_daily_recap'
-  | 'send_client_email_report';
+  | 'send_client_email_report'
+  | 'generate_gmb_profile_blueprint'
+  | 'analyze_local_keywords'
+  | 'check_profile_changes';
 
 export interface McpToolDefinition {
   name: McpToolName;

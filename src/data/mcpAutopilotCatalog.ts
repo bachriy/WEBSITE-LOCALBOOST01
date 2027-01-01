@@ -16,7 +16,7 @@ export const MCP_TOOLS_CATALOG: McpToolDefinition[] = [
   },
   {
     name: 'audit_profile_116',
-    label: 'Audit SEO local (116 facteurs)',
+    label: 'Audit SEO local (82 facteurs)',
     description: 'Identifie les facteurs prioritaires à corriger, en commençant par la catégorie principale.',
     category: 'measure',
     access: 'read',
@@ -110,6 +110,30 @@ export const MCP_TOOLS_CATALOG: McpToolDefinition[] = [
     category: 'reporting',
     access: 'write',
     alwaysRequiresConfirmation: true,
+  },
+  {
+    name: 'generate_gmb_profile_blueprint',
+    label: 'Créateur de fiche GMB (82 facteurs)',
+    description: 'Génère une fiche Google Business Profile complète prête à publier, basée sur les 82 facteurs et les 3 principaux concurrents.',
+    category: 'profile',
+    access: 'read',
+    impactRank: 'Création A → Z',
+  },
+  {
+    name: 'analyze_local_keywords',
+    label: 'Analyse & mots-clés locaux',
+    description: 'Classe les meilleurs mots-clés business locaux (intention, rentabilité, difficulté, catégorie Google recommandée) avec connecteurs prêts pour DataForSEO, Google Ads et Search Console.',
+    category: 'measure',
+    access: 'read',
+    impactRank: 'Stratégie #1',
+  },
+  {
+    name: 'check_profile_changes',
+    label: 'Bouclier anti-modifications GMB',
+    description: 'Vérifie si la fiche active présente des modifications imprévues (téléphone, horaires, catégorie, statut fermé) et prépare les alertes.',
+    category: 'measure',
+    access: 'read',
+    impactRank: 'Sécurité #1',
   },
 ];
 
@@ -405,7 +429,7 @@ export function createInitialMcpState(): McpAutopilotState {
       {
         id: 'log-init-1',
         toolName: 'audit_profile_116',
-        toolLabel: 'Audit SEO local (116 facteurs)',
+        toolLabel: 'Audit SEO local (82 facteurs)',
         profileName: defaultProfile.name,
         mode: 'read',
         summary: `Catégorie principale détectée à corriger : "${defaultProfile.primaryCategory}" → "${defaultProfile.recommendedPrimaryCategory}".`,
