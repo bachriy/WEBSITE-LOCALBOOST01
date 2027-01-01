@@ -41,6 +41,7 @@ import {
   KeyRound,
   ShieldAlert,
   PenTool,
+  Mail,
 } from 'lucide-react';
 import {
   collection,
@@ -71,6 +72,7 @@ import { GmbProfileCreatorView } from '../components/platform/GmbProfileCreatorV
 import { LocalKeywordsView } from '../components/platform/LocalKeywordsView';
 import { GmbProtectionShieldView } from '../components/platform/GmbProtectionShieldView';
 import { ContentStudioView } from '../components/platform/ContentStudioView';
+import { EmailSignatureStudioView } from '../components/platform/EmailSignatureStudioView';
 import { buildAuditFactors } from '../components/platform/localSeoIntelligenceData';
 import {
   StatsView,
@@ -135,6 +137,7 @@ type AppSection =
   | 'keywords'
   | 'gbp-shield'
   | 'content-studio'
+  | 'email-signature'
   | 'websites'
   | 'ai-voice'
   | 'crm'
@@ -710,6 +713,7 @@ export function DemoAppPage({
         ...(canCrm ? [{ id: 'card-scanner' as AppSection, icon: ScanLine, label: { en: 'Card Scanner', fr: 'Cartes de visite', es: 'Escáner tarjetas' } }] : []),
         { id: 'vcard-creator', icon: IdCard, label: { en: 'vCard Creator', fr: 'Créateur vCard', es: 'Creador vCard' } },
         { id: 'qr-codes', icon: QrCode, label: { en: 'Dynamic QR Codes', fr: 'Codes QR', es: 'Códigos QR' } },
+        { id: 'email-signature', icon: Mail, label: { en: 'Email Signatures', fr: 'Signatures e-mail', es: 'Firmas correo' } },
         { id: 'logo-studio', icon: Sparkles, label: { en: 'Logo Studio (68)', fr: 'Logo Studio (68)', es: 'Logo Studio' } },
       ],
     },
@@ -1659,6 +1663,15 @@ export function DemoAppPage({
               lang={lang}
               defaultCompany={activeLoc.name}
               onSendToQrStep={handleVCardToQr}
+              onAction={pushUpdate}
+            />
+          )}
+          {section === 'email-signature' && (
+            <EmailSignatureStudioView
+              lang={lang}
+              businessName={activeLoc.name}
+              address={activeLoc.address}
+              city={activeLoc.city}
               onAction={pushUpdate}
             />
           )}

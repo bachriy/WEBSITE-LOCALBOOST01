@@ -111,6 +111,11 @@ export function Footer({ lang, onLangChange, onNavigate, onOpenCookiePrefs }: Fo
                 </button>
               </li>
               <li>
+                <button type="button" onClick={() => go({ page: 'tools', toolId: 'email-signature' })} className="hover:text-[#16B8A6] transition-colors">
+                  {lang === 'fr' ? 'Signatures e-mail (Gratuit)' : lang === 'es' ? 'Firmas correo (Gratis)' : 'Email Signatures (Free)'}
+                </button>
+              </li>
+              <li>
                 <button type="button" onClick={() => go({ page: 'tools', toolId: 'logo-studio' })} className="hover:text-[#16B8A6] transition-colors">
                   {lang === 'fr' ? 'Logo & Identité (Gratuit)' : lang === 'es' ? 'Logo e Identidad (Gratis)' : 'Logo & Brand Studio (Free)'}
                 </button>

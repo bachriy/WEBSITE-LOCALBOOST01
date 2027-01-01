@@ -29,6 +29,7 @@ import {
   IdCard,
   ScanLine,
   Wrench,
+  Mail,
 } from 'lucide-react';
 import { useAuth, type AppUser as User } from '../../context/AuthContext';
 import type { Lang, RouteState } from '../../types/site';
@@ -46,6 +47,7 @@ import { DynamicQrStudio } from '../DynamicQrStudio';
 import { VCardCreatorStudio } from '../vcard/VCardCreatorStudio';
 import { LogoStudioApp } from '../logo-studio/LogoStudioApp';
 import { FreeLocalSeoTools } from '../FreeLocalSeoTools';
+import { EmailSignatureStudioView } from '../platform/EmailSignatureStudioView';
 
 export interface ClientPortalLocation {
   id: string;
@@ -93,6 +95,7 @@ type ClientTab =
   | 'card-scanner'
   | 'qr-codes'
   | 'vcard-creator'
+  | 'email-signature'
   | 'logo-studio'
   | 'seo-tools';
 
@@ -260,11 +263,12 @@ export function ClientPortalView({
     ...(hasSvc('vcard_creator')
       ? [{ id: 'vcard-creator' as ClientTab, icon: IdCard, label: 'vCard' }]
       : []),
+    { id: 'email-signature' as ClientTab, icon: Mail, label: lang === 'fr' ? 'Signatures e-mail' : lang === 'es' ? 'Firmas correo' : 'Email Signatures' },
     ...(hasSvc('logo_studio')
       ? [{ id: 'logo-studio' as ClientTab, icon: Palette, label: lang === 'fr' ? 'Logo Studio' : 'Logo Studio' }]
       : []),
     ...(hasSvc('free_seo_tools')
-      ? [{ id: 'seo-tools' as ClientTab, icon: Wrench, label: lang === 'fr' ? '8 Outils SEO' : '8 SEO Tools' }]
+      ? [{ id: 'seo-tools' as ClientTab, icon: Wrench, label: lang === 'fr' ? '9 Outils SEO' : '9 SEO Tools' }]
       : []),
     { id: 'results', icon: TrendingUp, label: t(COPY.tabs.results, lang) },
     { id: 'services', icon: Briefcase, label: t(COPY.tabs.services, lang) },
@@ -965,6 +969,15 @@ export function ClientPortalView({
               lang={lang}
               defaultCompany={user?.companyName || activeLoc.name}
               onSendToQrStep={() => setTab('qr-codes')}
+              onAction={() => {}}
+            />
+          )}
+          {tab === 'email-signature' && (
+            <EmailSignatureStudioView
+              lang={lang}
+              businessName={user?.companyName || activeLoc.name}
+              address={activeLoc.address || ''}
+              city={activeLoc.city || ''}
               onAction={() => {}}
             />
           )}

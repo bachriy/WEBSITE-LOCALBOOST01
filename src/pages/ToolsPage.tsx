@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
-import { Wrench, QrCode, IdCard, Palette } from 'lucide-react';
+import { Wrench, QrCode, IdCard, Palette, Mail } from 'lucide-react';
 import type { CheckoutSelection, Lang } from '../types/site';
 import { FreeLocalSeoTools } from '../components/FreeLocalSeoTools';
 import { DynamicQrStudio } from '../components/DynamicQrStudio';
 import { VCardCreatorStudio, type VCardToQrPayload } from '../components/vcard/VCardCreatorStudio';
+import { EmailSignatureStudioView } from '../components/platform/EmailSignatureStudioView';
 import { SectionBackdrop, SectionOrnament } from '../components/SectionMotion';
 
 const LogoStudioApp = lazy(() => import('../components/logo-studio/LogoStudioApp'));
@@ -14,11 +15,12 @@ interface ToolsPageProps {
   onOpenAuth: (mode: 'login' | 'signup', selection?: CheckoutSelection) => void;
 }
 
-type HubTab = 'seo' | 'qr' | 'vcard' | 'logo-studio';
+type HubTab = 'seo' | 'qr' | 'vcard' | 'email-signature' | 'logo-studio';
 
 const resolveTab = (toolId?: string): HubTab => {
   if (toolId === 'qr-codes' || toolId === 'qr') return 'qr';
   if (toolId === 'vcard') return 'vcard';
+  if (toolId === 'email-signature' || toolId === 'signature') return 'email-signature';
   if (toolId === 'logo-studio' || toolId === 'logo' || toolId === 'brand') return 'logo-studio';
   return 'seo';
 };
@@ -54,10 +56,10 @@ export function ToolsPage({ lang, initialToolId, onOpenAuth }: ToolsPageProps) {
       icon: Wrench,
       label:
         lang === 'fr'
-          ? 'Outils SEO Locaux (8)'
+          ? 'Outils SEO Locaux (9)'
           : lang === 'es'
-          ? 'Herramientas SEO (8)'
-          : 'Local SEO Tools (8)',
+          ? 'Herramientas SEO (9)'
+          : 'Local SEO Tools (9)',
     },
     {
       id: 'qr',
@@ -68,6 +70,11 @@ export function ToolsPage({ lang, initialToolId, onOpenAuth }: ToolsPageProps) {
       id: 'vcard',
       icon: IdCard,
       label: lang === 'fr' ? 'Carte digitale vCard' : lang === 'es' ? 'Tarjeta vCard' : 'vCard Creator',
+    },
+    {
+      id: 'email-signature',
+      icon: Mail,
+      label: lang === 'fr' ? 'Signatures e-mail' : lang === 'es' ? 'Firmas correo' : 'Email Signatures',
     },
     {
       id: 'logo-studio',
@@ -114,10 +121,10 @@ export function ToolsPage({ lang, initialToolId, onOpenAuth }: ToolsPageProps) {
             </h1>
             <p className="mt-3 text-sm text-slate-300 max-w-2xl leading-relaxed animate-fade-up">
               {lang === 'fr'
-                ? 'Profitez librement de nos 8 outils SEO locaux, de notre générateur de Codes QR dynamiques, de notre créateur vCard et de notre Générateur de Logo & Identité Visuelle — 100 % gratuits et sans filigrane.'
+                ? 'Profitez librement de nos 9 outils SEO locaux, de notre générateur de Codes QR dynamiques, de notre créateur vCard, du Studio Signatures E-mail et de notre Générateur de Logo & Identité Visuelle — 100 % gratuits et sans filigrane.'
                 : lang === 'es'
-                ? 'Accede gratis a nuestras 8 herramientas SEO locales, códigos QR dinámicos, tarjetas digitales vCard y al Generador de Logo e Identidad Visual.'
-                : 'Access all 8 local SEO utilities, our dynamic QR Code studio, digital vCard creator, and full Logo & Visual Identity Generator — completely free right from your browser.'}
+                ? 'Accede gratis a nuestras 9 herramientas SEO locales, códigos QR dinámicos, tarjetas digitales vCard, Firmas de Correo y al Generador de Logo e Identidad Visual.'
+                : 'Access all 9 local SEO utilities, our dynamic QR Code studio, digital vCard creator, Email Signature Studio, and full Logo & Visual Identity Generator — completely free right from your browser.'}
             </p>
           </div>
 
@@ -170,6 +177,17 @@ export function ToolsPage({ lang, initialToolId, onOpenAuth }: ToolsPageProps) {
               lang={lang}
               defaultCompany="Northside Studio"
               onSendToQrStep={handleVCardToQr}
+            />
+          </div>
+        )}
+
+        {activeTab === 'email-signature' && (
+          <div className="rounded-3xl border border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0B0F16] p-6 sm:p-8 shadow-sm">
+            <EmailSignatureStudioView
+              lang={lang}
+              businessName="Northside Studio"
+              address=""
+              city=""
             />
           </div>
         )}

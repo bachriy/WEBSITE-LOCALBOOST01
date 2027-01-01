@@ -3,6 +3,7 @@ import { Copy, Check } from 'lucide-react';
 import type { Lang } from '../types/site';
 import { RealQrCode } from './RealQrCode';
 import { RevealBlock } from './SectionMotion';
+import { EmailSignatureStudioView } from './platform/EmailSignatureStudioView';
 
 interface FreeLocalSeoToolsProps {
   lang: Lang;
@@ -19,6 +20,7 @@ export const SEO_TOOLS = [
   { id: 'score', title: { en: '6. Local SEO Score Calc', fr: '6. Calculateur Score SEO', es: '6. Calculadora Score SEO' } },
   { id: 'nap', title: { en: '7. NAP Consistency Check', fr: '7. Vérificateur NAP', es: '7. Verificador NAP' } },
   { id: 'schema', title: { en: '8. Local Schema Generator', fr: '8. Générateur Schema JSON-LD', es: '8. Generador Schema JSON-LD' } },
+  { id: 'email-signature', title: { en: '9. Email Signature Studio', fr: '9. Studio Signatures E-mail', es: '9. Estudio Firmas Correo' } },
 ];
 
 const SEO_TOOL_IDS = new Set(SEO_TOOLS.map((t) => t.id));
@@ -152,14 +154,43 @@ export function FreeLocalSeoTools({ lang, initialToolId, embedded = false }: Fre
           </h2>
           <p className="mt-2 text-sm text-[#475569] dark:text-slate-300">
             {lang === 'fr'
-              ? 'Ces 8 outils fonctionnent instantanément dans votre navigateur sans API externe.'
+              ? 'Ces 9 outils fonctionnent instantanément dans votre navigateur sans API externe.'
               : lang === 'es'
-              ? 'Estas 8 herramientas funcionan en tu navegador sin necesidad de API externa.'
-              : 'All 8 modular tools run locally in your browser with zero external API keys required.'}
+              ? 'Estas 9 herramientas funcionan en tu navegador sin necesidad de API externa.'
+              : 'All 9 modular tools run locally in your browser with zero external API keys required.'}
           </p>
         </RevealBlock>
       )}
 
+      {activeTool === 'email-signature' ? (
+        <div className="space-y-6">
+          <div className="flex flex-wrap gap-2">
+            {SEO_TOOLS.map((tool) => (
+              <button
+                key={tool.id}
+                type="button"
+                onClick={() => setActiveTool(tool.id)}
+                className={`rounded-xl px-3.5 py-2 text-xs font-semibold border transition-all duration-200 ${
+                  activeTool === tool.id
+                    ? 'bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426] border-[#14213D] dark:border-[#16B8A6] shadow-md'
+                    : 'bg-white dark:bg-[#0B0F16] text-[#334155] dark:text-slate-200 border-[#E5EAF1] dark:border-[#1D232D] hover:border-[#16B8A6]'
+                }`}
+              >
+                {tool.title[lang]}
+              </button>
+            ))}
+          </div>
+          <div className="relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0B0F16] p-5 sm:p-8 shadow-sm">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
+            <EmailSignatureStudioView
+              lang={lang}
+              businessName={bizName}
+              address={napBase.address}
+              city={kwCity}
+            />
+          </div>
+        </div>
+      ) : (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-4 space-y-1.5">
           {SEO_TOOLS.map((tool) => (
@@ -369,6 +400,7 @@ export function FreeLocalSeoTools({ lang, initialToolId, embedded = false }: Fre
         </div>
         </RevealBlock>
       </div>
+      )}
     </div>
   );
 }
