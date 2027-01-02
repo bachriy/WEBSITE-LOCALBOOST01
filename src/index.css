@@ -181,7 +181,7 @@ html.dark .text-\[\#475569\]:not(.lb-phone-screen):not(.lb-phone-screen *):not(.
 }
 
 html.dark .text-\[\#64748B\]:not(.lb-phone-screen):not(.lb-phone-screen *):not(.lb-keep-light) {
-  color: #8b9bb0;
+  color: #94a3b8;
 }
 
 html.dark .text-\[\#0E7A6E\]:not(.lb-phone-screen):not(.lb-phone-screen *):not(.lb-keep-light) {
@@ -206,7 +206,7 @@ html.dark textarea:not(.lb-phone-screen *) {
 
 html.dark input::placeholder:not(.lb-phone-screen *),
 html.dark textarea::placeholder:not(.lb-phone-screen *) {
-  color: #64748b;
+  color: #94a3b8;
 }
 
 html.dark input[type="range"].lb-slider {

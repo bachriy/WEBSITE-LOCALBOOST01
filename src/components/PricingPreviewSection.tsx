@@ -256,7 +256,7 @@ export function PricingPreviewSection({
                     {showStrike && (
                       <span
                         className={`text-sm line-through ${
-                          tier.highlight ? 'text-slate-400' : 'text-[#94A3B8]'
+                          tier.highlight ? 'text-slate-300' : 'text-[#64748B]'
                         }`}
                       >
                         ${tier.monthly}
@@ -364,9 +364,11 @@ export function PricingPreviewSection({
         </div>
 
         <div className="mt-8 text-center">
-          <button
-            type="button"
-            onClick={() => {
+          <a
+            href={`/pricing${lang !== 'en' ? `?lang=${lang}` : ''}`}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              e.preventDefault();
               onNavigate({ page: 'pricing' });
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
@@ -379,8 +381,8 @@ export function PricingPreviewSection({
                 ? 'Ver tabla comparativa completa'
                 : 'View full plan comparison'}
             </span>
-            <ArrowRight className="h-4 w-4" />
-          </button>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </a>
         </div>
       </div>
     </section>

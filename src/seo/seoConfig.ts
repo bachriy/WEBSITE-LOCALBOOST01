@@ -854,7 +854,7 @@ function buildOrganization(origin: string) {
 function buildHreflangs(origin: string, path: string): Array<{ lang: string; href: string }> {
   const base = `${origin}${path}`;
   return [
-    { lang: 'en', href: `${base}?lang=en` },
+    { lang: 'en', href: base },
     { lang: 'fr', href: `${base}?lang=fr` },
     { lang: 'es', href: `${base}?lang=es` },
     { lang: 'x-default', href: base },
@@ -864,7 +864,7 @@ function buildHreflangs(origin: string, path: string): Array<{ lang: string; hre
 export function getPageSeo(route: RouteState, lang: Lang, rawOrigin: string): ComputedPageSeo {
   const origin = rawOrigin.replace(/\/+$/, '');
   const path = routeToPath(route);
-  const canonicalUrl = `${origin}${path}`;
+  const canonicalUrl = lang === 'en' ? `${origin}${path}` : `${origin}${path}?lang=${lang}`;
   const alternateLocales = SUPPORTED_LANGS.filter((l) => l !== lang).map((l) => OG_LOCALE[l]);
   const defaultImg = `${origin}${DEFAULT_OG_IMAGE}`;
   const homeLabel = lang === 'fr' ? 'Accueil' : lang === 'es' ? 'Inicio' : 'Home';

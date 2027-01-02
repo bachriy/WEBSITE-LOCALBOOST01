@@ -4,6 +4,7 @@ import { SERVICES_DATA } from '../data/servicesData';
 import { UI_COPY, t } from '../data/translations';
 import { BrandLogo } from './BrandLogo';
 import { PaymentIconsStrip } from './PaymentMethodIcons';
+import { routeToPath } from '../seo/seoConfig';
 
 interface FooterProps {
   lang: Lang;
@@ -23,9 +24,18 @@ const LEGAL_LINKS: Array<{ id: LegalPageId; label: { en: string; fr: string; es:
 ];
 
 export function Footer({ lang, onLangChange, onNavigate, onOpenCookiePrefs }: FooterProps) {
+  const hrefFor = (r: RouteState) => {
+    const path = routeToPath(r);
+    return lang !== 'en' ? `${path}?lang=${lang}` : path;
+  };
   const go = (r: RouteState) => {
     onNavigate(r);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, r: RouteState) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    go(r);
   };
 
   return (
@@ -33,9 +43,14 @@ export function Footer({ lang, onLangChange, onNavigate, onOpenCookiePrefs }: Fo
       <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-4 space-y-4">
-            <button type="button" onClick={() => go({ page: 'home' })} aria-label="LocalBoost Home">
+            <a
+              href={hrefFor({ page: 'home' })}
+              onClick={(e) => handleLinkClick(e, { page: 'home' })}
+              aria-label="LocalBoost Home"
+              className="inline-block"
+            >
               <BrandLogo variant="light" />
-            </button>
+            </a>
             <p className="text-sm leading-relaxed text-slate-400 max-w-sm">
               {t(UI_COPY.footer.desc, lang)}
             </p>
@@ -57,104 +72,74 @@ export function Footer({ lang, onLangChange, onNavigate, onOpenCookiePrefs }: Fo
           </div>
 
           <div className="lg:col-span-3 space-y-3">
-            <h3 className="text-sm font-semibold text-white">{t(UI_COPY.footer.colServices, lang)}</h3>
-            <ul className="space-y-2 text-sm text-slate-400">
-              {SERVICES_DATA.map((service) => (
-                <li key={service.id}>
-                  <button
-                    type="button"
-                    onClick={() => go({ page: 'service', serviceId: service.id })}
-                    className="hover:text-[#16B8A6] transition-colors text-left"
-                  >
-                    {service.order}. {t(service.navLabel, lang)}
-                  </button>
-                </li>
-              ))}
+            <h2 className="text-sm font-semibold text-white">{t(UI_COPY.footer.colServices, lang)}</h2>
+            <ul className="space-y-2 text-sm text-slate-300">
+              {SERVICES_DATA.map((service) => {
+                const target: RouteState = { page: 'service', serviceId: service.id };
+                return (
+                  <li key={service.id}>
+                    <a
+                      href={hrefFor(target)}
+                      onClick={(e) => handleLinkClick(e, target)}
+                      className="hover:text-[#2DD4BF] transition-colors text-left inline-block"
+                    >
+                      {service.order}. {t(service.navLabel, lang)}
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
           <div className="lg:col-span-2 space-y-3">
-            <h3 className="text-sm font-semibold text-white">{t(UI_COPY.footer.colPlatform, lang)}</h3>
-            <ul className="space-y-2 text-sm text-slate-400">
-              <li>
-                <button type="button" onClick={() => go({ page: 'features' })} className="hover:text-[#16B8A6] transition-colors text-left">
-                  {t(UI_COPY.nav.features, lang)}
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => go({ page: 'solutions' })} className="hover:text-[#16B8A6] transition-colors text-left">
-                  {t(UI_COPY.nav.solutions, lang)}
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => go({ page: 'pricing' })} className="hover:text-[#16B8A6] transition-colors text-left">
-                  {t(UI_COPY.nav.pricing, lang)}
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => go({ page: 'tools', toolId: 'checklist' })} className="hover:text-[#16B8A6] transition-colors text-left">
-                  {t(UI_COPY.nav.tools, lang)}
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => go({ page: 'tools', toolId: 'qr-codes' })} className="hover:text-[#16B8A6] transition-colors text-left">
-                  {lang === 'fr' ? 'Codes QR (Gratuit)' : lang === 'es' ? 'Códigos QR (Gratis)' : 'QR Codes (Free)'}
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => go({ page: 'service', serviceId: 'card-scanner' })} className="hover:text-[#16B8A6] transition-colors text-left">
-                  {lang === 'fr' ? 'Scanner de cartes (Gratuit)' : lang === 'es' ? 'Escáner (Gratis)' : 'Card Scanner (Free)'}
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => go({ page: 'tools', toolId: 'vcard' })} className="hover:text-[#16B8A6] transition-colors text-left">
-                  {lang === 'fr' ? 'vCard (Gratuit)' : lang === 'es' ? 'vCard (Gratis)' : 'vCard (Free)'}
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => go({ page: 'tools', toolId: 'email-signature' })} className="hover:text-[#16B8A6] transition-colors text-left">
-                  {lang === 'fr' ? 'Signatures e-mail (Gratuit)' : lang === 'es' ? 'Firmas correo (Gratis)' : 'Email Signatures (Free)'}
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => go({ page: 'tools', toolId: 'logo-studio' })} className="hover:text-[#16B8A6] transition-colors text-left">
-                  {lang === 'fr' ? 'Logo & Identité (Gratuit)' : lang === 'es' ? 'Logo e Identidad (Gratis)' : 'Logo & Brand Studio (Free)'}
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => go({ page: 'about' })} className="hover:text-[#16B8A6] transition-colors text-left">
-                  {lang === 'fr' ? 'À propos de nous' : lang === 'es' ? 'Sobre nosotros' : 'About Us'}
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => go({ page: 'billing' })} className="hover:text-[#16B8A6] transition-colors text-left">
-                  {lang === 'fr' ? 'Facturation & Factures' : lang === 'es' ? 'Facturación y facturas' : 'Billing & Invoices'}
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => go({ page: 'blog' })} className="hover:text-[#16B8A6] transition-colors text-left">
-                  {t(UI_COPY.nav.blog, lang)}
-                </button>
-              </li>
+            <h2 className="text-sm font-semibold text-white">{t(UI_COPY.footer.colPlatform, lang)}</h2>
+            <ul className="space-y-2 text-sm text-slate-300">
+              {([
+                [{ page: 'features' }, t(UI_COPY.nav.features, lang)],
+                [{ page: 'solutions' }, t(UI_COPY.nav.solutions, lang)],
+                [{ page: 'pricing' }, t(UI_COPY.nav.pricing, lang)],
+                [{ page: 'tools', toolId: 'checklist' }, t(UI_COPY.nav.tools, lang)],
+                [{ page: 'tools', toolId: 'qr-codes' }, lang === 'fr' ? 'Codes QR (Gratuit)' : lang === 'es' ? 'Códigos QR (Gratis)' : 'QR Codes (Free)'],
+                [{ page: 'service', serviceId: 'card-scanner' }, lang === 'fr' ? 'Scanner de cartes (Gratuit)' : lang === 'es' ? 'Escáner (Gratis)' : 'Card Scanner (Free)'],
+                [{ page: 'tools', toolId: 'vcard' }, lang === 'fr' ? 'vCard (Gratuit)' : lang === 'es' ? 'vCard (Gratis)' : 'vCard (Free)'],
+                [{ page: 'tools', toolId: 'email-signature' }, lang === 'fr' ? 'Signatures e-mail (Gratuit)' : lang === 'es' ? 'Firmas correo (Gratis)' : 'Email Signatures (Free)'],
+                [{ page: 'tools', toolId: 'logo-studio' }, lang === 'fr' ? 'Logo & Identité (Gratuit)' : lang === 'es' ? 'Logo e Identidad (Gratis)' : 'Logo & Brand Studio (Free)'],
+                [{ page: 'about' }, lang === 'fr' ? 'À propos de nous' : lang === 'es' ? 'Sobre nosotros' : 'About Us'],
+                [{ page: 'billing' }, lang === 'fr' ? 'Facturation & Factures' : lang === 'es' ? 'Facturación y facturas' : 'Billing & Invoices'],
+                [{ page: 'blog' }, t(UI_COPY.nav.blog, lang)],
+              ] as Array<[RouteState, string]>).map(([target, label]) => (
+                <li key={label}>
+                  <a
+                    href={hrefFor(target)}
+                    onClick={(e) => handleLinkClick(e, target)}
+                    className="hover:text-[#2DD4BF] transition-colors text-left inline-block"
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
 
           <div className="lg:col-span-3 space-y-3">
-            <h3 className="text-sm font-semibold text-white">{t(UI_COPY.footer.colLegal, lang)}</h3>
-            <ul className="space-y-2 text-sm text-slate-400">
-              {LEGAL_LINKS.map((item) => (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    onClick={() => go({ page: 'legal', legalId: item.id })}
-                    className="hover:text-[#16B8A6] transition-colors"
-                  >
-                    {t(item.label, lang)}
-                  </button>
-                </li>
-              ))}
+            <h2 className="text-sm font-semibold text-white">{t(UI_COPY.footer.colLegal, lang)}</h2>
+            <ul className="space-y-2 text-sm text-slate-300">
+              {LEGAL_LINKS.map((item) => {
+                const target: RouteState = { page: 'legal', legalId: item.id };
+                return (
+                  <li key={item.id}>
+                    <a
+                      href={hrefFor(target)}
+                      onClick={(e) => handleLinkClick(e, target)}
+                      className="hover:text-[#2DD4BF] transition-colors inline-block"
+                    >
+                      {t(item.label, lang)}
+                    </a>
+                  </li>
+                );
+              })}
               <li>
-                <button type="button" onClick={onOpenCookiePrefs} className="hover:text-[#16B8A6] transition-colors">
+                <button type="button" onClick={onOpenCookiePrefs} className="hover:text-[#2DD4BF] transition-colors text-left">
                   {t(UI_COPY.footer.cookiePrefs, lang)}
                 </button>
               </li>
@@ -162,9 +147,9 @@ export function Footer({ lang, onLangChange, onNavigate, onOpenCookiePrefs }: Fo
           </div>
         </div>
 
-        <div className="mt-12 pt-8 border-t border-white/10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 text-xs text-slate-500">
+        <div className="mt-12 pt-8 border-t border-white/10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 text-xs text-slate-400">
           <div className="space-y-1">
-            <p className="text-slate-400">
+            <p className="text-slate-300">
               © {new Date().getFullYear()} LocalBoost · {t(UI_COPY.footer.rights, lang)}
             </p>
             <p>{t(UI_COPY.footer.demoFooter, lang)}</p>

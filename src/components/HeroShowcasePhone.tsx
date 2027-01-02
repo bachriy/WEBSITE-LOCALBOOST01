@@ -1262,31 +1262,31 @@ export function HeroShowcasePhone({ lang, businessName }: HeroShowcasePhoneProps
         <button
           type="button"
           onClick={() => jumpToStage('lock')}
-          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap shrink-0 flex items-center gap-1 ${
-            activeNavTab === 'lock' ? 'bg-[#16B8A6] text-[#0B1426]' : 'text-slate-300 hover:text-white'
+          className={`min-h-[32px] px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 flex items-center gap-1 ${
+            activeNavTab === 'lock' ? 'bg-[#16B8A6] text-[#0B1426]' : 'text-slate-200 hover:text-white'
           }`}
         >
-          <Bell className="h-3 w-3" />
+          <Bell className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{TAB_LABELS.lock[lang]}</span>
         </button>
         <button
           type="button"
           onClick={() => jumpToStage('home')}
-          className={`grid h-7 w-7 place-items-center rounded-lg transition-colors shrink-0 ${
-            activeNavTab === 'home' ? 'bg-[#16B8A6] text-[#0B1426]' : 'text-slate-300 hover:text-white'
+          className={`grid h-8 w-8 place-items-center rounded-lg transition-colors shrink-0 ${
+            activeNavTab === 'home' ? 'bg-[#16B8A6] text-[#0B1426]' : 'text-slate-200 hover:text-white'
           }`}
           aria-label={TAB_LABELS.home[lang]}
           title={TAB_LABELS.home[lang]}
         >
-          <Home className="h-3.5 w-3.5" />
+          <Home className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
         {(['maps', 'search', 'ai'] as const).map((id) => (
           <button
             key={id}
             type="button"
             onClick={() => jumpToStage(id)}
-            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap shrink-0 ${
-              activeNavTab === id ? 'bg-[#16B8A6] text-[#0B1426]' : 'text-slate-300 hover:text-white'
+            className={`min-h-[32px] px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              activeNavTab === id ? 'bg-[#16B8A6] text-[#0B1426]' : 'text-slate-200 hover:text-white'
             }`}
           >
             {TAB_LABELS[id][lang]}
@@ -1295,11 +1295,11 @@ export function HeroShowcasePhone({ lang, businessName }: HeroShowcasePhoneProps
         <button
           type="button"
           onClick={() => setIsPaused((p) => !p)}
-          className="ml-0.5 grid h-7 w-7 place-items-center rounded-lg text-slate-300 hover:bg-white/10 hover:text-white transition-colors shrink-0"
+          className="ml-0.5 grid h-8 w-8 place-items-center rounded-lg text-slate-200 hover:bg-white/10 hover:text-white transition-colors shrink-0"
           aria-label={isPaused ? 'Play animation' : 'Pause animation'}
           title={isPaused ? 'Play' : 'Pause'}
         >
-          {isPaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+          {isPaused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
         </button>
       </figcaption>
     </figure>

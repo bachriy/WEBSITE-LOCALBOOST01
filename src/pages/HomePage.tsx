@@ -147,13 +147,17 @@ export function HomePage({ lang, onNavigate, onOpenAuth }: HomePageProps) {
               </form>
 
               <div className="flex flex-wrap items-center gap-5 pt-1 text-sm">
-                <button
-                  type="button"
-                  onClick={() => go({ page: 'features' })}
-                  className="font-semibold text-white underline underline-offset-4 decoration-[#16B8A6] hover:text-[#16B8A6] transition-colors"
+                <a
+                  href={`/features${lang !== 'en' ? `?lang=${lang}` : ''}`}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    go({ page: 'features' });
+                  }}
+                  className="font-semibold text-white underline underline-offset-4 decoration-[#16B8A6] hover:text-[#2DD4BF] transition-colors"
                 >
                   {t(UI_COPY.hero.secondaryCta, lang)}
-                </button>
+                </a>
               </div>
               <p className="text-xs text-slate-400">{t(UI_COPY.hero.demoNote, lang)}</p>
             </div>

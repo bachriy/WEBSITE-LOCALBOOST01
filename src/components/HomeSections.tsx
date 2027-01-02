@@ -162,14 +162,19 @@ export function CoreServicesSection({ lang, onNavigate }: CoreServicesSectionPro
                   </ul>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => go({ page: 'service', serviceId: service.id })}
+                <a
+                  href={`/services/${service.id}${lang !== 'en' ? `?lang=${lang}` : ''}`}
+                  aria-label={`${t(UI_COPY.home.openService, lang)} — ${t(service.navLabel, lang)}`}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    go({ page: 'service', serviceId: service.id });
+                  }}
                   className="relative mt-6 pt-4 border-t border-[#E5EAF1] dark:border-[#1D232D] inline-flex items-center justify-between w-full text-sm font-semibold text-[#14213D] dark:text-slate-100 group-hover:text-[#0E7A6E] dark:group-hover:text-[#2DD4BF] transition-colors"
                 >
                   <span>{t(UI_COPY.home.openService, lang)}</span>
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </button>
+                </a>
               </div>
             );
           })}
@@ -351,16 +356,18 @@ export function FinalCtaSection({
             <span>{t(UI_COPY.home.finalCtaBtn, lang)}</span>
             <ArrowRight className="h-4 w-4" />
           </button>
-          <button
-            type="button"
-            onClick={() => {
+          <a
+            href={`/pricing${lang !== 'en' ? `?lang=${lang}` : ''}`}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              e.preventDefault();
               onNavigate({ page: 'pricing' });
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10 transition-colors"
           >
             <span>{t(UI_COPY.nav.pricing, lang)}</span>
-          </button>
+          </a>
         </div>
       </div>
     </section>

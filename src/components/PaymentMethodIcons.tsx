@@ -6,7 +6,8 @@ interface PaymentIconsStripProps {
 export function VisaBadge() {
   return (
     <span
-      className="inline-flex h-6 w-10 items-center justify-center rounded border border-white/15 bg-white px-1 shadow-sm"
+      role="img"
+      className="lb-keep-light inline-flex h-6 w-10 items-center justify-center rounded border border-white/15 bg-white px-1 shadow-sm"
       title="Visa"
       aria-label="Visa"
     >
@@ -27,7 +28,8 @@ export function VisaBadge() {
 export function MastercardBadge() {
   return (
     <span
-      className="inline-flex h-6 w-10 items-center justify-center rounded border border-white/15 bg-white px-1 shadow-sm"
+      role="img"
+      className="lb-keep-light inline-flex h-6 w-10 items-center justify-center rounded border border-white/15 bg-white px-1 shadow-sm"
       title="Mastercard"
       aria-label="Mastercard"
     >
@@ -42,11 +44,12 @@ export function MastercardBadge() {
 export function AmexBadge() {
   return (
     <span
-      className="inline-flex h-6 w-10 items-center justify-center rounded border border-white/15 bg-[#016FD0] px-1 shadow-sm"
+      role="img"
+      className="lb-keep-light inline-flex h-6 w-10 items-center justify-center rounded border border-white/15 bg-[#016FD0] px-1 shadow-sm"
       title="American Express"
       aria-label="American Express"
     >
-      <span className="text-[7px] font-black tracking-tight text-white leading-none">AMEX</span>
+      <span className="text-[7px] font-black tracking-tight text-white leading-none" aria-hidden="true">AMEX</span>
     </span>
   );
 }
@@ -54,13 +57,14 @@ export function AmexBadge() {
 export function PayPalBadge() {
   return (
     <span
-      className="inline-flex h-6 px-2 items-center justify-center rounded border border-white/15 bg-white shadow-sm"
+      role="img"
+      className="lb-keep-light inline-flex h-6 px-2 items-center justify-center rounded border border-white/15 bg-white shadow-sm"
       title="PayPal"
       aria-label="PayPal"
     >
-      <span className="text-[8px] font-extrabold tracking-tight leading-none">
+      <span className="text-[8px] font-extrabold tracking-tight leading-none" aria-hidden="true">
         <span className="text-[#003087]">Pay</span>
-        <span className="text-[#009CDE]">Pal</span>
+        <span className="text-[#0068A5]">Pal</span>
       </span>
     </span>
   );
@@ -69,12 +73,13 @@ export function PayPalBadge() {
 export function GooglePayBadge() {
   return (
     <span
-      className="inline-flex h-6 px-2 items-center justify-center rounded border border-white/15 bg-white shadow-sm"
+      role="img"
+      className="lb-keep-light inline-flex h-6 px-2 items-center justify-center rounded border border-white/15 bg-white shadow-sm"
       title="Google Pay"
       aria-label="Google Pay"
     >
-      <span className="text-[8px] font-bold tracking-tight text-[#3C4043] leading-none flex items-center gap-0.5">
-        <span className="text-[#4285F4] font-extrabold">G</span>
+      <span className="text-[8px] font-bold tracking-tight text-[#3C4043] leading-none flex items-center gap-0.5" aria-hidden="true">
+        <span className="text-[#1A73E8] font-extrabold">G</span>
         <span>Pay</span>
       </span>
     </span>
@@ -84,11 +89,12 @@ export function GooglePayBadge() {
 export function ApplePayBadge() {
   return (
     <span
-      className="inline-flex h-6 px-2 items-center justify-center rounded border border-white/20 bg-black shadow-sm"
+      role="img"
+      className="lb-keep-light inline-flex h-6 px-2 items-center justify-center rounded border border-white/20 bg-black shadow-sm"
       title="Apple Pay"
       aria-label="Apple Pay"
     >
-      <span className="text-[8px] font-semibold tracking-tight text-white leading-none flex items-center gap-0.5">
+      <span className="text-[8px] font-semibold tracking-tight text-white leading-none flex items-center gap-0.5" aria-hidden="true">
         <svg viewBox="0 0 12 14" className="h-2.5 w-auto fill-current" aria-hidden="true">
           <path d="M9.7 7.4c0-1.5 1.2-2.2 1.3-2.3-.7-1-1.8-1.2-2.2-1.2-.9-.1-1.8.6-2.3.6-.5 0-1.2-.6-2-.5-1 0-2 .6-2.5 1.5-1.1 1.9-.3 4.6.8 6.1.5.7 1.1 1.6 1.9 1.5.8 0 1.1-.5 2-.5.9 0 1.2.5 2 .5.8 0 1.4-.7 1.9-1.5.6-.9.9-1.7.9-1.8-.1 0-1.8-.7-1.8-2.4zM8.1 2.7c.4-.5.7-1.2.6-1.9-.6 0-1.4.4-1.8.9-.4.5-.7 1.2-.6 1.9.7 0 1.4-.4 1.8-.9z" />
         </svg>
@@ -101,11 +107,12 @@ export function ApplePayBadge() {
 export function StripeBadge() {
   return (
     <span
-      className="inline-flex h-6 px-2 items-center justify-center rounded border border-white/15 bg-[#635BFF] shadow-sm"
+      role="img"
+      className="lb-keep-light inline-flex h-6 px-2 items-center justify-center rounded border border-white/15 bg-[#544CE6] shadow-sm"
       title="Stripe"
       aria-label="Stripe"
     >
-      <span className="text-[8px] font-extrabold tracking-tight text-white lowercase leading-none">stripe</span>
+      <span className="text-[8px] font-extrabold tracking-tight text-white lowercase leading-none" aria-hidden="true">stripe</span>
     </span>
   );
 }
@@ -113,11 +120,12 @@ export function StripeBadge() {
 export function WiseBadge() {
   return (
     <span
-      className="inline-flex h-6 px-2 items-center justify-center rounded border border-white/15 bg-[#9FE870] shadow-sm"
+      role="img"
+      className="lb-keep-light inline-flex h-6 px-2 items-center justify-center rounded border border-white/15 bg-[#9FE870] shadow-sm"
       title="Wise"
       aria-label="Wise"
     >
-      <span className="text-[8px] font-black tracking-tight text-[#163300] leading-none">wise</span>
+      <span className="text-[8px] font-black tracking-tight text-[#163300] leading-none" aria-hidden="true">wise</span>
     </span>
   );
 }
@@ -125,6 +133,7 @@ export function WiseBadge() {
 export function PaymentIconsStrip({ compact = false, className = '' }: PaymentIconsStripProps) {
   return (
     <div
+      role="group"
       className={`flex flex-wrap items-center gap-1.5 ${className}`}
       aria-label="Accepted payment methods"
     >

@@ -365,6 +365,80 @@ export function loadInvoiceRecords(): PreviewInvoiceRecord[] {
   }
 }
 
+export const SAMPLE_PREVIEW_ORDER: PreviewOrderRecord = {
+  orderRef: 'LB-2027-SAMPLE',
+  planId: 'system-pro',
+  planName: 'System Pro — Tout-en-un',
+  billingCycle: 'annual',
+  locations: 1,
+  paymentMethod: 'stripe_card',
+  unitPrice: 2844,
+  discountPct: 0,
+  promoCode: 'LAUNCH10',
+  promoDiscountAmount: 284.4,
+  subtotal: 2844,
+  totalDue: 2559.6,
+  currency: 'USD',
+  status: 'pending_confirmation',
+  createdAt: '2027-01-02T10:00:00.000Z',
+  billing: {
+    fullName: 'Camille Laurent',
+    email: 'camille@atelierlumen.example',
+    company: 'Atelier Lumen LLC',
+    address: '1209 Orange Street',
+    city: 'Wilmington',
+    stateOrRegion: 'DE',
+    postalCode: '19801',
+    country: 'United States',
+    taxId: 'US-EX-SAMPLE',
+  },
+};
+
+export const SAMPLE_PREVIEW_INVOICES: PreviewInvoiceRecord[] = [
+  {
+    invoiceNumber: 'INV-2027-SAMPLE01',
+    orderRef: 'LB-2027-SAMPLE01',
+    issuedAt: '2027-01-02T10:00:00.000Z',
+    planName: 'System Pro — Tout-en-un',
+    billingCycle: 'annual',
+    paymentMethod: 'stripe_card',
+    amount: 2559.6,
+    currency: 'USD',
+    status: 'preview_issued',
+    customerName: 'Camille Laurent',
+    customerCompany: 'Atelier Lumen LLC',
+    customerEmail: 'camille@atelierlumen.example',
+  },
+  {
+    invoiceNumber: 'INV-2026-SAMPLE02',
+    orderRef: 'LB-2026-SAMPLE02',
+    issuedAt: '2026-12-01T10:00:00.000Z',
+    planName: 'CRM & Outils IA — PRO',
+    billingCycle: 'monthly',
+    paymentMethod: 'paypal',
+    amount: 149,
+    currency: 'USD',
+    status: 'preview_issued',
+    customerName: 'Camille Laurent',
+    customerCompany: 'Atelier Lumen LLC',
+    customerEmail: 'camille@atelierlumen.example',
+  },
+  {
+    invoiceNumber: 'INV-2026-SAMPLE03',
+    orderRef: 'LB-2026-SAMPLE03',
+    issuedAt: '2026-11-15T10:00:00.000Z',
+    planName: 'Site Web — PRO SEO',
+    billingCycle: 'monthly',
+    paymentMethod: 'wise_ach',
+    amount: 189,
+    currency: 'USD',
+    status: 'preview_issued',
+    customerName: 'Camille Laurent',
+    customerCompany: 'Atelier Lumen LLC',
+    customerEmail: 'camille@atelierlumen.example',
+  },
+];
+
 export function formatUsd(amount: number, lang: 'en' | 'fr' | 'es'): string {
   const safe = Number.isFinite(amount) ? Math.max(0, Math.round(amount * 100) / 100) : 0;
   return lang === 'fr'

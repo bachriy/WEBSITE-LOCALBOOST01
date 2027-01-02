@@ -13,6 +13,7 @@ import type { Lang, RouteState } from '../types/site';
 import { t } from '../data/translations';
 import {
   PAYMENT_METHODS,
+  SAMPLE_PREVIEW_INVOICES,
   US_LLC_ENTITY,
   formatUsd,
   loadBillingProfile,
@@ -29,7 +30,9 @@ interface BillingPageProps {
 }
 
 export function BillingPage({ lang, onNavigate }: BillingPageProps) {
-  const [invoices] = useState<PreviewInvoiceRecord[]>(() => loadInvoiceRecords());
+  const [storedInvoices] = useState<PreviewInvoiceRecord[]>(() => loadInvoiceRecords());
+  const showingSampleInvoices = storedInvoices.length === 0;
+  const invoices = showingSampleInvoices ? SAMPLE_PREVIEW_INVOICES : storedInvoices;
   const [profile, setProfile] = useState<BillingProfile>(() => loadBillingProfile());
   const [savedNotice, setSavedNotice] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState<PreviewInvoiceRecord | null>(null);
@@ -230,7 +233,13 @@ export function BillingPage({ lang, onNavigate }: BillingPageProps) {
                 <span>{lang === 'fr' ? 'Historique des factures (aperçu)' : lang === 'es' ? 'Historial de facturas' : 'Invoice history (preview)'}</span>
               </h2>
               <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
-                {lang === 'fr'
+                {showingSampleInvoices
+                  ? lang === 'fr'
+                    ? `Exemples d’aperçu affichés (aucune facture réelle). Émises sous ${US_LLC_ENTITY.descriptor} dès activation.`
+                    : lang === 'es'
+                    ? `Ejemplos de vista previa (sin facturas reales). Emitidas bajo ${US_LLC_ENTITY.descriptor} al activar.`
+                    : `Showing sample preview invoices (no live charges). Issued under ${US_LLC_ENTITY.descriptor} once live.`
+                  : lang === 'fr'
                   ? `Émises sous le libellé ${US_LLC_ENTITY.descriptor} dès que les passerelles live sont actives.`
                   : `Issued under ${US_LLC_ENTITY.descriptor} once live payment gateways are connected.`}
               </p>

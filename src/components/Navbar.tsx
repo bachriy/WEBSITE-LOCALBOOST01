@@ -54,6 +54,24 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
     return () => document.removeEventListener('mousedown', onClick);
   }, []);
 
+  const hrefFor = (next: RouteState) => {
+    const base =
+      next.page === 'home'
+        ? '/'
+        : next.page === 'features'
+        ? '/features'
+        : next.page === 'pricing'
+        ? '/pricing'
+        : next.page === 'blog'
+        ? '/blog'
+        : '/';
+    return lang !== 'en' ? `${base}?lang=${lang}` : base;
+  };
+  const navLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, next: RouteState) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    navGo(next);
+  };
   const navGo = (next: RouteState) => {
     onNavigate(next);
     setServicesOpen(false);
@@ -121,14 +139,14 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
     >
       <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-6 px-5 sm:px-6 lg:px-8">
         {/* Zone 1: Brand wordmark */}
-        <button
-          type="button"
-          onClick={() => navGo({ page: 'home' })}
+        <a
+          href={hrefFor({ page: 'home' })}
+          onClick={(e) => navLinkClick(e, { page: 'home' })}
           className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#16B8A6] rounded-md"
           aria-label="LocalBoost Home"
         >
           <BrandLogo variant={isDarkHero ? 'light' : 'dark'} />
-        </button>
+        </a>
 
         {/* Zone 2: Primary nav links */}
         <nav className="hidden lg:flex items-center gap-7 text-sm font-medium" aria-label="Primary Navigation">
@@ -161,7 +179,7 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
                         route.page === 'service' && route.serviceId === service.id ? 'bg-[#F0FDFA]' : ''
                       }`}
                     >
-                      <span className="text-[11px] font-medium text-[#16B8A6] tabular-nums flex items-center gap-2">
+                      <span className="text-[11px] font-semibold text-[#0E7A6E] tabular-nums flex items-center gap-2">
                         <span>{t(service.navLabel, lang)}</span>
                       </span>
                       <span className="mt-0.5 text-xs leading-snug text-[#64748B] line-clamp-2">
@@ -174,7 +192,7 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
                   <button
                     type="button"
                     onClick={() => navGo({ page: 'features' })}
-                    className="inline-flex items-center gap-1 font-semibold text-[#14213D] hover:text-[#16B8A6]"
+                    className="inline-flex items-center gap-1 font-semibold text-[#14213D] hover:text-[#0E7A6E]"
                   >
                     {t(UI_COPY.nav.features, lang)}
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -191,9 +209,9 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => navGo({ page: 'features' })}
+          <a
+            href={hrefFor({ page: 'features' })}
+            onClick={(e) => navLinkClick(e, { page: 'features' })}
             className={`whitespace-nowrap shrink-0 transition-colors ${
               route.page === 'features'
                 ? 'text-[#16B8A6]'
@@ -203,11 +221,11 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
             }`}
           >
             {t(UI_COPY.nav.features, lang)}
-          </button>
+          </a>
 
-          <button
-            type="button"
-            onClick={() => navGo({ page: 'pricing' })}
+          <a
+            href={hrefFor({ page: 'pricing' })}
+            onClick={(e) => navLinkClick(e, { page: 'pricing' })}
             className={`whitespace-nowrap shrink-0 transition-colors ${
               route.page === 'pricing'
                 ? 'text-[#16B8A6]'
@@ -217,7 +235,7 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
             }`}
           >
             {t(UI_COPY.nav.pricing, lang)}
-          </button>
+          </a>
 
           <div className="relative" ref={toolsRef}>
             <button
@@ -251,7 +269,7 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
                           : ''
                       }`}
                     >
-                      <span className="text-[11px] font-semibold text-[#16B8A6] flex items-center gap-2">
+                      <span className="text-[11px] font-semibold text-[#0E7A6E] flex items-center gap-2">
                         <span>{t(item.label, lang)}</span>
                         <span className="text-[10px] font-bold uppercase tracking-wider text-[#0E7A6E]">
                           {lang === 'fr' ? '· Gratuit' : lang === 'es' ? '· Gratis' : '· Free'}
@@ -267,9 +285,9 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => navGo({ page: 'blog' })}
+          <a
+            href={hrefFor({ page: 'blog' })}
+            onClick={(e) => navLinkClick(e, { page: 'blog' })}
             className={`whitespace-nowrap shrink-0 transition-colors ${
               route.page === 'blog'
                 ? 'text-[#16B8A6]'
@@ -279,7 +297,7 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
             }`}
           >
             {t(UI_COPY.nav.blog, lang)}
-          </button>
+          </a>
         </nav>
 
         {/* Zone 3: Language + Login + Primary Action */}

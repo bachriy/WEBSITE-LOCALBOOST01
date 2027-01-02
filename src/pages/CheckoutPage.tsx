@@ -19,6 +19,7 @@ import type { Lang, RouteState } from '../types/site';
 import { t } from '../data/translations';
 import {
   PAYMENT_METHODS,
+  SAMPLE_PREVIEW_ORDER,
   US_LLC_ENTITY,
   createInvoiceNumber,
   createOrderRef,
@@ -684,26 +685,10 @@ export function CheckoutPage({ lang, initialPlanId, initialBilling, onNavigate }
 }
 
 export function CheckoutConfirmationPage({ lang, orderRef, onNavigate }: OrderStepPageProps) {
-  const draft = useMemo(() => loadDraftOrder(), [orderRef]);
-  const selectedMethod = PAYMENT_METHODS.find((m) => m.id === draft?.paymentMethod) ?? PAYMENT_METHODS[0];
-
-  if (!draft) {
-    return (
-      <div className="min-h-[65vh] flex flex-col items-center justify-center bg-[#F7F9FC] dark:bg-black px-5 text-center space-y-4">
-        <h1 className="font-display text-2xl font-bold text-[#0B1426] dark:text-white">
-          {lang === 'fr' ? 'Aucune commande en cours' : lang === 'es' ? 'No hay pedido pendiente' : 'No pending order found'}
-        </h1>
-        <button
-          type="button"
-          onClick={() => onNavigate({ page: 'checkout' })}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#16B8A6] px-5 py-2.5 text-sm font-semibold text-[#0B1426]"
-        >
-          <span>{lang === 'fr' ? 'Ouvrir la page de paiement' : lang === 'es' ? 'Ir al pago' : 'Open Checkout'}</span>
-          <ArrowRight className="h-4 w-4" />
-        </button>
-      </div>
-    );
-  }
+  const storedDraft = useMemo(() => loadDraftOrder(), [orderRef]);
+  const isSample = !storedDraft;
+  const draft = storedDraft ?? SAMPLE_PREVIEW_ORDER;
+  const selectedMethod = PAYMENT_METHODS.find((m) => m.id === draft.paymentMethod) ?? PAYMENT_METHODS[0];
 
   const handleConfirm = () => {
     const confirmed: PreviewOrderRecord = { ...draft, status: 'confirmed_preview' };
@@ -737,8 +722,19 @@ export function CheckoutConfirmationPage({ lang, orderRef, onNavigate }: OrderSt
           <p className="text-sm text-slate-300">
             {lang === 'fr'
               ? `Référence ${draft.orderRef} — Vérifiez vos informations avant la validation en mode aperçu (aucun débit réel).`
+              : lang === 'es'
+              ? `Referencia ${draft.orderRef} — Revisa tus datos antes de confirmar en vista previa (sin cobros reales).`
               : `Reference ${draft.orderRef} — Review your details before confirming in preview mode (no real charge).`}
           </p>
+          {isSample && (
+            <p className="text-xs font-medium text-[#2DD4BF]">
+              {lang === 'fr'
+                ? 'Exemple d’affichage affiché directement (aucune commande réelle en cours).'
+                : lang === 'es'
+                ? 'Ejemplo visual mostrado directamente (no hay pedido real activo).'
+                : 'Showing a sample preview order (no live order in progress).'}
+            </p>
+          )}
         </div>
       </section>
 
@@ -821,9 +817,10 @@ export function CheckoutConfirmationPage({ lang, orderRef, onNavigate }: OrderSt
 }
 
 export function CheckoutThankYouPage({ lang, onNavigate }: OrderStepPageProps) {
-  const draft = useMemo(() => loadDraftOrder(), []);
-  const selectedMethod = PAYMENT_METHODS.find((m) => m.id === draft?.paymentMethod) ?? PAYMENT_METHODS[0];
-  const invoiceNum = draft ? createInvoiceNumber(draft.orderRef) : 'INV-PREVIEW';
+  const storedDraft = useMemo(() => loadDraftOrder(), []);
+  const draft = storedDraft ?? SAMPLE_PREVIEW_ORDER;
+  const selectedMethod = PAYMENT_METHODS.find((m) => m.id === draft.paymentMethod) ?? PAYMENT_METHODS[0];
+  const invoiceNum = createInvoiceNumber(draft.orderRef);
 
   return (
     <div className="bg-[#F7F9FC] dark:bg-black text-[#202B3C] dark:text-slate-100 min-h-[80vh]">

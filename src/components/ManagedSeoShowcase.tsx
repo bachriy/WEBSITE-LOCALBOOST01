@@ -1712,13 +1712,13 @@ function PositionMapPreview({ lang }: { lang: Lang }) {
             <p className="text-[9px] font-bold text-[#14213D] dark:text-slate-200 mb-1">
               {lang === 'fr' ? 'Mots-clés (6)' : lang === 'es' ? 'Palabras clave (6)' : 'Keywords (6)'}
             </p>
-            <div className="flex flex-wrap gap-1">
+            <div className="flex flex-wrap gap-1.5">
               {[0, 1, 2, 3, 4, 5].map((i) => (
                 <button
                   key={i}
                   type="button"
                   onClick={() => setSelectedKw(i)}
-                  className={`rounded-full px-1.5 py-0.5 text-[8px] font-semibold border transition-colors ${
+                  className={`min-h-[24px] min-w-[24px] rounded-full px-2 py-1 text-[9px] leading-none font-semibold border transition-colors ${
                     i === selectedKw
                       ? 'bg-[#0E7A6E] text-white border-[#0E7A6E]'
                       : 'bg-[#F8FAFC] dark:bg-white/[0.04] text-[#0E7A6E] dark:text-[#2DD4BF] border-[#CCF2EC] dark:border-[#16B8A6]/30 hover:border-[#16B8A6]'
@@ -1936,24 +1936,24 @@ function PositionMapPreview({ lang }: { lang: Lang }) {
           </svg>
 
           {/* Interactive radius zoom buttons */}
-          <div className="absolute right-2.5 bottom-2.5 z-10 flex flex-col overflow-hidden rounded-lg border border-slate-200/90 bg-white/95 shadow-sm text-[#14213D]">
+          <div className="lb-keep-light absolute right-2.5 bottom-2.5 z-10 flex flex-col overflow-hidden rounded-lg border border-slate-200/90 bg-white/95 shadow-sm text-[#14213D]">
             <button
               type="button"
               onClick={() => setRadiusIdx((i) => Math.max(0, i - 1))}
               disabled={radiusIdx === 0}
               aria-label={lang === 'fr' ? 'Réduire le rayon' : 'Decrease radius'}
-              className="grid h-5 w-5 place-items-center border-b border-slate-200/80 hover:bg-slate-100 disabled:opacity-35"
+              className="grid h-6 w-6 place-items-center border-b border-slate-200/80 hover:bg-slate-100 disabled:opacity-35"
             >
-              <Plus className="h-3 w-3" />
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => setRadiusIdx((i) => Math.min(PREVIEW_RADIUS_STEPS.length - 1, i + 1))}
               disabled={radiusIdx === PREVIEW_RADIUS_STEPS.length - 1}
               aria-label={lang === 'fr' ? 'Agrandir le rayon' : 'Increase radius'}
-              className="grid h-5 w-5 place-items-center hover:bg-slate-100 disabled:opacity-35"
+              className="grid h-6 w-6 place-items-center hover:bg-slate-100 disabled:opacity-35"
             >
-              <Minus className="h-3 w-3" />
+              <Minus className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -2001,9 +2001,9 @@ function SecondaryMockup({ kind, lang }: { kind: Exclude<MockupKind, 'position-m
       <div className="p-5 min-h-[340px] sm:min-h-[370px] bg-[#F8FAFC] dark:bg-[#0A0F16] flex flex-col justify-between gap-4">
         <div>
           <div className="flex items-center justify-between">
-            <h4 className="font-display text-sm font-bold text-[#14213D] dark:text-white">
+            <h3 className="font-display text-sm font-bold text-[#14213D] dark:text-white">
               {lang === 'fr' ? 'Audit & corrections rapides' : lang === 'es' ? 'Auditoría y correcciones rápidas' : 'Audit & Quick Fixes'}
-            </h4>
+            </h3>
             <span className="rounded-full bg-[#FEF3C7] dark:bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-[#B45309] dark:text-amber-300">
               2 {lang === 'fr' ? 'actions' : lang === 'es' ? 'acciones' : 'to fix'}
             </span>
@@ -2070,9 +2070,9 @@ function SecondaryMockup({ kind, lang }: { kind: Exclude<MockupKind, 'position-m
               <ShieldCheck className="h-5 w-5" />
             </span>
             <div>
-              <h4 className="font-display text-sm font-bold text-[#14213D] dark:text-white">
+              <h3 className="font-display text-sm font-bold text-[#14213D] dark:text-white">
                 {lang === 'fr' ? 'Protection de votre fiche Google' : lang === 'es' ? 'Protección de tu perfil Google' : 'Google Profile Protection'}
-              </h4>
+              </h3>
               <p className="text-[11px] text-[#64748B] dark:text-slate-400">
                 {lang === 'fr' ? 'Alertes temps réel activées' : lang === 'es' ? 'Alertas en tiempo real' : 'Real-time alerts enabled'}
               </p>
@@ -2106,10 +2106,10 @@ function SecondaryMockup({ kind, lang }: { kind: Exclude<MockupKind, 'position-m
       <div className="p-5 min-h-[340px] sm:min-h-[370px] bg-[#F8FAFC] dark:bg-[#0A0F16] flex flex-col justify-between gap-4">
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h4 className="font-display text-sm font-bold text-[#14213D] dark:text-white flex items-center gap-2">
+            <h3 className="font-display text-sm font-bold text-[#14213D] dark:text-white flex items-center gap-2">
               <Calendar className="h-4 w-4 text-[#3B6BFF]" />
               {lang === 'fr' ? 'Posts Google & citations IA' : lang === 'es' ? 'Publicaciones Google y citas IA' : 'Google Posts & AI Citations'}
-            </h4>
+            </h3>
             <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF2FF] dark:bg-blue-500/15 px-2.5 py-0.5 text-[10px] font-bold text-[#3B6BFF] dark:text-blue-300">
               <Sparkles className="h-3 w-3" /> IA Ready
             </span>
@@ -2170,10 +2170,10 @@ function SecondaryMockup({ kind, lang }: { kind: Exclude<MockupKind, 'position-m
       <div className="p-5 min-h-[340px] sm:min-h-[370px] bg-[#F8FAFC] dark:bg-[#0A0F16] flex flex-col justify-between gap-3">
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h4 className="font-display text-sm font-bold text-[#14213D] dark:text-white flex items-center gap-2">
+            <h3 className="font-display text-sm font-bold text-[#14213D] dark:text-white flex items-center gap-2">
               <MessageSquare className="h-4 w-4 text-[#16B8A6]" />
               {lang === 'fr' ? 'Avis & réponses automatisées' : lang === 'es' ? 'Reseñas y respuestas automáticas' : 'Automated Review Inbox'}
-            </h4>
+            </h3>
             <span className="text-xs font-extrabold text-[#14213D] dark:text-white">4.9 ★</span>
           </div>
           {reviews.map((r) => (
@@ -2230,10 +2230,10 @@ function SecondaryMockup({ kind, lang }: { kind: Exclude<MockupKind, 'position-m
       <div className="p-5 min-h-[340px] sm:min-h-[370px] bg-[#F8FAFC] dark:bg-[#0A0F16] flex flex-col justify-between gap-4">
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h4 className="font-display text-sm font-bold text-[#14213D] dark:text-white flex items-center gap-2">
+            <h3 className="font-display text-sm font-bold text-[#14213D] dark:text-white flex items-center gap-2">
               <Globe2 className="h-4 w-4 text-[#16B8A6]" />
               {lang === 'fr' ? 'Fiche Google & annuaires locaux' : lang === 'es' ? 'Ficha Google y directorios' : 'GBP Launch & Directories'}
-            </h4>
+            </h3>
             <span className="rounded-full bg-[#ECFDF5] dark:bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-[#047857] dark:text-emerald-300">
               10 + 2/{lang === 'fr' ? 'sem' : lang === 'es' ? 'sem' : 'wk'}
             </span>
@@ -2291,10 +2291,10 @@ function SecondaryMockup({ kind, lang }: { kind: Exclude<MockupKind, 'position-m
       <div className="p-5 min-h-[340px] sm:min-h-[370px] bg-[#F8FAFC] dark:bg-[#0A0F16] flex flex-col justify-between gap-4">
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h4 className="font-display text-sm font-bold text-[#14213D] dark:text-white flex items-center gap-2">
+            <h3 className="font-display text-sm font-bold text-[#14213D] dark:text-white flex items-center gap-2">
               <Camera className="h-4 w-4 text-[#3B6BFF]" />
               {lang === 'fr' ? 'Analyse qualité des photos (IA)' : lang === 'es' ? 'Calidad fotográfica (IA)' : 'AI Photo Quality Scoring'}
-            </h4>
+            </h3>
             <span className="rounded-full bg-[#EEF2FF] dark:bg-blue-500/15 px-2.5 py-0.5 text-[10px] font-bold text-[#3B6BFF] dark:text-blue-300">
               {lang === 'fr' ? 'Score moy. 92' : lang === 'es' ? 'Media 92' : 'Avg. 92/100'}
             </span>
@@ -2364,10 +2364,10 @@ function SecondaryMockup({ kind, lang }: { kind: Exclude<MockupKind, 'position-m
       <div className="p-5 min-h-[340px] sm:min-h-[370px] bg-[#F8FAFC] dark:bg-[#0A0F16] flex flex-col justify-between gap-4">
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h4 className="font-display text-sm font-bold text-[#14213D] dark:text-white flex items-center gap-2">
+            <h3 className="font-display text-sm font-bold text-[#14213D] dark:text-white flex items-center gap-2">
               <Bot className="h-4 w-4 text-[#3B6BFF]" />
               {lang === 'fr' ? 'Agent IA & alertes WhatsApp' : lang === 'es' ? 'Agente IA y alertas WhatsApp' : 'AI Agent & WhatsApp Alerts'}
-            </h4>
+            </h3>
             <span className="rounded-full bg-[#EEF2FF] dark:bg-blue-500/15 px-2.5 py-0.5 text-[10px] font-bold text-[#3B6BFF] dark:text-blue-300">
               100–500/{lang === 'fr' ? 'mois' : lang === 'es' ? 'mes' : 'mo'}
             </span>
@@ -2410,10 +2410,10 @@ function SecondaryMockup({ kind, lang }: { kind: Exclude<MockupKind, 'position-m
     <div className="p-5 min-h-[340px] sm:min-h-[370px] bg-[#F8FAFC] dark:bg-[#0A0F16] flex flex-col justify-between gap-4">
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h4 className="font-display text-sm font-bold text-[#14213D] dark:text-white flex items-center gap-2">
+          <h3 className="font-display text-sm font-bold text-[#14213D] dark:text-white flex items-center gap-2">
             <FileBarChart2 className="h-4 w-4 text-[#3B6BFF]" />
             {lang === 'fr' ? 'Rapport SEO local mensuel' : lang === 'es' ? 'Informe SEO local mensual' : 'Monthly Local SEO Report'}
-          </h4>
+          </h3>
           <span className="inline-flex items-center gap-1 rounded-lg border border-[#E5EAF1] dark:border-[#242C38] bg-white dark:bg-[#0F141D] px-2.5 py-1 text-[10px] font-semibold text-[#14213D] dark:text-slate-200">
             <Download className="h-3 w-3" /> PDF
           </span>
@@ -2502,13 +2502,13 @@ export function ManagedSeoShowcase({ lang }: ManagedSeoShowcaseProps) {
       <SectionBackdrop variant="white" withBeams />
       <div className="relative mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8 py-12 sm:py-16">
         <SectionOrnament visible={visible} align="center" />
-        <p
+        <h2
           className={`mx-auto max-w-4xl text-center font-display text-lg sm:text-xl lg:text-[22px] font-bold leading-relaxed tracking-tight text-[#14213D] dark:text-white ${
             visible ? 'lb-headline-enter-right' : 'opacity-0'
           }`}
         >
           {t(UI_COPY.home.managedSeoBanner, lang)}
-        </p>
+        </h2>
 
         {/* Manage / Optimize / Grow pill tabs */}
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
