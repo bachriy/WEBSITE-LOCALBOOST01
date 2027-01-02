@@ -1,14 +1,14 @@
 # LocalBoost
 
-> Local search visibility, Google Maps ranking, 5-star review automation, PRO & 3D websites, AI voice receptionists, simple CRM, free dynamic QR codes, and digital vCards for home services and local businesses. Available in English, French, and Spanish.
+> Local search visibility, Google Maps ranking, 5-star review automation, PRO & 3D websites, AI voice receptionists, simple CRM, free Email Signature Studio, dynamic QR codes, digital vCards, and Logo & Brand Studio for home services and local businesses. Available in English, French, and Spanish.
 
 ## Key Pages
 - Home (/)
 - Features (/features)
-- Pricing (/pricing): Free ($0), Starter ($97/mo), Growth ($124/mo), Pro ($169/mo) plus monthly SEO/GEO website bundles.
+- Pricing (/pricing): Free ($0), Growth ($169/mo monthly · $139/mo qtr · $127/mo annual), Websites ($139/$189/$249/mo), CRM & AI Tools PRO ($149/mo · $126/mo 3-mo · $119/mo annual), and System Pro all-in-one bundle ($297/$249/$237/mo).
 - Solutions (/solutions): Home Services, Local Businesses, SEO Agencies, Consultants, Multi-location Brands, Restaurants, Hotels, Professional Services, Retail.
-- Free Tools (/tools): 10 free browser-based tools including local SEO utilities, dynamic QR code generator, and digital vCard creator.
-- Blog & Practical Guides (/blog): 20 guides on Google Maps, reviews, AI search (GEO), AI voice receptionists, and local CRM.
+- Free Tools (/tools): Free Email Signature Studio (21 templates, 11 fonts, Gmail/Outlook/Apple Mail HTML export), dynamic QR code generator, digital vCard creator, Logo & Brand Studio (60+ logos, 68 palettes, 16 mockups), and local SEO utilities.
+- Blog & Practical Guides (/blog): Guides on Google Maps, reviews, AI search (GEO), AI voice receptionists, local CRM, and free HTML email signatures.
 - Contact (/legal/contact)
 
 ## Services
@@ -19,6 +19,8 @@
 - Business Card Scanner (/services/card-scanner)
 - Free Dynamic QR Codes (/services/qr-codes)
 - Free Digital vCards (/services/vcard)
+- Free Email Signature Studio (/tools)
+- Free Logo & Brand Studio (/services/logo-studio)
 
 ## Policies
 - Privacy Policy (/legal/privacy)

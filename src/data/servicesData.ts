@@ -579,6 +579,91 @@ export const SERVICES_DATA: ServiceData[] = [
       },
     ],
   },
+  {
+    id: 'email-signature',
+    order: '09',
+    navLabel: { en: 'Email Signatures', fr: 'Signatures e-mail', es: 'Firmas de correo' },
+    shortTitle: { en: 'Free Email Signatures', fr: 'Signatures e-mail gratuites', es: 'Firmas de correo gratis' },
+    kicker: { en: 'Service 09 · Free Tool', fr: 'Service 09 · Outil gratuit', es: 'Servicio 09 · Gratis' },
+    headline: {
+      en: 'Create Professional HTML Email Signatures in Minutes',
+      fr: 'Créez des signatures e-mail HTML professionnelles en quelques minutes',
+      es: 'Crea firmas de correo HTML profesionales en minutos',
+    },
+    subheadline: {
+      en: '21 templates, 11 fonts, Google review & booking buttons, dark/inbox preview & 1-click HTML copy for Gmail, Outlook & Apple Mail.',
+      fr: '21 modèles, 11 polices, boutons avis Google & rendez-vous, aperçu sombre/boîte de réception et copie HTML en 1 clic pour Gmail, Outlook et Apple Mail.',
+      es: '21 plantillas, 11 fuentes, botones de reseña Google y citas, vista oscura y copia HTML en 1 clic para Gmail, Outlook y Apple Mail.',
+    },
+    image: ASSETS.vcardHero,
+    imageAlt: {
+      en: 'Professional email signature studio preview',
+      fr: 'Aperçu du studio de signatures e-mail professionnelles',
+      es: 'Vista previa del estudio de firmas de correo profesionales',
+    },
+    metrics: [
+      { value: '21', label: { en: 'Pro templates', fr: 'Modèles pros', es: 'Plantillas pro' } },
+      { value: '11', label: { en: 'Fonts & styles', fr: 'Polices & styles', es: 'Fuentes y estilos' } },
+      { value: '1-click', label: { en: 'HTML & rich copy', fr: 'Copie HTML 1 clic', es: 'Copia HTML 1 clic' } },
+    ],
+    benefits: [
+      { en: '21 layouts incl. Seal, Portrait Arch, Horizon, Brand Mark & Masthead', fr: '21 modèles dont Sceau, Portrait Arche, Horizon, Marque logo et Masthead', es: '21 diseños incl. Sello, Retrato Arco, Horizonte, Marca y Masthead' },
+      { en: 'Free with no watermark, compatible with Gmail, Outlook & Apple Mail', fr: 'Gratuit sans filigrane, compatible Gmail, Outlook et Apple Mail', es: 'Gratis sin marca de agua, compatible con Gmail, Outlook y Apple Mail' },
+    ],
+    features: [
+      {
+        title: {
+          en: 'Editorial Templates & 11 Typography Options',
+          fr: 'Modèles éditoriaux & 11 polices au choix',
+          es: 'Plantillas editoriales y 11 tipografías',
+        },
+        description: {
+          en: 'Customize 21 responsive layouts with live style variants, Instrument Serif, Playfair Display, Dancing Script, bold/italic/underline, and brand colors.',
+          fr: 'Personnalisez 21 mises en page avec variantes de style en direct, Instrument Serif, Playfair Display, Dancing Script, gras/italique/souligné et couleurs de marque.',
+          es: 'Personaliza 21 plantillas con variantes de estilo, Instrument Serif, Playfair Display, Dancing Script, negrita/cursiva/subrayado y colores de marca.',
+        },
+        highlights: [
+          { en: 'Live light, dark, mobile & inbox previews', fr: 'Aperçus clair, sombre, mobile et boîte de réception', es: 'Vista previa clara, oscura, móvil y bandeja de entrada' },
+          { en: 'Layer controls, undo/redo & instant demo presets', fr: 'Calques, annuler/rétablir et exemples prêts à l’emploi', es: 'Capas, deshacer/rehacer y ejemplos listos para usar' },
+        ],
+        image: ASSETS.vcardHero,
+        group: 'core',
+      },
+      {
+        title: {
+          en: 'Google Review CTA & Clean HTML Export',
+          fr: 'Bouton avis Google & export HTML propre',
+          es: 'Botón de reseña Google y exportación HTML limpia',
+        },
+        description: {
+          en: 'Turn every quote and follow-up email into 5-star Google reviews or bookings with email-safe table HTML that pastes cleanly everywhere.',
+          fr: 'Transformez chaque devis et e-mail de suivi en avis Google 5 étoiles ou en rendez-vous grâce à un HTML compatible avec toutes les messageries.',
+          es: 'Convierte cada presupuesto y correo en reseñas Google 5 estrellas o citas con código HTML seguro compatible con cualquier bandeja.',
+        },
+        highlights: [
+          { en: 'One-click rich copy + HTML & plain-text downloads', fr: 'Copie riche en 1 clic + export HTML et texte brut', es: 'Copia enriquecida en 1 clic + HTML y texto plano' },
+          { en: 'Safe font fallbacks for Outlook & desktop clients', fr: 'Polices de repli propres pour Outlook et clients desktop', es: 'Fuentes de respaldo seguras para Outlook y escritorio' },
+        ],
+        image: ASSETS.serviceReviewsHero,
+        group: 'core',
+      },
+    ],
+    roadmap: [
+      { step: '01', title: { en: 'Pick a layout', fr: 'Choisir un modèle', es: 'Elige una plantilla' }, desc: { en: 'Choose from 21 templates and style variants.', fr: 'Parmi 21 modèles et variantes de style.', es: 'Entre 21 plantillas y variantes de estilo.' } },
+      { step: '02', title: { en: 'Style & add CTAs', fr: 'Personnaliser', es: 'Personaliza' }, desc: { en: 'Add photo, logo, fonts, socials & Google review link.', fr: 'Photo, logo, polices, réseaux et lien d’avis Google.', es: 'Foto, logo, fuentes, redes y enlace de reseña.' } },
+      { step: '03', title: { en: 'Copy & paste', fr: 'Copier et coller', es: 'Copia y pega' }, desc: { en: 'Paste in Gmail, Outlook, or Apple Mail in 30 seconds.', fr: 'Collez dans Gmail, Outlook ou Apple Mail en 30 s.', es: 'Pega en Gmail, Outlook o Apple Mail en 30 s.' } },
+    ],
+    faqs: [
+      {
+        q: { en: 'Is the Email Signature Studio completely free?', fr: 'Le Studio Signatures E-mail est-il vraiment gratuit ?', es: '¿El Estudio de Firmas de Correo es totalmente gratis?' },
+        a: { en: 'Yes — all 21 templates, 11 fonts, previews, and HTML exports are 100% free with no watermark and no credit card required.', fr: 'Oui — les 21 modèles, 11 polices, aperçus et exports HTML sont 100 % gratuits, sans filigrane et sans carte bancaire.', es: 'Sí — las 21 plantillas, 11 fuentes, vistas previas y exportaciones HTML son 100 % gratis sin marca de agua ni tarjeta.' },
+      },
+      {
+        q: { en: 'Does it work with Gmail, Outlook, and Apple Mail?', fr: 'Est-il compatible avec Gmail, Outlook et Apple Mail ?', es: '¿Funciona con Gmail, Outlook y Apple Mail?' },
+        a: { en: 'Yes — every signature uses email-safe HTML tables and inline styles with step-by-step setup instructions for Gmail, Outlook, and Apple Mail.', fr: 'Oui — chaque signature utilise des tableaux HTML et styles inline compatibles avec un guide d’installation pas à pas pour Gmail, Outlook et Apple Mail.', es: 'Sí — cada firma usa tablas HTML y estilos inline con instrucciones paso a paso para Gmail, Outlook y Apple Mail.' },
+      },
+    ],
+  },
 ];
 
 export function getServiceById(id: ServiceId): ServiceData {

@@ -46,9 +46,14 @@ export const PRICING_TIERS: PricingTier[] = [
         es: 'Logo e Identidad Visual (60+ logos, 68 paletas, 16 mockups)',
       },
       {
-        en: '8 free tools for your local business',
-        fr: '8 outils gratuits pour votre activité locale',
-        es: '8 herramientas gratuitas para tu negocio local',
+        en: 'Email Signature Studio (21 templates, 11 fonts, HTML export)',
+        fr: 'Studio Signatures E-mail (21 modèles, 11 polices, export HTML)',
+        es: 'Estudio de Firmas de Correo (21 plantillas, 11 fuentes, HTML)',
+      },
+      {
+        en: '9 free local SEO tools for your business',
+        fr: '9 outils SEO gratuits pour votre activité locale',
+        es: '9 herramientas SEO gratuitas para tu negocio local',
       },
       {
         en: 'Initial Google Business Profile audit',
@@ -430,9 +435,9 @@ export const PRICING_TIERS: PricingTier[] = [
         },
       },
       {
-        en: 'All free tools included (QR, Card Scanner, vCard, Logo Studio)',
-        fr: 'Tous les outils gratuits inclus (QR, Scanner, vCard, Logo Studio)',
-        es: 'Todas las herramientas gratis incluidas (QR, Escáner, vCard, Logo Studio)',
+        en: 'All free tools included (QR, Scanner, vCard, Email Signatures, Logo Studio)',
+        fr: 'Tous les outils gratuits inclus (QR, Scanner, vCard, Signatures e-mail, Logo Studio)',
+        es: 'Todas las herramientas gratis incluidas (QR, Escáner, vCard, Firmas, Logo Studio)',
       },
       {
         en: 'AI visibility: ChatGPT, Claude, Perplexity & Gemini',

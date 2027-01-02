@@ -1070,5 +1070,143 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       },
     ],
   },
+  // =========================================================================
+  // FREE EMAIL SIGNATURE STUDIO (3 articles)
+  // =========================================================================
+  {
+    slug: 'free-email-signature-generator-21-templates',
+    title: {
+      en: 'Free Email Signature Generator: 21 Pro Templates Guide',
+      fr: 'Générateur de signatures e-mail gratuit : 21 modèles pros',
+      es: 'Generador de firmas de correo gratis: 21 plantillas',
+    },
+    excerpt: {
+      en: 'Design free HTML email signatures with 21 templates (including Seal, Portrait Arch, Horizon, Brand Mark & Masthead), 11 fonts, and 1-click export.',
+      fr: 'Créez des signatures e-mail HTML gratuites avec 21 modèles (dont Sceau, Portrait Arche, Horizon, Marque logo et Masthead), 11 polices et export en 1 clic.',
+      es: 'Crea firmas de correo HTML gratis con 21 plantillas (incl. Sello, Retrato Arco, Horizonte, Marca y Masthead), 11 fuentes y exportación en 1 clic.',
+    },
+    category: { en: 'Email Signatures', fr: 'Signatures e-mail', es: 'Firmas de correo' },
+    date: '2027-01-02',
+    dateModified: '2027-01-02',
+    readTime: '6 min',
+    image: ASSETS.vcardHero,
+    imageAlt: {
+      en: 'Professional local business identity illustrating free HTML email signatures',
+      fr: 'Identité visuelle professionnelle illustrant les signatures e-mail HTML gratuites',
+      es: 'Identidad profesional que ilustra las firmas de correo HTML gratuitas',
+    },
+    toc: [
+      { en: '1. 21 layouts including 5 flagship editorial styles', fr: '1. 21 modèles dont 5 styles éditoriaux avec variantes', es: '1. 21 plantillas con 5 estilos editoriales' },
+      { en: '2. 11 fonts: from classic safe stacks to editorial serif & script', fr: '2. 11 polices dont Instrument Serif, Playfair Display et Dancing Script', es: '2. 11 fuentes: clásicas, editoriales y cursiva' },
+      { en: '3. Free forever, no watermark, ready in under 2 minutes', fr: '3. 100 % gratuit, sans filigrane et prêt en 2 minutes', es: '3. 100 % gratis, sin marca de agua y listo en 2 minutos' },
+    ],
+    body: [
+      {
+        en: 'Every quote, invoice, and follow-up email you send shapes how local customers judge your professionalism. LocalBoost’s free Email Signature Studio brings together 21 ready-to-use layouts in one browser editor — from clean corporate and classic formats to 5 signature editorial templates with live shape and typography variants: Seal (Simple, Double, Disk), Portrait Arch (Arch, Classic), Horizon (Square, Disk, Sun), Brand Mark (Square, Round, Arch), and Masthead (Editorial, Italic, Display, Signature).',
+        fr: 'Chaque devis, facture ou e-mail de suivi façonne la confiance de vos clients locaux. Le Studio Signatures E-mail gratuit de LocalBoost réunit 21 mises en page prêtes à l’emploi directement dans votre navigateur : des formats sobres et classiques jusqu’à 5 modèles éditoriaux à variantes en direct : Sceau monogramme (Simple, Double, Disque), Portrait Arche (Arche, Classique), Horizon (Carré, Disque, Soleil), Marque logo (Carré, Rond, Arche) et Masthead (Éditorial, Italique, Titrage, Signature).',
+        es: 'Cada presupuesto, factura o correo de seguimiento influye en la confianza de tus clientes locales. El Estudio de Firmas de Correo gratuito de LocalBoost reúne 21 diseños listos para usar en tu navegador: desde opciones clásicas y minimalistas hasta 5 plantillas editoriales con variantes de forma y tipografía: Sello (Simple, Doble, Disco), Retrato Arco (Arco, Clásico), Horizonte (Cuadrado, Disco, Sol), Marca (Cuadrado, Redondo, Arco) y Masthead (Editorial, Cursiva, Titular, Firma).',
+      },
+      {
+        en: 'Typography sets the tone immediately. Alongside 8 universal email-safe fonts (Arial, Helvetica, Verdana, Tahoma, Trebuchet MS, Georgia, Times New Roman, and Courier New), you can now choose directly from Instrument Serif, Playfair Display, and Dancing Script — plus bold, italic, underline toggles, a 11px–20px text size control, accent color presets, and a custom hex picker. Every font includes clean Georgia or cursive fallbacks so your signature stays sharp even in strict desktop mail apps.',
+        fr: 'La typographie donne le ton dès le premier regard. Aux côtés des 8 polices universelles (Arial, Helvetica, Verdana, Tahoma, Trebuchet MS, Georgia, Times New Roman et Courier New), vous pouvez désormais sélectionner Instrument Serif, Playfair Display et Dancing Script, activer le gras, l’italique ou le souligné, ajuster la taille de 11 à 20 px et choisir vos couleurs de marque. Chaque police web dispose d’un repli élégant vers Georgia ou cursive pour rester lisible dans tous les clients e-mail.',
+        es: 'La tipografía marca la primera impresión. Junto a 8 fuentes universales para correo (Arial, Helvetica, Verdana, Tahoma, Trebuchet MS, Georgia, Times New Roman y Courier New), ahora puedes elegir Instrument Serif, Playfair Display y Dancing Script, además de negrita, cursiva, subrayado, tamaño de texto (11–20 px) y paleta de marca. Cada fuente incluye un respaldo limpio en Georgia o cursiva para verse nítida en cualquier cliente.',
+      },
+      {
+        en: 'The studio is completely free with no credit card and no watermark. Switch between light mode, dark mode, mobile width, and a live inbox preview to test readability before pasting. Manage individual layers (photo, company logo, banner, tagline, address, socials, Google review button, booking link), undo or redo any tweak, and copy your finished signature in a single click — or download the clean HTML and plain-text versions.',
+        fr: 'L’outil est entièrement gratuit, sans carte bancaire et sans filigrane. Testez votre rendu en mode clair, mode sombre, format mobile et directement en situation réelle dans une boîte de réception. Activez ou masquez chaque calque (photo, logo, bannière, phrase d’accroche, adresse, réseaux, bouton avis Google, lien de rendez-vous), annulez ou rétablissez vos modifications et copiez la signature en 1 clic — ou exportez-la en HTML et texte brut.',
+        es: 'La herramienta es totalmente gratuita, sin tarjeta ni marca de agua. Comprueba cómo se ve en modo claro, modo oscuro, móvil y dentro de una bandeja de entrada real. Controla cada capa (foto, logo, banner, eslogan, dirección, redes, botón de reseña Google y enlace de citas), deshaz o rehace cambios y copia tu firma en 1 clic o expórtala en HTML y texto plano.',
+      },
+    ],
+  },
+  {
+    slug: 'email-signature-google-reviews-local-leads',
+    title: {
+      en: 'Turn Every Email Into Google Reviews & Local Bookings',
+      fr: 'Transformer chaque e-mail en avis Google et rendez-vous',
+      es: 'Convierte cada correo en reseñas Google y citas locales',
+    },
+    excerpt: {
+      en: 'Add a direct Google review button, booking link, photo, and consistent NAP details to every client email you send with zero extra effort.',
+      fr: 'Ajoutez un bouton d’avis Google, un lien de rendez-vous, votre photo et vos coordonnées complètes à chaque e-mail client.',
+      es: 'Añade un botón de reseña Google, enlace de reserva, foto y datos NAP consistentes a cada correo que envíes a tus clientes.',
+    },
+    category: { en: 'Email Signatures', fr: 'Signatures e-mail', es: 'Firmas de correo' },
+    date: '2027-01-02',
+    dateModified: '2027-01-02',
+    readTime: '5 min',
+    image: ASSETS.serviceReviewsHero,
+    imageAlt: {
+      en: 'Happy local business collecting five-star Google reviews through daily customer follow-ups',
+      fr: 'Entreprise locale récoltant des avis Google 5 étoiles grâce à ses e-mails quotidiens',
+      es: 'Negocio local consiguiendo reseñas de 5 estrellas en Google desde sus correos diarios',
+    },
+    toc: [
+      { en: '1. Why email signatures outperform cold review reminders', fr: '1. Pourquoi la signature surpasse les relances froides', es: '1. Por qué la firma supera a los recordatorios fríos' },
+      { en: '2. Pair a single clear CTA with your Google review link', fr: '2. Associer un appel à l’action clair et un lien d’avis', es: '2. Combina un botón claro con tu enlace de reseñas' },
+      { en: '3. Reinforce local trust with NAP consistency & portraits', fr: '3. Renforcer la confiance locale grâce au portrait et au NAP', es: '3. Refuerza la confianza local con foto y datos NAP' },
+    ],
+    body: [
+      {
+        en: 'Local service pros send dozens of emails every week: estimates, appointment confirmations, receipts, and quick answers. Unlike a cold marketing blast, recipients actually open and read these messages. Adding a discreet, branded Google review button or booking link right inside your email signature turns routine communication into a steady engine for 5-star reviews and repeat jobs — without feeling pushy.',
+        fr: 'Les entreprises locales envoient des dizaines d’e-mails chaque semaine : devis, confirmations de rendez-vous, factures et réponses rapides. Contrairement à une newsletter froide, ces messages sont presque toujours lus. Intégrer un bouton d’avis Google ou de prise de rendez-vous directement dans votre signature transforme vos échanges quotidiens en flux régulier d’avis 5 étoiles et de nouveaux clients — naturellement et sans insister.',
+        es: 'Los negocios locales envían decenas de correos cada semana: presupuestos, confirmaciones, facturas y respuestas rápidas. A diferencia de una campaña masiva, estos mensajes sí se abren y se leen. Añadir un botón discreto de reseña Google o reserva en tu firma convierte cada correo en una fuente constante de valoraciones 5 estrellas y nuevas citas sin resultar intrusivo.',
+      },
+      {
+        en: 'Keep calls to action focused. In LocalBoost’s free Email Signature Studio, paste your direct Google review link (saved locally so you reuse it effortlessly) and customize the button wording — for example “Leave a Google review” or “Rate our service”. You can also pair it with a secondary booking link pointing to your calendar, quote form, or WhatsApp contact.',
+        fr: 'Allez à l’essentiel. Dans le Studio Signatures E-mail gratuit de LocalBoost, collez votre lien direct d’avis Google (mémorisé automatiquement dans votre navigateur) et personnalisez le texte du bouton, par exemple « Laisser un avis Google » ou « Donner votre avis ». Vous pouvez y associer un second bouton discret vers votre agenda, votre page devis ou WhatsApp.',
+        es: 'Mantén una llamada a la acción clara. En el Estudio de Firmas de LocalBoost pega tu enlace directo de reseña Google (se guarda automáticamente para reutilizarlo) y personaliza el texto, por ejemplo “Dejar una reseña en Google”. También puedes añadir un enlace secundario a tu calendario, formulario de presupuesto o WhatsApp.',
+      },
+      {
+        en: 'Finally, align your signature with the exact Name, Address, and Phone (NAP) shown on your Google Business Profile and website. Include a sharp portrait or company logo matched with your brand colors from the free Logo & Brand Studio. Familiar, consistent visuals make customers remember your business name faster when searching Google Maps or recommending you to a neighbor.',
+        fr: 'Enfin, veillez à reprendre exactement le même Nom, la même Adresse et le même Téléphone (NAP) que sur votre fiche Google Business et votre site web. Associez un portrait soigné ou le logo créé dans le Studio Logo & Identité Visuelle gratuit avec votre couleur de marque : cette cohérence visuelle aide vos clients à vous reconnaître et à vous recommander plus facilement.',
+        es: 'Por último, incluye exactamente el mismo Nombre, Dirección y Teléfono (NAP) que muestras en tu ficha de Google Business y tu web. Añade una foto nítida o tu logotipo con los colores de marca: esa coherencia visual hace que tus clientes te recuerden y te recomienden con más facilidad.',
+      },
+    ],
+  },
+  {
+    slug: 'html-email-signature-gmail-outlook-apple-mail-guide',
+    title: {
+      en: 'Install Clean HTML Email Signatures: Gmail, Outlook & Apple',
+      fr: 'Installer une signature HTML propre : Gmail, Outlook, Apple',
+      es: 'Instalar firmas HTML en Gmail, Outlook y Apple Mail',
+    },
+    excerpt: {
+      en: 'Learn how to copy and paste responsive HTML email signatures with dark-mode contrast and safe font fallbacks across Gmail, Outlook, and Apple Mail.',
+      fr: 'Apprenez à copier-coller des signatures e-mail HTML propres avec contraste mode sombre et polices de repli sur Gmail, Outlook et Apple Mail.',
+      es: 'Aprende a copiar y pegar firmas HTML limpias con contraste en modo oscuro y fuentes de respaldo en Gmail, Outlook y Apple Mail.',
+    },
+    category: { en: 'Email Signatures', fr: 'Signatures e-mail', es: 'Firmas de correo' },
+    date: '2027-01-02',
+    dateModified: '2027-01-02',
+    readTime: '5 min',
+    image: ASSETS.websitesStudio,
+    imageAlt: {
+      en: 'Modern web studio desk showing clean HTML email signature setup across desktop and mobile clients',
+      fr: 'Poste de travail illustrant l’installation d’une signature HTML propre sur ordinateur et mobile',
+      es: 'Escritorio de estudio mostrando la configuración de una firma HTML en ordenador y móvil',
+    },
+    toc: [
+      { en: '1. Why table-based HTML & inline styles matter', fr: '1. Pourquoi le HTML en tableaux et styles inline compte', es: '1. Por qué importan las tablas HTML y estilos inline' },
+      { en: '2. Quick setup: Gmail, Outlook & Apple Mail', fr: '2. Installation rapide : Gmail, Outlook et Apple Mail', es: '2. Instalación rápida en Gmail, Outlook y Apple Mail' },
+      { en: '3. Check dark mode, mobile width & font fallbacks', fr: '3. Vérifier mode sombre, mobile et polices de repli', es: '3. Revisa modo oscuro, móvil y fuentes de respaldo' },
+    ],
+    body: [
+      {
+        en: 'Modern CSS features like flexbox, grid, or external stylesheets frequently break inside email clients — especially Outlook on Windows. Every template inside LocalBoost’s free Email Signature Studio is generated with email-safe HTML presentation tables, inline styles, zero-height spacer guards, and clean clickable tel:/mailto:/https: links so your layout holds together cleanly everywhere.',
+        fr: 'Les techniques CSS modernes comme flexbox ou grid cassent souvent dans les messageries, notamment Outlook. Chaque modèle du Studio Signatures E-mail gratuit de LocalBoost génère un code HTML universel basé sur des tableaux de mise en page, des styles inline et des liens cliquables propres (tel:, mailto:, https:) pour garantir un alignement fiable partout.',
+        es: 'Técnicas CSS modernas como flexbox o grid suelen romperse en clientes de correo, especialmente en Outlook. Cada plantilla del Estudio de Firmas gratuito de LocalBoost genera código HTML seguro basado en tablas, estilos inline y enlaces clicables limpios (tel:, mailto:, https:) para mantener la alineación en todas las bandejas.',
+      },
+      {
+        en: 'Installing your signature takes under 30 seconds. Click “Copy signature” at the top right of the studio. In Gmail, open Settings → See all settings → Signature → Create new, paste with Ctrl+V / Cmd+V, select it as default, and save. In Outlook, open Settings → Mail → Compose and reply → Email signature and paste. In Apple Mail, open Settings → Signatures, uncheck “Always match my default message font”, and paste directly into the right pane.',
+        fr: 'L’installation prend moins de 30 secondes. Cliquez sur « Copier la signature » en haut à droite du studio. Dans Gmail, ouvrez Paramètres → Voir tous les paramètres → Signature → Créer, collez (Ctrl+V / Cmd+V), définissez-la par défaut et enregistrez. Dans Outlook, allez dans Paramètres → Courrier → Composer et répondre → Signature. Dans Apple Mail, ouvrez Réglages → Signatures, décochez « Toujours utiliser la police par défaut des messages » puis collez dans le volet de droite.',
+        es: 'Instalar tu firma lleva menos de 30 segundos. Pulsa “Copiar firma” arriba a la derecha. En Gmail abre Configuración → Ver todos los ajustes → Firma → Crear nueva, pega (Ctrl+V / Cmd+V) y guarda. En Outlook abre Configuración → Correo → Redactar y responder → Firma y pega. En Apple Mail abre Ajustes → Firmas, desmarca “Usar siempre la fuente predeterminada” y pega en el panel derecho.',
+      },
+      {
+        en: 'Before rolling out a signature across your team, toggle Dark Mode and Mobile in the studio preview. Verify that logos remain readable on dark backgrounds, phone numbers do not wrap awkwardly, and your chosen font (Instrument Serif, Playfair Display, or Dancing Script) looks balanced both when loaded and when falling back to Georgia or cursive. Send one quick test email to yourself on desktop and phone to confirm every link and button works flawlessly.',
+        fr: 'Avant de déployer la signature auprès de toute votre équipe, activez l’aperçu Mode sombre et Mobile dans le studio. Vérifiez que votre logo reste lisible sur fond sombre, que votre numéro de téléphone ne passe pas à la ligne et que votre police (Instrument Serif, Playfair Display ou Dancing Script) reste harmonieuse même en repli Georgia ou cursive. Envoyez-vous un e-mail test sur ordinateur et téléphone pour valider chaque lien.',
+        es: 'Antes de compartir la firma con tu equipo, activa las vistas Modo oscuro y Móvil en el estudio. Comprueba que el logo sea legible en fondo oscuro, que el teléfono no se parta en dos líneas y que tu fuente (Instrument Serif, Playfair Display o Dancing Script) conserve buen equilibrio incluso al pasar a Georgia o cursiva. Envíate un correo de prueba para verificar cada enlace.',
+      },
+    ],
+  },
   ...CRM_BLOG_ARTICLES,
 ];

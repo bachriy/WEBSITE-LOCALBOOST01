@@ -62,10 +62,10 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const HIDDEN_SERVICE_IDS = ['card-scanner', 'qr-codes', 'vcard', 'logo-studio'];
+  const HIDDEN_SERVICE_IDS = ['card-scanner', 'qr-codes', 'vcard', 'logo-studio', 'email-signature'];
   const NAV_SERVICES = SERVICES_DATA.filter((service) => !HIDDEN_SERVICE_IDS.includes(service.id));
 
-  const getServiceItem = (id: 'qr-codes' | 'card-scanner' | 'vcard' | 'logo-studio') =>
+  const getServiceItem = (id: 'qr-codes' | 'card-scanner' | 'vcard' | 'logo-studio' | 'email-signature') =>
     SERVICES_DATA.find((service) => service.id === id)!;
 
   const FREE_TOOLS_ITEMS: Array<{
@@ -94,12 +94,8 @@ export function Navbar({ lang, route, darkMode, onToggleDarkMode, onLangChange, 
     },
     {
       id: 'email-signature',
-      label: { en: 'Email Signatures', fr: 'Signatures e-mail', es: 'Firmas de correo' },
-      desc: {
-        en: 'Create HTML email signatures with a Google review button for Gmail, Outlook & Apple Mail.',
-        fr: 'Créez des signatures HTML avec bouton d’avis Google pour Gmail, Outlook et Apple Mail.',
-        es: 'Crea firmas HTML con botón de reseña Google para Gmail, Outlook y Apple Mail.',
-      },
+      label: getServiceItem('email-signature').navLabel,
+      desc: getServiceItem('email-signature').subheadline,
       route: { page: 'tools', toolId: 'email-signature' },
     },
     {

@@ -3,7 +3,7 @@ import { CRM_SEO_ARTICLES } from '../data/crmSeoArticles';
 
 export const SITE_NAME = 'LocalBoost';
 export const DEFAULT_OG_IMAGE = '/pwa-512x512.png';
-export const SITE_UPDATED_AT = '2026-12-27';
+export const SITE_UPDATED_AT = '2027-01-02';
 
 export const SUPPORTED_LANGS: readonly Lang[] = ['en', 'fr', 'es'] as const;
 
@@ -22,6 +22,7 @@ const VALID_SERVICE_IDS: readonly ServiceId[] = [
   'qr-codes',
   'vcard',
   'logo-studio',
+  'email-signature',
 ];
 
 const VALID_LEGAL_IDS: readonly LegalPageId[] = [
@@ -449,6 +450,51 @@ export const SEO_ARTICLES: readonly SeoArticleEntry[] = [
       es: 'Atiende cada llamada 24/7 con una recepcionista de voz IA natural y multilingüe que recoge datos y envía resúmenes instantáneos.',
     },
   },
+  {
+    slug: 'free-email-signature-generator-21-templates',
+    date: '2027-01-02',
+    category: { en: 'Email Signatures', fr: 'Signatures e-mail', es: 'Firmas de correo' },
+    title: {
+      en: 'Free Email Signature Generator: 21 Pro Templates Guide',
+      fr: 'Générateur de signatures e-mail gratuit : 21 modèles pros',
+      es: 'Generador de firmas de correo gratis: 21 plantillas',
+    },
+    description: {
+      en: 'Design free HTML email signatures with 21 templates (including Seal, Portrait Arch, Horizon, Brand Mark & Masthead), 11 fonts, and 1-click export.',
+      fr: 'Créez des signatures e-mail HTML gratuites avec 21 modèles (dont Sceau, Portrait Arche, Horizon, Marque logo et Masthead), 11 polices et export en 1 clic.',
+      es: 'Crea firmas de correo HTML gratis con 21 plantillas (incl. Sello, Retrato Arco, Horizonte, Marca y Masthead), 11 fuentes y exportación en 1 clic.',
+    },
+  },
+  {
+    slug: 'email-signature-google-reviews-local-leads',
+    date: '2027-01-02',
+    category: { en: 'Email Signatures', fr: 'Signatures e-mail', es: 'Firmas de correo' },
+    title: {
+      en: 'Turn Every Email Into Google Reviews & Local Bookings',
+      fr: 'Transformer chaque e-mail en avis Google et rendez-vous',
+      es: 'Convierte cada correo en reseñas Google y citas locales',
+    },
+    description: {
+      en: 'Add a direct Google review button, booking link, photo, and consistent NAP details to every client email you send with zero extra effort.',
+      fr: 'Ajoutez un bouton d’avis Google, un lien de rendez-vous, votre photo et vos coordonnées complètes à chaque e-mail client.',
+      es: 'Añade un botón de reseña Google, enlace de reserva, foto y datos NAP consistentes a cada correo que envíes a tus clientes.',
+    },
+  },
+  {
+    slug: 'html-email-signature-gmail-outlook-apple-mail-guide',
+    date: '2027-01-02',
+    category: { en: 'Email Signatures', fr: 'Signatures e-mail', es: 'Firmas de correo' },
+    title: {
+      en: 'Install Clean HTML Email Signatures: Gmail, Outlook & Apple',
+      fr: 'Installer une signature HTML propre : Gmail, Outlook, Apple',
+      es: 'Instalar firmas HTML en Gmail, Outlook y Apple Mail',
+    },
+    description: {
+      en: 'Learn how to copy and paste responsive HTML email signatures with dark-mode contrast and safe font fallbacks across Gmail, Outlook, and Apple Mail.',
+      fr: 'Apprenez à copier-coller des signatures e-mail HTML propres avec contraste mode sombre et polices de repli sur Gmail, Outlook et Apple Mail.',
+      es: 'Aprende a copiar y pegar firmas HTML limpias con contraste en modo oscuro y fuentes de respaldo en Gmail, Outlook y Apple Mail.',
+    },
+  },
   ...CRM_SEO_ARTICLES.map((item) => ({
     slug: item.slug,
     date: item.date,
@@ -566,6 +612,19 @@ export const SEO_SERVICE_META: Record<
       es: 'Crea tu logo con 60+ conceptos vectoriales, 68 paletas 60/30/10, 16 mockups y descarga gratis SVG, PNG, PDF y ZIP.',
     },
   },
+  'email-signature': {
+    name: { en: 'Free Email Signature Studio', fr: 'Signatures e-mail gratuites', es: 'Firmas de correo gratis' },
+    title: {
+      en: 'Free HTML Email Signature Generator (21 Templates) | LocalBoost',
+      fr: 'Générateur de signatures e-mail HTML gratuit (21 modèles) | LocalBoost',
+      es: 'Generador de firmas de correo HTML gratis (21 plantillas) | LocalBoost',
+    },
+    description: {
+      en: 'Create free HTML email signatures with 21 templates, 11 fonts, Google review & booking buttons, dark/inbox preview, and 1-click copy for Gmail, Outlook & Apple Mail.',
+      fr: 'Créez des signatures e-mail HTML gratuites avec 21 modèles, 11 polices, boutons avis Google et rendez-vous, aperçu sombre/boîte de réception et copie en 1 clic.',
+      es: 'Crea firmas de correo HTML gratis con 21 plantillas, 11 fuentes, botones de reseña Google y citas, vista previa oscura y copia en 1 clic.',
+    },
+  },
 };
 
 const SOLUTION_NAMES: Record<string, LocalizedText> = {
@@ -665,6 +724,16 @@ export function routeToPath(route: RouteState): string {
       return route.articleSlug ? `/blog/${route.articleSlug}` : '/blog';
     case 'legal':
       return `/legal/${route.legalId}`;
+    case 'about':
+      return '/about';
+    case 'checkout':
+      return '/checkout';
+    case 'checkout-confirmation':
+      return '/checkout/confirmation';
+    case 'checkout-thank-you':
+      return '/checkout/thank-you';
+    case 'billing':
+      return '/billing';
     case 'demo-app':
       return '/app';
   }
@@ -678,6 +747,11 @@ export function pathToRoute(pathname: string): RouteState {
   if (clean === '/tools') return { page: 'tools' };
   if (clean === '/blog') return { page: 'blog' };
   if (clean === '/solutions') return { page: 'solutions' };
+  if (clean === '/about') return { page: 'about' };
+  if (clean === '/checkout') return { page: 'checkout' };
+  if (clean === '/checkout/confirmation') return { page: 'checkout-confirmation' };
+  if (clean === '/checkout/thank-you') return { page: 'checkout-thank-you' };
+  if (clean === '/billing') return { page: 'billing' };
   if (clean === '/app') return { page: 'demo-app', view: 'client' };
 
   const serviceMatch = clean.match(/^\/services\/([a-z0-9-]+)$/);
@@ -999,16 +1073,16 @@ export function getPageSeo(route: RouteState, lang: Lang, rawOrigin: string): Co
   } else if (route.page === 'tools') {
     title =
       lang === 'fr'
-        ? '8 outils SEO locaux, QR codes, vCard & Logo gratuits | LocalBoost'
+        ? 'Outils gratuits : Signatures e-mail, Logo, QR, vCard & SEO | LocalBoost'
         : lang === 'es'
-        ? '8 herramientas SEO, QR, vCard y Logo gratis | LocalBoost'
-        : 'Free Local SEO, QR Code, vCard & Logo Studio | LocalBoost';
+        ? 'Herramientas gratis: Firmas, Logo, QR, vCard y SEO | LocalBoost'
+        : 'Free Tools: Email Signatures, Logo, QR, vCard & SEO | LocalBoost';
     description =
       lang === 'fr'
-        ? 'Utilisez nos 8 outils gratuits, codes QR dynamiques, vCard numériques et le générateur de logo & 68 palettes de couleurs sans carte bancaire.'
+        ? 'Créez des signatures e-mail HTML gratuites (21 modèles, 11 polices), logos & 68 palettes, codes QR dynamiques, vCards et profitez de nos outils SEO locaux sans carte bancaire.'
         : lang === 'es'
-        ? 'Usa nuestras 8 herramientas gratis, QR dinámicos, vCard digitales y el generador de logo con 68 paletas sin tarjeta.'
-        : 'Use 8 free local SEO tools plus dynamic QR codes, digital vCards, and our Logo & Visual Identity Studio (68 color palettes) with no credit card.';
+        ? 'Crea firmas de correo HTML gratis (21 plantillas, 11 fuentes), logos y 68 paletas, códigos QR dinámicos, vCards y utilidades SEO sin tarjeta.'
+        : 'Create free HTML email signatures (21 templates, 11 fonts), logos & 68 color palettes, dynamic QR codes, digital vCards, and local SEO utilities with no credit card.';
     jsonLd.push(
       {
         '@context': 'https://schema.org',
@@ -1112,6 +1186,73 @@ export function getPageSeo(route: RouteState, lang: Lang, rawOrigin: string): Co
         { name: meta.title[lang].replace(` | ${SITE_NAME}`, ''), path },
       ])
     );
+  } else if (route.page === 'about') {
+    title =
+      lang === 'fr'
+        ? 'À propos de LocalBoost | Plateforme de visibilité locale'
+        : lang === 'es'
+        ? 'Sobre LocalBoost | Plataforma de visibilidad local'
+        : 'About LocalBoost | Local Visibility & Growth Platform';
+    description =
+      lang === 'fr'
+        ? 'Découvrez la mission de LocalBoost, notre équipe et notre structure américaine LocalBoost LLC dédiée au SEO local, aux avis Google, aux sites web et aux outils IA.'
+        : lang === 'es'
+        ? 'Conoce la misión de LocalBoost y nuestra próxima entidad estadounidense LocalBoost LLC dedicada al SEO local, reseñas Google, sitios web e IA.'
+        : 'Meet LocalBoost and learn how our upcoming US entity, LocalBoost LLC, powers local SEO, Google reviews, websites, AI voice, and free business tools.';
+    jsonLd.push(
+      {
+        '@context': 'https://schema.org',
+        '@type': 'AboutPage',
+        name: title,
+        description,
+        url: canonicalUrl,
+        inLanguage: lang,
+        mainEntity: buildOrganization(origin),
+      },
+      buildBreadcrumb(origin, [
+        { name: homeLabel, path: '/' },
+        {
+          name: lang === 'fr' ? 'À propos de nous' : lang === 'es' ? 'Sobre nosotros' : 'About Us',
+          path: '/about',
+        },
+      ])
+    );
+  } else if (route.page === 'checkout') {
+    title =
+      lang === 'fr'
+        ? `Paiement sécurisé | ${SITE_NAME}`
+        : lang === 'es'
+        ? `Pago seguro | ${SITE_NAME}`
+        : `Secure Checkout | ${SITE_NAME}`;
+    description = 'Preview checkout for LocalBoost plans prepared for Stripe, PayPal, Wise, Google Pay, and Apple Pay.';
+    robots = 'noindex, nofollow';
+  } else if (route.page === 'checkout-confirmation') {
+    title =
+      lang === 'fr'
+        ? `Confirmation de commande | ${SITE_NAME}`
+        : lang === 'es'
+        ? `Confirmación de pedido | ${SITE_NAME}`
+        : `Order Confirmation | ${SITE_NAME}`;
+    description = 'Order confirmation summary and printable receipt preview.';
+    robots = 'noindex, nofollow';
+  } else if (route.page === 'checkout-thank-you') {
+    title =
+      lang === 'fr'
+        ? `Merci pour votre commande | ${SITE_NAME}`
+        : lang === 'es'
+        ? `Gracias por tu pedido | ${SITE_NAME}`
+        : `Thank You | ${SITE_NAME}`;
+    description = 'Onboarding steps and workspace launch checklist after checkout.';
+    robots = 'noindex, nofollow';
+  } else if (route.page === 'billing') {
+    title =
+      lang === 'fr'
+        ? `Facturation & Factures | ${SITE_NAME}`
+        : lang === 'es'
+        ? `Facturación y facturas | ${SITE_NAME}`
+        : `Billing & Invoices | ${SITE_NAME}`;
+    description = 'Manage billing profile details, US LLC payment gateway readiness, and printable invoice previews.';
+    robots = 'noindex, nofollow';
   } else if (route.page === 'demo-app') {
     title = `${SITE_NAME} App Workspace`;
     description = 'LocalBoost interactive client and admin workspace preview.';
@@ -1142,6 +1283,8 @@ export function buildRobotsTxt(rawOrigin: string): string {
     'Allow: /',
     'Disallow: /api/',
     'Disallow: /app',
+    'Disallow: /checkout',
+    'Disallow: /billing',
     '',
     '# AI Search & Answer Engine Crawlers (GEO / AEO)',
     'User-agent: GPTBot',
@@ -1196,6 +1339,7 @@ export function buildSitemapXml(rawOrigin: string): string {
   const entries: Array<{ path: string; lastmod: string; changefreq: string; priority: string }> = [
     { path: '/', lastmod: SITE_UPDATED_AT, changefreq: 'weekly', priority: '1.0' },
     { path: '/features', lastmod: SITE_UPDATED_AT, changefreq: 'monthly', priority: '0.9' },
+    { path: '/about', lastmod: SITE_UPDATED_AT, changefreq: 'monthly', priority: '0.8' },
     { path: '/pricing', lastmod: SITE_UPDATED_AT, changefreq: 'weekly', priority: '0.9' },
     { path: '/solutions', lastmod: SITE_UPDATED_AT, changefreq: 'monthly', priority: '0.85' },
     { path: '/tools', lastmod: SITE_UPDATED_AT, changefreq: 'monthly', priority: '0.9' },
@@ -1266,7 +1410,7 @@ export function buildLlmsTxt(rawOrigin: string): string {
 - [Features](${origin}/features): 8 capability suites covering audits, geo-grids, AI search visibility, reviews, websites, voice AI, and CRM.
 - [Pricing](${origin}/pricing): Pricing for all 3 core services — Local SEO & Reviews (Growth from $127/mo), Websites ($139/$189/$249/mo), CRM & AI Tools PRO ($149/mo, $126/mo 3-mo, $119/mo annual with 25 services + ServiceTitan, Jobber, Housecall Pro, Gingr & more), plus Free Tools ($0).
 - [Solutions by Industry](${origin}/solutions): Tailored stacks for Home Services, Local Businesses, SEO Agencies, Consultants, Multi-location Brands, Restaurants, Hotels, Professional Services, and Retail.
-- [Free Tools](${origin}/tools): 8 free browser-based local SEO utilities plus dynamic QR code generator, digital vCard creator, and full Logo & Visual Identity Generator (60+ logos, 68 60/30/10 palettes, 16 mockups, SVG/PNG/PDF/ZIP exports).
+- [Free Tools](${origin}/tools): Free Email Signature Studio (21 templates, 11 fonts including Instrument Serif, Playfair Display & Dancing Script, HTML export for Gmail/Outlook/Apple Mail), dynamic QR code generator, digital vCard creator, Logo & Brand Studio (60+ logos, 68 palettes, 16 mockups), and local SEO utilities.
 - [Blog & Practical Guides](${origin}/blog): ${SEO_ARTICLES.length} SEO & GEO guides covering every CRM, Voice AI, review automation, and local visibility service.
 - [Full AI Knowledge Base](${origin}/llms-full.txt): Complete structured overview of plans, features, SEO/GEO/AEO pillars, and guides.
 - [Contact](${origin}/legal/contact): Reach the LocalBoost team.
@@ -1309,7 +1453,7 @@ LocalBoost is an all-in-one local search visibility, Google Maps ranking, review
 - **Local SEO & Reviews — Growth ($169/mo monthly · $139/mo quarterly · $127/mo annual)**: GMB optimization, 116-factor audit, 49-pt geo-grid, SMS review requests & reactivation (300/mo each), Google Posts & Photos (3/week), AI visibility, and 24/7 GMB WhatsApp protection.
 - **WEB SITES (Essential $139/mo · PRO SEO $189/mo · Signature 3D $249/mo)**: 15, 20, or 40-page SEO/GEO/AEO conversion sites. Zero setup fee, unlimited revisions in 48 business hours, full ownership after 24 months (or buyout option).
 - **CRM & AI Tools — PRO ($149/mo monthly · $126/mo 3-month [$378] · $119/mo annual [$1,428])**: Single all-inclusive offer covering all 25 CRM, Voice AI, omnichannel messaging, reputation, review automation, and social planning services — plus field-service software integrations with **ServiceTitan, Jobber, Housecall Pro, Gingr, and more**.
-- **Free Tools ($0)**: Dynamic QR Codes, Business Card Scanner (OCR + AI), Digital vCard, Logo & Brand Studio (60+ logos, 68 60/30/10 palettes, 16 mockups, SVG/PNG/PDF/ZIP exports), initial Google Business Profile audit, and 8 free browser-based local SEO utilities with no credit card.
+- **Free Tools ($0)**: Email Signature Studio (21 templates, 11 fonts, Google review & booking buttons, dark/inbox preview, HTML/plain-text export for Gmail, Outlook & Apple Mail), Dynamic QR Codes, Business Card Scanner (OCR + AI), Digital vCard, Logo & Brand Studio (60+ logos, 68 60/30/10 palettes, 16 mockups, SVG/PNG/PDF/ZIP exports), initial Google Business Profile audit, and free browser-based local SEO utilities with no credit card.
 
 ## 6-Pillar SEO, Local & AI Search (GEO/AEO) Architecture
 1. **Content & Search Intent**: Keyword research, search intent mapping, helpful blog posts (${SEO_ARTICLES.length} guides), updating old pages.

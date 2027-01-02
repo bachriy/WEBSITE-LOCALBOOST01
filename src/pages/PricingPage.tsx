@@ -52,7 +52,7 @@ const FREE_TOOL_ITEMS = [
   },
   {
     id: 'seo-tools',
-    title: { en: '8 Free Local SEO Tools', fr: '8 outils SEO locaux gratuits', es: '8 herramientas SEO gratis' },
+    title: { en: '9 Free Local SEO Tools', fr: '9 outils SEO locaux gratuits', es: '9 herramientas SEO gratis' },
     desc: {
       en: 'Browser-based utilities for schema checks, review links, snippets, and audits.',
       fr: 'Utilitaires immédiats dans le navigateur pour liens d’avis, balises et audits.',
@@ -73,6 +73,22 @@ const FREE_TOOL_ITEMS = [
       es: '60+ logos, 68 paletas 60/30/10, 16 mockups y exportación SVG/PNG/PDF gratis.',
     },
     route: { page: 'tools', toolId: 'logo-studio' } as RouteState,
+  },
+  {
+    id: 'email-signature',
+    featured: true,
+    badge: { en: 'New · Free · $0', fr: 'Nouveau · Gratuit · 0 $', es: 'Nuevo · Gratis · $0' },
+    title: {
+      en: 'Email Signature Studio',
+      fr: 'Studio Signatures E-mail',
+      es: 'Estudio de Firmas de Correo',
+    },
+    desc: {
+      en: '21 templates (incl. Seal, Portrait Arch, Horizon, Brand Mark & Masthead), 11 fonts (Instrument Serif, Playfair Display, Dancing Script), Google review button, dark/inbox preview & 1-click HTML copy for Gmail, Outlook & Apple Mail.',
+      fr: '21 modèles (dont Sceau, Portrait Arche, Horizon, Marque logo & Masthead), 11 polices (Instrument Serif, Playfair Display, Dancing Script), bouton avis Google, aperçu sombre/boîte de réception et copie HTML en 1 clic pour Gmail, Outlook et Apple Mail.',
+      es: '21 plantillas (incl. Sello, Retrato Arco, Horizonte, Marca y Masthead), 11 fuentes (Instrument Serif, Playfair Display, Dancing Script), botón de reseña Google, vista previa oscura y copia HTML para Gmail, Outlook y Apple Mail.',
+    },
+    route: { page: 'tools', toolId: 'email-signature' } as RouteState,
   },
   {
     id: 'gbp-audit',
@@ -253,8 +269,8 @@ export function PricingPage({ lang, onNavigate, onOpenAuth }: PricingPageProps) 
             ))}
           </div>
 
-          {/* Quiet Free Tools Link Below the 3 Paid Pillars */}
-          <div className="mt-6 text-center">
+          {/* Quiet Free Tools & Checkout/Billing Links Below the Pillars */}
+          <div className="mt-6 flex flex-col items-center gap-3 text-center">
             <button
               type="button"
               onClick={() => scrollTo('pricing-tools')}
@@ -262,13 +278,37 @@ export function PricingPage({ lang, onNavigate, onOpenAuth }: PricingPageProps) 
             >
               <span>
                 {lang === 'fr'
-                  ? 'Ou commencez avec nos outils gratuits (0 $ · Codes QR, Scanner, vCard, Logo & 68 palettes, 8 outils SEO)'
+                  ? 'Ou commencez avec nos outils gratuits (0 $ · Signatures e-mail, Logo & 68 palettes, QR, Scanner, vCard, 9 outils SEO)'
                   : lang === 'es'
-                  ? 'O empieza con nuestras herramientas gratuitas ($0 · QR, Escáner, vCard, Logo y 68 paletas, 8 utilidades SEO)'
-                  : 'Or start with free tools ($0 · Dynamic QR, Card Scanner, vCard, Logo & Brand Studio, 8 SEO utilities)'}
+                  ? 'O empieza con nuestras herramientas gratuitas ($0 · Firmas de correo, Logo y 68 paletas, QR, Escáner, vCard, 9 utilidades SEO)'
+                  : 'Or start with free tools ($0 · Email Signatures, Logo Studio, Dynamic QR, Card Scanner, vCard, 9 SEO utilities)'}
               </span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-slate-400">
+              <button
+                type="button"
+                onClick={() => navigateTo({ page: 'checkout', planId: 'system-pro', billing: 'annual' })}
+                className="hover:text-white underline underline-offset-4 decoration-white/25 hover:decoration-[#2DD4BF] transition-colors"
+              >
+                {lang === 'fr'
+                  ? 'Ouvrir la page de paiement (Stripe · PayPal · Wise · Google Pay)'
+                  : lang === 'es'
+                  ? 'Abrir página de pago (Stripe · PayPal · Wise · Google Pay)'
+                  : 'Open Checkout Preview (Stripe · PayPal · Wise · Google Pay)'}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateTo({ page: 'billing' })}
+                className="hover:text-white underline underline-offset-4 decoration-white/25 hover:decoration-[#2DD4BF] transition-colors"
+              >
+                {lang === 'fr'
+                  ? 'Accéder à la facturation et aux factures'
+                  : lang === 'es'
+                  ? 'Ir a facturación y facturas'
+                  : 'Go to Billing & Invoices'}
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -726,31 +766,82 @@ export function PricingPage({ lang, onNavigate, onOpenAuth }: PricingPageProps) 
             </button>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {FREE_TOOL_ITEMS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => navigateTo(item.route)}
-                className="group text-left rounded-2xl border border-[#E5EAF1] dark:border-[#1f2735] bg-white dark:bg-[#0B0F16] p-6 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:border-[#16B8A6]/60"
-              >
-                <div>
-                  <p className="font-mono-data text-xs font-semibold text-[#0E7A6E] dark:text-[#2DD4BF]">
-                    {lang === 'fr' ? 'Gratuit · 0 $' : lang === 'es' ? 'Gratis · $0' : 'Free · $0'}
-                  </p>
-                  <h3 className="mt-2 font-display text-base font-bold text-[#0B1426] dark:text-white group-hover:text-[#0E7A6E] dark:group-hover:text-[#2DD4BF] transition-colors">
-                    {t(item.title, lang)}
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#475569] dark:text-slate-300">
-                    {t(item.desc, lang)}
-                  </p>
-                </div>
-                <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B1426] dark:text-slate-200 group-hover:text-[#0E7A6E] dark:group-hover:text-[#2DD4BF]">
-                  <span>{lang === 'fr' ? 'Accéder' : lang === 'es' ? 'Abrir' : 'Open'}</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </span>
-              </button>
-            ))}
+          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {FREE_TOOL_ITEMS.map((item) => {
+              const isFeatured = 'featured' in item && Boolean(item.featured);
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => navigateTo(item.route)}
+                  className={`group relative overflow-hidden text-left rounded-2xl border p-6 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:border-[#16B8A6]/60 ${
+                    isFeatured
+                      ? 'sm:col-span-2 lg:col-span-2 border-[#16B8A6]/50 bg-[#0B1426] text-white'
+                      : 'border-[#E5EAF1] dark:border-[#1f2735] bg-white dark:bg-[#0B0F16]'
+                  }`}
+                >
+                  {isFeatured && (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-[#16B8A6]"
+                    />
+                  )}
+                  <div>
+                    <p
+                      className={`font-mono-data text-xs font-semibold ${
+                        isFeatured ? 'text-[#2DD4BF]' : 'text-[#0E7A6E] dark:text-[#2DD4BF]'
+                      }`}
+                    >
+                      {'badge' in item && item.badge
+                        ? t(item.badge, lang)
+                        : lang === 'fr'
+                        ? 'Gratuit · 0 $'
+                        : lang === 'es'
+                        ? 'Gratis · $0'
+                        : 'Free · $0'}
+                    </p>
+                    <h3
+                      className={`mt-2 font-display text-base font-bold transition-colors ${
+                        isFeatured
+                          ? 'text-lg text-white group-hover:text-[#2DD4BF]'
+                          : 'text-[#0B1426] dark:text-white group-hover:text-[#0E7A6E] dark:group-hover:text-[#2DD4BF]'
+                      }`}
+                    >
+                      {t(item.title, lang)}
+                    </h3>
+                    <p
+                      className={`mt-2 text-xs leading-relaxed ${
+                        isFeatured ? 'text-slate-300' : 'text-[#475569] dark:text-slate-300'
+                      }`}
+                    >
+                      {t(item.desc, lang)}
+                    </p>
+                  </div>
+                  <span
+                    className={`mt-5 inline-flex items-center gap-1.5 text-xs font-semibold ${
+                      isFeatured
+                        ? 'text-[#2DD4BF] group-hover:text-white'
+                        : 'text-[#0B1426] dark:text-slate-200 group-hover:text-[#0E7A6E] dark:group-hover:text-[#2DD4BF]'
+                    }`}
+                  >
+                    <span>
+                      {isFeatured
+                        ? lang === 'fr'
+                          ? 'Créer ma signature gratuite'
+                          : lang === 'es'
+                          ? 'Crear mi firma gratis'
+                          : 'Create free signature'
+                        : lang === 'fr'
+                        ? 'Accéder'
+                        : lang === 'es'
+                        ? 'Abrir'
+                        : 'Open'}
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>

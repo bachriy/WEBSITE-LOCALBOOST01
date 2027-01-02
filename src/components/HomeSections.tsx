@@ -5,6 +5,7 @@ import {
   ChevronDown,
   Globe,
   IdCard,
+  Mail,
   MapPin,
   Palette,
   PhoneCall,
@@ -33,6 +34,7 @@ const SERVICE_ICONS: Record<ServiceId, typeof MapPin> = {
   'qr-codes': QrCode,
   vcard: IdCard,
   'logo-studio': Palette,
+  'email-signature': Mail,
 };
 
 const CARD_ACCENTS = [
@@ -73,10 +75,10 @@ export function CoreServicesSection({ lang, onNavigate }: CoreServicesSectionPro
 
   const titleParts =
     lang === 'fr'
-      ? { before: 'Huit services dédiés aux', highlight: 'services à domicile et pros locaux' }
+      ? { before: 'Neuf services dédiés aux', highlight: 'services à domicile et pros locaux' }
       : lang === 'es'
-      ? { before: 'Ocho servicios dedicados a', highlight: 'servicios del hogar y locales' }
-      : { before: 'Eight dedicated services built for', highlight: 'home services & local pros' };
+      ? { before: 'Nueve servicios dedicados a', highlight: 'servicios del hogar y locales' }
+      : { before: 'Nine dedicated services built for', highlight: 'home services & local pros' };
 
   return (
     <section ref={ref} className="relative overflow-hidden bg-[#F7F9FC]">
@@ -101,7 +103,7 @@ export function CoreServicesSection({ lang, onNavigate }: CoreServicesSectionPro
         </div>
 
         <div
-          className="grid grid-cols-1 md:grid-cols-2 gap-6"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
           style={{ perspective: '1400px' }}
         >
           {SERVICES_DATA.map((service, idx) => {

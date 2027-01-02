@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Calendar, Clock, Search } from 'lucide-react';
-import type { Lang, RouteState, ServiceId } from '../types/site';
+import type { Lang, RouteState } from '../types/site';
 import { BLOG_ARTICLES, type BlogArticle } from '../data/blogArticles';
 import { t } from '../data/translations';
 import { SectionBackdrop, SectionOrnament } from '../components/SectionMotion';
@@ -11,47 +11,56 @@ interface BlogPageProps {
   onNavigate?: (r: RouteState) => void;
 }
 
-function getRelatedService(article: BlogArticle): { serviceId: ServiceId; label: { en: string; fr: string; es: string } } {
+function getRelatedService(article: BlogArticle): {
+  route: RouteState;
+  label: { en: string; fr: string; es: string };
+} {
   const cat = article.category.en.toLowerCase();
   const slug = article.slug.toLowerCase();
+  if (cat.includes('signature') || slug.includes('email-signature')) {
+    return {
+      route: { page: 'tools', toolId: 'email-signature' },
+      label: { en: 'Free Email Signature Studio', fr: 'Studio Signatures E-mail gratuit', es: 'Estudio de Firmas gratis' },
+    };
+  }
   if (cat.includes('qr') || slug.includes('qr-code')) {
     return {
-      serviceId: 'qr-codes',
+      route: { page: 'service', serviceId: 'qr-codes' },
       label: { en: 'Dynamic QR Codes', fr: 'Codes QR dynamiques', es: 'Códigos QR dinámicos' },
     };
   }
   if (cat.includes('vcard') || slug.includes('vcard')) {
     return {
-      serviceId: 'vcard',
+      route: { page: 'service', serviceId: 'vcard' },
       label: { en: 'Digital vCards', fr: 'Cartes vCard digitales', es: 'vCards digitales' },
     };
   }
   if (slug.includes('card-scanner')) {
     return {
-      serviceId: 'card-scanner',
+      route: { page: 'service', serviceId: 'card-scanner' },
       label: { en: 'Business Card Scanner', fr: 'Scanner de cartes', es: 'Escáner de tarjetas' },
     };
   }
   if (cat.includes('web sites') || cat.includes('website')) {
     return {
-      serviceId: 'websites',
+      route: { page: 'service', serviceId: 'websites' },
       label: { en: 'WEB SITES', fr: 'WEB SITES', es: 'WEB SITES' },
     };
   }
   if (cat.includes('voice') || cat.includes('call')) {
     return {
-      serviceId: 'ai-communication',
+      route: { page: 'service', serviceId: 'ai-communication' },
       label: { en: 'AI Voice & Missed-Call SMS', fr: 'IA Vocale & SMS appel manqué', es: 'IA de Voz y SMS llamada perdida' },
     };
   }
   if (cat.includes('customer') || cat.includes('crm')) {
     return {
-      serviceId: 'crm',
+      route: { page: 'service', serviceId: 'crm' },
       label: { en: 'CRM & TOOLS', fr: 'CRM & TOOLS', es: 'CRM & TOOLS' },
     };
   }
   return {
-    serviceId: 'local-seo-gmb',
+    route: { page: 'service', serviceId: 'local-seo-gmb' },
     label: { en: 'Local SEO, Maps & Reviews', fr: 'SEO local, Maps & Avis', es: 'SEO local, Maps y Reseñas' },
   };
 }
@@ -242,7 +251,7 @@ export function BlogPage({ lang, initialSlug, onNavigate }: BlogPageProps) {
             <div className="mt-4 flex flex-wrap gap-3">
               <button
                 type="button"
-                onClick={() => navigateInternal({ page: 'service', serviceId: relatedService.serviceId })}
+                onClick={() => navigateInternal(relatedService.route)}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[#16B8A6] px-4 py-2 text-xs font-bold text-[#0B1426] hover:bg-[#19ccb8] transition-colors"
               >
                 <span>{t(relatedService.label, lang)}</span>
@@ -253,7 +262,7 @@ export function BlogPage({ lang, initialSlug, onNavigate }: BlogPageProps) {
                 onClick={() => navigateInternal({ page: 'tools' })}
                 className="rounded-lg border border-[#CBD5E1] dark:border-[#2F3848] px-4 py-2 text-xs font-semibold text-[#14213D] dark:text-slate-200 hover:border-[#16B8A6] transition-colors"
               >
-                {lang === 'fr' ? '8 outils gratuits' : lang === 'es' ? '8 herramientas gratis' : '8 Free Tools'}
+                {lang === 'fr' ? 'Outils gratuits' : lang === 'es' ? 'Herramientas gratis' : 'Free Tools'}
               </button>
               <button
                 type="button"

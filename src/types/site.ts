@@ -14,7 +14,8 @@ export type ServiceId =
   | 'card-scanner'
   | 'qr-codes'
   | 'vcard'
-  | 'logo-studio';
+  | 'logo-studio'
+  | 'email-signature';
 
 export type LegalPageId =
   | 'privacy'
@@ -35,6 +36,7 @@ export interface CheckoutSelection {
 
 export type RouteState =
   | { page: 'home' }
+  | { page: 'about' }
   | { page: 'service'; serviceId: ServiceId }
   | { page: 'features' }
   | { page: 'solutions'; solutionId?: string }
@@ -42,6 +44,10 @@ export type RouteState =
   | { page: 'tools'; toolId?: string }
   | { page: 'blog'; articleSlug?: string }
   | { page: 'legal'; legalId: LegalPageId }
+  | { page: 'checkout'; planId?: string; billing?: 'monthly' | 'quarterly' | 'annual' | 'buyout' }
+  | { page: 'checkout-confirmation'; orderRef?: string }
+  | { page: 'checkout-thank-you'; orderRef?: string }
+  | { page: 'billing' }
   | { page: 'demo-app'; view?: 'client' | 'admin' };
 
 export interface ServiceFeatureItem {

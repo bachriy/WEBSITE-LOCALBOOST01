@@ -38,6 +38,21 @@ const QrRedirectPage = lazy(() =>
 const VCardPublicPage = lazy(() =>
   import('./pages/VCardPublicPage').then((m) => ({ default: m.VCardPublicPage }))
 );
+const AboutPage = lazy(() =>
+  import('./pages/AboutPage').then((m) => ({ default: m.AboutPage }))
+);
+const CheckoutPage = lazy(() =>
+  import('./pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage }))
+);
+const CheckoutConfirmationPage = lazy(() =>
+  import('./pages/CheckoutPage').then((m) => ({ default: m.CheckoutConfirmationPage }))
+);
+const CheckoutThankYouPage = lazy(() =>
+  import('./pages/CheckoutPage').then((m) => ({ default: m.CheckoutThankYouPage }))
+);
+const BillingPage = lazy(() =>
+  import('./pages/BillingPage').then((m) => ({ default: m.BillingPage }))
+);
 const AuthModal = lazy(() =>
   import('./components/AuthModal').then((m) => ({ default: m.AuthModal }))
 );
@@ -244,7 +259,8 @@ export default function App() {
             {route.page === 'service' &&
               (route.serviceId === 'qr-codes' ||
               route.serviceId === 'vcard' ||
-              route.serviceId === 'logo-studio' ? (
+              route.serviceId === 'logo-studio' ||
+              route.serviceId === 'email-signature' ? (
                 <ToolsPage lang={lang} initialToolId={route.serviceId} onOpenAuth={openAuth} />
               ) : (
                 <ServiceDetailPage
@@ -276,6 +292,34 @@ export default function App() {
             )}
             {route.page === 'legal' && (
               <LegalPage lang={lang} legalId={route.legalId} onNavigate={navigate} />
+            )}
+            {route.page === 'about' && (
+              <AboutPage lang={lang} onNavigate={navigate} />
+            )}
+            {route.page === 'checkout' && (
+              <CheckoutPage
+                lang={lang}
+                initialPlanId={route.planId}
+                initialBilling={route.billing}
+                onNavigate={navigate}
+              />
+            )}
+            {route.page === 'checkout-confirmation' && (
+              <CheckoutConfirmationPage
+                lang={lang}
+                orderRef={route.orderRef}
+                onNavigate={navigate}
+              />
+            )}
+            {route.page === 'checkout-thank-you' && (
+              <CheckoutThankYouPage
+                lang={lang}
+                orderRef={route.orderRef}
+                onNavigate={navigate}
+              />
+            )}
+            {route.page === 'billing' && (
+              <BillingPage lang={lang} onNavigate={navigate} />
             )}
           </Suspense>
         )}

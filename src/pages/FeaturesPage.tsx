@@ -174,10 +174,10 @@ export function FeaturesPage({ lang, onNavigate, onOpenAuth }: FeaturesPageProps
           </h1>
           <p className="mt-4 text-base text-slate-300 max-w-2xl leading-relaxed animate-fade-up">
             {lang === 'fr'
-              ? 'Du suivi Google Maps à l’IA vocale, en passant par le CRM & Tools, les sites PRO & 3D et nos outils gratuits (Codes QR, Scanner de cartes, vCard & Logo Studio).'
+              ? 'Du suivi Google Maps à l’IA vocale, en passant par le CRM & Tools, les sites PRO & 3D et nos outils gratuits (Codes QR, Scanner de cartes, vCard, Signatures e-mail & Logo Studio).'
               : lang === 'es'
-              ? 'Desde seguimiento en Google Maps hasta IA de voz, CRM & Tools, webs PRO y 3D y herramientas gratuitas (Códigos QR, Escáner, vCard y Logo Studio).'
-              : 'From Google Maps geo-grids and AI visibility to Voice AI, conversion websites, CRM & Tools, and free QR Codes, Card Scanner, vCard & Logo Studio.'}
+              ? 'Desde seguimiento en Google Maps hasta IA de voz, CRM & Tools, webs PRO y 3D y herramientas gratuitas (Códigos QR, Escáner, vCard, Firmas y Logo Studio).'
+              : 'From Google Maps geo-grids and AI visibility to Voice AI, conversion websites, CRM & Tools, and free QR Codes, Card Scanner, vCard, Email Signatures & Logo Studio.'}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <button

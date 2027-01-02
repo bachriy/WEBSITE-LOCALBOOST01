@@ -207,6 +207,11 @@ const BUNDLED_PILLARS = [
         fr: 'Logo & Brand Studio (60+ logos, 68 palettes, 16 mockups)',
         es: 'Logo & Brand Studio (60+ logos, 68 paletas, 16 mockups)',
       },
+      {
+        en: 'Email Signature Studio (21 templates, 11 fonts, Gmail/Outlook/Apple)',
+        fr: 'Studio Signatures E-mail (21 modèles, 11 polices, Gmail/Outlook/Apple)',
+        es: 'Estudio de Firmas (21 plantillas, 11 fuentes, Gmail/Outlook/Apple)',
+      },
     ],
   },
 ];
