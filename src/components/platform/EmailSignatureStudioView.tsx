@@ -1,19 +1,59 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Bold,
   Check,
+  ChevronDown,
   Code2,
   Copy,
   Download,
+  Eye,
+  EyeOff,
+  Italic,
+  LayoutGrid,
   Mail,
+  Minus,
   Moon,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Redo2,
+  RotateCcw,
+  Share2,
   Smartphone,
-  Sparkles,
   Star,
   Sun,
+  Underline,
+  Undo2,
   Upload,
   Wand2,
+  X,
 } from 'lucide-react';
 import type { Lang } from '../../types/site';
+import {
+  SIGNATURE_TEMPLATE_OPTIONS,
+  SignatureTemplateThumb,
+  TEMPLATE_VARIANTS,
+  type SignatureTemplateId,
+} from './SignatureTemplateThumb';
+import {
+  ACCENT_PRESETS,
+  EMAIL_FONT_OPTIONS,
+  buildEmailSignatureHtml,
+  buildPlainTextSignature,
+  escapeHtml,
+  parseRawSignature,
+  sanitizeHexColor,
+  type SignatureFontId,
+  type SignatureFormData,
+  type SignatureLayerKey,
+} from './emailSignatureHtmlBuilder';
+import {
+  DEMO_BANNERS,
+  DEMO_LOGOS,
+  DEMO_PORTRAITS,
+  TEMPLATE_SAMPLE_VISUALS,
+  resolveAssetUrlForIframe,
+} from './signatureDemoAssets';
 
 interface EmailSignatureStudioViewProps {
   lang: Lang;
@@ -23,160 +63,17 @@ interface EmailSignatureStudioViewProps {
   onAction?: (label: string, cat?: 'SEO' | 'Posts' | 'Plateforme') => void;
 }
 
-type SignatureTemplateId = 'classic' | 'modern' | 'minimal' | 'compact' | 'review_focus' | 'editorial' | 'portrait_serif' | 'consultant' | 'centered' | 'warm_card' | 'banner_studio' | 'duo_split';
+type StudioViewMode = 'edit' | 'preview';
 type PreviewMode = 'light' | 'dark' | 'mobile';
 type GuideClient = 'gmail' | 'outlook' | 'apple';
-
-interface SignatureFormData {
-  fullName: string;
-  jobTitle: string;
-  company: string;
-  phone: string;
-  email: string;
-  website: string;
-  address: string;
-  tagline: string;
-  logoOrPhotoUrl: string;
-  companyLogoUrl: string;
-  bannerImageUrl: string;
-  accentColor: string;
-  reviewLink: string;
-  reviewCtaLabel: string;
-  bookingLink: string;
-  bookingCtaLabel: string;
-  linkedinUrl: string;
-  instagramUrl: string;
-  xUrl: string;
-  facebookUrl: string;
-  template: SignatureTemplateId;
-}
+type InspectorTab = 'content' | 'layers';
 
 const STORAGE_KEY = 'localboost_email_signature_v1';
 const REVIEW_LINK_KEY = 'localboost_google_review_link_v1';
+const MAX_HISTORY = 30;
 
-const ACCENT_PRESETS = [
-  { label: 'Turquoise', color: '#0E7A6E' },
-  { label: 'Marine', color: '#14213D' },
-  { label: 'Bleu', color: '#2865A0' },
-  { label: 'Indigo', color: '#4F46E5' },
-  { label: 'Émeraude', color: '#059669' },
-  { label: 'Terracotta', color: '#C2410C' },
-  { label: 'Brique', color: '#A04D36' },
-  { label: 'Rouille', color: '#A7472E' },
-  { label: 'Bronze', color: '#755331' },
-  { label: 'Prune', color: '#785165' },
-  { label: 'Sauge', color: '#44584D' },
-  { label: 'Pin', color: '#27685E' },
-  { label: 'Ardoise', color: '#334155' },
-];
-
-const TEMPLATE_OPTIONS: Array<{
-  id: SignatureTemplateId;
-  labels: Record<Lang, string>;
-  desc: Record<Lang, string>;
-}> = [
-  {
-    id: 'classic',
-    labels: { fr: 'Classique', en: 'Classic', es: 'Clásico' },
-    desc: { fr: 'Photo/logo + barre verticale', en: 'Logo/photo + divider', es: 'Logo + separador' },
-  },
-  {
-    id: 'modern',
-    labels: { fr: 'Moderne', en: 'Modern', es: 'Moderno' },
-    desc: { fr: 'Bandeau couleur + grille', en: 'Color bar + clean grid', es: 'Banda color + diseño' },
-  },
-  {
-    id: 'minimal',
-    labels: { fr: 'Minimaliste', en: 'Minimal', es: 'Minimalista' },
-    desc: { fr: 'Typo épurée ultra-légère', en: 'Clean typography', es: 'Tipografía limpia' },
-  },
-  {
-    id: 'compact',
-    labels: { fr: 'Compact mobile', en: 'Compact', es: 'Compacto' },
-    desc: { fr: 'Parfait pour réponses rapides', en: 'Great for quick replies', es: 'Ideal para móvil' },
-  },
-  {
-    id: 'review_focus',
-    labels: { fr: 'Avis Google ★', en: 'Google Review ★', es: 'Reseña Google ★' },
-    desc: { fr: 'Met en avant vos avis 5★', en: 'Highlights 5★ review CTA', es: 'Destaca botón 5★' },
-  },
-  {
-    id: 'editorial',
-    labels: { fr: 'Éditorial', en: 'Editorial', es: 'Editorial' },
-    desc: { fr: 'Logo large, nom XXL & filet fin', en: 'Wide logo, bold name & rule', es: 'Logo ancho, nombre XXL' },
-  },
-  {
-    id: 'portrait_serif',
-    labels: { fr: 'Portrait Serif', en: 'Portrait Serif', es: 'Retrato Serif' },
-    desc: { fr: 'Typo Georgia, photo à droite & CTA', en: 'Georgia serif, right photo & CTA', es: 'Serif Georgia, foto y botón' },
-  },
-  {
-    id: 'consultant',
-    labels: { fr: 'Consultant', en: 'Consultant', es: 'Consultor' },
-    desc: { fr: 'Avatar rond, barre top & icônes carrées', en: 'Round avatar, top bar & square icons', es: 'Avatar redondo e iconos cuadrados' },
-  },
-  {
-    id: 'centered',
-    labels: { fr: 'Centré', en: 'Centered', es: 'Centrado' },
-    desc: { fr: 'Avatar rond centré, serif & note italique', en: 'Centered avatar, serif & italic note', es: 'Avatar centrado, serif y nota' },
-  },
-  {
-    id: 'warm_card',
-    labels: { fr: 'Grand Portrait', en: 'Large Portrait', es: 'Retrato Grande' },
-    desc: { fr: 'Grande photo à gauche, mot & barre bas', en: 'Large left photo, greeting & footer bar', es: 'Foto grande, saludo y barra' },
-  },
-  {
-    id: 'banner_studio',
-    labels: { fr: 'Bandeau Studio', en: 'Studio Banner', es: 'Banner Estudio' },
-    desc: { fr: 'Logo droite, bandeau 460px & grille', en: 'Right logo, 460px banner & grid', es: 'Logo derecha, banner 460px' },
-  },
-  {
-    id: 'duo_split',
-    labels: { fr: 'Duo Photo + Logo', en: 'Duo Photo + Logo', es: 'Dúo Foto + Logo' },
-    desc: { fr: 'Avatar haut, logo & icônes bas droite', en: 'Top avatar, bottom-right logo & socials', es: 'Avatar arriba, logo abajo derecha' },
-  },
-];
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function sanitizeHref(raw: string, allowTelOrMail = false): string {
-  const trimmed = raw.trim();
-  if (!trimmed) return '';
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  if (allowTelOrMail && /^(mailto:|tel:)/i.test(trimmed)) return trimmed;
-  if (!/^[a-z][a-z0-9+.-]*:/i.test(trimmed) && /\./.test(trimmed)) {
-    return `https://${trimmed}`;
-  }
-  return '';
-}
-
-function sanitizeImgSrc(raw: string): string {
-  const trimmed = raw.trim();
-  if (!trimmed) return '';
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-z0-9+/=\s]+$/i.test(trimmed)) return trimmed;
-  return '';
-}
-
-function sanitizeHexColor(raw: string): string {
-  return /^#[0-9a-f]{6}$/i.test(raw.trim()) ? raw.trim() : '#0E7A6E';
-}
-
-function readInitialData(businessName: string, address: string, city: string): SignatureFormData {
-  let savedReviewLink = '';
-  try {
-    savedReviewLink = window.localStorage.getItem(REVIEW_LINK_KEY) || '';
-  } catch {
-    // ignore
-  }
-  const fallback: SignatureFormData = {
+function makeFallbackData(businessName: string, address: string, city: string, savedReviewLink = ''): SignatureFormData {
+  return {
     fullName: 'Marc Laurent',
     jobTitle: 'Fondateur & Gérant',
     company: businessName || 'Mon Entreprise',
@@ -188,7 +85,12 @@ function readInitialData(businessName: string, address: string, city: string): S
     logoOrPhotoUrl: '',
     companyLogoUrl: '',
     bannerImageUrl: '',
-    accentColor: '#0E7A6E',
+    accentColor: '#A04D36',
+    fontFamily: 'arial',
+    fontSize: 14,
+    fontBold: false,
+    fontItalic: false,
+    fontUnderline: false,
     reviewLink: savedReviewLink,
     reviewCtaLabel: 'Laisser un avis Google',
     bookingLink: '',
@@ -197,8 +99,20 @@ function readInitialData(businessName: string, address: string, city: string): S
     instagramUrl: '',
     xUrl: '',
     facebookUrl: '',
-    template: 'review_focus',
+    template: 'duo_split',
+    templateVariant: '',
+    hiddenLayers: {},
   };
+}
+
+function readInitialData(businessName: string, address: string, city: string): SignatureFormData {
+  let savedReviewLink = '';
+  try {
+    savedReviewLink = window.localStorage.getItem(REVIEW_LINK_KEY) || '';
+  } catch {
+    // ignore
+  }
+  const fallback = makeFallbackData(businessName, address, city, savedReviewLink);
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return fallback;
@@ -206,854 +120,17 @@ function readInitialData(businessName: string, address: string, city: string): S
     return {
       ...fallback,
       ...parsed,
+      fontFamily: parsed.fontFamily || 'arial',
+      fontSize: typeof parsed.fontSize === 'number' ? Math.min(20, Math.max(11, Math.round(parsed.fontSize))) : 14,
+      fontBold: Boolean(parsed.fontBold),
+      fontItalic: Boolean(parsed.fontItalic),
+      fontUnderline: Boolean(parsed.fontUnderline),
+      hiddenLayers: parsed.hiddenLayers || {},
       reviewLink: parsed.reviewLink || savedReviewLink,
     };
   } catch {
     return fallback;
   }
-}
-
-function buildEmailSignatureHtml(data: SignatureFormData, darkBg = false): string {
-  const accent = sanitizeHexColor(data.accentColor);
-  const textMain = darkBg ? '#F8FAFC' : '#14213D';
-  const textMuted = darkBg ? '#CBD5E1' : '#475569';
-  const borderSubtle = darkBg ? '#334155' : '#E2E8F0';
-  const cardBg = darkBg ? '#1E293B' : '#F8FAFC';
-
-  const name = escapeHtml(data.fullName.trim() || 'Votre Nom');
-  const role = escapeHtml(data.jobTitle.trim());
-  const company = escapeHtml(data.company.trim());
-  const phoneDisplay = escapeHtml(data.phone.trim());
-  const phoneHref = data.phone.trim() ? `tel:${data.phone.replace(/[^\d+]/g, '')}` : '';
-  const emailDisplay = escapeHtml(data.email.trim());
-  const emailHref = data.email.trim() ? `mailto:${encodeURIComponent(data.email.trim())}` : '';
-  const websiteHref = sanitizeHref(data.website);
-  const websiteDisplay = escapeHtml(data.website.trim().replace(/^https?:\/\//i, '').replace(/\/$/, ''));
-  const addressDisplay = escapeHtml(data.address.trim());
-  const imgSrc = sanitizeImgSrc(data.logoOrPhotoUrl);
-  const reviewHref = sanitizeHref(data.reviewLink);
-  const reviewLabel = escapeHtml(data.reviewCtaLabel.trim() || 'Laisser un avis Google');
-  const bookingHref = sanitizeHref(data.bookingLink);
-  const bookingLabel = escapeHtml(data.bookingCtaLabel.trim() || 'Prendre rendez-vous');
-
-  const socials: Array<{ label: string; short: string; href: string }> = [
-    { label: 'LinkedIn', short: 'in', href: sanitizeHref(data.linkedinUrl) },
-    { label: 'Instagram', short: 'IG', href: sanitizeHref(data.instagramUrl) },
-    { label: 'X', short: 'X', href: sanitizeHref(data.xUrl) },
-    { label: 'Facebook', short: 'f', href: sanitizeHref(data.facebookUrl) },
-  ].filter((s) => Boolean(s.href));
-
-  const contactParts: string[] = [];
-  if (phoneDisplay && phoneHref) {
-    contactParts.push(`<a href="${escapeHtml(phoneHref)}" style="color:${textMuted};text-decoration:none;">${phoneDisplay}</a>`);
-  }
-  if (emailDisplay && emailHref) {
-    contactParts.push(`<a href="${escapeHtml(emailHref)}" style="color:${textMuted};text-decoration:none;">${emailDisplay}</a>`);
-  }
-  if (websiteDisplay && websiteHref) {
-    contactParts.push(`<a href="${escapeHtml(websiteHref)}" target="_blank" rel="noopener" style="color:${accent};text-decoration:none;font-weight:600;">${websiteDisplay}</a>`);
-  }
-
-  const socialHtml =
-    socials.length > 0
-      ? `<div style="margin-top:6px;font-size:12px;">${socials
-          .map(
-            (s) =>
-              `<a href="${escapeHtml(s.href)}" target="_blank" rel="noopener" style="color:${accent};text-decoration:none;font-weight:600;margin-right:10px;">${s.label}</a>`,
-          )
-          .join('')}</div>`
-      : '';
-
-  const buttonsHtml =
-    reviewHref || bookingHref
-      ? `<table cellpadding="0" cellspacing="0" border="0" style="margin-top:10px;border-collapse:collapse;"><tr>${
-          reviewHref
-            ? `<td style="padding-right:8px;padding-bottom:4px;"><a href="${escapeHtml(reviewHref)}" target="_blank" rel="noopener" style="display:inline-block;background-color:${accent};color:#FFFFFF;font-size:12px;font-weight:700;text-decoration:none;padding:7px 14px;border-radius:6px;">&#9733; ${reviewLabel}</a></td>`
-            : ''
-        }${
-          bookingHref
-            ? `<td style="padding-bottom:4px;"><a href="${escapeHtml(bookingHref)}" target="_blank" rel="noopener" style="display:inline-block;border:1px solid ${accent};color:${accent};font-size:12px;font-weight:700;text-decoration:none;padding:6px 13px;border-radius:6px;">${bookingLabel}</a></td>`
-            : ''
-        }</tr></table>`
-      : '';
-
-  const avatarHtml = imgSrc
-    ? `<img src="${escapeHtml(imgSrc)}" alt="${company || name}" width="72" height="72" style="display:block;width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid ${borderSubtle};" />`
-    : '';
-
-  const fontStack = `font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;`;
-
-  if (data.template === 'editorial') {
-    const editorialText = darkBg ? '#F1F5F9' : '#252B2D';
-    const editorialMuted = darkBg ? '#CBD5E1' : '#64716F';
-    const rawInitials = (data.company.trim() || data.fullName.trim() || 'LB')
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((w) => w[0]?.toUpperCase() || '')
-      .join('');
-    const initials = escapeHtml(rawInitials || 'LB');
-    const editorialLogoHtml = imgSrc
-      ? `<img src="${escapeHtml(imgSrc)}" alt="${company || name}" width="123" style="display:block;border:0;max-width:123px;max-height:54px;width:auto;height:auto;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:13px;color:${editorialMuted};" />`
-      : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td align="center" valign="middle" width="116" height="44" style="width:116px;height:44px;border:1.5px solid ${accent};border-radius:4px;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:700;letter-spacing:0.12em;color:${accent};text-align:center;">${initials}</td></tr></table>`;
-    const editorialSocialBadges =
-      socials.length > 0
-        ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr>${socials
-            .map(
-              (s, idx) =>
-                `<td valign="middle" style="${idx < socials.length - 1 ? 'padding-right:6px;' : ''}"><a href="${escapeHtml(s.href)}" target="_blank" rel="noopener" title="${s.label}" style="display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border:1px solid ${accent};border-radius:4px;font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:700;color:${accent};text-decoration:none;">${s.short}</a></td>`,
-            )
-            .join('')}</tr></table>`
-        : '';
-
-    return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="440" style="width:100%;max-width:440px;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;color:${editorialText};">
-  <tr>
-    <td valign="top" style="border:0;padding:0;">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-        <tr>
-          <td valign="middle" style="border:0;vertical-align:middle;padding-bottom:19px;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-              <tr>
-                <td valign="middle" style="border:0;vertical-align:middle;padding-right:22px;">${editorialLogoHtml}</td>
-                <td valign="middle" style="border:0;vertical-align:middle;padding-left:22px;border-left:2px solid ${accent};">
-                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-                    ${company ? `<tr><td valign="top" style="border:0;font-size:10px;line-height:16px;font-family:Arial,Helvetica,sans-serif;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;padding-bottom:3px;color:${accent};">${company}</td></tr>` : ''}
-                    <tr><td valign="top" style="border:0;font-size:22px;line-height:27px;font-family:Arial,Helvetica,sans-serif;font-weight:700;padding-bottom:3px;color:${editorialText};">${name}</td></tr>
-                    ${role ? `<tr><td valign="top" style="border:0;font-size:12px;line-height:17px;font-family:Arial,Helvetica,sans-serif;color:${editorialMuted};">${role}</td></tr>` : ''}
-                  </table>
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-        <tr>
-          <td valign="bottom" style="border:0;vertical-align:bottom;padding-bottom:16px;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;width:100%;">
-              <tr>
-                <td valign="bottom" style="border:0;vertical-align:bottom;padding-right:20px;">
-                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-                    ${emailDisplay && emailHref ? `<tr><td valign="top" style="border:0;font-size:12px;line-height:18px;font-family:Arial,Helvetica,sans-serif;padding-bottom:2px;"><a href="${escapeHtml(emailHref)}" style="text-decoration:none;color:${editorialText};">${emailDisplay}</a></td></tr>` : ''}
-                    ${phoneDisplay && phoneHref ? `<tr><td valign="top" style="border:0;font-size:12px;line-height:18px;font-family:Arial,Helvetica,sans-serif;padding-bottom:2px;white-space:nowrap;"><a href="${escapeHtml(phoneHref)}" style="text-decoration:none;color:${editorialText};">${phoneDisplay}</a></td></tr>` : ''}
-                    ${websiteDisplay && websiteHref ? `<tr><td valign="top" style="border:0;font-size:12px;line-height:18px;font-family:Arial,Helvetica,sans-serif;padding-bottom:${addressDisplay ? '2px' : '0'};"><a href="${escapeHtml(websiteHref)}" target="_blank" rel="noopener" style="text-decoration:none;color:${accent};font-weight:600;">${websiteDisplay}</a></td></tr>` : ''}
-                    ${addressDisplay ? `<tr><td valign="top" style="border:0;font-size:11px;line-height:16px;font-family:Arial,Helvetica,sans-serif;color:${editorialMuted};">${addressDisplay}</td></tr>` : ''}
-                  </table>
-                </td>
-                ${editorialSocialBadges ? `<td valign="middle" align="right" style="border:0;vertical-align:middle;">${editorialSocialBadges}</td>` : ''}
-              </tr>
-            </table>
-          </td>
-        </tr>
-        <tr>
-          <td valign="top" style="border:0;border-top:1px solid ${accent};font-size:0;line-height:0;padding-top:${buttonsHtml ? '10px' : '0'};">&nbsp;</td>
-        </tr>
-        ${buttonsHtml ? `<tr><td valign="top" style="border:0;padding:0;">${buttonsHtml}</td></tr>` : ''}
-      </table>
-    </td>
-  </tr>
-</table>`;
-  }
-
-  if (data.template === 'portrait_serif') {
-    const serifText = darkBg ? '#F1F5F9' : '#252B2D';
-    const serifMuted = darkBg ? '#CBD5E1' : '#64716F';
-    const boxBg = darkBg ? '#1E293B' : '#F4F1EE';
-    const rawInitials = (data.fullName.trim() || data.company.trim() || 'LB')
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((w) => w[0]?.toUpperCase() || '')
-      .join('');
-    const initials = escapeHtml(rawInitials || 'LB');
-    const portraitHtml = imgSrc
-      ? `<img src="${escapeHtml(imgSrc)}" alt="${name}" width="118" height="118" border="0" style="display:block;border:0;width:118px;height:118px;object-fit:cover;border-radius:4px;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:13px;color:${serifMuted};" />`
-      : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td align="center" valign="middle" width="118" height="118" bgcolor="${boxBg}" style="width:118px;height:118px;background-color:${boxBg};border:1px solid ${borderSubtle};border-radius:4px;font-family:Georgia,serif;font-size:32px;font-weight:400;letter-spacing:0.06em;color:${accent};text-align:center;">${initials}</td></tr></table>`;
-
-    const ctaHref = reviewHref || bookingHref || websiteHref;
-    const ctaText = reviewHref
-      ? `&#9733; ${reviewLabel}`
-      : bookingHref
-        ? bookingLabel
-        : 'Voir mon site';
-
-    const portraitSocials =
-      socials.length > 0
-        ? socials
-            .map(
-              (s) =>
-                `<a href="${escapeHtml(s.href)}" target="_blank" rel="noopener" style="text-decoration:none;color:${accent};font-family:Arial,Helvetica,sans-serif;font-size:10px;line-height:18px;font-weight:600;">${s.label}</a>`,
-            )
-            .join('&nbsp;&nbsp;&nbsp;')
-        : '';
-
-    return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="460" style="width:100%;max-width:460px;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;color:${serifText};">
-  <tr>
-    <td valign="top" style="border:0;padding:0;">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;width:100%;">
-        <tr>
-          <td valign="top" style="border:0;padding-bottom:20px;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;width:100%;">
-              <tr>
-                <td valign="top" style="border:0;padding-right:24px;">
-                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;width:100%;">
-                    ${escapeHtml(data.tagline.trim()) || company ? `<tr><td valign="top" style="border:0;font-size:10px;line-height:16px;font-family:Arial,Helvetica,sans-serif;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;padding-bottom:6px;color:${accent};">${escapeHtml(data.tagline.trim()) || company}</td></tr>` : ''}
-                    <tr><td valign="top" style="border:0;font-size:31px;line-height:35px;font-family:Georgia,serif;font-weight:400;padding-bottom:6px;color:${serifText};">${name}</td></tr>
-                    ${role ? `<tr><td valign="top" style="border:0;font-size:12px;line-height:18px;font-family:Arial,Helvetica,sans-serif;padding-bottom:8px;color:${serifMuted};">${role}</td></tr>` : ''}
-                    <tr>
-                      <td valign="top" width="42" style="border:0;padding-bottom:9px;">
-                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="42" style="width:42px;border-collapse:collapse;">
-                          <tr><td width="42" style="border:0;width:42px;border-top:3px solid ${accent};font-size:0;line-height:0;">&nbsp;</td></tr>
-                        </table>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td valign="top" style="border:0;">
-                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-                          ${emailDisplay && emailHref ? `<tr><td valign="top" style="border:0;font-size:11px;line-height:18px;font-family:Arial,Helvetica,sans-serif;padding-bottom:2px;"><a href="${escapeHtml(emailHref)}" style="text-decoration:none;color:${serifText};">${emailDisplay}</a></td></tr>` : ''}
-                          ${phoneDisplay && phoneHref ? `<tr><td valign="top" style="border:0;font-size:11px;line-height:18px;font-family:Arial,Helvetica,sans-serif;padding-bottom:2px;white-space:nowrap;"><a href="${escapeHtml(phoneHref)}" style="text-decoration:none;color:${serifText};">${phoneDisplay}</a></td></tr>` : ''}
-                          ${websiteDisplay && websiteHref ? `<tr><td valign="top" style="border:0;font-size:11px;line-height:18px;font-family:Arial,Helvetica,sans-serif;padding-bottom:${addressDisplay ? '2px' : '0'};"><a href="${escapeHtml(websiteHref)}" target="_blank" rel="noopener" style="text-decoration:none;color:${accent};font-weight:600;">${websiteDisplay}</a></td></tr>` : ''}
-                          ${addressDisplay ? `<tr><td valign="top" style="border:0;font-size:11px;line-height:16px;font-family:Arial,Helvetica,sans-serif;color:${serifMuted};">${addressDisplay}</td></tr>` : ''}
-                        </table>
-                      </td>
-                    </tr>
-                  </table>
-                </td>
-                <td valign="top" width="118" style="border:0;width:118px;vertical-align:top;">${portraitHtml}</td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-        ${
-          ctaHref || portraitSocials
-            ? `<tr>
-          <td valign="middle" style="border:0;vertical-align:middle;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-              <tr>
-                ${
-                  ctaHref
-                    ? `<td valign="middle" style="border:0;vertical-align:middle;padding-right:${portraitSocials ? '22px' : '0'};">
-                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;">
-                    <tr>
-                      <td align="center" valign="middle" height="34" bgcolor="${accent}" style="border:0;min-width:154px;height:34px;background-color:${accent};border-radius:3px;text-align:center;vertical-align:middle;">
-                        <a href="${escapeHtml(ctaHref)}" target="_blank" rel="noopener" style="display:block;padding:9px 18px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:14px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:3px;white-space:nowrap;">${ctaText}</a>
-                      </td>
-                    </tr>
-                  </table>
-                </td>`
-                    : ''
-                }
-                ${portraitSocials ? `<td valign="middle" style="border:0;vertical-align:middle;line-height:18px;">${portraitSocials}</td>` : ''}
-              </tr>
-            </table>
-          </td>
-        </tr>`
-            : ''
-        }
-      </table>
-    </td>
-  </tr>
-</table>`;
-  }
-
-  if (data.template === 'consultant') {
-    const cText = darkBg ? '#F1F5F9' : '#252B2D';
-    const cMuted = darkBg ? '#CBD5E1' : '#64716F';
-    const subHighlight = escapeHtml((data.tagline || '').trim()) || company;
-    const rawInitials = (data.fullName.trim() || data.company.trim() || 'LB')
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((w) => w[0]?.toUpperCase() || '')
-      .join('');
-    const initials = escapeHtml(rawInitials || 'LB');
-    const avatarCircle = imgSrc
-      ? `<img src="${escapeHtml(imgSrc)}" alt="${name}" width="64" height="64" border="0" style="display:block;border:0;width:64px;height:64px;object-fit:cover;border-radius:32px;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:13px;color:${cMuted};" />`
-      : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td align="center" valign="middle" width="64" height="64" bgcolor="${accent}" style="width:64px;height:64px;background-color:${accent};border-radius:32px;font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:700;color:#FFFFFF;text-align:center;">${initials}</td></tr></table>`;
-
-    const cCtaHref = reviewHref || bookingHref || emailHref || websiteHref;
-    const cCtaText = reviewHref
-      ? `&#9733; ${reviewLabel}`
-      : bookingHref
-        ? bookingLabel
-        : 'Parlons-en';
-
-    const filledSquareSocials =
-      socials.length > 0
-        ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr>${socials
-            .map(
-              (s, idx) =>
-                `<td valign="middle" style="${idx < socials.length - 1 ? 'padding-right:7px;' : ''}"><a href="${escapeHtml(s.href)}" target="_blank" rel="noopener" title="${s.label}" style="display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;background-color:${accent};border-radius:3px;font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:700;color:#FFFFFF;text-decoration:none;">${s.short}</a></td>`,
-            )
-            .join('')}</tr></table>`
-        : '';
-
-    return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="420" style="width:100%;max-width:420px;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;color:${cText};">
-  <tr>
-    <td valign="top" style="border:0;padding:0;">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;width:100%;">
-        <tr>
-          <td valign="top" width="42" style="border:0;padding-bottom:14px;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="42" style="width:42px;border-collapse:collapse;">
-              <tr><td width="42" style="border:0;width:42px;border-top:4px solid ${accent};font-size:0;line-height:0;">&nbsp;</td></tr>
-            </table>
-          </td>
-        </tr>
-        <tr>
-          <td valign="middle" style="border:0;vertical-align:middle;padding-bottom:14px;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;width:100%;">
-              <tr>
-                <td valign="middle" style="border:0;vertical-align:middle;padding-right:20px;">
-                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-                    <tr><td valign="top" style="border:0;font-size:26px;line-height:31px;font-family:Arial,Helvetica,sans-serif;font-weight:700;padding-bottom:3px;color:${cText};">${name}</td></tr>
-                    ${role ? `<tr><td valign="top" style="border:0;font-size:12px;line-height:17px;font-family:Arial,Helvetica,sans-serif;padding-bottom:3px;color:${cMuted};">${role}</td></tr>` : ''}
-                    ${subHighlight ? `<tr><td valign="top" style="border:0;font-size:11px;line-height:17px;font-family:Arial,Helvetica,sans-serif;font-weight:700;color:${accent};">${subHighlight}</td></tr>` : ''}
-                  </table>
-                </td>
-                <td valign="middle" width="64" align="right" style="border:0;width:64px;vertical-align:middle;">${avatarCircle}</td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-        <tr>
-          <td valign="middle" style="border:0;vertical-align:middle;padding-bottom:15px;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-              <tr>
-                <td valign="top" style="border:0;padding-right:22px;">
-                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-                    ${emailDisplay && emailHref ? `<tr><td valign="top" style="border:0;font-size:11px;line-height:18px;font-family:Arial,Helvetica,sans-serif;padding-bottom:2px;"><a href="${escapeHtml(emailHref)}" style="text-decoration:none;color:${cText};">${emailDisplay}</a></td></tr>` : ''}
-                    ${websiteDisplay && websiteHref ? `<tr><td valign="top" style="border:0;font-size:11px;line-height:18px;font-family:Arial,Helvetica,sans-serif;"><a href="${escapeHtml(websiteHref)}" target="_blank" rel="noopener" style="text-decoration:none;color:${cText};">${websiteDisplay}</a></td></tr>` : ''}
-                  </table>
-                </td>
-                <td valign="top" style="border:0;">
-                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-                    ${phoneDisplay && phoneHref ? `<tr><td valign="top" style="border:0;font-size:11px;line-height:18px;font-family:Arial,Helvetica,sans-serif;padding-bottom:${addressDisplay ? '2px' : '0'};white-space:nowrap;"><a href="${escapeHtml(phoneHref)}" style="text-decoration:none;color:${cText};">${phoneDisplay}</a></td></tr>` : ''}
-                    ${addressDisplay ? `<tr><td valign="top" style="border:0;font-size:11px;line-height:16px;font-family:Arial,Helvetica,sans-serif;color:${cMuted};">${addressDisplay}</td></tr>` : ''}
-                  </table>
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-        ${
-          cCtaHref || filledSquareSocials
-            ? `<tr>
-          <td valign="middle" style="border:0;vertical-align:middle;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-              <tr>
-                ${
-                  cCtaHref
-                    ? `<td valign="middle" style="border:0;vertical-align:middle;padding-right:${filledSquareSocials ? '22px' : '0'};">
-                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;">
-                    <tr>
-                      <td align="center" valign="middle" height="34" bgcolor="${accent}" style="border:0;min-width:120px;height:34px;background-color:${accent};border-radius:3px;text-align:center;vertical-align:middle;">
-                        <a href="${escapeHtml(cCtaHref)}" target="_blank" rel="noopener" style="display:block;padding:9px 18px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:14px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:3px;white-space:nowrap;">${cCtaText}</a>
-                      </td>
-                    </tr>
-                  </table>
-                </td>`
-                    : ''
-                }
-                ${filledSquareSocials ? `<td valign="middle" style="border:0;vertical-align:middle;">${filledSquareSocials}</td>` : ''}
-              </tr>
-            </table>
-          </td>
-        </tr>`
-            : ''
-        }
-      </table>
-    </td>
-  </tr>
-</table>`;
-  }
-
-  if (data.template === 'centered') {
-    const ctText = darkBg ? '#F1F5F9' : '#252B2D';
-    const ctMuted = darkBg ? '#CBD5E1' : '#64716F';
-    const subHighlight = escapeHtml((data.tagline || '').trim()) || company;
-    const rawInitials = (data.fullName.trim() || data.company.trim() || 'LB')
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((w) => w[0]?.toUpperCase() || '')
-      .join('');
-    const initials = escapeHtml(rawInitials || 'LB');
-    const avatarCentered = imgSrc
-      ? `<img src="${escapeHtml(imgSrc)}" alt="${name}" width="76" height="76" border="0" style="display:block;margin:0 auto;border:0;width:76px;height:76px;object-fit:cover;border-radius:38px;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:13px;color:${ctMuted};" />`
-      : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;border-collapse:collapse;"><tr><td align="center" valign="middle" width="76" height="76" style="width:76px;height:76px;border:1.5px solid ${accent};border-radius:38px;font-family:Georgia,serif;font-size:24px;font-weight:400;color:${accent};text-align:center;">${initials}</td></tr></table>`;
-
-    const roundOutlinedSocials =
-      socials.length > 0
-        ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;border-collapse:collapse;"><tr>${socials
-            .map(
-              (s, idx) =>
-                `<td valign="middle" style="${idx < socials.length - 1 ? 'padding-right:8px;' : ''}"><a href="${escapeHtml(s.href)}" target="_blank" rel="noopener" title="${s.label}" style="display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border:1px solid ${accent};border-radius:11px;font-family:Arial,Helvetica,sans-serif;font-size:9px;font-weight:700;color:${accent};text-decoration:none;">${s.short}</a></td>`,
-            )
-            .join('')}</tr></table>`
-        : '';
-
-    const closingNoteHtml = reviewHref
-      ? `<a href="${escapeHtml(reviewHref)}" target="_blank" rel="noopener" style="text-decoration:none;color:${accent};font-weight:600;">&#9733; ${reviewLabel}</a>`
-      : bookingHref
-        ? `<a href="${escapeHtml(bookingHref)}" target="_blank" rel="noopener" style="text-decoration:none;color:${accent};font-weight:600;">${bookingLabel}</a>`
-        : `Au plaisir d&rsquo;&eacute;changer avec vous.`;
-
-    return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="340" style="width:100%;max-width:340px;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;color:${ctText};">
-  <tr>
-    <td valign="top" align="center" style="border:0;text-align:center;">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" align="center" style="min-width:100%;width:100%;text-align:center;border-collapse:collapse;">
-        <tr>
-          <td valign="top" align="center" style="border:0;padding-bottom:10px;text-align:center;">${avatarCentered}</td>
-        </tr>
-        <tr>
-          <td valign="top" align="center" style="border:0;font-size:26px;line-height:31px;font-family:Georgia,serif;font-weight:400;padding-bottom:4px;color:${ctText};text-align:center;">${name}</td>
-        </tr>
-        ${role ? `<tr><td valign="top" align="center" style="border:0;font-size:12px;line-height:17px;font-family:Arial,Helvetica,sans-serif;padding-bottom:4px;color:${ctMuted};text-align:center;">${role}</td></tr>` : ''}
-        ${subHighlight ? `<tr><td valign="top" align="center" style="border:0;font-size:11px;line-height:17px;font-family:Arial,Helvetica,sans-serif;font-weight:700;padding-bottom:8px;color:${accent};text-align:center;">${subHighlight}</td></tr>` : ''}
-        <tr>
-          <td valign="top" align="center" style="border:0;padding-bottom:10px;text-align:center;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="32" align="center" style="width:32px;margin:0 auto;border-collapse:collapse;">
-              <tr><td width="32" style="border:0;width:32px;border-top:2px solid ${accent};font-size:0;line-height:0;">&nbsp;</td></tr>
-            </table>
-          </td>
-        </tr>
-        <tr>
-          <td valign="top" align="center" style="border:0;padding-bottom:10px;text-align:center;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;border-collapse:collapse;">
-              ${emailDisplay && emailHref ? `<tr><td valign="top" align="center" style="border:0;font-size:11px;line-height:18px;font-family:Arial,Helvetica,sans-serif;padding-bottom:2px;text-align:center;"><a href="${escapeHtml(emailHref)}" style="text-decoration:none;color:${ctText};">${emailDisplay}</a></td></tr>` : ''}
-              ${phoneDisplay && phoneHref ? `<tr><td valign="top" align="center" style="border:0;font-size:11px;line-height:18px;font-family:Arial,Helvetica,sans-serif;padding-bottom:2px;white-space:nowrap;text-align:center;"><a href="${escapeHtml(phoneHref)}" style="text-decoration:none;color:${ctText};">${phoneDisplay}</a></td></tr>` : ''}
-              ${websiteDisplay && websiteHref ? `<tr><td valign="top" align="center" style="border:0;font-size:11px;line-height:18px;font-family:Arial,Helvetica,sans-serif;padding-bottom:${addressDisplay ? '2px' : '0'};text-align:center;"><a href="${escapeHtml(websiteHref)}" target="_blank" rel="noopener" style="text-decoration:none;color:${accent};font-weight:600;">${websiteDisplay}</a></td></tr>` : ''}
-              ${addressDisplay ? `<tr><td valign="top" align="center" style="border:0;font-size:11px;line-height:16px;font-family:Arial,Helvetica,sans-serif;color:${ctMuted};text-align:center;">${addressDisplay}</td></tr>` : ''}
-            </table>
-          </td>
-        </tr>
-        ${roundOutlinedSocials ? `<tr><td valign="middle" align="center" style="border:0;padding-bottom:10px;text-align:center;">${roundOutlinedSocials}</td></tr>` : ''}
-        <tr>
-          <td valign="top" align="center" style="border:0;font-size:12px;line-height:18px;font-family:Georgia,serif;font-style:italic;color:${ctMuted};text-align:center;">${closingNoteHtml}</td>
-        </tr>
-      </table>
-    </td>
-  </tr>
-</table>`;
-  }
-
-  if (data.template === 'warm_card') {
-    const wcText = darkBg ? '#F1F5F9' : '#252B2D';
-    const wcMuted = darkBg ? '#CBD5E1' : '#64716F';
-    const boxBg = darkBg ? '#1E293B' : '#F4EFEA';
-    const subHighlight = escapeHtml((data.tagline || '').trim()) || company;
-    const rawInitials = (data.fullName.trim() || data.company.trim() || 'LB')
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((w) => w[0]?.toUpperCase() || '')
-      .join('');
-    const initials = escapeHtml(rawInitials || 'LB');
-    const largePortraitHtml = imgSrc
-      ? `<img src="${escapeHtml(imgSrc)}" alt="${name}" width="132" height="132" border="0" style="display:block;border:0;width:132px;height:132px;object-fit:cover;border-radius:8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:13px;color:${wcMuted};" />`
-      : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td align="center" valign="middle" width="132" height="132" bgcolor="${boxBg}" style="width:132px;height:132px;background-color:${boxBg};border:1px solid ${borderSubtle};border-radius:8px;font-family:Georgia,serif;font-size:36px;font-weight:400;letter-spacing:0.05em;color:${accent};text-align:center;">${initials}</td></tr></table>`;
-
-    const roundFilledSocials =
-      socials.length > 0
-        ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr>${socials
-            .map(
-              (s, idx) =>
-                `<td valign="middle" style="${idx < socials.length - 1 ? 'padding-right:8px;' : ''}"><a href="${escapeHtml(s.href)}" target="_blank" rel="noopener" title="${s.label}" style="display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;background-color:${accent};border-radius:12px;font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:700;color:#FFFFFF;text-decoration:none;">${s.short}</a></td>`,
-            )
-            .join('')}</tr></table>`
-        : '';
-
-    const footerContacts: string[] = [];
-    if (emailDisplay && emailHref) {
-      footerContacts.push(`<a href="${escapeHtml(emailHref)}" style="text-decoration:none;color:${wcText};">${emailDisplay}</a>`);
-    }
-    if (websiteDisplay && websiteHref) {
-      footerContacts.push(`<a href="${escapeHtml(websiteHref)}" target="_blank" rel="noopener" style="text-decoration:none;color:${wcText};">${websiteDisplay}</a>`);
-    }
-    if (phoneDisplay && phoneHref) {
-      footerContacts.push(`<a href="${escapeHtml(phoneHref)}" style="text-decoration:none;color:${wcText};white-space:nowrap;">${phoneDisplay}</a>`);
-    }
-
-    return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="480" style="width:100%;max-width:480px;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;color:${wcText};">
-  <tr>
-    <td valign="top" style="border:0;padding:0;">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;width:100%;">
-        <tr>
-          <td valign="middle" style="border:0;vertical-align:middle;padding-bottom:14px;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-              <tr>
-                <td valign="middle" width="132" style="border:0;width:132px;vertical-align:middle;padding-right:24px;">${largePortraitHtml}</td>
-                <td valign="middle" style="border:0;vertical-align:middle;">
-                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-                    <tr><td valign="top" style="border:0;font-size:12px;line-height:18px;font-family:Georgia,serif;font-style:italic;padding-bottom:6px;color:${wcMuted};">Au plaisir de vous rencontrer.</td></tr>
-                    <tr><td valign="top" style="border:0;font-size:26px;line-height:31px;font-family:Arial,Helvetica,sans-serif;font-weight:700;padding-bottom:4px;color:${wcText};">${name}</td></tr>
-                    ${role ? `<tr><td valign="top" style="border:0;font-size:12px;line-height:17px;font-family:Arial,Helvetica,sans-serif;padding-bottom:4px;color:${wcMuted};">${role}</td></tr>` : ''}
-                    ${subHighlight ? `<tr><td valign="top" style="border:0;font-size:11px;line-height:17px;font-family:Arial,Helvetica,sans-serif;font-weight:700;padding-bottom:8px;color:${accent};">${subHighlight}</td></tr>` : ''}
-                    ${roundFilledSocials ? `<tr><td valign="middle" style="border:0;vertical-align:middle;">${roundFilledSocials}</td></tr>` : ''}
-                  </table>
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-        <tr>
-          <td valign="top" style="border:0;border-top:1px solid ${accent};font-size:0;line-height:0;padding-bottom:12px;">&nbsp;</td>
-        </tr>
-        ${
-          footerContacts.length
-            ? `<tr>
-          <td valign="middle" style="border:0;font-size:11px;line-height:18px;font-family:Arial,Helvetica,sans-serif;color:${wcText};">${footerContacts.join('&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;')}</td>
-        </tr>`
-            : ''
-        }
-        ${addressDisplay ? `<tr><td valign="top" style="border:0;padding-top:3px;font-size:11px;line-height:16px;font-family:Arial,Helvetica,sans-serif;color:${wcMuted};">${addressDisplay}</td></tr>` : ''}
-        ${buttonsHtml ? `<tr><td valign="top" style="border:0;padding-top:2px;">${buttonsHtml}</td></tr>` : ''}
-      </table>
-    </td>
-  </tr>
-</table>`;
-  }
-
-  if (data.template === 'banner_studio') {
-    const bsText = darkBg ? '#F1F5F9' : '#252B2D';
-    const bsMuted = darkBg ? '#CBD5E1' : '#64716F';
-    const bannerSrc = sanitizeImgSrc(data.bannerImageUrl || '');
-    const bannerBg = darkBg ? '#1E293B' : '#F8F4F1';
-    const rawInitials = (data.company.trim() || data.fullName.trim() || 'LB')
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((w) => w[0]?.toUpperCase() || '')
-      .join('');
-    const initials = escapeHtml(rawInitials || 'LB');
-    const studioLogoHtml = imgSrc
-      ? `<img src="${escapeHtml(imgSrc)}" alt="${company || name}" width="92" style="display:block;border:0;max-width:96px;max-height:36px;width:auto;height:auto;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:13px;color:${bsMuted};" />`
-      : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td align="center" valign="middle" width="76" height="30" style="width:76px;height:30px;border:1.5px solid ${accent};border-radius:3px;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;letter-spacing:0.1em;color:${accent};text-align:center;">${initials}</td></tr></table>`;
-
-    const bsSquareSocials =
-      socials.length > 0
-        ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr>${socials
-            .map(
-              (s, idx) =>
-                `<td valign="middle" style="${idx < socials.length - 1 ? 'padding-right:7px;' : ''}"><a href="${escapeHtml(s.href)}" target="_blank" rel="noopener" title="${s.label}" style="display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;background-color:${accent};border-radius:3px;font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:700;color:#FFFFFF;text-decoration:none;">${s.short}</a></td>`,
-            )
-            .join('')}</tr></table>`
-        : '';
-
-    const bannerTargetHref = reviewHref || bookingHref || websiteHref;
-    const bannerLabel = reviewHref
-      ? `&#9733; ${reviewLabel}`
-      : bookingHref
-        ? bookingLabel
-        : escapeHtml((data.tagline || '').trim()) || company || 'Votre message promotionnel';
-
-    const bannerRowHtml = bannerSrc
-      ? `${
-          bannerTargetHref
-            ? `<a href="${escapeHtml(bannerTargetHref)}" target="_blank" rel="noopener" style="text-decoration:none;display:block;"><img src="${escapeHtml(bannerSrc)}" alt="${company || name}" width="460" height="64" border="0" style="display:block;border:0;width:100%;max-width:460px;height:64px;object-fit:cover;border-radius:4px;" /></a>`
-            : `<img src="${escapeHtml(bannerSrc)}" alt="${company || name}" width="460" height="64" border="0" style="display:block;border:0;width:100%;max-width:460px;height:64px;object-fit:cover;border-radius:4px;" />`
-        }`
-      : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;width:100%;"><tr><td valign="middle" align="center" height="60" bgcolor="${bannerBg}" style="height:60px;background-color:${bannerBg};border-left:4px solid ${accent};border-top:1px solid ${borderSubtle};border-right:1px solid ${borderSubtle};border-bottom:1px solid ${borderSubtle};border-radius:4px;padding:0 18px;text-align:left;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;border-collapse:collapse;"><tr><td valign="middle" style="font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:700;color:${bsText};">${escapeHtml((data.tagline || '').trim()) || (reviewHref ? 'Satisfait de notre accompagnement ?' : company || 'Votre signature professionnelle')}</td>${
-          bannerTargetHref
-            ? `<td valign="middle" align="right" style="white-space:nowrap;padding-left:12px;"><a href="${escapeHtml(bannerTargetHref)}" target="_blank" rel="noopener" style="display:inline-block;background-color:${accent};color:#FFFFFF;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;text-decoration:none;padding:6px 12px;border-radius:3px;">${bannerLabel}</a></td>`
-            : ''
-        }</tr></table></td></tr></table>`;
-
-    return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="460" style="width:100%;max-width:460px;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;color:${bsText};">
-  <tr>
-    <td valign="top" style="border:0;padding:0;">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;width:100%;">
-        <tr>
-          <td valign="middle" style="border:0;vertical-align:middle;padding-bottom:12px;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;width:100%;">
-              <tr>
-                <td valign="middle" style="border:0;vertical-align:middle;padding-right:24px;">
-                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-                    <tr><td valign="top" style="border:0;font-size:29px;line-height:33px;font-family:Arial,Helvetica,sans-serif;font-weight:700;padding-bottom:3px;color:${bsText};">${name}</td></tr>
-                    ${role ? `<tr><td valign="top" style="border:0;font-size:12px;line-height:17px;font-family:Arial,Helvetica,sans-serif;color:${bsMuted};">${role}</td></tr>` : ''}
-                  </table>
-                </td>
-                <td valign="middle" align="right" style="border:0;vertical-align:middle;">${studioLogoHtml}</td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-        <tr>
-          <td valign="middle" style="border:0;vertical-align:middle;padding-bottom:13px;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;width:100%;">
-              <tr>
-                <td valign="middle" style="border:0;font-size:11px;line-height:18px;font-family:Arial,Helvetica,sans-serif;font-weight:700;color:${accent};padding-right:20px;">${company || escapeHtml((data.tagline || '').trim())}</td>
-                ${bsSquareSocials ? `<td valign="middle" align="right" style="border:0;vertical-align:middle;">${bsSquareSocials}</td>` : ''}
-              </tr>
-            </table>
-          </td>
-        </tr>
-        <tr>
-          <td valign="top" style="border:0;padding-bottom:13px;">${bannerRowHtml}</td>
-        </tr>
-        <tr>
-          <td valign="middle" style="border:0;vertical-align:middle;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-              <tr>
-                <td valign="top" style="border:0;padding-right:26px;">
-                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-                    ${emailDisplay && emailHref ? `<tr><td valign="top" style="border:0;font-size:12px;line-height:18px;font-family:Arial,Helvetica,sans-serif;padding-bottom:2px;"><a href="${escapeHtml(emailHref)}" style="text-decoration:none;color:${bsText};">${emailDisplay}</a></td></tr>` : ''}
-                    ${phoneDisplay && phoneHref ? `<tr><td valign="top" style="border:0;font-size:12px;line-height:18px;font-family:Arial,Helvetica,sans-serif;white-space:nowrap;"><a href="${escapeHtml(phoneHref)}" style="text-decoration:none;color:${bsText};">${phoneDisplay}</a></td></tr>` : ''}
-                  </table>
-                </td>
-                <td valign="top" style="border:0;">
-                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-                    ${websiteDisplay && websiteHref ? `<tr><td valign="top" style="border:0;font-size:12px;line-height:18px;font-family:Arial,Helvetica,sans-serif;padding-bottom:${addressDisplay ? '2px' : '0'};"><a href="${escapeHtml(websiteHref)}" target="_blank" rel="noopener" style="text-decoration:none;color:${accent};font-weight:600;">${websiteDisplay}</a></td></tr>` : ''}
-                    ${addressDisplay ? `<tr><td valign="top" style="border:0;font-size:11px;line-height:16px;font-family:Arial,Helvetica,sans-serif;color:${bsMuted};">${addressDisplay}</td></tr>` : ''}
-                  </table>
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-      </table>
-    </td>
-  </tr>
-</table>`;
-  }
-
-  if (data.template === 'duo_split') {
-    const dsText = darkBg ? '#F1F5F9' : '#252B2D';
-    const dsMuted = darkBg ? '#CBD5E1' : '#64716F';
-    const secondaryLogoSrc = sanitizeImgSrc(data.companyLogoUrl || '');
-    const rawInitials = (data.fullName.trim() || data.company.trim() || 'LB')
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((w) => w[0]?.toUpperCase() || '')
-      .join('');
-    const initials = escapeHtml(rawInitials || 'LB');
-    const duoAvatarHtml = imgSrc
-      ? `<img src="${escapeHtml(imgSrc)}" alt="${name}" width="68" height="68" border="0" style="display:block;border:0;width:68px;height:68px;object-fit:cover;border-radius:34px;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:13px;color:${dsMuted};" />`
-      : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td align="center" valign="middle" width="68" height="68" bgcolor="${accent}" style="width:68px;height:68px;background-color:${accent};border-radius:34px;font-family:Arial,Helvetica,sans-serif;font-size:21px;font-weight:700;color:#FFFFFF;text-align:center;">${initials}</td></tr></table>`;
-
-    const companyMarkHtml = secondaryLogoSrc
-      ? `<img src="${escapeHtml(secondaryLogoSrc)}" alt="${company || name}" width="95" style="display:block;border:0;max-width:110px;max-height:36px;width:auto;height:auto;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:13px;color:${dsMuted};" />`
-      : company
-        ? `<span style="display:inline-block;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:${accent};border-bottom:2px solid ${accent};padding-bottom:2px;">${company}</span>`
-        : '';
-
-    const duoRoundSocials =
-      socials.length > 0
-        ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr>${socials
-            .map(
-              (s, idx) =>
-                `<td valign="middle" style="${idx < socials.length - 1 ? 'padding-right:8px;' : ''}"><a href="${escapeHtml(s.href)}" target="_blank" rel="noopener" title="${s.label}" style="display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;background-color:${accent};border-radius:11px;font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:700;color:#FFFFFF;text-decoration:none;">${s.short}</a></td>`,
-            )
-            .join('')}</tr></table>`
-        : '';
-
-    return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="440" style="width:100%;max-width:440px;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;color:${dsText};">
-  <tr>
-    <td valign="top" style="border:0;padding:0;">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;width:100%;">
-        <tr>
-          <td valign="middle" style="border:0;vertical-align:middle;padding-bottom:15px;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-              <tr>
-                <td valign="middle" width="68" style="border:0;width:68px;vertical-align:middle;padding-right:18px;">${duoAvatarHtml}</td>
-                <td valign="middle" style="border:0;vertical-align:middle;">
-                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-                    <tr><td valign="top" style="border:0;font-size:23px;line-height:28px;font-family:Arial,Helvetica,sans-serif;font-weight:700;padding-bottom:3px;color:${dsText};">${name}</td></tr>
-                    ${role ? `<tr><td valign="top" style="border:0;font-size:12px;line-height:17px;font-family:Arial,Helvetica,sans-serif;padding-bottom:3px;color:${dsMuted};">${role}</td></tr>` : ''}
-                    ${company ? `<tr><td valign="top" style="border:0;font-size:11px;line-height:17px;font-family:Arial,Helvetica,sans-serif;font-weight:700;color:${accent};">${company}</td></tr>` : ''}
-                  </table>
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-        <tr>
-          <td valign="top" style="border:0;border-top:1px solid ${accent};font-size:0;line-height:0;padding-bottom:15px;">&nbsp;</td>
-        </tr>
-        <tr>
-          <td valign="middle" style="border:0;vertical-align:middle;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;width:100%;">
-              <tr>
-                <td valign="middle" style="border:0;vertical-align:middle;padding-right:24px;">
-                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-                    ${emailDisplay && emailHref ? `<tr><td valign="top" style="border:0;font-size:12px;line-height:18px;font-family:Arial,Helvetica,sans-serif;padding-bottom:2px;"><a href="${escapeHtml(emailHref)}" style="text-decoration:none;color:${dsText};">${emailDisplay}</a></td></tr>` : ''}
-                    ${phoneDisplay && phoneHref ? `<tr><td valign="top" style="border:0;font-size:12px;line-height:18px;font-family:Arial,Helvetica,sans-serif;padding-bottom:2px;white-space:nowrap;"><a href="${escapeHtml(phoneHref)}" style="text-decoration:none;color:${dsText};">${phoneDisplay}</a></td></tr>` : ''}
-                    ${websiteDisplay && websiteHref ? `<tr><td valign="top" style="border:0;font-size:12px;line-height:18px;font-family:Arial,Helvetica,sans-serif;padding-bottom:${addressDisplay ? '2px' : '0'};"><a href="${escapeHtml(websiteHref)}" target="_blank" rel="noopener" style="text-decoration:none;color:${accent};font-weight:600;">${websiteDisplay}</a></td></tr>` : ''}
-                    ${addressDisplay ? `<tr><td valign="top" style="border:0;font-size:11px;line-height:16px;font-family:Arial,Helvetica,sans-serif;color:${dsMuted};">${addressDisplay}</td></tr>` : ''}
-                  </table>
-                </td>
-                ${
-                  companyMarkHtml || duoRoundSocials
-                    ? `<td valign="middle" align="right" style="border:0;vertical-align:middle;">
-                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-                    ${companyMarkHtml ? `<tr><td valign="top" align="right" style="border:0;padding-bottom:${duoRoundSocials ? '11px' : '0'};">${companyMarkHtml}</td></tr>` : ''}
-                    ${duoRoundSocials ? `<tr><td valign="middle" align="right" style="border:0;">${duoRoundSocials}</td></tr>` : ''}
-                  </table>
-                </td>`
-                    : ''
-                }
-              </tr>
-            </table>
-          </td>
-        </tr>
-        ${buttonsHtml ? `<tr><td valign="top" style="border:0;padding-top:4px;">${buttonsHtml}</td></tr>` : ''}
-      </table>
-    </td>
-  </tr>
-</table>`;
-  }
-
-  if (data.template === 'minimal') {
-    return `<table cellpadding="0" cellspacing="0" border="0" style="${fontStack}color:${textMain};border-collapse:collapse;max-width:520px;">
-  <tr>
-    <td style="padding:4px 0;">
-      <div style="font-size:15px;font-weight:800;color:${textMain};letter-spacing:-0.01em;">${name}</div>
-      ${role || company ? `<div style="font-size:12px;color:${textMuted};margin-top:2px;">${[role, company].filter(Boolean).join(' &middot; ')}</div>` : ''}
-      ${contactParts.length ? `<div style="font-size:12px;color:${textMuted};margin-top:6px;">${contactParts.join(' &nbsp;|&nbsp; ')}</div>` : ''}
-      ${addressDisplay ? `<div style="font-size:11px;color:${textMuted};margin-top:3px;">${addressDisplay}</div>` : ''}
-      ${socialHtml}
-      ${buttonsHtml}
-    </td>
-  </tr>
-</table>`;
-  }
-
-  if (data.template === 'compact') {
-    return `<table cellpadding="0" cellspacing="0" border="0" style="${fontStack}color:${textMain};border-collapse:collapse;max-width:440px;">
-  <tr>
-    <td style="border-top:2px solid ${accent};padding-top:8px;">
-      <span style="font-size:14px;font-weight:800;color:${textMain};">${name}</span>${
-        company ? ` <span style="font-size:12px;color:${accent};font-weight:700;">&mdash; ${company}</span>` : ''
-      }
-      ${role ? `<div style="font-size:11px;color:${textMuted};margin-top:1px;">${role}</div>` : ''}
-      <div style="font-size:12px;color:${textMuted};margin-top:5px;">${contactParts.join(' &bull; ')}</div>
-      ${reviewHref ? `<div style="margin-top:7px;"><a href="${escapeHtml(reviewHref)}" target="_blank" rel="noopener" style="color:${accent};font-size:12px;font-weight:700;text-decoration:none;">&#9733; ${reviewLabel} &rarr;</a></div>` : ''}
-    </td>
-  </tr>
-</table>`;
-  }
-
-  if (data.template === 'modern') {
-    return `<table cellpadding="0" cellspacing="0" border="0" style="${fontStack}color:${textMain};border-collapse:collapse;max-width:540px;">
-  <tr>
-    <td style="border-left:4px solid ${accent};padding:2px 0 2px 14px;">
-      <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-        <tr>
-          ${avatarHtml ? `<td valign="top" style="padding-right:14px;">${avatarHtml}</td>` : ''}
-          <td valign="top">
-            <div style="font-size:16px;font-weight:800;color:${textMain};line-height:1.2;">${name}</div>
-            ${role || company ? `<div style="font-size:12px;font-weight:600;color:${accent};margin-top:2px;">${[role, company].filter(Boolean).join(' &middot; ')}</div>` : ''}
-            ${phoneDisplay && phoneHref ? `<div style="font-size:12px;color:${textMuted};margin-top:7px;"><strong>T.</strong> <a href="${escapeHtml(phoneHref)}" style="color:${textMuted};text-decoration:none;">${phoneDisplay}</a></div>` : ''}
-            ${emailDisplay && emailHref ? `<div style="font-size:12px;color:${textMuted};margin-top:2px;"><strong>E.</strong> <a href="${escapeHtml(emailHref)}" style="color:${textMuted};text-decoration:none;">${emailDisplay}</a></div>` : ''}
-            ${websiteDisplay && websiteHref ? `<div style="font-size:12px;color:${textMuted};margin-top:2px;"><strong>W.</strong> <a href="${escapeHtml(websiteHref)}" target="_blank" rel="noopener" style="color:${accent};text-decoration:none;font-weight:600;">${websiteDisplay}</a></div>` : ''}
-            ${addressDisplay ? `<div style="font-size:11px;color:${textMuted};margin-top:3px;">${addressDisplay}</div>` : ''}
-            ${socialHtml}
-          </td>
-        </tr>
-      </table>
-      ${buttonsHtml}
-    </td>
-  </tr>
-</table>`;
-  }
-
-  if (data.template === 'review_focus') {
-    return `<table cellpadding="0" cellspacing="0" border="0" style="${fontStack}color:${textMain};border-collapse:collapse;max-width:540px;">
-  <tr>
-    <td style="padding-bottom:10px;">
-      <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-        <tr>
-          ${avatarHtml ? `<td valign="middle" style="padding-right:14px;">${avatarHtml}</td>` : ''}
-          <td valign="middle">
-            <div style="font-size:16px;font-weight:800;color:${textMain};">${name}</div>
-            ${role || company ? `<div style="font-size:12px;color:${textMuted};margin-top:2px;">${[role, company].filter(Boolean).join(' &middot; ')}</div>` : ''}
-            ${contactParts.length ? `<div style="font-size:12px;color:${textMuted};margin-top:5px;">${contactParts.join(' &nbsp;|&nbsp; ')}</div>` : ''}
-            ${addressDisplay ? `<div style="font-size:11px;color:${textMuted};margin-top:2px;">${addressDisplay}</div>` : ''}
-            ${socialHtml}
-          </td>
-        </tr>
-      </table>
-    </td>
-  </tr>
-  ${
-    reviewHref || bookingHref
-      ? `<tr>
-    <td style="background-color:${cardBg};border:1px solid ${borderSubtle};border-radius:8px;padding:10px 14px;">
-      <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;">
-        <tr>
-          <td valign="middle" style="font-size:12px;color:${textMain};padding-right:12px;">
-            <span style="color:#F59E0B;font-size:13px;">&#9733;&#9733;&#9733;&#9733;&#9733;</span><br/>
-            <span style="font-weight:600;">Satisfait de notre service ?</span>
-          </td>
-          <td valign="middle" align="right" style="white-space:nowrap;">
-            ${
-              reviewHref
-                ? `<a href="${escapeHtml(reviewHref)}" target="_blank" rel="noopener" style="display:inline-block;background-color:${accent};color:#FFFFFF;font-size:12px;font-weight:700;text-decoration:none;padding:7px 14px;border-radius:6px;">${reviewLabel}</a>`
-                : bookingHref
-                  ? `<a href="${escapeHtml(bookingHref)}" target="_blank" rel="noopener" style="display:inline-block;background-color:${accent};color:#FFFFFF;font-size:12px;font-weight:700;text-decoration:none;padding:7px 14px;border-radius:6px;">${bookingLabel}</a>`
-                  : ''
-            }
-          </td>
-        </tr>
-      </table>
-    </td>
-  </tr>`
-      : ''
-  }
-</table>`;
-  }
-
-  // Default: classic
-  return `<table cellpadding="0" cellspacing="0" border="0" style="${fontStack}color:${textMain};border-collapse:collapse;max-width:540px;">
-  <tr>
-    ${
-      avatarHtml
-        ? `<td valign="top" style="padding-right:14px;border-right:2px solid ${accent};">${avatarHtml}</td><td valign="top" style="padding-left:14px;">`
-        : `<td valign="top" style="border-left:2px solid ${accent};padding-left:14px;">`
-    }
-      <div style="font-size:16px;font-weight:800;color:${textMain};line-height:1.2;">${name}</div>
-      ${role ? `<div style="font-size:12px;color:${textMuted};margin-top:2px;">${role}</div>` : ''}
-      ${company ? `<div style="font-size:12px;font-weight:700;color:${accent};margin-top:1px;">${company}</div>` : ''}
-      ${contactParts.length ? `<div style="font-size:12px;color:${textMuted};margin-top:8px;">${contactParts.join(' &nbsp;&middot;&nbsp; ')}</div>` : ''}
-      ${addressDisplay ? `<div style="font-size:11px;color:${textMuted};margin-top:3px;">${addressDisplay}</div>` : ''}
-      ${socialHtml}
-      ${buttonsHtml}
-    </td>
-  </tr>
-</table>`;
-}
-
-function buildPlainTextSignature(data: SignatureFormData): string {
-  const lines = [
-    data.fullName.trim(),
-    [data.jobTitle.trim(), data.company.trim()].filter(Boolean).join(' — '),
-    [data.phone.trim(), data.email.trim()].filter(Boolean).join(' | '),
-    data.website.trim(),
-    data.address.trim(),
-    data.reviewLink.trim() ? `Avis Google : ${data.reviewLink.trim()}` : '',
-    data.bookingLink.trim() ? `${data.bookingCtaLabel || 'RDV'} : ${data.bookingLink.trim()}` : '',
-  ].filter(Boolean);
-  return lines.join('\n');
-}
-
-function parseRawSignature(raw: string): Partial<SignatureFormData> {
-  const lines = raw
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean);
-  const emailMatch = raw.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
-  const phoneMatch = raw.match(/(?:\+?\d[\d\s().-]{7,}\d)/);
-  const urlMatch = raw.match(/https?:\/\/[^\s,;|]+|(?:www\.)[a-z0-9.-]+\.[a-z]{2,}[^\s,;|]*/i);
-  const patch: Partial<SignatureFormData> = {};
-  if (lines[0] && !/@/.test(lines[0])) patch.fullName = lines[0].slice(0, 80);
-  if (lines[1] && !/@/.test(lines[1]) && !/\d{6,}/.test(lines[1])) {
-    const parts = lines[1].split(/[|•—–-]/).map((p) => p.trim()).filter(Boolean);
-    if (parts[0]) patch.jobTitle = parts[0].slice(0, 80);
-    if (parts[1]) patch.company = parts[1].slice(0, 80);
-  }
-  if (emailMatch?.[0]) patch.email = emailMatch[0];
-  if (phoneMatch?.[0]) patch.phone = phoneMatch[0].trim();
-  if (urlMatch?.[0]) patch.website = /^https?:\/\//i.test(urlMatch[0]) ? urlMatch[0] : `https://${urlMatch[0]}`;
-  return patch;
 }
 
 export function EmailSignatureStudioView({
@@ -1069,39 +146,36 @@ export function EmailSignatureStudioView({
 
   const [data, setData] = useState<SignatureFormData>(() =>
     typeof window === 'undefined'
-      ? {
-          fullName: 'Marc Laurent',
-          jobTitle: 'Fondateur & Gérant',
-          company: businessName,
-          phone: '',
-          email: '',
-          website: '',
-          address: [address, city].filter(Boolean).join(', '),
-          tagline: '',
-          logoOrPhotoUrl: '',
-          companyLogoUrl: '',
-          bannerImageUrl: '',
-          accentColor: '#0E7A6E',
-          reviewLink: '',
-          reviewCtaLabel: 'Laisser un avis Google',
-          bookingLink: '',
-          bookingCtaLabel: 'Prendre rendez-vous',
-          linkedinUrl: '',
-          instagramUrl: '',
-          xUrl: '',
-          facebookUrl: '',
-          template: 'review_focus',
-        }
+      ? makeFallbackData(businessName, address, city)
       : readInitialData(businessName, address, city),
   );
 
+  // Real undo / redo stacks
+  const [past, setPast] = useState<SignatureFormData[]>([]);
+  const [future, setFuture] = useState<SignatureFormData[]>([]);
+
+  // Studio UI states
+  const [studioMode, setStudioMode] = useState<StudioViewMode>('edit');
   const [previewMode, setPreviewMode] = useState<PreviewMode>('light');
+  const [inspectorTab, setInspectorTab] = useState<InspectorTab>('content');
   const [guideClient, setGuideClient] = useState<GuideClient>('gmail');
+  const [templateScrollPct, setTemplateScrollPct] = useState(0);
+  const [addMenuOpen, setAddMenuOpen] = useState(false);
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const [shareMenuOpen, setShareMenuOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [rawImport, setRawImport] = useState('');
   const [copiedRich, setCopiedRich] = useState(false);
   const [copiedHtml, setCopiedHtml] = useState(false);
+  const [copiedPlain, setCopiedPlain] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+
+  const templatesScrollRef = useRef<HTMLDivElement>(null);
+  const rightScrollRef = useRef<HTMLDivElement>(null);
+  const sectionRefs = useRef<Partial<Record<'identity' | 'contact' | 'visuals' | 'cta' | 'socials', HTMLDivElement | null>>>({});
+  const addMenuRef = useRef<HTMLDivElement>(null);
+  const moreMenuRef = useRef<HTMLDivElement>(null);
+  const shareMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try {
@@ -1114,27 +188,143 @@ export function EmailSignatureStudioView({
     }
   }, [data]);
 
-  const exportHtml = useMemo(() => buildEmailSignatureHtml(data, false), [data]);
+  // Close popovers on outside click
+  useEffect(() => {
+    const onDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (addMenuRef.current && !addMenuRef.current.contains(target)) setAddMenuOpen(false);
+      if (moreMenuRef.current && !moreMenuRef.current.contains(target)) setMoreMenuOpen(false);
+      if (shareMenuRef.current && !shareMenuRef.current.contains(target)) setShareMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, []);
+
+  const commitChange = (updater: (prev: SignatureFormData) => SignatureFormData) => {
+    setData((prev) => {
+      const next = updater(prev);
+      setPast((h) => [...h.slice(-(MAX_HISTORY - 1)), prev]);
+      setFuture([]);
+      return next;
+    });
+  };
+
+  const updateField = <K extends keyof SignatureFormData>(key: K, value: SignatureFormData[K]) => {
+    commitChange((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const handleUndo = () => {
+    setPast((h) => {
+      if (!h.length) return h;
+      const previous = h[h.length - 1];
+      setFuture((f) => [data, ...f.slice(0, MAX_HISTORY - 1)]);
+      setData(previous);
+      return h.slice(0, -1);
+    });
+  };
+
+  const handleRedo = () => {
+    setFuture((f) => {
+      if (!f.length) return f;
+      const next = f[0];
+      setPast((h) => [...h.slice(-(MAX_HISTORY - 1)), data]);
+      setData(next);
+      return f.slice(1);
+    });
+  };
+
+  const toggleLayerVisibility = (key: SignatureLayerKey) => {
+    commitChange((prev) => ({
+      ...prev,
+      hiddenLayers: {
+        ...(prev.hiddenLayers || {}),
+        [key]: !prev.hiddenLayers?.[key],
+      },
+    }));
+  };
+
+  const ensureLayerVisibleAndFocus = (
+    key: SignatureLayerKey | null,
+    section: 'identity' | 'contact' | 'visuals' | 'cta' | 'socials',
+  ) => {
+    if (key && data.hiddenLayers?.[key]) {
+      commitChange((prev) => ({
+        ...prev,
+        hiddenLayers: { ...(prev.hiddenLayers || {}), [key]: false },
+      }));
+    }
+    setAddMenuOpen(false);
+    setInspectorTab('content');
+    window.setTimeout(() => {
+      sectionRefs.current[section]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  };
+
+  const effectiveData = useMemo<SignatureFormData>(() => {
+    const sample = TEMPLATE_SAMPLE_VISUALS[data.template] || {};
+    return {
+      ...data,
+      logoOrPhotoUrl: resolveAssetUrlForIframe(data.logoOrPhotoUrl || sample.avatar || ''),
+      companyLogoUrl: resolveAssetUrlForIframe(data.companyLogoUrl || sample.companyLogo || ''),
+      bannerImageUrl: resolveAssetUrlForIframe(data.bannerImageUrl || sample.banner || ''),
+    };
+  }, [data]);
+
+  const exportHtml = useMemo(() => buildEmailSignatureHtml(effectiveData, false), [effectiveData]);
   const previewInnerHtml = useMemo(
-    () => buildEmailSignatureHtml(data, previewMode === 'dark'),
-    [data, previewMode],
+    () => buildEmailSignatureHtml(effectiveData, previewMode === 'dark'),
+    [effectiveData, previewMode],
   );
+
+  const activeTemplateMeta = useMemo(
+    () => SIGNATURE_TEMPLATE_OPTIONS.find((t) => t.id === data.template) || SIGNATURE_TEMPLATE_OPTIONS[0],
+    [data.template],
+  );
+
+  const handleTemplatesScroll = () => {
+    const el = templatesScrollRef.current;
+    if (!el) return;
+    const max = el.scrollHeight - el.clientHeight;
+    setTemplateScrollPct(max > 0 ? Math.round((el.scrollTop / max) * 100) : 0);
+  };
+
+  const handleTemplateSliderChange = (pct: number) => {
+    const el = templatesScrollRef.current;
+    setTemplateScrollPct(pct);
+    if (!el) return;
+    const max = el.scrollHeight - el.clientHeight;
+    el.scrollTop = max > 0 ? (pct / 100) * max : 0;
+  };
+
+  const currentFontSize = Math.min(20, Math.max(11, Math.round(data.fontSize || 14)));
+
+  const firstName = useMemo(() => {
+    const cleaned = (data.fullName || '').trim().split(/\s+/)[0];
+    return cleaned || tr('LocalBoost', 'LocalBoost', 'LocalBoost');
+  }, [data.fullName, isFr, isEs]);
+
+  const activeVariants = TEMPLATE_VARIANTS[data.template] || [];
+  const activeVariantId =
+    activeVariants.find((v) => v.id === data.templateVariant)?.id || activeVariants[0]?.id || '';
+
+  const previewFontLinks = `<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/><link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet"/>`;
 
   const previewSrcDoc = useMemo(() => {
     const bg = previewMode === 'dark' ? '#0F172A' : '#FFFFFF';
-    const text = previewMode === 'dark' ? '#94A3B8' : '#64748B';
+    return `<!doctype html><html><head><meta charset="utf-8"/>${previewFontLinks}</head><body style="margin:0;padding:24px;background:${bg};display:flex;align-items:center;min-height:100vh;box-sizing:border-box;">${previewInnerHtml}</body></html>`;
+  }, [previewInnerHtml, previewMode]);
+
+  const inboxSrcDoc = useMemo(() => {
+    const bg = previewMode === 'dark' ? '#0F172A' : '#FFFFFF';
+    const text = previewMode === 'dark' ? '#CBD5E1' : '#334155';
     const rule = previewMode === 'dark' ? '#1E293B' : '#E2E8F0';
-    return `<!doctype html><html><head><meta charset="utf-8"/></head><body style="margin:0;padding:20px;background:${bg};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
-      <div style="font-size:12px;color:${text};margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid ${rule};">
-        ${escapeHtml(tr('Merci pour votre confiance, nous restons à votre disposition.', 'Thank you for your trust, we remain at your service.', 'Gracias por su confianza, quedamos a su disposición.'))}
-      </div>
-      ${previewInnerHtml}
+    return `<!doctype html><html><head><meta charset="utf-8"/>${previewFontLinks}</head><body style="margin:0;padding:22px 24px;background:${bg};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:${text};font-size:13px;line-height:1.55;">
+      <p style="margin:0 0 10px 0;">${escapeHtml(tr('Bonjour,', 'Hello,', 'Hola,'))}</p>
+      <p style="margin:0 0 16px 0;">${escapeHtml(tr('Comme convenu, vous trouverez ci-joint le récapitulatif de notre échange. N’hésitez pas à me répondre si vous avez la moindre question.', 'As discussed, please find attached the summary of our conversation. Feel free to reply if you have any questions.', 'Como acordamos, aquí tienes el resumen de nuestra conversación. No dudes en responder si tienes dudas.'))}</p>
+      <p style="margin:0 0 18px 0;">${escapeHtml(tr('Excellente journée,', 'Best regards,', 'Un saludo cordial,'))}</p>
+      <div style="border-top:1px solid ${rule};padding-top:18px;">${previewInnerHtml}</div>
     </body></html>`;
   }, [previewInnerHtml, previewMode, isFr, isEs]);
-
-  const updateField = <K extends keyof SignatureFormData>(key: K, value: SignatureFormData[K]) => {
-    setData((prev) => ({ ...prev, [key]: value }));
-  };
 
   const handleCopyRich = async () => {
     const plain = buildPlainTextSignature(data);
@@ -1159,7 +349,16 @@ export function EmailSignatureStudioView({
   const handleCopyHtml = async () => {
     await navigator.clipboard?.writeText(exportHtml).catch(() => {});
     setCopiedHtml(true);
+    setShareMenuOpen(false);
+    setMoreMenuOpen(false);
     window.setTimeout(() => setCopiedHtml(false), 1800);
+  };
+
+  const handleCopyPlain = async () => {
+    await navigator.clipboard?.writeText(buildPlainTextSignature(data)).catch(() => {});
+    setCopiedPlain(true);
+    setShareMenuOpen(false);
+    window.setTimeout(() => setCopiedPlain(false), 1800);
   };
 
   const handleDownloadHtml = () => {
@@ -1173,9 +372,25 @@ export function EmailSignatureStudioView({
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+    setShareMenuOpen(false);
+    setMoreMenuOpen(false);
   };
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleReset = () => {
+    let savedReviewLink = '';
+    try {
+      savedReviewLink = window.localStorage.getItem(REVIEW_LINK_KEY) || '';
+    } catch {
+      // ignore
+    }
+    commitChange(() => makeFallbackData(businessName, address, city, savedReviewLink));
+    setMoreMenuOpen(false);
+  };
+
+  const handleUploadFor = (
+    field: 'logoOrPhotoUrl' | 'companyLogoUrl' | 'bannerImageUrl',
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     setUploadError(null);
     const file = e.target.files?.[0];
     if (!file) return;
@@ -1184,55 +399,13 @@ export function EmailSignatureStudioView({
       return;
     }
     if (file.size > 300 * 1024) {
-      setUploadError(tr('Image trop lourde (max 300 Ko recommandé pour les e-mails).', 'Image too large (max 300 KB recommended).', 'Imagen demasiado grande (máx. 300 KB).'));
+      setUploadError(tr('Image trop lourde (max 300 Ko recommandé).', 'Image too large (max 300 KB).', 'Imagen demasiado grande (máx. 300 KB).'));
       return;
     }
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
-        updateField('logoOrPhotoUrl', reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleBannerUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setUploadError(null);
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!/^image\/(png|jpeg|jpg|webp|gif)$/i.test(file.type)) {
-      setUploadError(tr('Format non supporté (PNG, JPG, WebP ou GIF).', 'Unsupported format.', 'Formato no compatible.'));
-      return;
-    }
-    if (file.size > 300 * 1024) {
-      setUploadError(tr('Bannière trop lourde (max 300 Ko recommandé pour les e-mails).', 'Banner too large (max 300 KB recommended).', 'Banner demasiado grande (máx. 300 KB).'));
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        updateField('bannerImageUrl', reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleCompanyLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setUploadError(null);
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!/^image\/(png|jpeg|jpg|webp|gif)$/i.test(file.type)) {
-      setUploadError(tr('Format non supporté (PNG, JPG, WebP ou GIF).', 'Unsupported format.', 'Formato no compatible.'));
-      return;
-    }
-    if (file.size > 300 * 1024) {
-      setUploadError(tr('Logo trop lourd (max 300 Ko recommandé pour les e-mails).', 'Logo too large (max 300 KB recommended).', 'Logo demasiado grande (máx. 300 KB).'));
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        updateField('companyLogoUrl', reader.result);
+        updateField(field, reader.result);
       }
     };
     reader.readAsDataURL(file);
@@ -1241,64 +414,271 @@ export function EmailSignatureStudioView({
   const handleApplyImport = () => {
     if (!rawImport.trim()) return;
     const patch = parseRawSignature(rawImport);
-    setData((prev) => ({ ...prev, ...patch }));
+    commitChange((prev) => ({ ...prev, ...patch }));
     setImportOpen(false);
     setRawImport('');
   };
 
+  const layerItems: Array<{
+    key: SignatureLayerKey;
+    label: string;
+    section: 'identity' | 'contact' | 'visuals' | 'cta' | 'socials';
+    meta: string;
+  }> = [
+    {
+      key: 'avatar',
+      label: tr('Photo / Logo principal', 'Main photo / logo', 'Foto / Logo principal'),
+      section: 'visuals',
+      meta: data.logoOrPhotoUrl
+        ? tr('Personnalisé', 'Custom', 'Personalizado')
+        : TEMPLATE_SAMPLE_VISUALS[data.template]?.avatar
+          ? tr('Exemple inclus', 'Sample included', 'Ejemplo incluido')
+          : tr('Initiales', 'Initials', 'Iniciales'),
+    },
+    {
+      key: 'tagline',
+      label: tr('Accroche / statut', 'Tagline / status', 'Eslogan / estado'),
+      section: 'identity',
+      meta: data.tagline ? data.tagline : tr('Vide', 'Empty', 'Vacío'),
+    },
+    {
+      key: 'address',
+      label: tr('Adresse postale', 'Street address', 'Dirección'),
+      section: 'contact',
+      meta: data.address ? data.address : tr('Vide', 'Empty', 'Vacío'),
+    },
+    {
+      key: 'socials',
+      label: tr('Réseaux sociaux', 'Social links', 'Redes sociales'),
+      section: 'socials',
+      meta: `${[data.linkedinUrl, data.instagramUrl, data.xUrl, data.facebookUrl].filter(Boolean).length} / 4`,
+    },
+    {
+      key: 'reviewCta',
+      label: tr('Bouton Avis Google ★', 'Google Review button ★', 'Botón Reseña Google ★'),
+      section: 'cta',
+      meta: data.reviewLink ? tr('Actif', 'Active', 'Activo') : tr('Aucun lien', 'No link', 'Sin enlace'),
+    },
+    {
+      key: 'bookingCta',
+      label: tr('Bouton Rendez-vous / devis', 'Booking / quote CTA', 'Botón Cita / presupuesto'),
+      section: 'cta',
+      meta: data.bookingLink ? tr('Actif', 'Active', 'Activo') : tr('Aucun lien', 'No link', 'Sin enlace'),
+    },
+    {
+      key: 'companyLogo',
+      label: tr('Second logo entreprise', 'Secondary company logo', 'Logo secundario'),
+      section: 'visuals',
+      meta: tr('Duo Photo + Logo', 'Duo Photo + Logo', 'Dúo Foto + Logo'),
+    },
+    {
+      key: 'banner',
+      label: tr('Bannière 460 × 64', 'Banner 460 × 64', 'Banner 460 × 64'),
+      section: 'visuals',
+      meta: tr('Bandeau Studio', 'Studio Banner', 'Banner Estudio'),
+    },
+  ];
+
+  const inputCls =
+    'w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/70 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition-colors';
+
+  const labelCls = 'block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1';
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-medium text-teal-800 dark:border-teal-800/70 dark:bg-teal-950/50 dark:text-teal-300">
-            <Mail className="h-3.5 w-3.5" />
-            <span>{tr('100 % gratuit · Compatible Gmail, Outlook & Apple Mail', '100% Free · Gmail, Outlook & Apple Mail', '100% Gratis · Gmail, Outlook y Apple Mail')}</span>
+    <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm overflow-hidden flex flex-col">
+      {/* ── Top Studio Header Bar ── */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+        {/* Left: Brand & Title + unboxed save hint */}
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="h-8 w-8 rounded-lg bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426] flex items-center justify-center shrink-0">
+            <Mail className="h-4 w-4" />
           </div>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            {tr('Studio Signatures E-mail', 'Email Signature Studio', 'Estudio de Firmas de Correo')}
-          </h1>
-          <p className="mt-1 max-w-2xl text-sm text-slate-600 dark:text-slate-400">
-            {tr(
-              'Transformez chaque e-mail envoyé en levier d’avis Google Maps : choisissez un modèle, prévisualisez en mode clair/sombre/mobile et copiez la signature en un clic.',
-              'Turn every email sent into a Google review opportunity: pick a template, preview light/dark/mobile, and copy in one click.',
-              'Convierte cada correo enviado en una oportunidad de reseña Google: elige un modelo y copia en un clic.',
-            )}
-          </p>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <span className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                {tr(`Signature de ${firstName}`, `${firstName}’s Signature`, `Firma de ${firstName}`)}
+              </span>
+              <span className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                · {tr('Enregistrée dans ce navigateur', 'Saved in browser', 'Guardada localmente')}
+              </span>
+            </div>
+          </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setImportOpen((v) => !v)}
-          className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-800 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-        >
-          <Wand2 className="h-4 w-4 text-teal-600" />
-          <span>{tr('Importer une ancienne signature', 'Import existing signature', 'Importar firma existente')}</span>
-        </button>
+        {/* Center: Modifier / Aperçu Segmented Toggle */}
+        <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900 p-0.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setStudioMode('edit')}
+            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+              studioMode === 'edit'
+                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <Pencil className="h-3.5 w-3.5" />
+            <span>{tr('Modifier', 'Edit', 'Editar')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setStudioMode('preview')}
+            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+              studioMode === 'preview'
+                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <Eye className="h-3.5 w-3.5" />
+            <span>{tr('Aperçu', 'Preview', 'Vista previa')}</span>
+          </button>
+        </div>
+
+        {/* Right: Actions */}
+        <div className="flex items-center gap-2 shrink-0">
+          {/* Share / Export popover */}
+          <div className="relative" ref={shareMenuRef}>
+            <button
+              type="button"
+              onClick={() => setShareMenuOpen((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap transition-colors"
+            >
+              <Share2 className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{tr('Exporter', 'Export', 'Exportar')}</span>
+            </button>
+            {shareMenuOpen && (
+              <div className="absolute right-0 top-full mt-2 w-56 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1.5 shadow-lg z-30">
+                <button
+                  type="button"
+                  onClick={() => void handleCopyHtml()}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  <Code2 className="h-3.5 w-3.5 text-teal-600" />
+                  <span>{copiedHtml ? tr('HTML copié', 'HTML copied', 'HTML copiado') : tr('Copier le code HTML', 'Copy raw HTML', 'Copiar HTML')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadHtml}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  <Download className="h-3.5 w-3.5 text-teal-600" />
+                  <span>{tr('Télécharger en .HTML', 'Download .HTML file', 'Descargar .HTML')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleCopyPlain()}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  <Copy className="h-3.5 w-3.5 text-slate-500" />
+                  <span>{copiedPlain ? tr('Texte copié', 'Text copied', 'Texto copiado') : tr('Copier en texte brut', 'Copy plain text', 'Copiar texto')}</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Preview light/dark toggle */}
+          <button
+            type="button"
+            onClick={() => setPreviewMode((m) => (m === 'dark' ? 'light' : 'dark'))}
+            title={tr('Basculer aperçu clair / sombre', 'Toggle light / dark preview', 'Cambiar vista clara / oscura')}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+          >
+            {previewMode === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+          </button>
+
+          {/* More menu (...) */}
+          <div className="relative" ref={moreMenuRef}>
+            <button
+              type="button"
+              onClick={() => setMoreMenuOpen((v) => !v)}
+              title={tr('Plus d’options', 'More options', 'Más opciones')}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+            >
+              <MoreHorizontal className="h-4 w-4" />
+            </button>
+            {moreMenuOpen && (
+              <div className="absolute right-0 top-full mt-2 w-56 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1.5 shadow-lg z-30">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setImportOpen(true);
+                    setMoreMenuOpen(false);
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  <Wand2 className="h-3.5 w-3.5 text-teal-600" />
+                  <span>{tr('Importer une signature', 'Import existing signature', 'Importar firma')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStudioMode('preview');
+                    setMoreMenuOpen(false);
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  <Mail className="h-3.5 w-3.5 text-slate-500" />
+                  <span>{tr('Guides Gmail / Outlook / Apple', 'Gmail / Outlook / Apple guides', 'Guías de instalación')}</span>
+                </button>
+                <div className="my-1 border-t border-slate-200 dark:border-slate-800" />
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>{tr('Réinitialiser', 'Reset defaults', 'Restablecer')}</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Primary Copy Signature CTA */}
+          <button
+            type="button"
+            onClick={() => void handleCopyRich()}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#14213D] dark:bg-[#16B8A6] px-3.5 py-1.5 text-xs font-semibold text-white dark:text-[#0B1426] hover:bg-[#1E3159] dark:hover:bg-[#19ccb8] whitespace-nowrap transition-colors"
+          >
+            {copiedRich ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+            <span>
+              {copiedRich
+                ? tr('Copiée', 'Copied', 'Copiada')
+                : tr('Copier la signature', 'Copy signature', 'Copiar la firma')}
+            </span>
+          </button>
+        </div>
       </div>
 
-      {/* Quick Text Import Panel */}
+      {/* Inline Quick Import Drawer */}
       {importOpen && (
-        <div className="rounded-2xl border border-teal-200 bg-teal-50/60 p-4 dark:border-teal-800 dark:bg-teal-950/30 space-y-3">
-          <p className="text-xs font-semibold text-teal-900 dark:text-teal-200">
-            {tr(
-              'Collez le texte d’une signature existante pour pré-remplir nom, poste, téléphone, e-mail et site web :',
-              'Paste an existing signature text to auto-fill your details:',
-              'Pega una firma existente para rellenar tus datos:',
-            )}
-          </p>
+        <div className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 px-5 py-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-slate-900 dark:text-white">
+              {tr(
+                'Collez le texte d’une signature existante pour pré-remplir automatiquement vos coordonnées',
+                'Paste an existing signature text to auto-fill your details',
+                'Pega el texto de una firma existente para rellenar tus datos',
+              )}
+            </p>
+            <button
+              type="button"
+              onClick={() => setImportOpen(false)}
+              className="text-slate-500 hover:text-slate-800 dark:hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
           <textarea
-            rows={4}
+            rows={3}
             value={rawImport}
             onChange={(e) => setRawImport(e.target.value)}
             placeholder={'Marc Laurent\nDirecteur | Dupont Plomberie\n+33 6 12 34 56 78\nmarc@dupont-plomberie.fr\nhttps://dupont-plomberie.fr'}
-            className="w-full rounded-xl border border-teal-200 bg-white p-3 text-sm text-slate-900 dark:border-teal-800 dark:bg-slate-900 dark:text-white"
+            className={inputCls}
           />
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setImportOpen(false)}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200"
             >
               {tr('Annuler', 'Cancel', 'Cancelar')}
             </button>
@@ -1313,423 +693,929 @@ export function EmailSignatureStudioView({
         </div>
       )}
 
-      {/* Template Picker */}
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
-        {TEMPLATE_OPTIONS.map((tpl) => {
-          const active = data.template === tpl.id;
-          return (
-            <button
-              key={tpl.id}
-              type="button"
-              onClick={() => updateField('template', tpl.id)}
-              className={`rounded-xl border p-3 text-left transition ${
-                active
-                  ? 'border-teal-600 bg-teal-50 shadow-sm dark:border-teal-400 dark:bg-teal-950/50'
-                  : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900'
-              }`}
-            >
-              <div className="flex items-center justify-between gap-1">
-                <span className="text-xs font-bold text-slate-900 dark:text-white">
-                  {tpl.labels[lang]}
-                </span>
-                {active && <Check className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400 shrink-0" />}
-              </div>
-              <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{tpl.desc[lang]}</p>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Main Split: Form + Live Sandboxed Preview */}
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
-        {/* Form */}
-        <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 xl:col-span-2">
-          <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-            {tr('Vos informations & boutons', 'Your details & buttons', 'Tus datos y botones')}
-          </h2>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {/* ── Reversed 3-Column Studio Body ── */}
+      {/* Desktop order: [LEFT: Modèle + Couleur + Police] | [CENTER: Canvas] | [RIGHT: Contenu / Calques] */}
+      <div className="flex flex-col lg:flex-row lg:items-stretch min-h-[640px]">
+        {/* ══ LEFT COLUMN: Style Picker (Modèle · Couleur · Police · Boîte de réception) ══ */}
+        <aside className="lg:w-[272px] shrink-0 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-4 flex flex-col justify-between gap-5">
+          <div className="space-y-5">
+            {/* Modèle — Scrollable grid with visible scrollbar + range slider */}
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
-                {tr('Nom complet', 'Full name', 'Nombre')}
-              </label>
-              <input
-                type="text"
-                value={data.fullName}
-                onChange={(e) => updateField('fullName', e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
-                {tr('Poste / fonction', 'Job title', 'Cargo')}
-              </label>
-              <input
-                type="text"
-                value={data.jobTitle}
-                onChange={(e) => updateField('jobTitle', e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
-                {tr('Entreprise', 'Company', 'Empresa')}
-              </label>
-              <input
-                type="text"
-                value={data.company}
-                onChange={(e) => updateField('company', e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
-                {tr('Téléphone', 'Phone', 'Teléfono')}
-              </label>
-              <input
-                type="tel"
-                value={data.phone}
-                onChange={(e) => updateField('phone', e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">E-mail</label>
-              <input
-                type="email"
-                value={data.email}
-                onChange={(e) => updateField('email', e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
-                {tr('Site web', 'Website', 'Sitio web')}
-              </label>
-              <input
-                type="url"
-                value={data.website}
-                onChange={(e) => updateField('website', e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
-              {tr('Adresse', 'Address', 'Dirección')}
-            </label>
-            <input
-              type="text"
-              value={data.address}
-              onChange={(e) => updateField('address', e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
-              {tr('Accroche / statut (optionnel — remplace le titre au-dessus du nom)', 'Tagline / status (optional — shown above name)', 'Eslogan / estado (opcional)')}
-            </label>
-            <input
-              type="text"
-              value={data.tagline}
-              onChange={(e) => updateField('tagline', e.target.value)}
-              placeholder={tr('Ex. Disponible pour de nouveaux projets', 'e.g. Available for new projects', 'Ej. Disponible para nuevos proyectos')}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-            />
-          </div>
-
-          {/* Photo / Logo */}
-          <div className="space-y-1.5">
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
-              {tr('Photo ou logo (URL HTTPS recommandée pour Gmail)', 'Photo or logo (HTTPS URL recommended)', 'Foto o logo')}
-            </label>
-            <div className="flex gap-2">
-              <input
-                type="url"
-                value={data.logoOrPhotoUrl}
-                onChange={(e) => updateField('logoOrPhotoUrl', e.target.value)}
-                placeholder="https://votresite.com/logo.png"
-                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-              />
-              <label className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                <Upload className="h-3.5 w-3.5" />
-                <span>{tr('Importer', 'Upload', 'Subir')}</span>
-                <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={handleImageUpload} className="hidden" />
-              </label>
-            </div>
-            {uploadError && <p className="text-[11px] text-rose-600 dark:text-rose-400">{uploadError}</p>}
-          </div>
-
-          {/* Optional Company Logo (for Duo Photo + Logo) */}
-          <div className="space-y-1.5">
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
-              {tr('Second logo entreprise (optionnel — modèle Duo Photo + Logo)', 'Secondary company logo (optional — Duo Photo + Logo)', 'Logo secundario empresa (opcional)')}
-            </label>
-            <div className="flex gap-2">
-              <input
-                type="url"
-                value={data.companyLogoUrl || ''}
-                onChange={(e) => updateField('companyLogoUrl', e.target.value)}
-                placeholder="https://votresite.com/logo-horizontal.png"
-                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-              />
-              <label className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                <Upload className="h-3.5 w-3.5" />
-                <span>{tr('Importer', 'Upload', 'Subir')}</span>
-                <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={handleCompanyLogoUpload} className="hidden" />
-              </label>
-            </div>
-          </div>
-
-          {/* Optional Banner (for Bandeau Studio) */}
-          <div className="space-y-1.5">
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
-              {tr('Bannière 460×64 (optionnelle — modèle Bandeau Studio)', 'Banner image 460×64 (optional — Studio Banner)', 'Imagen banner 460×64 (opcional)')}
-            </label>
-            <div className="flex gap-2">
-              <input
-                type="url"
-                value={data.bannerImageUrl || ''}
-                onChange={(e) => updateField('bannerImageUrl', e.target.value)}
-                placeholder="https://votresite.com/banniere.jpg"
-                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-              />
-              <label className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                <Upload className="h-3.5 w-3.5" />
-                <span>{tr('Importer', 'Upload', 'Subir')}</span>
-                <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={handleBannerUpload} className="hidden" />
-              </label>
-            </div>
-          </div>
-
-          {/* Color Palette */}
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">
-              {tr('Couleur principale', 'Brand color', 'Color de marca')}
-            </label>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {ACCENT_PRESETS.map((preset) => (
-                <button
-                  key={preset.color}
-                  type="button"
-                  onClick={() => updateField('accentColor', preset.color)}
-                  className={`rounded-lg border px-2 py-1 text-[11px] font-medium transition ${
-                    data.accentColor.toLowerCase() === preset.color.toLowerCase()
-                      ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-900'
-                      : 'border-slate-200 text-slate-700 dark:border-slate-700 dark:text-slate-300'
-                  }`}
-                >
-                  {preset.label}
-                </button>
-              ))}
-              <input
-                type="color"
-                value={sanitizeHexColor(data.accentColor)}
-                onChange={(e) => updateField('accentColor', e.target.value)}
-                aria-label="Couleur personnalisée"
-                className="h-7 w-9 cursor-pointer rounded border border-slate-200 bg-white dark:border-slate-700"
-              />
-            </div>
-          </div>
-
-          {/* Google Review & Booking CTAs */}
-          <div className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5 dark:border-emerald-900/70 dark:bg-emerald-950/20">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-900 dark:text-emerald-200">
-              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
-              <span>{tr('Levier SEO local : Avis Google & RDV', 'Local SEO Boost: Google Review & Booking', 'Botones Avisos Google y Citas')}</span>
-            </div>
-            <input
-              type="url"
-              value={data.reviewLink}
-              onChange={(e) => updateField('reviewLink', e.target.value)}
-              placeholder="https://g.page/r/VOTRE-LIEN/review"
-              className="w-full rounded-lg border border-emerald-200 bg-white px-3 py-1.5 text-xs text-slate-900 dark:border-emerald-800 dark:bg-slate-900 dark:text-white"
-            />
-            <input
-              type="text"
-              value={data.reviewCtaLabel}
-              onChange={(e) => updateField('reviewCtaLabel', e.target.value)}
-              placeholder={tr('Texte du bouton avis', 'Review button text', 'Texto del botón')}
-              className="w-full rounded-lg border border-emerald-200 bg-white px-3 py-1.5 text-xs text-slate-900 dark:border-emerald-800 dark:bg-slate-900 dark:text-white"
-            />
-            <input
-              type="url"
-              value={data.bookingLink}
-              onChange={(e) => updateField('bookingLink', e.target.value)}
-              placeholder={tr('Lien devis / prise de rendez-vous (optionnel)', 'Booking / quote link (optional)', 'Enlace de cita / presupuesto')}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-            />
-          </div>
-
-          {/* Socials */}
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <input
-              type="url"
-              value={data.linkedinUrl}
-              onChange={(e) => updateField('linkedinUrl', e.target.value)}
-              placeholder="LinkedIn URL"
-              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-            />
-            <input
-              type="url"
-              value={data.instagramUrl}
-              onChange={(e) => updateField('instagramUrl', e.target.value)}
-              placeholder="Instagram URL"
-              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-            />
-            <input
-              type="url"
-              value={data.xUrl}
-              onChange={(e) => updateField('xUrl', e.target.value)}
-              placeholder="X (Twitter) URL"
-              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-            />
-            <input
-              type="url"
-              value={data.facebookUrl}
-              onChange={(e) => updateField('facebookUrl', e.target.value)}
-              placeholder="Facebook URL"
-              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-            />
-          </div>
-        </div>
-
-        {/* Live Preview + Export + Install Guide */}
-        <div className="space-y-4 xl:col-span-3">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-teal-600" />
-                <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-                  {tr('Aperçu réel', 'Live email preview', 'Vista previa real')}
+              <div className="flex items-center justify-between mb-2.5">
+                <h2 className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                  {tr('Modèle', 'Template', 'Plantilla')}
                 </h2>
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+                  {SIGNATURE_TEMPLATE_OPTIONS.length} {tr('modèles', 'templates', 'plantillas')}
+                </span>
               </div>
 
-              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs dark:border-slate-700 dark:bg-slate-800">
-                {[
-                  { id: 'light' as const, label: tr('Clair', 'Light', 'Claro'), icon: Sun },
-                  { id: 'dark' as const, label: tr('Sombre', 'Dark', 'Oscuro'), icon: Moon },
-                  { id: 'mobile' as const, label: 'Mobile', icon: Smartphone },
-                ].map((m) => {
-                  const Icon = m.icon;
-                  const active = previewMode === m.id;
+              <div
+                ref={templatesScrollRef}
+                onScroll={handleTemplatesScroll}
+                className="lb-scroll-panel max-h-[304px] overflow-y-scroll pr-1.5"
+              >
+                <div className="grid grid-cols-2 gap-2">
+                  {SIGNATURE_TEMPLATE_OPTIONS.map((tpl) => {
+                    const active = data.template === tpl.id;
+                    return (
+                      <button
+                        key={tpl.id}
+                        type="button"
+                        onClick={() => {
+                          const defaultVariant = TEMPLATE_VARIANTS[tpl.id as SignatureTemplateId]?.[0]?.id || '';
+                          commitChange((prev) => ({
+                            ...prev,
+                            template: tpl.id as SignatureTemplateId,
+                            templateVariant: defaultVariant,
+                          }));
+                        }}
+                        className={`group rounded-xl border p-2 text-left transition-all ${
+                          active
+                            ? 'border-slate-900 dark:border-teal-400 bg-slate-50/70 dark:bg-teal-950/30 ring-1 ring-slate-900/10 dark:ring-teal-400/20'
+                            : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 hover:border-slate-300 dark:hover:border-slate-700'
+                        }`}
+                      >
+                        <div className="rounded-lg bg-slate-50 dark:bg-slate-950/70 border border-slate-100 dark:border-slate-800/80 mb-1.5 overflow-hidden">
+                          <SignatureTemplateThumb templateId={tpl.id} accent={sanitizeHexColor(data.accentColor)} />
+                        </div>
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-[11px] font-semibold text-slate-900 dark:text-slate-100 truncate">
+                            {tpl.labels[lang]}
+                          </span>
+                          {active && <Check className="h-3 w-3 shrink-0 text-teal-700 dark:text-teal-400" />}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Interactive scroll slider for quickly browsing all templates */}
+              <div className="mt-2.5 flex items-center gap-2">
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={templateScrollPct}
+                  onChange={(e) => handleTemplateSliderChange(Number(e.target.value))}
+                  aria-label={tr('Parcourir les modèles', 'Browse templates', 'Explorar plantillas')}
+                  className="lb-slider w-full"
+                />
+                <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 tabular-nums w-7 text-right shrink-0">
+                  {templateScrollPct}%
+                </span>
+              </div>
+
+              {/* Compact variant switcher for shape/typography templates */}
+              {activeVariants.length > 0 && (
+                <div className="mt-3 space-y-1.5">
+                  <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    {tr('Style du modèle', 'Template style', 'Estilo de plantilla')}
+                  </span>
+                  <div className="flex flex-wrap gap-1">
+                    {activeVariants.map((variant) => {
+                      const selected = activeVariantId === variant.id;
+                      return (
+                        <button
+                          key={variant.id}
+                          type="button"
+                          onClick={() => updateField('templateVariant', variant.id)}
+                          className={`rounded-lg border px-2 py-1 text-[11px] font-semibold transition-colors ${
+                            selected
+                              ? 'border-[#14213D] dark:border-[#16B8A6] bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]'
+                              : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-teal-500'
+                          }`}
+                        >
+                          {variant.labels[lang]}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="border-t border-slate-100 dark:border-slate-800" />
+
+            {/* Couleur */}
+            <div>
+              <h2 className="text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2.5">
+                {tr('Couleur', 'Color', 'Color')}
+              </h2>
+              <div className="flex flex-wrap items-center gap-2">
+                {ACCENT_PRESETS.map((preset) => {
+                  const selected = data.accentColor.toLowerCase() === preset.color.toLowerCase();
                   return (
                     <button
-                      key={m.id}
+                      key={preset.color}
                       type="button"
-                      onClick={() => setPreviewMode(m.id)}
-                      className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-medium transition ${
-                        active
-                          ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
-                          : 'text-slate-600 dark:text-slate-400'
+                      title={preset.label}
+                      aria-label={preset.label}
+                      onClick={() => updateField('accentColor', preset.color)}
+                      style={{ backgroundColor: preset.color }}
+                      className={`h-7 w-7 rounded-full flex items-center justify-center transition-transform hover:scale-105 ${
+                        selected ? 'ring-2 ring-offset-2 ring-slate-900 dark:ring-white dark:ring-offset-slate-950' : ''
                       }`}
                     >
-                      <Icon className="h-3 w-3" />
-                      <span>{m.label}</span>
+                      {selected && <Check className="h-3.5 w-3.5 text-white drop-shadow-sm" />}
                     </button>
                   );
                 })}
+                <label
+                  title={tr('Couleur personnalisée', 'Custom color', 'Color personalizado')}
+                  className="relative h-7 w-7 rounded-full border border-dashed border-slate-400 dark:border-slate-600 flex items-center justify-center cursor-pointer hover:border-teal-600 transition-colors overflow-hidden"
+                >
+                  <Plus className="h-3.5 w-3.5 text-slate-500 dark:text-slate-300" />
+                  <input
+                    type="color"
+                    value={sanitizeHexColor(data.accentColor)}
+                    onChange={(e) => updateField('accentColor', e.target.value)}
+                    aria-label={tr('Couleur personnalisée', 'Custom color', 'Color personalizado')}
+                    className="absolute inset-0 opacity-0 cursor-pointer"
+                  />
+                </label>
               </div>
             </div>
 
-            <div className="flex justify-center rounded-xl border border-slate-200 bg-slate-100 p-3 dark:border-slate-700 dark:bg-slate-950">
-              <iframe
-                title="Aperçu signature e-mail"
-                sandbox=""
-                srcDoc={previewSrcDoc}
-                className={`h-[260px] rounded-lg border border-slate-200 bg-white transition-all dark:border-slate-800 ${
-                  previewMode === 'mobile' ? 'w-[360px] max-w-full' : 'w-full'
-                }`}
-              />
-            </div>
+            <div className="border-t border-slate-100 dark:border-slate-800" />
 
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => void handleCopyRich()}
-                className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700"
-              >
-                {copiedRich ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                <span>
-                  {copiedRich
-                    ? tr('Signature copiée — collez-la !', 'Copied — paste now!', '¡Copiada!')
-                    : tr('Copier pour Gmail / Outlook / Apple Mail', 'Copy for Gmail / Outlook / Apple Mail', 'Copiar para Gmail / Outlook / Apple Mail')}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleCopyHtml()}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-              >
-                {copiedHtml ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Code2 className="h-3.5 w-3.5" />}
-                <span>{copiedHtml ? tr('HTML copié', 'HTML copied', 'HTML copiado') : tr('Copier le HTML', 'Copy HTML', 'Copiar HTML')}</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleDownloadHtml}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span>.HTML</span>
-              </button>
-            </div>
-          </div>
+            {/* Police — Dropdown + Gras / Italique / Souligné + Taille */}
+            <div className="space-y-2.5">
+              <h2 className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                {tr('Police et style', 'Font & style', 'Fuente y estilo')}
+              </h2>
 
-          {/* 3-line install guide */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                {tr('Installer votre signature en 30 secondes', 'Install in 30 seconds', 'Instalar en 30 segundos')}
-              </h3>
-              <div className="flex gap-1.5">
-                {(['gmail', 'outlook', 'apple'] as GuideClient[]).map((cl) => (
+              <div className="relative">
+                <select
+                  value={data.fontFamily || 'arial'}
+                  onChange={(e) => updateField('fontFamily', e.target.value as SignatureFontId)}
+                  aria-label={tr('Choisir la police', 'Choose font', 'Elegir fuente')}
+                  style={{
+                    fontFamily:
+                      EMAIL_FONT_OPTIONS.find((f) => f.id === data.fontFamily)?.previewCss ||
+                      EMAIL_FONT_OPTIONS[0].previewCss,
+                  }}
+                  className="w-full appearance-none rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900 pl-3 pr-8 py-2 text-xs font-medium text-slate-900 dark:text-slate-100 focus:border-teal-600 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition-colors cursor-pointer"
+                >
+                  {EMAIL_FONT_OPTIONS.map((font) => (
+                    <option
+                      key={font.id}
+                      value={font.id}
+                      style={{ fontFamily: font.previewCss }}
+                    >
+                      {font.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
+              </div>
+
+              <div className="flex items-center justify-between gap-1.5">
+                {/* Style toggles: Bold · Italic · Underline */}
+                <div className="inline-flex items-center gap-1">
                   <button
-                    key={cl}
                     type="button"
-                    onClick={() => setGuideClient(cl)}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                      guideClient === cl
-                        ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                        : 'border border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300'
+                    aria-pressed={Boolean(data.fontBold)}
+                    title={tr('Gras', 'Bold', 'Negrita')}
+                    onClick={() => updateField('fontBold', !data.fontBold)}
+                    className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${
+                      data.fontBold
+                        ? 'border-[#14213D] dark:border-[#16B8A6] bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]'
+                        : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
-                    {cl === 'gmail' ? 'Gmail' : cl === 'outlook' ? 'Outlook' : 'Apple Mail'}
+                    <Bold className="h-3.5 w-3.5" />
                   </button>
-                ))}
+                  <button
+                    type="button"
+                    aria-pressed={Boolean(data.fontItalic)}
+                    title={tr('Italique', 'Italic', 'Cursiva')}
+                    onClick={() => updateField('fontItalic', !data.fontItalic)}
+                    className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${
+                      data.fontItalic
+                        ? 'border-[#14213D] dark:border-[#16B8A6] bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]'
+                        : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <Italic className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={Boolean(data.fontUnderline)}
+                    title={tr('Souligné', 'Underline', 'Subrayado')}
+                    onClick={() => updateField('fontUnderline', !data.fontUnderline)}
+                    className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${
+                      data.fontUnderline
+                        ? 'border-[#14213D] dark:border-[#16B8A6] bg-[#14213D] dark:bg-[#16B8A6] text-white dark:text-[#0B1426]'
+                        : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <Underline className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+
+                {/* Text size stepper */}
+                <div
+                  className="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden"
+                  role="group"
+                  aria-label={tr('Taille du texte', 'Text size', 'Tamaño de texto')}
+                >
+                  <button
+                    type="button"
+                    disabled={currentFontSize <= 11}
+                    title={tr('Réduire la taille', 'Decrease size', 'Reducir tamaño')}
+                    onClick={() => updateField('fontSize', Math.max(11, currentFontSize - 1))}
+                    className="inline-flex h-8 w-7 items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 transition-colors"
+                  >
+                    <Minus className="h-3 w-3" />
+                  </button>
+                  <span className="min-w-[38px] text-center text-[11px] font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                    {currentFontSize}px
+                  </span>
+                  <button
+                    type="button"
+                    disabled={currentFontSize >= 20}
+                    title={tr('Augmenter la taille', 'Increase size', 'Aumentar tamaño')}
+                    onClick={() => updateField('fontSize', Math.min(20, currentFontSize + 1))}
+                    className="inline-flex h-8 w-7 items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 transition-colors"
+                  >
+                    <Plus className="h-3 w-3" />
+                  </button>
+                </div>
               </div>
             </div>
+          </div>
 
-            {guideClient === 'gmail' && (
-              <ol className="list-decimal space-y-1 pl-5 text-xs text-slate-600 dark:text-slate-400">
-                <li>{tr('Cliquez sur « Copier pour Gmail / Outlook / Apple Mail ».', 'Click "Copy for Gmail / Outlook / Apple Mail".', 'Pulsa Copiar.')}</li>
-                <li>{tr('Dans Gmail → Paramètres → Voir tous les paramètres → Général → Signature → Créer.', 'In Gmail → Settings → See all settings → Signature → Create new.', 'En Gmail → Configuración → Firma.')}</li>
-                <li>{tr('Collez (Ctrl+V / Cmd+V), choisissez-la par défaut et enregistrez en bas de page.', 'Paste (Ctrl+V / Cmd+V), set as default, and Save Changes.', 'Pega y guarda los cambios.')}</li>
-              </ol>
-            )}
-            {guideClient === 'outlook' && (
-              <ol className="list-decimal space-y-1 pl-5 text-xs text-slate-600 dark:text-slate-400">
-                <li>{tr('Cliquez sur « Copier pour Gmail / Outlook / Apple Mail ».', 'Click "Copy for Gmail / Outlook / Apple Mail".', 'Pulsa Copiar.')}</li>
-                <li>{tr('Dans Outlook → Paramètres → Courrier → Composer et répondre → Signature électronique.', 'In Outlook → Settings → Mail → Compose and reply → Email signature.', 'En Outlook → Configuración → Correo → Firma.')}</li>
-                <li>{tr('Collez la signature, sélectionnez-la pour les nouveaux messages et cliquez sur Enregistrer.', 'Paste the signature, select it for new emails, and Save.', 'Pega y guarda.')}</li>
-              </ol>
-            )}
-            {guideClient === 'apple' && (
-              <ol className="list-decimal space-y-1 pl-5 text-xs text-slate-600 dark:text-slate-400">
-                <li>{tr('Cliquez sur « Copier pour Gmail / Outlook / Apple Mail ».', 'Click "Copy for Gmail / Outlook / Apple Mail".', 'Pulsa Copiar.')}</li>
-                <li>{tr('Sur Mac : Mail → Réglages → Signatures → + puis décochez « Toujours utiliser la police par défaut ».', 'On Mac: Mail → Settings → Signatures → + and uncheck "Always match my default message font".', 'En Mac: Mail → Ajustes → Firmas.')}</li>
-                <li>{tr('Collez la signature (Cmd+V) et fermez la fenêtre (sur iPhone : Réglages → Mail → Signature).', 'Paste (Cmd+V) and close (on iPhone: Settings → Mail → Signature).', 'Pega y cierra.')}</li>
-              </ol>
+          {/* Bottom Inbox Preview Trigger */}
+          <button
+            type="button"
+            onClick={() => setStudioMode(studioMode === 'preview' ? 'edit' : 'preview')}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900 px-3 py-2.5 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          >
+            <Eye className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
+            <span>
+              {studioMode === 'preview'
+                ? tr('Revenir à l’éditeur', 'Back to editor', 'Volver al editor')
+                : tr('La voir dans une boîte de réception', 'Preview in inbox', 'Ver en bandeja de entrada')}
+            </span>
+          </button>
+        </aside>
+
+        {/* ══ CENTER COLUMN: Interactive Canvas ══ */}
+        <section className="flex-1 min-w-0 bg-[#F2F1EE] dark:bg-[#0B0F17] p-4 sm:p-6 flex flex-col justify-between gap-5">
+          {/* Floating Toolbar: Undo · Redo · + Ajouter */}
+          <div className="flex items-center justify-center">
+            <div className="inline-flex items-center gap-1 rounded-full border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 shadow-sm">
+              <button
+                type="button"
+                onClick={handleUndo}
+                disabled={past.length === 0}
+                title={tr('Annuler', 'Undo', 'Deshacer')}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 disabled:hover:bg-transparent transition-colors"
+              >
+                <Undo2 className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={handleRedo}
+                disabled={future.length === 0}
+                title={tr('Rétablir', 'Redo', 'Rehacer')}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 disabled:hover:bg-transparent transition-colors"
+              >
+                <Redo2 className="h-4 w-4" />
+              </button>
+
+              <div className="h-5 w-px bg-slate-200 dark:bg-slate-700 mx-0.5" />
+
+              <div className="relative" ref={addMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => setAddMenuOpen((v) => !v)}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-teal-600 hover:bg-teal-700 px-3.5 py-1.5 text-xs font-semibold text-white whitespace-nowrap transition-colors"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>{tr('Ajouter', 'Add', 'Añadir')}</span>
+                </button>
+                {addMenuOpen && (
+                  <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-60 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1.5 shadow-lg z-30">
+                    {[
+                      { label: tr('Bouton Avis Google ★', 'Google Review CTA ★', 'Botón Reseña Google ★'), layer: 'reviewCta' as SignatureLayerKey, section: 'cta' as const },
+                      { label: tr('Bouton Rendez-vous', 'Booking link', 'Enlace de cita'), layer: 'bookingCta' as SignatureLayerKey, section: 'cta' as const },
+                      { label: tr('Photo ou logo', 'Photo or logo', 'Foto o logo'), layer: 'avatar' as SignatureLayerKey, section: 'visuals' as const },
+                      { label: tr('Second logo entreprise', 'Secondary logo', 'Logo secundario'), layer: 'companyLogo' as SignatureLayerKey, section: 'visuals' as const },
+                      { label: tr('Bannière 460 × 64', 'Banner 460 × 64', 'Banner 460 × 64'), layer: 'banner' as SignatureLayerKey, section: 'visuals' as const },
+                      { label: tr('Accroche / statut', 'Tagline / status', 'Eslogan / estado'), layer: 'tagline' as SignatureLayerKey, section: 'identity' as const },
+                      { label: tr('Réseaux sociaux', 'Social links', 'Redes sociales'), layer: 'socials' as SignatureLayerKey, section: 'socials' as const },
+                      { label: tr('Adresse postale', 'Street address', 'Dirección'), layer: 'address' as SignatureLayerKey, section: 'contact' as const },
+                    ].map((item) => (
+                      <button
+                        key={item.layer}
+                        type="button"
+                        onClick={() => ensureLayerVisibleAndFocus(item.layer, item.section)}
+                        className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      >
+                        <span>{item.label}</span>
+                        {data.hiddenLayers?.[item.layer] ? (
+                          <span className="text-[11px] text-teal-600">{tr('Afficher', 'Show', 'Mostrar')}</span>
+                        ) : (
+                          <span className="text-[11px] text-slate-400">{tr('Éditer', 'Edit', 'Editar')}</span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Main Signature Preview Surface */}
+          <div className="flex-1 flex flex-col items-center justify-center gap-5">
+            {studioMode === 'edit' ? (
+              <div
+                className={`rounded-2xl border shadow-sm overflow-hidden transition-all ${
+                  previewMode === 'mobile' ? 'w-[360px] max-w-full' : 'w-full max-w-[600px]'
+                } ${
+                  previewMode === 'dark'
+                    ? 'bg-slate-900 border-slate-700'
+                    : 'bg-white border-slate-200/90'
+                }`}
+              >
+                <iframe
+                  title={tr('Aperçu signature e-mail', 'Email signature preview', 'Vista previa de firma')}
+                  sandbox=""
+                  srcDoc={previewSrcDoc}
+                  className="w-full h-[340px] border-0 block"
+                />
+              </div>
+            ) : (
+              <div className="w-full max-w-[640px] space-y-4">
+                {/* Realistic Inbox Frame */}
+                <div
+                  className={`rounded-2xl border shadow-sm overflow-hidden transition-all ${
+                    previewMode === 'mobile' ? 'w-[360px] max-w-full mx-auto' : 'w-full'
+                  } ${
+                    previewMode === 'dark'
+                      ? 'bg-slate-900 border-slate-700'
+                      : 'bg-white border-slate-200'
+                  }`}
+                >
+                  <div className={`px-5 py-3 border-b text-xs space-y-1 ${
+                    previewMode === 'dark'
+                      ? 'border-slate-800 bg-slate-950/60 text-slate-300'
+                      : 'border-slate-100 bg-slate-50/80 text-slate-600'
+                  }`}>
+                    <div className="font-semibold text-sm text-slate-900 dark:text-white">
+                      {tr('Récapitulatif de notre échange', 'Follow-up from our conversation', 'Resumen de nuestra llamada')}
+                    </div>
+                    <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-[11px]">
+                      <span>
+                        <strong>{tr('De :', 'From:', 'De:')}</strong> {data.fullName || 'LocalBoost'} &lt;{data.email || 'contact@exemple.fr'}&gt;
+                      </span>
+                      <span>
+                        <strong>{tr('À :', 'To:', 'Para:')}</strong> client@entreprise.fr
+                      </span>
+                    </div>
+                  </div>
+                  <iframe
+                    title={tr('Aperçu dans la boîte de réception', 'Inbox preview', 'Vista en bandeja')}
+                    sandbox=""
+                    srcDoc={inboxSrcDoc}
+                    className="w-full h-[390px] border-0 block"
+                  />
+                </div>
+
+                {/* Compact 3-Step Install Guide */}
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-xs font-bold text-slate-900 dark:text-white">
+                      {tr('Installer votre signature en 30 secondes', 'Install in 30 seconds', 'Instalar en 30 segundos')}
+                    </h3>
+                    <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-0.5 text-[11px]">
+                      {(['gmail', 'outlook', 'apple'] as GuideClient[]).map((cl) => (
+                        <button
+                          key={cl}
+                          type="button"
+                          onClick={() => setGuideClient(cl)}
+                          className={`rounded-md px-2.5 py-1 font-semibold transition-colors ${
+                            guideClient === cl
+                              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                              : 'text-slate-600 dark:text-slate-400'
+                          }`}
+                        >
+                          {cl === 'gmail' ? 'Gmail' : cl === 'outlook' ? 'Outlook' : 'Apple Mail'}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  {guideClient === 'gmail' && (
+                    <ol className="list-decimal space-y-1 pl-4 text-xs text-slate-600 dark:text-slate-400">
+                      <li>{tr('Cliquez sur « Copier la signature » en haut à droite.', 'Click "Copy signature" at top right.', 'Pulsa Copiar la firma.')}</li>
+                      <li>{tr('Dans Gmail → Paramètres → Voir tous les paramètres → Général → Signature.', 'In Gmail → Settings → See all settings → Signature.', 'En Gmail → Configuración → Firma.')}</li>
+                      <li>{tr('Collez (Ctrl+V / Cmd+V), choisissez-la par défaut et enregistrez.', 'Paste (Ctrl+V / Cmd+V), set as default, and save.', 'Pega y guarda los cambios.')}</li>
+                    </ol>
+                  )}
+                  {guideClient === 'outlook' && (
+                    <ol className="list-decimal space-y-1 pl-4 text-xs text-slate-600 dark:text-slate-400">
+                      <li>{tr('Cliquez sur « Copier la signature » en haut à droite.', 'Click "Copy signature" at top right.', 'Pulsa Copiar la firma.')}</li>
+                      <li>{tr('Dans Outlook → Paramètres → Courrier → Composer et répondre → Signature.', 'In Outlook → Settings → Mail → Compose and reply → Signature.', 'En Outlook → Correo → Firma.')}</li>
+                      <li>{tr('Collez la signature, activez-la par défaut et enregistrez.', 'Paste, set as default, and save.', 'Pega y guarda.')}</li>
+                    </ol>
+                  )}
+                  {guideClient === 'apple' && (
+                    <ol className="list-decimal space-y-1 pl-4 text-xs text-slate-600 dark:text-slate-400">
+                      <li>{tr('Cliquez sur « Copier la signature » en haut à droite.', 'Click "Copy signature" at top right.', 'Pulsa Copiar la firma.')}</li>
+                      <li>{tr('Sur Mac : Mail → Réglages → Signatures → + puis décochez la police par défaut.', 'On Mac: Mail → Settings → Signatures → + and uncheck default font.', 'En Mac: Mail → Ajustes → Firmas.')}</li>
+                      <li>{tr('Collez (Cmd+V) et fermez la fenêtre.', 'Paste (Cmd+V) and close.', 'Pega y cierra.')}</li>
+                    </ol>
+                  )}
+                </div>
+              </div>
             )}
           </div>
-        </div>
+
+          {/* Bottom Canvas Status / Quick Mode Strip */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => templatesScrollRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })}
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-teal-600 transition-colors"
+            >
+              <LayoutGrid className="h-3.5 w-3.5 text-slate-500" />
+              <span>{activeTemplateMeta.labels[lang]}</span>
+            </button>
+
+            <p className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
+              {tr(
+                'Modifiez à droite · Changez de style à gauche · Testez l’aperçu',
+                'Edit on the right · Switch style on the left · Preview inbox',
+                'Edita a la derecha · Cambia estilo a la izquierda · Prueba vista previa',
+              )}
+            </p>
+
+            <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-0.5 text-xs">
+              {[
+                { id: 'light' as const, label: tr('Clair', 'Light', 'Claro'), icon: Sun },
+                { id: 'dark' as const, label: tr('Sombre', 'Dark', 'Oscuro'), icon: Moon },
+                { id: 'mobile' as const, label: 'Mobile', icon: Smartphone },
+              ].map((m) => {
+                const Icon = m.icon;
+                const active = previewMode === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setPreviewMode(m.id)}
+                    className={`inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium transition-colors ${
+                      active
+                        ? 'bg-slate-900 dark:bg-teal-500 text-white dark:text-slate-950'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    <Icon className="h-3 w-3" />
+                    <span className="hidden sm:inline">{m.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* ══ RIGHT COLUMN: Content Form & Layers Inspector (Contenu | Calques) ══ */}
+        <aside className="lg:w-[320px] shrink-0 border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 flex flex-col">
+          {/* Inspector Tabs */}
+          <div className="p-3 border-b border-slate-200 dark:border-slate-800">
+            <div className="grid grid-cols-2 rounded-lg bg-slate-100 dark:bg-slate-900 p-0.5">
+              <button
+                type="button"
+                onClick={() => setInspectorTab('content')}
+                className={`rounded-md py-1.5 text-xs font-semibold transition-colors ${
+                  inspectorTab === 'content'
+                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                {tr('Contenu', 'Content', 'Contenido')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setInspectorTab('layers')}
+                className={`rounded-md py-1.5 text-xs font-semibold transition-colors ${
+                  inspectorTab === 'layers'
+                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                {tr('Calques', 'Layers', 'Capas')}
+              </button>
+            </div>
+          </div>
+
+          {/* Scrollable Body */}
+          <div ref={rightScrollRef} className="flex-1 lg:max-h-[620px] overflow-y-auto p-4 space-y-5">
+            {inspectorTab === 'content' ? (
+              <>
+                {/* Coordonnées / Identité */}
+                <div
+                  ref={(el) => {
+                    sectionRefs.current.identity = el;
+                  }}
+                  className="space-y-3"
+                >
+                  <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    {tr('Coordonnées', 'Identity', 'Datos')}
+                  </h3>
+                  <div>
+                    <label className={labelCls}>{tr('Nom complet', 'Full name', 'Nombre completo')}</label>
+                    <input
+                      type="text"
+                      value={data.fullName}
+                      onChange={(e) => updateField('fullName', e.target.value)}
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>{tr('Poste', 'Job title', 'Cargo')}</label>
+                    <input
+                      type="text"
+                      value={data.jobTitle}
+                      onChange={(e) => updateField('jobTitle', e.target.value)}
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>{tr('Entreprise', 'Company', 'Empresa')}</label>
+                    <input
+                      type="text"
+                      value={data.company}
+                      onChange={(e) => updateField('company', e.target.value)}
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>
+                      {tr('Accroche / statut (optionnel)', 'Tagline / status (optional)', 'Eslogan / estado (opcional)')}
+                    </label>
+                    <input
+                      type="text"
+                      value={data.tagline || ''}
+                      onChange={(e) => updateField('tagline', e.target.value)}
+                      placeholder={tr('Ex. Disponible pour vos projets', 'e.g. Available for new projects', 'Ej. Disponible')}
+                      className={inputCls}
+                    />
+                  </div>
+                </div>
+
+                <div className="border-t border-slate-100 dark:border-slate-800" />
+
+                {/* Contact */}
+                <div
+                  ref={(el) => {
+                    sectionRefs.current.contact = el;
+                  }}
+                  className="space-y-3"
+                >
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      {tr('Contact', 'Contact', 'Contacto')}
+                    </h3>
+                    <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                      {tr('Les champs vides sont masqués', 'Empty fields stay hidden', 'Vacíos ocultos')}
+                    </span>
+                  </div>
+                  <div>
+                    <label className={labelCls}>E-mail</label>
+                    <input
+                      type="email"
+                      value={data.email}
+                      onChange={(e) => updateField('email', e.target.value)}
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>{tr('Téléphone', 'Phone', 'Teléfono')}</label>
+                    <input
+                      type="tel"
+                      value={data.phone}
+                      onChange={(e) => updateField('phone', e.target.value)}
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>{tr('Site web', 'Website', 'Sitio web')}</label>
+                    <input
+                      type="url"
+                      value={data.website}
+                      onChange={(e) => updateField('website', e.target.value)}
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>{tr('Adresse', 'Address', 'Dirección')}</label>
+                    <input
+                      type="text"
+                      value={data.address}
+                      onChange={(e) => updateField('address', e.target.value)}
+                      className={inputCls}
+                    />
+                  </div>
+                </div>
+
+                <div className="border-t border-slate-100 dark:border-slate-800" />
+
+                {/* Avis Google & Rendez-vous */}
+                <div
+                  ref={(el) => {
+                    sectionRefs.current.cta = el;
+                  }}
+                  className="space-y-3"
+                >
+                  <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400 inline-flex items-center gap-1.5">
+                    <Star className="h-3.5 w-3.5 text-amber-500 fill-amber-400" />
+                    <span>{tr('Avis Google & rendez-vous', 'Google Review & booking', 'Reseña Google y cita')}</span>
+                  </h3>
+                  <div>
+                    <label className={labelCls}>{tr('Lien d’avis Google Maps', 'Google review URL', 'Enlace reseña Google')}</label>
+                    <input
+                      type="url"
+                      value={data.reviewLink}
+                      onChange={(e) => updateField('reviewLink', e.target.value)}
+                      placeholder="https://g.page/r/VOTRE-LIEN/review"
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>{tr('Texte du bouton avis', 'Review button label', 'Texto botón reseña')}</label>
+                    <input
+                      type="text"
+                      value={data.reviewCtaLabel}
+                      onChange={(e) => updateField('reviewCtaLabel', e.target.value)}
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>{tr('Lien devis / rendez-vous', 'Booking / quote URL', 'Enlace de cita')}</label>
+                    <input
+                      type="url"
+                      value={data.bookingLink}
+                      onChange={(e) => updateField('bookingLink', e.target.value)}
+                      placeholder="https://calendly.com/..."
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>{tr('Texte du bouton RDV', 'Booking button label', 'Texto botón cita')}</label>
+                    <input
+                      type="text"
+                      value={data.bookingCtaLabel}
+                      onChange={(e) => updateField('bookingCtaLabel', e.target.value)}
+                      className={inputCls}
+                    />
+                  </div>
+                </div>
+
+                <div className="border-t border-slate-100 dark:border-slate-800" />
+
+                {/* Visuels */}
+                <div
+                  ref={(el) => {
+                    sectionRefs.current.visuals = el;
+                  }}
+                  className="space-y-3"
+                >
+                  <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    {tr('Visuels (URL HTTPS ou import)', 'Images (HTTPS URL or upload)', 'Imágenes')}
+                  </h3>
+
+                  <div>
+                    <label className={labelCls}>{tr('Photo ou logo principal', 'Main photo / logo', 'Foto o logo principal')}</label>
+                    <div className="flex gap-1.5">
+                      <input
+                        type="url"
+                        value={data.logoOrPhotoUrl}
+                        onChange={(e) => updateField('logoOrPhotoUrl', e.target.value)}
+                        placeholder="https://..."
+                        className={`${inputCls} min-w-0`}
+                      />
+                      <label className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
+                        <Upload className="h-3.5 w-3.5" />
+                        <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(e) => handleUploadFor('logoOrPhotoUrl', e)} className="hidden" />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className={labelCls}>{tr('Second logo (Duo Photo + Logo)', 'Secondary logo (Duo)', 'Logo secundario')}</label>
+                    <div className="flex gap-1.5">
+                      <input
+                        type="url"
+                        value={data.companyLogoUrl || ''}
+                        onChange={(e) => updateField('companyLogoUrl', e.target.value)}
+                        placeholder="https://..."
+                        className={`${inputCls} min-w-0`}
+                      />
+                      <label className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
+                        <Upload className="h-3.5 w-3.5" />
+                        <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(e) => handleUploadFor('companyLogoUrl', e)} className="hidden" />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className={labelCls}>{tr('Bannière 460×64 (Bandeau Studio)', 'Banner 460×64', 'Banner 460×64')}</label>
+                    <div className="flex gap-1.5">
+                      <input
+                        type="url"
+                        value={data.bannerImageUrl || ''}
+                        onChange={(e) => updateField('bannerImageUrl', e.target.value)}
+                        placeholder="https://..."
+                        className={`${inputCls} min-w-0`}
+                      />
+                      <label className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
+                        <Upload className="h-3.5 w-3.5" />
+                        <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(e) => handleUploadFor('bannerImageUrl', e)} className="hidden" />
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Quick 1-click gallery of fictional sample assets */}
+                  <div className="pt-1 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        {tr('Exemples prêts à l’emploi', 'Ready-to-use samples', 'Ejemplos listos')}
+                      </span>
+                      {(data.logoOrPhotoUrl || data.companyLogoUrl || data.bannerImageUrl) && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            commitChange((prev) => ({
+                              ...prev,
+                              logoOrPhotoUrl: '',
+                              companyLogoUrl: '',
+                              bannerImageUrl: '',
+                            }))
+                          }
+                          className="text-[11px] font-medium text-teal-700 dark:text-teal-400 hover:underline"
+                        >
+                          {tr('Par défaut', 'Reset', 'Por defecto')}
+                        </button>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {DEMO_PORTRAITS.map((item) => {
+                        const active = data.logoOrPhotoUrl === item.src;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            title={item.label}
+                            onClick={() => updateField('logoOrPhotoUrl', item.src)}
+                            className={`h-9 w-9 rounded-lg overflow-hidden border transition-all ${
+                              active
+                                ? 'border-teal-600 ring-2 ring-teal-500/30'
+                                : 'border-slate-200 dark:border-slate-700 hover:border-teal-500'
+                            }`}
+                          >
+                            <img src={item.src} alt={item.label} referrerPolicy="no-referrer" className="h-full w-full object-cover object-top" />
+                          </button>
+                        );
+                      })}
+                      {DEMO_LOGOS.map((item) => {
+                        const active = data.logoOrPhotoUrl === item.src || data.companyLogoUrl === item.src;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            title={item.label}
+                            onClick={() =>
+                              data.template === 'duo_split'
+                                ? updateField('companyLogoUrl', item.src)
+                                : updateField('logoOrPhotoUrl', item.src)
+                            }
+                            className={`h-9 w-12 rounded-lg overflow-hidden border bg-white p-0.5 transition-all ${
+                              active
+                                ? 'border-teal-600 ring-2 ring-teal-500/30'
+                                : 'border-slate-200 dark:border-slate-700 hover:border-teal-500'
+                            }`}
+                          >
+                            <img src={item.src} alt={item.label} referrerPolicy="no-referrer" className="h-full w-full object-contain" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {DEMO_BANNERS.map((item) => {
+                      const active = data.bannerImageUrl === item.src;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          title={item.label}
+                          onClick={() => updateField('bannerImageUrl', item.src)}
+                          className={`w-full h-9 rounded-lg overflow-hidden border transition-all ${
+                            active
+                              ? 'border-teal-600 ring-2 ring-teal-500/30'
+                              : 'border-slate-200 dark:border-slate-700 hover:border-teal-500'
+                          }`}
+                        >
+                          <img src={item.src} alt={item.label} referrerPolicy="no-referrer" className="h-full w-full object-cover object-center" />
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {uploadError && <p className="text-[11px] text-rose-600 dark:text-rose-400">{uploadError}</p>}
+                </div>
+
+                <div className="border-t border-slate-100 dark:border-slate-800" />
+
+                {/* Réseaux sociaux */}
+                <div
+                  ref={(el) => {
+                    sectionRefs.current.socials = el;
+                  }}
+                  className="space-y-2.5"
+                >
+                  <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    {tr('Réseaux sociaux', 'Social links', 'Redes sociales')}
+                  </h3>
+                  <input
+                    type="url"
+                    value={data.linkedinUrl}
+                    onChange={(e) => updateField('linkedinUrl', e.target.value)}
+                    placeholder="LinkedIn URL"
+                    className={inputCls}
+                  />
+                  <input
+                    type="url"
+                    value={data.instagramUrl}
+                    onChange={(e) => updateField('instagramUrl', e.target.value)}
+                    placeholder="Instagram URL"
+                    className={inputCls}
+                  />
+                  <input
+                    type="url"
+                    value={data.xUrl}
+                    onChange={(e) => updateField('xUrl', e.target.value)}
+                    placeholder="X (Twitter) URL"
+                    className={inputCls}
+                  />
+                  <input
+                    type="url"
+                    value={data.facebookUrl}
+                    onChange={(e) => updateField('facebookUrl', e.target.value)}
+                    placeholder="Facebook URL"
+                    className={inputCls}
+                  />
+                </div>
+              </>
+            ) : (
+              <div className="space-y-1.5">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
+                  {tr(
+                    'Affichez ou masquez chaque bloc de votre signature instantanément.',
+                    'Toggle each block on or off instantly.',
+                    'Activa o desactiva cada bloque al instante.',
+                  )}
+                </p>
+                {layerItems.map((layer) => {
+                  const hidden = Boolean(data.hiddenLayers?.[layer.key]);
+                  return (
+                    <div
+                      key={layer.key}
+                      className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 transition-colors ${
+                        hidden
+                          ? 'border-slate-100 dark:border-slate-800/70 bg-slate-50/50 dark:bg-slate-900/40 opacity-60'
+                          : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => ensureLayerVisibleAndFocus(null, layer.section)}
+                        className="min-w-0 flex-1 text-left"
+                      >
+                        <span className="block text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
+                          {layer.label}
+                        </span>
+                        <span className="block text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                          {layer.meta}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleLayerVisibility(layer.key)}
+                        title={hidden ? tr('Afficher ce calque', 'Show layer', 'Mostrar capa') : tr('Masquer ce calque', 'Hide layer', 'Ocultar capa')}
+                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                      >
+                        {hidden ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </aside>
       </div>
     </div>
   );

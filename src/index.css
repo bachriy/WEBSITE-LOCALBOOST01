@@ -223,6 +223,48 @@ html.dark input[type="range"].lb-slider::-moz-range-thumb {
   border-color: #16b8a6;
 }
 
+/* Always-visible sleek scrollbar for browsing templates and inspector panels */
+.lb-scroll-panel {
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 #f1f5f9;
+}
+
+.lb-scroll-panel::-webkit-scrollbar {
+  width: 8px;
+}
+
+.lb-scroll-panel::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 9999px;
+}
+
+.lb-scroll-panel::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 9999px;
+  border: 2px solid #f1f5f9;
+}
+
+.lb-scroll-panel::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+html.dark .lb-scroll-panel {
+  scrollbar-color: #475569 #0f172a;
+}
+
+html.dark .lb-scroll-panel::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+
+html.dark .lb-scroll-panel::-webkit-scrollbar-thumb {
+  background: #475569;
+  border: 2px solid #0f172a;
+}
+
+html.dark .lb-scroll-panel::-webkit-scrollbar-thumb:hover {
+  background: #16b8a6;
+}
+
 /* Deepen hero scrim gradients cleanly to true black in black-screen mode */
 html.dark .from-\[\#070E1C\]\/96 {
   --tw-gradient-from: rgba(0, 0, 0, 0.97) var(--tw-gradient-from-position);

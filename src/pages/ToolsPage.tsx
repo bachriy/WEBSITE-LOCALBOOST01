@@ -182,7 +182,7 @@ export function ToolsPage({ lang, initialToolId, onOpenAuth }: ToolsPageProps) {
         )}
 
         {activeTab === 'email-signature' && (
-          <div className="rounded-3xl border border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0B0F16] p-6 sm:p-8 shadow-sm">
+          <div>
             <EmailSignatureStudioView
               lang={lang}
               businessName="Northside Studio"

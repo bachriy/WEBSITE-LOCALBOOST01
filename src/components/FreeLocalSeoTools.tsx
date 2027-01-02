@@ -180,8 +180,7 @@ export function FreeLocalSeoTools({ lang, initialToolId, embedded = false }: Fre
               </button>
             ))}
           </div>
-          <div className="relative overflow-hidden rounded-2xl border border-[#E5EAF1] dark:border-[#1D232D] bg-white dark:bg-[#0B0F16] p-5 sm:p-8 shadow-sm">
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#16B8A6] via-[#618EFF] to-[#2DD4BF]" />
+          <div>
             <EmailSignatureStudioView
               lang={lang}
               businessName={bizName}
